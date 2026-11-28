@@ -93,7 +93,7 @@ export default defineConfig({
 								{ label: 'The window', slug: 'window' },
 								{ label: 'Workspaces', slug: 'workspaces' },
 								{ label: 'Closing and shutting down', slug: 'closing-and-shutting-down' },
-								{ label: 'Pane Types', slug: 'pane-types' },
+								{ label: 'Pane Types', slug: 'pane-types' },{ label: 'Floating panes for agents', slug: 'floating-panes-for-agents' },
 								{ label: 'What the agent pane shows', slug: 'agent-pane-messages' },
 								{ label: 'Container agents', slug: 'container-agents' },
 								{ label: 'Widget gallery', slug: 'widget-gallery' },
