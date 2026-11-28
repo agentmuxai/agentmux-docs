@@ -45,7 +45,7 @@ When an agent is stopped, the floating panes it opened dock into its own tab. No
 
 ## What an agent can read back
 
-`Pane` `layout` lists every window, tab and pane. For a pane an agent opened as a floating window it gives `floating: true`, `rect` (`x`, `y`, `width`, `height` in CSS pixels from the work area's top-left, and `display_scale`) and `always_on_top` (your tack). `rect` is `null`, with the reason, when the window is hidden. For a docked pane it gives `share` (the fraction of its tab, 0 to 1, as the layout stores it) and, for a pane in the tab its window is showing, `size` (`width` and `height` in CSS pixels as drawn, including the pane header). Any other docked pane has `size: null` and says why: its tab is not showing, or the window does not draw it or did not answer in 2 seconds.
+`Pane` `layout` lists every window, tab and pane. For a pane an agent opened as a floating window it gives `floating: true`, `rect` (`x`, `y`, `width`, `height` in CSS pixels from the work area's top-left, and the display's scale) and `always_on_top` (your tack). `rect` is `null`, with the reason, when the window is hidden. For a docked pane it gives `share` (the fraction of its tab, 0 to 1, as the layout stores it) and, for a pane in the tab its window is showing, `size` (`width` and `height` in CSS pixels as drawn, including the pane header). Any other docked pane has `size: null` and says why: its tab is not showing, or the window does not draw it or did not answer in 2 seconds.
 
 ## Checking a layout at several sizes
 
