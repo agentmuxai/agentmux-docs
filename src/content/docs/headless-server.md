@@ -33,7 +33,7 @@ It puts the program in `%LOCALAPPDATA%\AgentMux\Headless\<version>`, makes `%LOC
 
 **Update** by running the same command again: it installs the new version beside the old one, moves the link and removes the old folder. `agentmux update` prints the command for your system. Then run `agentmux restart` to run the new version.
 
-**Uninstall** with `agentmux uninstall`: it removes the login service or task, the program folder and its links (on Windows, the PATH entry too). Your data folders stay unless you add `--remove-data` (it asks first, or take `--yes`); the shared folder your desktop app uses is never touched.
+**Uninstall** with `agentmux uninstall`: it removes the login service or task, the program folder and its links (on Windows, the PATH entry too). It does not remove a [Windows service](#run-as-a-windows-service) and refuses while one is installed: run `agentmux service uninstall` first. Your data folders stay unless you add `--remove-data` (it asks first, or take `--yes`); the shared folder your desktop app uses is never touched.
 
 ## Commands
 
@@ -82,9 +82,43 @@ Models sign in where their command-line tools do: run the tool (for example `cla
 
 With `--service`, `setup` installs a **user service**, one that needs no root, on Linux and macOS: a systemd user unit on Linux (`agentmux.service` in `~/.config/systemd/user`) and a launchd agent on macOS (in `~/Library/LaunchAgents`). It starts the server at every login and starts it again if it stops with an error. A server on another channel gets a service of its own, with the channel in its name.
 
-On Windows, `setup` registers a **per-user Scheduled Task** that starts Headless when you sign in: it runs as you, with no administrator rights and no stored password, through a small program that shows no console window. It is not a Windows service, which would start before you sign in, as another account. `agentmux setup --no-service` removes the task. `setup` refuses to register it when the program folder or the channel's data folder can be opened by other accounts, and says which folder and what to change.
+On Windows there are two choices. `setup` registers a **per-user Scheduled Task** that starts Headless when you sign in: it runs as you, with no administrator rights and no stored password, through a small program that shows no console window, and it shares your `shared` folder with the desktop app, so it shows the same agents. Or you install a **Windows service**, which starts when the computer does, with nobody signed in, and keeps running after you sign out: see [Run as a Windows service](#run-as-a-windows-service). `agentmux setup --no-service` removes the task. `setup` refuses to register it when the program folder or the channel's data folder can be opened by other accounts, and says which folder and what to change.
 
 On Linux the service runs only while you are logged in. To keep it running with no one logged in, run `loginctl enable-linger $USER` once; `setup` prints the line. `agentmux setup --no-service` removes the service. With a service installed, `agentmux stop` stops the server through the service, and `agentmux status` shows `installed (starts at every login)`.
+
+## Run as a Windows service
+
+A Windows service starts when the computer does, before anyone signs in, and keeps running after you sign out. Install it from a normal PowerShell window, with the `agentmux` command the install script put on your PATH:
+
+```powershell
+agentmux service install
+```
+
+Windows asks you once to allow an administrator step. The command first reads the program you ran it from, checks every file and holds them, then the administrator step installs exactly those files and starts the service. Nothing you can change from your own account runs as an administrator.
+
+- **Where it is.** The program is in `%ProgramFiles%\AgentMux\Headless\<version>`, which only administrators can change, with `current` pointing at the version in use. The service's data is in `%ProgramData%\AgentMux\Headless`, a folder only the service's account and administrators can open. The service is named `AgentMuxHeadless` (shown as "AgentMux Headless" in the Services list); another channel (`agentmux --channel work service install`) gets `AgentMuxHeadless-work` and its own folders with `-work` in their names.
+- **Who it runs as.** Its own account, `NT SERVICE\AgentMuxHeadless`: no password, not your account, never an administrator and never `LocalSystem`. It starts after a failure: Windows restarts it after a minute, twice, and then leaves it to you.
+- **What it can see.** It starts **empty**: no agents, accounts or tasks of yours, and it never reads your profile or your `shared` folder. Add what you want through the browser. A browser signed in to the service sees everything that is in the service, so sign in only on a computer and an account you trust with it.
+- **Port.** `--port N` (1024 to 65534) chooses the web port, the next one is its websocket port; with none, the service uses its saved settings, else 7380. It listens on the loopback address only, and the port is held exclusively: no other program can take it while the service runs.
+- **Domain.** On a computer that belongs to a domain the install is refused, because the service's account reaches the network as the computer. `--allow-domain-joined` installs it anyway.
+
+These commands are for the service. `install`, `update` and `uninstall` need the administrator step; `start` and `stop` do too; `status` does not:
+
+| Command | What it does |
+|---|---|
+| `agentmux service install` | Installs the service and starts it. Run again, it installs this program's version over the running service. |
+| `agentmux service status` | The service's state, its account and the command it runs. `--json` for a machine. |
+| `agentmux service start` / `stop` | Starts or stops the installed service. |
+| `agentmux service update` | Puts this program's version in the installed service and keeps its port, its data and the browsers' sign-ins. It does nothing when the service already runs this version, and refuses to go back to an older one. |
+| `agentmux service uninstall` | Stops and removes the service. Its program folder and its data stay. `--purge` also deletes the data (its agents, its keys and the browsers' sign-ins); it asks first, and `--yes` skips the question. With no terminal and no `--yes` it deletes nothing. |
+
+**Sign a browser in.** Run `agentmux open` in a normal terminal, as the person who ran `service install`; the service gives that account, and only it, read access to its key, so the check phrase works as [below](#sign-a-browser-in). A browser that signed in stays signed in across a restart of the service or of the computer, until it has been unused for 12 hours or a week has passed since you confirmed it. `agentmux logout` signs every browser out, and so does a changed `--secret-store` key.
+
+**Update.** The install script (`-Headless` again) puts the new version in your own folder and prints the exact `agentmux service update` command for each service it finds, with `--channel` for a channel other than the default. It does not change the service itself: run the printed command, and allow the administrator step. Your sign-ins in the browser stay.
+
+**Uninstall.** `agentmux service uninstall`, then `agentmux uninstall` if you also want the copy in your own folder removed. `agentmux uninstall` refuses while a service of the channel is installed, and says so.
+
+**Logs.** The service's `server.log` is in its data folder, and the Windows Event Log has one entry when it is running, when Windows asks it to stop, when it has stopped, and when the server ends by itself or does not start: Event Viewer, Windows Logs, Application, source "AgentMux Headless". `agentmux doctor` has a **windows service** line: the state, the account, the program, the version and the time of its last start.
 
 ## Sign a browser in
 
@@ -120,6 +154,7 @@ A signed-in browser stays signed in until it has had no request for 12 hours, an
 - **shared folder**: another AgentMux of a different version holds the folder this version's data needs, so the server did not start. Close that AgentMux and run `agentmux start`, or update one of the two so both are the same version.
 - **version**: the running server is not the installed version; `agentmux restart` runs the installed one.
 - **service**: whether a login service (on Windows, the per-user Scheduled Task) is installed and runs this install of the command.
+- **windows service** (Windows): when a [Windows service](#run-as-a-windows-service) is installed, its state, its account, the program it runs, its version and the time of its last start. It warns when the service is stopped, runs as another account, or is an older version than this install (`agentmux service update` puts this one in).
 
 ## Where things are
 
