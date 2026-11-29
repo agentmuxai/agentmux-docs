@@ -31,6 +31,14 @@ Add `--setup` to also run `agentmux setup` with its defaults and a login service
 
 It puts the program in `%LOCALAPPDATA%\AgentMux\Headless\<version>`, makes `%LOCALAPPDATA%\AgentMux\Headless\current` a link to it, and adds `%LOCALAPPDATA%\AgentMux\Headless\current\bin` to your user PATH. Open a new PowerShell window so the PATH is read, then run `agentmux setup`. The package is not code-signed. Started from a PowerShell window, the programs ran without a Windows prompt in our check; double-clicking one in File Explorer may show a Windows security warning. Nothing is written outside your profile.
 
+**Optional: run it as a Windows service.** At the end the installer asks whether you also want AgentMux Headless to run as a Windows service, so that it starts when the computer does, with nobody signed in. The answer is **no** unless you say yes: the installer never sets it up by itself, and if you decline, AgentMux Headless stays as above and starts at sign-in, as a Scheduled Task once you run `agentmux setup`. The question says what the service does, that Windows asks you to allow an administrator step, and how to remove it. It is offered by this installer only: the desktop app and its installer do not have it. To say yes ahead of time, for a script that has a person to answer the administrator prompt, add the switch:
+
+```powershell
+& ([scriptblock]::Create((irm https://agentmux.ai/install.ps1))) -Headless -WindowsService
+```
+
+See [Run as a Windows service](#run-as-a-windows-service) for what the service is and how to update or remove it.
+
 **Update** by running the same command again: it installs the new version beside the old one, moves the link and removes the old folder. `agentmux update` prints the command for your system. Then run `agentmux restart` to run the new version.
 
 **Uninstall** with `agentmux uninstall`: it removes the login service or task, the program folder and its links (on Windows, the PATH entry too). It does not remove a [Windows service](#run-as-a-windows-service) and refuses while one is installed: run `agentmux service uninstall` first. Your data folders stay unless you add `--remove-data` (it asks first, or take `--yes`); the shared folder your desktop app uses is never touched.
@@ -82,13 +90,13 @@ Models sign in where their command-line tools do: run the tool (for example `cla
 
 With `--service`, `setup` installs a **user service**, one that needs no root, on Linux and macOS: a systemd user unit on Linux (`agentmux.service` in `~/.config/systemd/user`) and a launchd agent on macOS (in `~/Library/LaunchAgents`). It starts the server at every login and starts it again if it stops with an error. A server on another channel gets a service of its own, with the channel in its name.
 
-On Windows there are two choices. `setup` registers a **per-user Scheduled Task** that starts Headless when you sign in: it runs as you, with no administrator rights and no stored password, through a small program that shows no console window, and it shares your `shared` folder with the desktop app, so it shows the same agents. Or you install a **Windows service**, which starts when the computer does, with nobody signed in, and keeps running after you sign out: see [Run as a Windows service](#run-as-a-windows-service). `agentmux setup --no-service` removes the task. `setup` refuses to register it when the program folder or the channel's data folder can be opened by other accounts, and says which folder and what to change.
+On Windows there are two choices. `setup` registers a **per-user Scheduled Task** that starts Headless when you sign in: it runs as you, with no administrator rights and no stored password, through a small program that shows no console window, and it shares your `shared` folder with the desktop app, so it shows the same agents. Or you say yes when the Headless installer offers a **Windows service**, which starts when the computer does, with nobody signed in, and keeps running after you sign out: see [Run as a Windows service](#run-as-a-windows-service). `agentmux setup --no-service` removes the task. `setup` refuses to register it when the program folder or the channel's data folder can be opened by other accounts, and says which folder and what to change.
 
 On Linux the service runs only while you are logged in. To keep it running with no one logged in, run `loginctl enable-linger $USER` once; `setup` prints the line. `agentmux setup --no-service` removes the service. With a service installed, `agentmux stop` stops the server through the service, and `agentmux status` shows `installed (starts at every login)`.
 
 ## Run as a Windows service
 
-A Windows service starts when the computer does, before anyone signs in, and keeps running after you sign out. Install it from a normal PowerShell window, with the `agentmux` command the install script put on your PATH:
+A Windows service starts when the computer does, before anyone signs in, and keeps running after you sign out. It is an **option of the Windows Headless installer**: the installer offers it, you choose, and the answer is no unless you say yes. Nothing else installs it: the desktop app, its installer and its settings do not. If you declined and change your mind, run the Headless installer again (`-Headless`) and say yes; the installer does it with the command below, which you can also run yourself from a normal PowerShell window, with the `agentmux` command the installer put on your PATH:
 
 ```powershell
 agentmux service install
