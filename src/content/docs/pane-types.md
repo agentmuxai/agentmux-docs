@@ -604,7 +604,7 @@ When a pane has more tabs than fit, the mouse wheel over the strip scrolls it 10
 
 On an agent's tab pill, a line along the top shows what the agent is doing: a bar moving along it while the agent works, a still solid line while it waits for your answer, and a dashed line while it is signed out. Nothing shows when it is idle or out of quota. A collapsed pane shows no border animation, only its pills' lines.
 
-![A pane's + menu: one entry per widget type, from Agent to Settings](../../assets/screenshots/chrome/chrome-pane-add-menu.png)
+![A pane's + menu: one entry per widget type, from Agent to Atlas](../../assets/screenshots/chrome/chrome-pane-add-menu.png)
 
 This is a different axis from the top-bar/`Cmd+N` actions above and from
 [Splitting](#splitting) below: those create a **new pane**. A pane's own

@@ -61,6 +61,8 @@ A number you type that is out of range is corrected (1 to 24 becomes 25, more th
 
 The command palette has **Animations: Off**, **Animations: Quick**, **Animations: Smooth** and **Animations: Slow**, which set the same choice.
 
+![Settings, Animations tab: Follow system, Off, Quick, Smooth and Slow, the preview, and the advanced timings](../../assets/screenshots/settings/settings-animations.png)
+
 ### Window & Panes
 
 Pane block ids in headers (a debugging aid), the view a new tab or pane opens with, the numbered overlay for jumping to a pane, whether the mouse side buttons select the previous or next pane (**Mouse side buttons select the previous / next pane**), **Show the status bar**, whether closing a tab asks first, and **Warn before closing a window with working agents** (see [Workspaces](/workspaces/#when-an-agent-is-working)).

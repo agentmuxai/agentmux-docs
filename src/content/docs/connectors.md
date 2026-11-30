@@ -50,7 +50,7 @@ Click any service tile to connect or manage credentials:
 
 **+ Add** opens the Add Account form instead: a name, the provider and kind, a display name, where the secret is kept (the first choice, the recommended one, saves a key you paste to the Vault; the others are an environment variable, AWS Secrets Manager and, for development only, plaintext), and **Validate & Save** or **Save without validating**. For GitHub the kind is **AgentMux's GitHub App (muxagent)** or **Personal access token**.
 
-![Add Account: Name, Provider, Kind, Display name, Secret backend and the key, with Validate & Save](../../assets/screenshots/memory/connectors-account-add.png)
+![Connect Custom, a provider with no validator: Name, Provider, Kind, Display name, Secret backend, Key / token and Notes, with Save without validating and Cancel](../../assets/screenshots/memory/connectors-account-add.png)
 
 On a service that already has an account, **Connect** opens the **Connect** section above its accounts, to add another.
 
