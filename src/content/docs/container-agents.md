@@ -133,7 +133,7 @@ The developer image has the AWS CLI v2. For an agent that at least one grant is 
 
 ## Accounts and sign-in
 
-A container agent keeps its account menu, so you can switch its account like a Native agent's, and the account chip shows even before an account is linked. An agent that hits its usage limit moves itself to an account with quota, and an account can be marked never to fail over to; `agent:accountfailover` turns the moving off.
+A container agent keeps its account menu, so you can switch its account like a Native agent's, and the account chip shows even before an account is linked. An agent that hits its usage limit moves to another account only when you have allowed one with **Fail over to this account**; `agent:accountfailover` turns the moving off.
 
 Claude Code in a container signs in with the account bound to the agent. On a Mac, Claude Code keeps its login in the Keychain. AgentMux reads only that account's entry and stages it for the container, and writes a token the container refreshes back to the Keychain. If the account has no login there, the agent stops before the image download with a message saying to sign in under Connectors → Accounts, or to bind an account that uses an API key.
 

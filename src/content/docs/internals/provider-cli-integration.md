@@ -36,7 +36,7 @@ AgentMux does not call AI provider APIs directly. Instead, it manages a provider
 The **controller type** determines the spawn strategy: `persistent` keeps the CLI process alive between turns (Claude Code); `subprocess` spawns a fresh process per turn; `acp` keeps one process speaking the Agent Client Protocol over stdio; `msp` keeps one `muse serve` process speaking Muse Code's own protocol (MSP) over stdio; `terminal` opens a terminal pane that runs the CLI's own UI (see [The terminal tier](#the-terminal-tier)).
 
 :::note
-**Muxcode** is AgentMux's own first-party agentic coding CLI, not a typo — see [Auth flows](/auth/). **Antigravity** is Google's agentic coding CLI. Its stream-json looks like Gemini CLI's but is its own schema, so it has its own translator, and it takes the prompt as an argument (`-p <prompt>`) rather than on stdin.
+**Muxcode** is AgentMux's own first-party agentic coding CLI, not a typo — see [Auth flows](/auth/).
 :::
 
 Provider definitions live in `frontend/app/view/agent/providers/catalog.ts` (frontend) and `crates/srv-core/src/backend/providers.rs` (backend, source of truth for the table above).
@@ -56,7 +56,7 @@ The **effective vendor** an agent is actually using is computed, not stored: a n
 Before spawning, AgentMux resolves the CLI binary path via the `ResolveCliCommand` RPC. The resolution order is:
 
 1. **Your own copy**, only for a provider you switched on **Use the CLI on my PATH** for in the Toolchain pane (`cli:usepath`): the CLI on `PATH`, else in the folder its own installer uses by default (a running AgentMux keeps the `PATH` it started with). AgentMux uses it as it is.
-2. **AgentMux-managed install**, for every provider: `~/.agentmux/shared/cli/<provider>/<pinned version>/`, shared by every AgentMux version and channel on the machine. AgentMux installs it there at the pinned version the first time it's needed (`npm install` for the npm packages; a checksum-checked download for Antigravity, goose, Grok Build and Muse Code; a private Python environment for Aider and Kimi), so agents run a known, tested version regardless of what the user has globally installed. AgentMux never runs a vendor's installer script. A copy on `PATH` is never used unless the setting above is on, so it can't make a missing install read as found.
+2. **AgentMux-managed install**, for every provider: `~/.agentmux/shared/cli/<provider>/<pinned version>/`, shared by every AgentMux version and channel on the machine. AgentMux installs it there at the pinned version the first time it's needed (`npm install` for the npm packages; a checksum-checked download for goose, Grok Build and Muse Code; a private Python environment for Aider and Kimi), so agents run a known, tested version regardless of what the user has globally installed. AgentMux never runs a vendor's installer script. A copy on `PATH` is never used unless the setting above is on, so it can't make a missing install read as found.
 
 If neither finds the CLI, the launch fails with the install step as a hint.
 
@@ -76,7 +76,7 @@ The construction process:
 3. **Append permission mode** — Claude Code only: `--permission-mode <value>`. The `bypass` mode becomes `--dangerously-skip-permissions`, or, when the CLI runs on the control protocol, the `default` mode with AgentMux answering its permission requests. Kimi, Gemini and Qwen take `--yolo` in their base args; the other harnesses get no permission flag.
 4. **Append model and effort** (Claude Code):
    - `--model <opus|sonnet|haiku>`
-   - `--effort <low|medium|high|xhigh|max>` — left out for a model that takes no effort (Haiku). Antigravity and Codex also take `--model`.
+   - `--effort <low|medium|high|xhigh|max>` — left out for a model that takes no effort (Haiku). Codex also takes `--model`.
 5. **Codex model special case** — the model value is prepended to the trailing `-` positional arg rather than passed as `--model`.
 
 This means the same agent definition can be launched with different models or effort levels without changing the stored definition — the runtime config overrides are applied at spawn time.

@@ -61,17 +61,17 @@ Other places that change an account use the same switch: the failure row's **Use
 
 ## When an agent hits its usage limit
 
-When an agent's turn fails on its usage limit, AgentMux moves it to another signed-in account of the same provider that has quota, once its turn is over. It tells the agent and its lead in one note. It never picks:
+When an agent's turn fails on its usage limit, AgentMux does not move it to another account unless you allow it: changing accounts to get round a limit can break a provider's terms of use, so it is your choice, for every provider. Allow an account by right-clicking it in Connectors → Accounts and ticking **Fail over to this account** (it is unticked until you do). An agent that hits its limit then moves, once its turn is over, to an allowed signed-in account of the same provider that has quota, and AgentMux tells the agent and its lead in one note. Switching an agent's account yourself always works. It never picks:
 
 - an account that is signed out, or that another agent has just found out of quota;
-- an account marked **never fail over**: right-click the account in Connectors → Accounts and untick **Fail over to this account**. The mark is kept per account and can be set for accounts of the providers that run agents;
+- an account you have not allowed with **Fail over to this account**. The permission is kept per account and can be set for accounts of the providers that run agents;
 - an account of another provider.
 
-If no account qualifies, the agent stays on its account, the pane shows the usage-limit row, and a message sent to it is held and delivered once the limit resets. Set `agent:accountfailover` to `false` in [settings](/settings/#agent-settings) to turn automatic moves off. It is on by default.
+If no account qualifies, the agent stays on its account, the pane shows the usage-limit row, and a message sent to it is held and delivered once the limit resets. Set `agent:accountfailover` to `false` in [settings](/settings/#agent-settings) to turn automatic moves off for every account, allowed ones included.
 
 ## When a login expires
 
-When a login's sign-in has expired or been refused, AgentMux moves its agents by itself, once their turn is over. It looks first for another valid login of the same account, then for another signed-in account of the same provider that can run. It never picks an account marked **never fail over**. An agent whose turn stopped on the expired login is told that its last step may not have finished and to check `git status` and its pull request before it carries on. You are told once which login needs signing in again, and the [Swarm's account strip](/subagent-watcher/#account-strip) shows a row for it with **Sign in again**, which opens **Connectors → Accounts**. `agent:accountfailover` set to `false` turns the automatic moves off.
+When a login's sign-in has expired or been refused, AgentMux moves its agents by itself, once their turn is over. It looks first for another valid login of the same account, then for another signed-in account of the same provider that can run and that you allowed with **Fail over to this account**. An agent whose turn stopped on the expired login is told that its last step may not have finished and to check `git status` and its pull request before it carries on. You are told once which login needs signing in again, and the [Swarm's account strip](/subagent-watcher/#account-strip) shows a row for it with **Sign in again**, which opens **Connectors → Accounts**. `agent:accountfailover` set to `false` turns the automatic moves off.
 
 ## Adding an account on another machine
 
