@@ -39,7 +39,7 @@ The key grants the same local API the AgentMux UI uses. With it, a process can, 
 - send messages into any agent's conversation, stop agents, and close panes;
 - change settings.
 
-A few things need more than the auth key. The browser-password broker and host registration require the host-registration secret. Adopting or releasing an agent's earlier memory folders, and answering a question AgentMux asks you in a pane, are accepted only from the AgentMux window (the operator connection, below). UI automation of a pane (`UI` `screenshot`, `click` and `query`, and the `Browser` tool) requires that pane's agent signing key. `Agents` `search_history` searches only the history of the agent whose identity token the request carries (see the next section).
+A few things need more than the auth key. The browser-password broker and host registration require the host-registration secret. Adopting or releasing an agent's earlier memory folders, answering a question AgentMux asks you or a tool permission in a pane, typing into an agent's input box, sending a Swarm broadcast and accepting the terms are accepted only from the AgentMux window (the operator connection, below). An agent's own connection is also refused the window's input commands for a terminal (typing, `Stop` and resize); it uses the `Terminal` tool for its own shell and `Message` `send` for another agent. UI automation of a pane (`UI` `screenshot`, `click` and `query`, and the `Browser` tool) requires that pane's agent signing key. `Agents` `search_history` searches only the history of the agent whose identity token the request carries (see the next section).
 
 **Implication:** anything you run inside AgentMux (an agent, a tool call, a package install script, a command you paste into a terminal pane) can control AgentMux as fully as you can, and through it act as you. The MCP tool list shows what an agent is *offered*, not a limit on what it can do.
 
@@ -70,7 +70,7 @@ An agent created from a definition has a UID (its row id). At each spawn, AgentM
 
 A quick-launch pane that has no definition gets neither. The server always overwrites or removes both at spawn, so a stale value from a reused pane can't carry over.
 
-The agent's MCP server sends the token as `X-Agent-Token`. The server then **attributes** the request to that UID in audit records, the work queue and cron (`crates/srv/src/server/caller.rs`). This is attribution, not authorization. A request with no token, or an unknown one, is still accepted; it is just unattributed. The exception is `Agents` `search_history` (`/agentmux/reactive/history/search`), which searches the history of the token's own agent and refuses a request without a token (`crates/srv/src/server/reactive.rs`). A token is only honored on requests that also carry the full auth key, never on `lan_key` requests. The agent's child processes inherit the token.
+The agent's MCP server sends the token as `X-Agent-Token`. The server then **attributes** the request to that UID in audit records, the work queue and cron (`crates/srv/src/server/caller.rs`). This is attribution, not authorization. A request with no token, or an unknown one, is still accepted; it is just unattributed. The exceptions are the routes that act as the calling agent, which refuse a request without a token: the message bus's send, inject and broadcast routes, `Agents` `rename`, the actions that read and set an agent's environment, and the routes that hand an agent its GitHub token (`crates/srv/src/server/actor.rs`). Another exception is `Agents` `search_history` (`/agentmux/reactive/history/search`), which searches the history of the token's own agent and refuses a request without a token (`crates/srv/src/server/reactive.rs`). A token is only honored on requests that also carry the full auth key, never on `lan_key` requests. The agent's child processes inherit the token. Another agent can replace an agent's token with the `Agents` tool's token-rotation action: the old token stops working at once and the agent restarts with the new one. An agent can't rotate its own. An agent can't be created, renamed or defined with a name that reads as you or as AgentMux.
 
 **Name resolution refuses to guess.** Two agents can hold the same name. A message, lookup or unregister addressed to a name that two or more live agents hold is refused with the list of candidates (UID, pane, name), so the caller can retry by UID (`crates/srv-core/src/backend/reactive/handler.rs`). Before delivering, the server also checks the target pane's own identity and rejects a mismatch.
 
@@ -150,7 +150,7 @@ These MCP tools act beyond the calling agent's own pane:
 |---|---|---|
 | `Stop` `pane` | A pane that holds no agent, by block id | The caller proves its own identity with its signing key and is recorded in the audit log. A pane that holds an agent is refused, with a pointer to `Stop` `agents`. Otherwise the target is not restricted, but the pane closes only after a 30-second window in which you can keep it. |
 | `Stop` `agents` | Any agents, by block id | The auth key; the caller's signature is optional and only names it in the banner and audit log. Targets running on this instance get a 30-second window in which you can keep them. |
-| `UI` `window` | Any window owned by your OS user: other AgentMux instances, and **other applications such as your browser or password manager** | Windows owned by other OS users are refused. Every call is appended to a local audit log, `capture-window-audit.log`. |
+| `UI` `window` | Any window owned by your OS user, including **other applications such as your browser or password manager**. A window of another AgentMux instance is refused | Windows owned by other OS users are refused. In an AgentMux window the Vault, Audit, Memory and personal-browser panes are blacked out, and the capture is refused if the window can't say where they are. Every call is appended to a local audit log, `capture-window-audit.log`. |
 | `UI` `windows` | Lists AgentMux windows; with `include_foreign`, other applications' windows and titles too | Audited the same way |
 | `Message` `send` | Any agent's conversation | Sender identity is labelled; see [Reactive event bus](/security/reactive-event-bus/) |
 | `Agents` `transcript` | Any agent's live transcript on this machine | The auth key only |
@@ -170,7 +170,7 @@ The 30-second window is a safeguard on the routes these MCP tools use, not a lim
 
 ## What AgentMux does not protect against
 
-- **Anything running as your OS user.** It can read the auth key from a pane's environment, `authkey.dev` in the data directory, the registry files, every agent's signing keys in its `.mcp.json`, and the install's WAN instance key in `wan.db`. With those it can do anything AgentMux can, including signing messages as any agent.
+- **Anything running as your OS user.** It can read the auth key from a pane's environment, `authkey.dev` in the data directory, the registry files, every agent's signing keys in `objects.db` and `wan.db`, and the install's WAN instance key in `wan.db`. With those it can do anything AgentMux can, including signing messages as any agent.
 - **A malicious or manipulated agent.** An agent has your permissions and the auth key. AgentMux records what agents do but does not sandbox them.
 - **Malicious model output.** The agent CLI talks directly to its provider. If a model tells an agent to run `rm -rf ~`, only the agent's own safeguards stand in the way.
 - **Other OS users on a shared machine.** See the next section.
@@ -189,7 +189,7 @@ The data directory itself is closed to other users by default:
 - **Unix:** at each launch AgentMux creates `~/.agentmux` with mode `0700`, or removes group and other permissions from an existing one (`ensure_owner_only_dir` in `crates/common/src/data_paths.rs`). Files inside still get your umask, but other users can't reach them through the closed directory. This is best effort: if AgentMux can't change the mode (for example, the directory belongs to another user), it logs a warning and starts anyway, so check it with `ls -ld ~/.agentmux`.
 - **Windows:** `%USERPROFILE%\.agentmux` inherits your profile folder's access control, which by default admits only you, SYSTEM and administrators.
 
-Agent working directories outside `~/.agentmux` are not covered by this. The `.mcp.json` AgentMux writes there is owner-only (`0600`) on Unix, but the rest of the directory keeps whatever permissions it has.
+Agent working directories outside `~/.agentmux` are not covered by this. The `.mcp.json` AgentMux writes there is owner-only (`0600`) on Unix, but the rest of the directory keeps whatever permissions it has. The file holds no signing key.
 
 ## Posture by deployment
 

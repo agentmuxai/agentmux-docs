@@ -53,7 +53,7 @@ A sandboxed widget's page runs in a frame with an opaque origin, isolated from t
 
 The widget talks to AgentMux over one message channel, opened after its page loads. Each request is checked by the pane that hosts the widget, against the permissions you approved.
 
-Calls that reach AgentMux's server (storage, the network, your agents) go through a session for that pane. On every call the server checks again that the widget is:
+Calls that reach AgentMux's server (storage, the network, your agents) go through a session for that pane. Only AgentMux's own window opens a session, never an agent. On every call the server checks again that the widget is:
 
 - still approved, at the version the session was opened for;
 - turned on;

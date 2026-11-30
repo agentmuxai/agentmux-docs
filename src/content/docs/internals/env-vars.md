@@ -168,21 +168,15 @@ DATA_DIR/DATA_HOME above.
 
 | Attribute | Value |
 |-----------|-------|
-| **Who sets it** | Launcher (`data_paths.rs`); also injected into PTY child environment by srv shell controller (`shell.rs`) with a hardcoded `~/.agentmux/logs` path |
+| **Who sets it** | Launcher (`data_paths.rs`); the srv shell controller passes it on to the pane's process (`spawn_command.rs`) |
 | **Who reads it** | Shell integration `muxlog` helper (`bash.sh`, `pwsh.ps1`); `memory_heartbeat.rs`; any process in a pane that wants to locate logs |
-| **Example** | `/home/alice/.agentmux/logs` or `C:\Users\<name>\.agentmux\logs` |
+| **Example** | `/home/alice/.agentmux/channels/stable/versions/<version>/logs` or `C:\Users\<name>\.agentmux\channels\stable\versions\<version>\logs` |
 
-**Note on dual injection:** The launcher sets the canonical per-channel
-log dir; the shell controller re-injects the value into PTY children using
-`dirs::home_dir().join(".agentmux").join("logs")` (a fixed path,
-`shell.rs`). In a terminal pane the value is that fixed
-folder, which holds the launcher's log; the host and srv logs are in the
-version's `logs/` folder (see [Log discovery](/internals/data-layout/#log-discovery-via-pointer-files)).
-
-**PITFALL:** On Windows with MSIX packaging, `AGENTMUX_DATA_DIR` and
-friends resolve inside the virtual file system, but `AGENTMUX_LOG_DIR` is
-always under the real home dir (`shell.rs`) because ConPTY child
-processes cannot see virtualised MSIX writes at their literal path.
+In a terminal pane the value is the running instance's own log folder, the
+version's `logs/` folder, under the home override if one is set. The host and
+srv logs are in it, with the pointer files `muxlog` reads (see
+[Log discovery](/internals/data-layout/#log-discovery-via-pointer-files)).
+The launcher's own log is in `~/.agentmux/logs/`.
 
 ---
 

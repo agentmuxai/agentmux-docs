@@ -29,7 +29,7 @@ An **Account** is a single credential pointer — one provider, one kind, one se
 
 ## OAuth credentials as Accounts
 
-OAuth logins are Accounts, not a separate concept. Each Claude / Codex / Copilot OAuth login lives in its own auth-config directory, referenced by the Account's `SecretRef` (`oauth_config_dir` backend — see [Identity & credential storage](/security/identity-credential-storage/)). Two Accounts for the same provider hold genuinely distinct OAuth sessions (work vs. personal, etc.), each with a **status** field (`valid` / `expired` / `invalid` / `unknown` / `checking`) surfaced in [Connectors → Accounts](/connectors/#accounts) so credential health is visible without launching an agent.
+OAuth logins are Accounts, not a separate concept. Each Claude / Codex / Copilot OAuth login lives in its own auth-config directory, referenced by the Account's `SecretRef` (`oauth_config_dir` backend — see [Identity & credential storage](/security/identity-credential-storage/)). Two Accounts for the same provider hold genuinely distinct OAuth sessions (work vs. personal, etc.), each with a **status** field (`valid` / `expired` / `invalid` / `needs_reauth` / `unknown` / `checking`) surfaced in [Connectors → Accounts](/connectors/#accounts) so credential health is visible without launching an agent.
 
 The OAuth invariant: a successful OAuth flow **always** lands bound to an Account — the CLI's own `OAuthConfigDir` belongs to that Account directly, so there's no intermediate grouping object to provision (log in → Account → bind to an agent).
 
@@ -59,19 +59,23 @@ The same switch is available to agents through the `Identity` tool (see [MuxAPI 
 
 Other places that change an account use the same switch: the failure row's **Use account…** (or **Use *name*** when there is one candidate), and the Swarm's strip for an account whose agents ran out of quota, which moves them together.
 
+## How much of an account's usage is used
+
+An open account's panel in Connectors → Accounts has a **Usage** row. It shows one line for each usage window the provider reports (**5-hour**, **7-day**, **7-day Opus**, **7-day Sonnet** or **7-day Fable**), the one that resets first on top: a bar, then "60% used · resets Sat 7:00 PM" (a reset more than a day away also carries its date). Under the lines it says where the numbers come from and how old they are: "From the provider's own report · updated 20 min ago". The reading comes with each request the agent makes. An account with no reading yet says "No reading yet: it comes with the next turn", and a provider that reports none says "Usage isn't reported for this provider". Only Claude reports its usage today. When a window of an account passes 75%, and again at 90%, the leaders of its agents get one note.
+
 ## When an agent hits its usage limit
 
-When an agent's turn fails on its usage limit, AgentMux does not move it to another account unless you allow it: changing accounts to get round a limit can break a provider's terms of use, so it is your choice, for every provider. Allow an account by right-clicking it in Connectors → Accounts and ticking **Fail over to this account** (it is unticked until you do). An agent that hits its limit then moves, once its turn is over, to an allowed signed-in account of the same provider that has quota, and AgentMux tells the agent and its lead in one note. Switching an agent's account yourself always works. It never picks:
+When an agent's turn fails on its usage limit, AgentMux moves it, once its turn is over, to another signed-in account of the same provider that has quota, and tells the agent and its lead in one note. Switching an agent's account yourself always works. It never picks:
 
 - an account that is signed out, or that another agent has just found out of quota;
-- an account you have not allowed with **Fail over to this account**. The permission is kept per account and can be set for accounts of the providers that run agents;
+- an account you cleared **Fail over to this account** on. Right-click an account in Connectors → Accounts to clear or tick it (it is ticked by default); the choice is kept per account and can be set for accounts of the providers that run agents;
 - an account of another provider.
 
-If no account qualifies, the agent stays on its account, the pane shows the usage-limit row, and a message sent to it is held and delivered once the limit resets. Set `agent:accountfailover` to `false` in [settings](/settings/#agent-settings) to turn automatic moves off for every account, allowed ones included.
+If no account qualifies, the agent stays on its account, the pane shows the usage-limit row, and a message sent to it is held and delivered once the limit resets. Set `agent:accountfailover` to `false` in [settings](/settings/#agent-settings) to turn automatic moves off for every account.
 
 ## When a login expires
 
-When a login's sign-in has expired or been refused, AgentMux moves its agents by itself, once their turn is over. It looks first for another valid login of the same account, then for another signed-in account of the same provider that can run and that you allowed with **Fail over to this account**. An agent whose turn stopped on the expired login is told that its last step may not have finished and to check `git status` and its pull request before it carries on. You are told once which login needs signing in again, and the [Swarm's account strip](/subagent-watcher/#account-strip) shows a row for it with **Sign in again**, which opens **Connectors → Accounts**. `agent:accountfailover` set to `false` turns the automatic moves off.
+When a login's sign-in has expired or been refused, AgentMux moves its agents by itself, once their turn is over. It looks first for another valid login of the same account, then for another signed-in account of the same provider that can run and that you haven't cleared **Fail over to this account** on. An agent whose turn stopped on the expired login is told that its last step may not have finished and to check `git status` and its pull request before it carries on. You are told once which login needs signing in again, and the [Swarm's account strip](/subagent-watcher/#account-strip) shows a row for it with **Sign in again**, which opens **Connectors → Accounts**. `agent:accountfailover` set to `false` turns the automatic moves off.
 
 ## Adding an account on another machine
 

@@ -16,7 +16,7 @@ AgentMux runs on Windows, macOS, and Linux. This page is the canonical answer to
 | Frontend / SolidJS renderer | ✅ ships | ✅ runs in any CEF | ✅ runs in any CEF |
 | **WRR (Window Reality Reconciliation)** | ✅ Win32 event hooks | ❌ not planned (by design) | ❌ not planned (by design) |
 | Browser pane (CefBrowserView) | ✅ ships (child-window panes by default; overlay panes with `AGENTMUX_PANE_BACKEND=views`) | ✅ ships (overlay panes) | ✅ ships (overlay panes) |
-| AgentMux Headless (`agentmux` command, no desktop app; see [AgentMux Headless](/headless-server/)) | ✅ x86_64 | ✅ Apple Silicon | ✅ x86_64 and arm64 |
+| AgentMux Headless (`agentmux` command, no desktop app; see [AgentMux Headless](/headless-server/)) | ✅ x86_64; can run as a Windows service (`agentmux service install`) | ✅ Apple Silicon | ✅ x86_64 and arm64 |
 | Terminal pane (PTY) | ✅ ConPTY | ✅ posix\_openpt | ✅ posix\_openpt |
 | Shell-integration scripts (bash / zsh / fish / pwsh) | ✅ all four | ✅ all four | ✅ bash + zsh + fish (pwsh optional) |
 | Native window drag (title-bar + floater header) | ✅ ships | ✅ ships | ✅ ships (patched libcef.so) |
@@ -24,7 +24,7 @@ AgentMux runs on Windows, macOS, and Linux. This page is the canonical answer to
 | Per-window opacity | ✅ ships (`WS_EX_LAYERED` alpha) | ✅ ships (`NSWindow` alpha) | ✅ ships (`_NET_WM_WINDOW_OPACITY` on X11/XWayland; the page fades itself on native Wayland) |
 | Native splash screen | ✅ ships | ✅ ships | ✅ ships (X11 window, centered under XWayland too; Wayland fallback when there is no X display) |
 | Crashpad reports | ✅ `<data-dir>/cef-cache/Crashpad/` | ✅ same path | ✅ same path |
-| Sidecar minidumps | ✅ crash monitor → `C:\CrashDumps\agentmuxsrv\` | ❌ uses macOS crash reporter (`~/Library/Logs/DiagnosticReports/`) | ❌ uses systemd-coredump or apport |
+| Sidecar minidumps | ✅ crash monitor → `%LOCALAPPDATA%\CrashDumps\agentmuxsrv\<instance>\` | ❌ uses macOS crash reporter (`~/Library/Logs/DiagnosticReports/`) | ❌ uses systemd-coredump or apport |
 | Portable distribution | ✅ `.7z` (`task package`) | ✅ DMG, notarized | ✅ AppImage (`task package:linux`); also `.deb`, `.rpm` and `.tar.xz` |
 | Multi-instance isolation under `~/.agentmux/` | ✅ ships | ✅ same layout | ✅ same layout |
 | Version isolation (per-version single-instance domain + version-scoped runtime dirs) | ✅ ships | ✅ ships | ✅ ships |
@@ -36,7 +36,7 @@ AgentMux runs on Windows, macOS, and Linux. This page is the canonical answer to
 A handful of features are Windows-coupled because they hook directly into Win32:
 
 - **WRR (Window Reality Reconciliation)** — observes windows through `SetWinEventHook` to reconcile against AgentMux's reducer model. Windows-only **by design**: a full macOS/Linux observation layer is not planned — its drift classes are largely Windows-specific defenses, and Wayland exposes no portable per-window event API. The cross-platform safety net is the host's orphan reconciler; the one real gap (crash-orphan detection) is tracked in [#1569](https://github.com/agentmuxai/agentmux/issues/1569), not as a WRR port. `task dev` on macOS/Linux runs without WRR drift detection. See [WRR](/internals/wrr/).
-- **Sidecar crash minidumps** — the sidecar's own crash monitor writes to `C:\CrashDumps\agentmuxsrv\` ([Debugging → Sidecar crash dumps](/internals/debugging/#sidecar-crash-dumps)). On macOS the system Crash Reporter writes to `~/Library/Logs/DiagnosticReports/`; on Linux it depends on whether `systemd-coredump` or `apport` is installed.
+- **Sidecar crash minidumps** — the sidecar's own crash monitor writes to `%LOCALAPPDATA%\CrashDumps\agentmuxsrv\<instance>\` ([Debugging → Sidecar crash dumps](/internals/debugging/#sidecar-crash-dumps)). On macOS the system Crash Reporter writes to `~/Library/Logs/DiagnosticReports/`; on Linux it depends on whether `systemd-coredump` or `apport` is installed.
 
 Pages and admonitions in these docs that are Windows-specific are flagged with a `:::note[Windows-only]` block at the top of the relevant section. If you don't see a flag, assume it works cross-platform.
 

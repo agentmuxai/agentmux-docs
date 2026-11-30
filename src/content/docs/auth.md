@@ -50,7 +50,7 @@ AgentMux does not pass an API-key environment variable to these CLIs as a fallba
 
 ## API-key providers
 
-Three providers are configured with their own CLI's login or config command and a key: Mux Code, Qwen Code and Kimi Code CLI. Mux Code also counts as signed in when a local model is installed; its `auth login` pulls a default local model when nothing is configured. Qwen Code talks to an OpenAI-compatible endpoint (for example OpenRouter), set through `OPENAI_BASE_URL`, `OPENAI_API_KEY` and `OPENAI_MODEL`.
+Three providers are configured with their own CLI's login or config command and a key: Mux Code, Qwen Code and Kimi Code CLI. Mux Code also counts as signed in when a local model is installed; its `auth login` pulls a default local model when nothing is configured. A Kimi Code login is for interactive use: for unattended work, use an API key. Qwen Code talks to an OpenAI-compatible endpoint (for example OpenRouter), set through `OPENAI_BASE_URL`, `OPENAI_API_KEY` and `OPENAI_MODEL`.
 
 ## CLI-managed providers
 
@@ -118,7 +118,7 @@ The **Accounts** section of [Connectors](/connectors/) (**Connectors → Account
 - **Anthropic → Connect with OAuth** runs the Claude Code login inside AgentMux, and **OpenAI → Connect with OAuth** runs Codex's own login with a ChatGPT account.
 - **GitHub → Connect** uses AgentMux's own GitHub App through AgentMux Cloud, so it needs an AgentMux Cloud sign-in: without one the tile says **Sign in to AgentMux Cloud to connect GitHub** and offers the sign-in. If you save an OAuth app of your own for GitHub (its client ID), Connect uses GitHub's device flow with it, and needs no sign-in. **Google** and **Slack** use a PKCE browser login with an OAuth app of your own: paste its client ID and client secret (`frontend/app/view/accounts/oauth-catalog.ts`). A connected GitHub account reads "Connected as @login" in its details and asks to reconnect if you revoke it on GitHub. A Google account can give agents Gmail, Calendar and Drive, service by service: see [Connectors → Google](/connectors/#google-calendar-drive-and-gmail).
 - **AWS** and **Custom** offer only **Add API key / token**.
-- **Add API key / token** opens the Add Account form. Keys are stored in your OS keychain by default. **Validate & Save** checks the key against the service first; this is available for GitHub, OpenAI and Anthropic keys. **Save without validating** skips the check.
+- **Add API key / token** opens the Add Account form. A key you paste is kept as an `api-key` entry in the [Vault](/vault/), and the account holds only the entry's id. **Validate & Save** checks the key against the service first; this is available for GitHub, OpenAI and Anthropic keys. **Save without validating** skips the check.
 
 The Add Account form:
 

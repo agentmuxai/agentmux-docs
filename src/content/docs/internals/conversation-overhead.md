@@ -97,12 +97,12 @@ On invalidation, turn 1 of the next session pays full `cache_creation_input_toke
 
 ## Conversation history ownership
 
-AgentMux does **not** accumulate or re-send conversation history. History ownership depends on the controller type:
+AgentMux does not re-send conversation history on each turn. History ownership depends on the controller type:
 
 - **`persistent` (Claude Code):** The CLI subprocess stays alive between turns and owns the `messages` array for the session. AgentMux communicates via PTY stdin and reads structured events from stdout — it never reconstructs or replays history.
 - **`subprocess` (Codex, Gemini, others):** A fresh CLI process is spawned per turn. The provider's API holds session state server-side (via a session or thread ID), so history is not re-sent by the client on each turn either — it is referenced by ID.
 
-In both cases AgentMux itself never holds or replays the conversation history.
+In both cases the provider holds the session, and AgentMux sends no history with a turn. AgentMux keeps its own record of every conversation (see [Persistence](/internals/persistence/#filestoredb--content-blobs)), and uses it in one case: when a pane shows earlier history but its process starts fresh, because the provider can't resume the session (after an account switch, for example), the first message carries a continuation packet. The packet holds the recent turns from that record, with each tool call and its output shortened, and stays within a budget of 24,000 characters (`crates/srv-core/src/backend/continuity.rs`). That first message is the one place the record's text adds to what the provider reads.
 
 Context compaction (summarizing the conversation when the context window fills up) happens inside the CLI. It starts automatically when the CLI decides the window is nearly full, or when you click **Compact** in the agent pane, which sends `/compact`. The CLI decides when auto-compaction happens, but AgentMux sets the point: for a Claude agent it writes Claude Code's `autoCompactWindow` from the `agent:compactat` setting (600,000 tokens by default; `0` leaves Claude Code's own point, its window minus 33,000), and it asks the running CLI where it will compact, so the context meter's countdown follows the real point.
 

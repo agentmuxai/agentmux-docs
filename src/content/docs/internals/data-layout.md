@@ -124,10 +124,10 @@ Both hold the log's file name, relative to that folder. The host writes a second
 C:\Users\you\.agentmux\channels\stable\versions\<version>\logs\agentmux-host-v<version>.log.<date>
 ```
 
-Inside a terminal or agent started by AgentMux, `$AGENTMUX_VERSION` is set. `$AGENTMUX_LOG_DIR` there is the shared `~/.agentmux/logs`, which holds the launcher's log, not the version's folder, so the recipe uses the version's folder directly (here for the stable channel):
+Inside a terminal or agent started by AgentMux, `$AGENTMUX_VERSION` is set. `$AGENTMUX_LOG_DIR` there is the version's own `logs/` folder, so the pointer files are right there:
 
 ```bash
-LOGS=~/.agentmux/channels/stable/versions/$AGENTMUX_VERSION/logs
+LOGS="$AGENTMUX_LOG_DIR"
 tail -F "$LOGS/$(cat "$LOGS/current-host-v$AGENTMUX_VERSION.path")"
 tail -F "$LOGS/$(cat "$LOGS/current-srv-v$AGENTMUX_VERSION.path")"
 ```

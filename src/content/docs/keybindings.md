@@ -18,6 +18,15 @@ The same list is in the app: press F1, or open the Help pane. A terminal keeps e
 | Voice input | ⌃⇧V | Ctrl+Shift+V |
 | Close dialog or find bar | Esc | Esc |
 | Open as a floating window | ⌘+click | Ctrl+click |
+| Open Terminal | ⌘⇧O then T | Ctrl+Shift+O then T |
+| Open Files | ⌘⇧O then F | Ctrl+Shift+O then F |
+| Open Swarm | ⌘⇧O then S | Ctrl+Shift+O then S |
+| Open Kanban | ⌘⇧O then K | Ctrl+Shift+O then K |
+| Open Vault | ⌘⇧O then V | Ctrl+Shift+O then V |
+| Open Audit: Conversations | ⌘⇧O then H | Ctrl+Shift+O then H |
+| Open System Info | ⌘⇧O then I | Ctrl+Shift+O then I |
+| Connectors | ⌘⇧O then C | Ctrl+Shift+O then C |
+| Memory | ⌘⇧O then M | Ctrl+Shift+O then M |
 
 ## Tabs & windows
 
@@ -50,6 +59,8 @@ The same list is in the app: press F1, or open the Help pane. A terminal keeps e
 | Next pane | F6 | F6 |
 | Previous pane | ⇧F6 | Shift+F6 |
 | Focus pane 1–9 | ⌃⇧1–9 | Ctrl+Shift+1–9 |
+| Back to Previous Pane | ⌃- | Ctrl+Alt+- |
+| Forward to Next Pane | ⌃⇧- | Ctrl+Shift+- |
 | Swap pane with neighbour | ⌃⌥⇧↑/↓/←/→ | Ctrl+Alt+Shift+↑/↓/←/→ (Linux: Ctrl+Shift+S then Shift+↑/↓/←/→) |
 | Resize pane | ⌃⌥⌘↑/↓/←/→ | Alt+Shift+↑/↓/←/→ |
 | Refocus pane | ⌘I | — |
@@ -67,7 +78,7 @@ The same list is in the app: press F1, or open the Help pane. A terminal keeps e
 | Reset zoom | ⌘0, ⌘Num0 | Ctrl+0, Ctrl+Num0 |
 | Reset zoom on all panes | ⇧⌘0 | Ctrl+Shift+0 |
 
-The keys zoom the focused pane. `Ctrl`+scroll (`⌘`+scroll on macOS) zooms the pane under the pointer, and over the title bar, status bar or a pane header it zooms AgentMux's own interface instead. `Ctrl+Shift`+scroll steps every pane in the window together. In the Editor, the Terminal and the Agent pane, a zoom keeps the text under the pointer where it is (from the keys, the text under the last pointer position, or the pane's centre). A Browser pane's page has its own per-site zoom ([Browser pane](/browser-pane/#zoom)). See [Zoom system](/internals/zoom/).
+The keys zoom the focused pane. `Ctrl`+scroll (`⌘`+scroll on macOS) zooms the pane under the pointer, and over the title bar, status bar or a pane header it zooms AgentMux's own interface instead. `Ctrl+Shift`+scroll steps every pane in the window together. In the Editor, the Terminal and the Agent pane, a zoom keeps the text under the pointer where it is (from the keys, the text under the last pointer position, or the pane's centre). In an Agent pane, the message box and the controls around it follow the interface zoom, while the conversation follows the pane's own zoom. A Browser pane's page has its own per-site zoom ([Browser pane](/browser-pane/#zoom)). See [Zoom system](/internals/zoom/).
 
 ## Terminal
 
@@ -196,7 +207,7 @@ The Shell drawer at the bottom of an Agent pane is a terminal. There, `Ctrl + Sh
 
 ## Browser panes
 
-A Browser pane's web page has the keyboard while it has focus. AgentMux still takes its window, tab and pane shortcuts from the page, as listed above: new tab, close pane, split, the command palette, F6 to move to the next pane and so on. Find and zoom stay with the page, and so does any shortcut that only applies outside text fields, since AgentMux can't tell whether the page has a text field focused (`crates/cef/src/client/handlers.rs`, `app_shortcut_for`).
+A Browser pane's web page has the keyboard while it has focus. AgentMux still takes its window, tab and pane shortcuts from the page, as listed above: split, the command palette, F6 to move to the next pane and so on. Zoom stays with the page, and so does any shortcut that only applies outside text fields, since AgentMux can't tell whether the page has a text field focused (`crates/cef/src/client/handlers.rs`, `app_shortcut_for`). In a Browser pane, the keys that open and close a tab and that find act on the pane's own tabs and page, as below.
 
 The pane also has these keys of its own (`browser_pane_shortcut_for`):
 
@@ -207,7 +218,12 @@ The pane also has these keys of its own (`browser_pane_shortcut_for`):
 | Back | `⌥←` | `Alt+←` |
 | Forward | `⌥→` | `Alt+→` |
 | Home page | `⌥Home` | `Alt+Home` |
+| New tab (a tab of this pane) | `⌘T` | `Ctrl+T` |
+| Close this tab (never the pane's last) | `⌘W` | `Ctrl+W` |
+| Find in the page: a find bar over the page that shows the match count | `⌘F` | `Ctrl+F` |
 | New Incognito tab | `⌘⇧N` | `Ctrl+Shift+N` |
+
+The chords that start with `Ctrl+Shift+O` or the split chord work while a Browser pane has focus.
 
 In the address bar, `Enter` opens the address. Text that isn't an address is searched on Google.
 

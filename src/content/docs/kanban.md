@@ -14,14 +14,14 @@ The Kanban is a pane of its own (`frontend/app/view/kanban/`). The [Swarm](/suba
 ## Where to find it
 
 - **Kanban** in the widget bar's **more** menu (right-click it there and choose **Pin to bar** to keep it on the bar). It is a pane of its own, one per tab (`defwidget@kanban` in `crates/srv-core/src/config/widgets.json`, view `kanban`).
-- **Open Kanban** in the command palette (`open:kanban`).
+- **Open Kanban** in the command palette (`open:kanban`), or press `Ctrl+Shift+O` then `K` (`⌘⇧O` then `K` on macOS).
 - On a [Swarm](/subagent-watcher/) row, the chip of the task an agent is on opens the Kanban with that task shown.
 
 The button and the command bring back the Kanban already open in the tab, or open one if the tab has none; Shift-click the button to open another.
 
 The pane's title counts the tasks that need you: **Kanban · 2 need you**. The board loads tasks only while the pane is shown.
 
-Clicking an agent on a card, in the drawer or in the strip of agents shows that agent's own pane.
+Clicking an agent on a card, in the drawer or in the strip of agents shows that agent's own pane. In a card's text, agent names, task numbers, pull requests and web addresses are links: an agent name opens its pane, a task number opens that card and a pull request opens on GitHub.
 
 The tasks that need you also count in the status bar: the waiting count includes them, and the list it opens has a **Tasks** row, **Kanban** with "N tasks need you", whose **Open** button opens the Kanban.
 
@@ -51,11 +51,11 @@ The columns, called **stages**, follow a piece of work from request to shipped. 
 
 A task's kind decides some of this. A task of kind `spec` or `research` is a document for you to approve: it sits in **In Research** while it is worked on, goes to **Review**, and when you accept it the tasks that start after it move from **Backlog** to **Spec'd**. A build card shows a **spec #12** pill with the spec's state, and a spec card a **build #14** pill with what accepting it unlocks (its **Accept spec** button says so). Any other task goes from Backlog to In progress, Review, Merged and Released. An agent files a feature as that pair in one call with `Tasks` `enqueue` and `first: "spec"` or `"research"`.
 
-AgentMux notices when a task's pull request merges, and, from the repository's public releases, when a release ships it. Finished tasks stay on the board for 7 days after they last changed; a release counts as a change. A private repository's tasks reach **Merged** when their agent completes them and never reach **Released**. In a narrow pane the board is one list, **Needs you** first, with **Merged** and **Released** folded.
+AgentMux notices when a task's pull request merges, and, from the repository's public releases, when a release ships it. Finished tasks stay on the board for 7 days after they last changed; a release counts as a change. A private repository's tasks reach **Merged** when their agent completes them and never reach **Released**. In a narrow pane the board is one list, **Needs you** first, with **Merged** and **Released** folded. A bar at the top of the list has a link for each section with its name and count, which scrolls to it and opens it when it is folded, and **Collapse all**, which folds every section (the button then reads **Expand all**).
 
 **Collapse a column** with the control in its header: it folds to a thin strip with the column's name written down it and its count, held tasks and the age of its oldest task. Click the strip to open the column again. The choice is kept with the pane, so it survives a restart.
 
-A card shows its number (`#12`, or `work#12` on another board), title, the agent on it with a live status dot, checklist progress (`3/7`), its pull request once linked, how many times it has been taken when more than once, its repository, who asked for it ("from you, via Agent1") and how long since it last moved.
+A card shows its number (`#12`, or `work#12` on another board), title, the agent on it with a live status dot, checklist progress (`3/7`), its pull request once linked, how many times it has been taken when more than once, its repository, who asked for it ("from you, via Agent1") and how long since it last moved. A task whose holder has been idle with the work for a while shows **quiet 22 min**, the same figure the [Swarm](/subagent-watcher/) row shows. A card with an open pull request has one more line: [who it waits on, with review and checks chips](#what-a-card-says-about-its-pull-requests).
 
 ### Stages
 
@@ -78,7 +78,7 @@ Agents use the `Tasks` MCP tool. Its actions:
 |---|---|
 | `enqueue` | Files a task: a title and a standalone prompt. With `for: "me"` it waits in the agent's own backlog |
 | `claim` | Takes the next task the agent can: its own backlog first, then anyone's. It holds a lease while the agent is alive. With `id`, it takes that task and no other, even one on hold; a task aimed at another agent is refused, and the refusal says where the task stands and how to go on |
-| `update` | A progress note, a checklist, or links (a PR, a branch) |
+| `update` | A progress note, a checklist, or links (a PR, a branch; `links.unpr` takes a pull request off the card) |
 | `ask` | A question only you can answer. The task moves to Needs you; your answer reaches the agent as a message |
 | `submit` | Hands it in with a result. A task you asked for waits in Review; others are done |
 | `complete` | The same as `submit`, for a task that needs no review |
@@ -105,7 +105,7 @@ When plan limits run short, an agent (or you, through an agent) can set the flee
 
 When you ask an agent for something while it is busy with other work, and it isn't urgent or a minute's work, the agent files it in its own backlog, tells you the number ("Filed as #12"), and finishes what it was doing. Finishing a task answers with the next one waiting for it, so the agent goes on through its backlog until it is empty.
 
-With reminders on, an agent that goes idle for 2 minutes with tasks waiting for it gets one note from AgentMux naming them, once per idle period. A task the agent released in the last hour isn't named. Reminders are off unless you turn them on: **Remind idle agents of their backlog**, in the Kanban's toolbar or in Settings › Advanced. AgentMux records who asked: a task filed during a turn you started shows "you, via" the agent, with your words on the card. The agent can't set this.
+With reminders on, an agent that goes idle for 2 minutes with tasks waiting for it gets one note from AgentMux naming them, once per idle period. A task the agent released in the last hour isn't named. Reminders are off unless you turn them on: **Reminders** in the Kanban's toolbar, or **Remind idle agents of their backlog** in Settings › Advanced. AgentMux records who asked: a task filed during a turn you started shows "you, via" the agent, with your words on the card. The agent can't set this.
 
 ## What you do
 
@@ -120,13 +120,36 @@ Click a card to open its drawer: the prompt, what you asked, the checklist, the 
 
 You can also drag a Backlog or Spec'd card onto another agent's backlog group to give it to that agent, or onto an agent's chip in the strip above the board to start it there.
 
-The toolbar above the board has a search box (title, `#number`, agent or repository), a repository filter when there is more than one, **Lanes** (one row of columns per repository, those with unfinished work first), **Untracked** (show or hide agents working without a task), **New task** and **Refresh**. Once an agent has a [seat](/first-agent/#seats), the toolbar also has a **Reports to** filter, and hovering over a card's owner shows the owner's seat. **New task** takes a title, an optional prompt, the tasks it starts after (`#12`), who it is for, **Spec first** and **On hold**. **Spec first** is on by default: it files a spec, and a build that starts after the spec is done. Untick it for a small fix that needs no spec.
+The toolbar above the board has a search box (**Find a task, PR or branch**: title, `#number`, agent, repository, branch, or a pull request number such as `12` or `owner/repo#12`), a repository filter when there is more than one, a **Waits on** filter (**Waits on anyone**, **Open pull requests**, **Waits on the author**, **Waits on a reviewer**, **Waits on checks**, **In the merge queue** or **Waits on a person**), **Lanes** (one row of columns per repository, those with unfinished work first), **Untracked** (show or hide agents working without a task), **Reminders** (the [idle reminder](#requests-filed-for-later)), **New task**, **Refresh** and **Kanban settings**. Once an agent has a [seat](/first-agent/#seats), the toolbar also has a **Reports to** filter, and hovering over a card's owner shows the owner's seat. **New task** takes a title, an optional prompt, the tasks it starts after (`#12`), who it is for, **Spec first** and **On hold**. **Spec first** is on by default: it files a spec, and a build that starts after the spec is done. Untick it for a small fix that needs no spec.
 
 An untracked card has **Track**, which turns the agent's current work into a task it holds.
 
 ## Pull requests
 
-When an agent opens a pull request while it holds exactly one task, AgentMux records the branch on that task and links the PR once GitHub lists it. A task in Review whose PR merges is accepted, with "PR #12 merged" in its history. AgentMux reads GitHub without a sign-in for this, so it works for public repositories; tasks of other repositories wait for your **Accept**. A task with a pull request or a branch has **Open the PR** and **Open PRs** in its drawer; **Open PRs** shows the task's pull requests in the [Reviews](/pane-types/) pane.
+When an agent opens a pull request while it holds exactly one task, AgentMux records the branch on that task and links the pull request once GitHub lists it. A pull request is matched to one card, by the task reference and the agent that opened it. A card keeps every pull request linked to it, in every repository, each with its state. A task in Review whose pull request merges is accepted, with "PR #12 merged" in its history, when **Close a task when its PR merges** is on. A task whose claims run out after one of its pull requests merged is put on hold with the reason on its card, not failed, and can be claimed again once the hold is lifted.
+
+A task with a pull request or a branch has **Open the PR** in its drawer. A card with several pull requests shows a chip such as **2 of 3 merged** (or **3 PRs**, with **· follow-up open** when a later one is open); hover it for each pull request's state. A held task whose pull requests have all merged says "3 of 3 merged, waiting on" and its holder.
+
+### What a card says about its pull requests
+
+A card with an open pull request has a line that says who has to act next, and chips for what is known of the pull request that blocks it:
+
+| Badge | Means |
+|---|---|
+| **Ready to merge** | Approved and checks green: the author can merge it |
+| **Waits on a person** | Approved, and it waits for you to accept the task |
+| **Waits on the author** | A reviewer asked for changes, or checks are failing |
+| **Waits on a review** | No reviewer has given a verdict on this commit yet, or the reviews are of an older commit |
+| **Checks running** | A required check is still running |
+| **In the merge queue** | It is queued to merge |
+
+The chips read **approved**, **changes requested** or **review stale**, and **checks passing**, **checks failing** or **checks running**. **+2** says how many other open pull requests the card has. A pull request that AgentMux cannot place shows no badge. In a narrow card the chips keep their icons and the words move to the tooltip. Hover the badge for the reason.
+
+### In the drawer
+
+With several pull requests the drawer lists each with its state, when it opened or merged and **Unlink**. For an open one it lists each reviewer's verdict with the commit it was given on (an older commit is marked) and the checks. With one pull request the drawer shows **Unlink** beside the box where you add one. Type `owner/repo#12` or a pull request's address under **Add a pull request** to link one by hand. A pull request that AgentMux can't follow, such as one in a private repository, shows **Not followed**, with **Connect GitHub**, which opens the Accounts pane.
+
+The board menu (the board picker) has **Pull requests not matched to a task…**, which opens a panel listing pull requests that AgentMux saw and could not put on a card. Each has a box for a task number with **Link to task**, and **Dismiss**. When every pull request is on a task it says "Every pull request seen is on a task."
 
 ## Settings
 

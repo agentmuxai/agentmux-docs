@@ -12,13 +12,15 @@ Complete reference for all AgentMux settings. Settings are stored in `settings.j
 
 ## Opening Settings
 
-Settings is a **pane view** with fourteen tabs — Appearance, Animations, Window & Panes, Browser, Terminal, Keyboard shortcuts, Sounds, Notifications & Tray, Recording, Paired devices, Widgets, Agents, Kanban and Advanced (see [The Settings tabs](#the-settings-tabs)) — it's registered as `defwidget@settings` in the widget bar. Each of these opens (or focuses) the Settings pane:
+Settings is a **pane view** with fifteen tabs — Appearance, Animations, Window & Panes, Browser, Terminal, Keyboard shortcuts, Sounds, Notifications & Tray, Recording, Paired devices, Widgets, Agents, Supervisor, Kanban and Advanced (see [The Settings tabs](#the-settings-tabs)) — it's registered as `defwidget@settings` in the widget bar. Each of these opens (or focuses) the Settings pane:
 
 - Click **Settings** in the widget bar. It is pinned by default.
 - Press `Ctrl+,` (`⌘,` on macOS).
 - Run **Settings** from the command palette.
 
 Editing `settings.json` directly still works and is reflected in the pane — use the command palette ("Open Settings File"), or **Open raw settings.json** at the bottom of the pane, if you want the raw file instead of the UI.
+
+A wide pane shows the settings in several columns of readable width; a narrow pane shows one.
 
 Type in **Search settings…** at the top of the pane to find a setting on any tab. Each result shows where the setting lives, for example **Sounds › Tool-call tones › Volume**, so settings with the same name can be told apart. The path is searched too: typing a tab or group name finds the settings under it. Hover a result for its full path.
 
@@ -37,7 +39,7 @@ Under `Midnight` specifically, the agent pane background is pure black; other pa
 
 ### Appearance
 
-The default theme and opacity for windows without their own, the startup splash screen, window transparency and blur, the gap between panes, a custom background colour, how a pane looks while it's hover-magnified, and the colour of each widget type's panes.
+The default theme and opacity for windows without their own, the startup splash screen, window transparency and blur, the gap between panes, a custom background colour, how a pane looks while it's hover-magnified, the colour of each widget type's panes, and the **Agent watermark**: the agent's name, large and faint in its own colour, behind each agent pane's conversation, set to **Off**, **Subtle** or **Strong** (`agent:watermark`, **Subtle** by default). It shows in screenshots and recordings, so turn it off before a demo.
 
 ![Settings, Appearance tab](../../assets/screenshots/settings/settings-appearance.png)
 
@@ -133,6 +135,8 @@ Devices paired with this computer over your local network, each of which you can
 
 A key that changes for an ordinary reason (a new channel store, a recreated agent) doesn't have to wait for you. For a name pinned from your network, the new key is accepted and the pin moves by itself when the AgentMux install that hosts the agent vouches for it, and this computer already trusts that install: one it has pinned for some agent, or a live install of your signed-in account. The vouch is a short-lived certificate from the hosting install, so an old one can't move a pin back to a retired key, and a moved pin never makes a message count as verified by itself: the message's own signature must still verify under the new key. A host that doesn't send a certificate is refused until you accept. Each automatic move is logged in `logs/pin-changes.log` with the agent, the old and new key fingerprints and which install vouched. An agent can ask AgentMux to accept a key it was refused, and AgentMux does so only when the same vouch holds; **Forget** and the unconditional **Accept the new one** stay in this window.
 
+An agent can also ask you to move or forget one pin. A card in that agent's own pane shows who is trusted now and who would be trusted instead, with the agent's reason, and **Allow** or **Don't allow**. The pin changes only for exactly what the card shows, and only when you click **Allow**; no answer in 10 minutes is a no. A second agent that asks for the same change gets its own card in its own pane.
+
 ![Settings, Paired devices tab](../../assets/screenshots/settings/settings-paired-devices.png)
 
 ### Widgets
@@ -149,7 +153,13 @@ Then your own widgets: install one from a `widget.json` or a `.zip`, rescan, ope
 
 **Outdated agent ids**: forks made by older builds got an id that repeats every generation (`loap-loap-2-loap-3`). Updating gives each the id it would get today (`loap-3`). The old id still receives messages and review notices for 30 days and is never given to another agent. Running agents are stopped first, and **Undo** reverses an update. AgentMux tells you once at startup when some agents have such an id (`agent:outdatedidsnotice`). If an agent's new id is already taken, its row says "Not now: *reason* (the next free id is *id*)" with **Use *id*** and **Choose another id**; type an id and click **Use this id**. Update the other agents first.
 
+**Agent browsers float** (`agent:floatbrowsers`): off by default, an agent's first browser opens in a pane below its own and later ones are tabs of it. Turn it on to open every browser an agent opens in a floating window of its own, up to 4 at a time. An agent that asks for a split or a docked browser keeps its choice.
+
 **Agents may start agents**: off by default. The first time an agent starts another agent, its pane shows a card with a 30 second countdown that goes ahead on its own, with **Stop it**, **Start now** and **Always allow** for that agent. Turn the switch on to skip the card for every agent; the pane still shows a one-line notice (`agent:maystartagents`).
+
+### Supervisor
+
+The [Swarm](/subagent-watcher/) Supervisor's switch and its settings. **Supervisor** turns it on; each agent still needs its own mode, **Steady** or **Drive**, set from its row in the Swarm. Under **Limits** are the continuations in a row and the time cap for each mode, how many turns in a row without a tool stop it, the wait before a continuation, and the **Fleet budget** of continuations per hour. Under **Notices** are the four notifications. See [Supervisor Settings](#supervisor-settings) for the keys.
 
 ### Kanban
 
@@ -157,7 +167,7 @@ Then your own widgets: install one from a `widget.json` or a `.zip`, rescan, ope
 
 ### Advanced
 
-Power-user settings, in groups. **Developer**: **Dev mode**. **Terminal (power user)**: WebGL terminal rendering. **Agent panes**: the auto-answer timeout, when Claude agents compact (**Compact agents at** and **Suggest compacting**), the **OpenRouter daily cap** and **Anthropic API key daily cap**, the memory and CPU limits of container agents, the models of Claude's sub-agents and Explore sub-agents, overlap notes between agents, **Preview scroll skid**, **Retry after the API is back**, and **Remind idle agents of their backlog**. **Sysinfo widget**: the sample interval and history. **Drag & drop**. **Environment**: environment variables for every shell.
+Power-user settings, in groups. **Developer**: **Dev mode**. **Terminal (power user)**: WebGL terminal rendering. **Agent panes**: the auto-answer timeout, when Claude agents compact (**Compact agents at** and **Suggest compacting**), the **OpenRouter daily cap** and **Anthropic API key daily cap**, the memory and CPU limits of container agents, the models of Claude's sub-agents and Explore sub-agents, overlap notes between agents, **Preview scroll skid**, **Retry after the API is back**, and **Remind idle agents of their backlog**. **Sysinfo widget**: the sample interval and history. **Drag & drop**. **Environment**: environment variables for every shell. **Conversation history**: **Where history is kept** opens the [Audit](/audit/) pane on its **Storage** section, where you see how much disk the recorded conversations, what you typed and the event history use.
 
 ![Settings, Advanced tab: the agent panes group, with the compaction and container limit settings](../../assets/screenshots/settings/settings-advanced.png)
 
@@ -205,6 +215,8 @@ A key you don't set uses the default shown below. "Unset" in the Default column 
 | `browser:hibernate` | boolean | `true` | A browser pane out of sight for a while hibernates: its page closes to free its memory (often 100 to 200 MB) and loads again when you're about to look at it, with a note while it restores. Never a pane playing or capturing media, one with something typed into it, one whose page asks before you leave it, one with DevTools or a popup window open, one with auto-approve on or waiting for you, a page whose title or icon changed in the last 30 minutes (a chat or an inbox), or a local dev server. A pane an agent is using stays awake until the agent has left it alone for `browser:hibernateafter` minutes; then it sleeps, and the agent's next `Browser` call wakes it. Off: browser panes keep running while hidden. See [Windows, tabs, panes and renderers](/internals/renderers/#browser-panes). |
 | `browser:hibernateafter` | number | `30` | Minutes a browser pane is hidden before it hibernates, and minutes an agent can leave its pane alone before the pane may hibernate. A hidden pane hibernates sooner when the computer is low on memory: after 5 minutes, then 1. |
 | `browser:keepawakesites` | array | `[]` | Sites whose browser panes never hibernate, by host (`example.com`) or origin (`https://example.com`). |
+| `browser:askdownloadlocation` | boolean | `true` | A download in a browser pane opens the system Save As dialog, so you choose where it goes. Off: a download saves into your Downloads folder, under a name that doesn't replace a file, and the strip under the address bar shows it. |
+| `browser:downloadagentsave` | boolean | `true` | Lets a download in an agent's own browser pane save into that agent's workspace without a dialog, in a downloads folder there. A pane in your Personal profile, or one you have taken over, still asks you. Off: you are asked for every download. Each download, saved or refused, is a row in the [Audit](/audit/). |
 
 Browser profiles, the standing powers you give agents on sites and **Pause all agent browsing** are managed in Settings ▸ Browser, not in `settings.json`.
 
@@ -233,6 +245,7 @@ Browser profiles, the standing powers you give agents on sites and **Pause all a
 | `window:magnifiedblockblurprimarypx` | integer | `0` | Backdrop blur, in pixels, applied to the magnified pane itself |
 | `window:magnifiedblockblursecondarypx` | integer | `0` | Backdrop blur, in pixels, applied to the other panes behind it |
 | `window:keepinactivetabslaidout` | boolean | `true` | Keep window tabs you aren't looking at laid out, so switching back to one has nothing to catch up on. `false` skips their layout while hidden. |
+| `window:drawtabonhover` | boolean | `true` | While the pointer rests on a window tab, draw the agent transcripts in it that changed since you last saw it, one pane at a time, so the tab shows every pane at once when you click it. Pauses while you type and under memory pressure. |
 | `window:prewarmagenttabs` | boolean | `false` | Draw the agent transcripts of window tabs you haven't opened yet while the window is idle, one pane at a time, so the first visit shows the whole tab at once. Uses more memory, and pauses under memory pressure. |
 | `window:autorecycle` | boolean | `true` | Reload a window that has been idle for 10 minutes when its page uses much more memory than it did after loading (over 600 MB and twice its size after load), to give that memory back. Drafts, scroll positions and layout are kept, and it waits while anything would be lost. `false`: reload only on request (**Reload Window (Free Memory)** in the command palette). See [Windows, tabs, panes and renderers](/internals/renderers/#what-gives-memory-back). |
 | `window:confirmcloseworking` | boolean | `true` | Ask before closing a window, or switching [workspace](/workspaces/), while an agent in it is mid-turn (Settings: **Warn before closing a window with working agents**). Closing stops its agents only when `agents:always_available` is off or it is the last window, so that is when it asks; otherwise the agents keep running. The window stays in the workspace, to reopen from the instance panel. The same setting governs a close the operating system starts (`Alt+F4`, the taskbar; Windows and Linux) and the question the tray's **Quit AgentMux** asks. The warning's **Don't ask again** turns it off. |
@@ -287,9 +300,13 @@ Browser profiles, the standing powers you give agents on sites and **Pause all a
 | `agent:outdatedidsnotice` | boolean | `true` | Tell you once at startup when some agents have an id an older build chained, pointing to Settings ▸ Agents. Turned off when you dismiss it. |
 | `agent:transcriptframes` | boolean | `true` | Compress the finished parts of agent transcripts in the global transcript store (about 6 times smaller). Only parts received over a day ago and at least 8 MiB from a transcript's end. Nothing you read changes. |
 | `agent:transcriptdeltas` | boolean | `true` | With `agent:transcriptframes` on, also store each streamed reply's text once instead of once per streaming line. |
-| `agent:transcriptsinglecopy` | boolean | `false` | Write a defined agent's transcript to its own zone in the global transcript store only, not also to the pane's own store, which halves what AgentMux writes to disk while agents run. Off until it has been through a trial period. |
+| `agent:floatbrowsers` | boolean | `false` | Open every browser an agent opens in a floating window of its own, when the agent does not say where it goes. Off: an agent's first browser opens in a pane below its own, and later ones are tabs of it. An agent that asks for `floating: false`, a split or a place keeps its choice. At most 4 floating panes per agent, then the next one opens docked. Settings ▸ Agents ▸ **Agent browsers float**. |
+| `agent:watermark` | string | `"subtle"` | The agent's name, large and faint in the agent's own colour, behind each agent pane's conversation: `"off"`, `"subtle"` (5 percent) or `"strong"` (10 percent). Settings ▸ Appearance ▸ **Agent watermark**. |
+| `agents:quietminutes` | number | `15` | Minutes an agent that owes work (it holds a claimed task, or is a worker that has not reported to its leader) may do nothing between turns before it is nudged once and, `agents:quietescalateminutes` later, the agents that watch it (its lead, the filer of its task) are told. `0` turns the quiet watch off. A quiet agent shows "quiet 22 min" on its Swarm row and on its claimed Kanban card. |
+| `agents:quietrunningminutes` | number | `30` | Minutes a turn that is still running may write nothing before the agents that watch it are told. It is longer than the time between turns because a long build can write nothing for a while and be healthy. |
+| `agents:quietescalateminutes` | number | `5` | Minutes after a quiet agent was nudged (or, for a running turn, after its quiet time) before the agents that watch it are told. |
 | `agent:overlapnotes` | boolean | `true` | When an agent edits a file that another agent on this computer has uncommitted, or edited in the last two hours (same repository and path, in any clone), AgentMux sends the editing agent a short `[AgentMux]` note naming the other agent, so it can message them first. At most one note per other agent and file every two hours, and three per agent every ten minutes. |
-| `agent:accountfailover` | boolean | `true` | The master switch for moving an agent to another account when it hits a usage limit. Nothing moves by default: an agent moves, after its turn, only to a signed-in account of the same provider that has quota and that you allowed (right-click an account in Connectors → Accounts and tick **Fail over to this account**), because changing accounts to get round a limit can break a provider's terms of use. AgentMux tells the agent and its lead in one note. `false` turns it off for every account. See [Identity & Accounts](/identity/#when-an-agent-hits-its-usage-limit). |
+| `agent:accountfailover` | boolean | `true` | Move an agent that hits a usage limit to another account. After its turn, it moves to another signed-in account of the same provider that has quota, never a signed-out one or one you unticked **Fail over to this account** on (right-click an account in Connectors → Accounts), and AgentMux tells the agent and its lead in one note. `false` turns it off for every account. See [Identity & Accounts](/identity/#when-an-agent-hits-its-usage-limit). |
 | `agent:mcpselfheal` | boolean | `true` | When an agent's AgentMux tools (its MCP server) don't connect, AgentMux reconnects them twice, then restarts the agent once without the shell prefix (the conversation continues), and otherwise tells the agent and shows it in the pane. `false`: only show and tell, with no automatic repair. |
 | `agent:livefeed` | boolean | `true` | Agent panes keep the turn in flight plus about 1 MB of finished turns; older turns move to the pane's History tab, so long conversations don't slow the pane down. Applies to Claude, Codex, Kimi and Gemini agents. `false` keeps every turn in the pane and pages older ones in as you scroll up. Takes effect when a pane is next opened. |
 | `agent:livefeedturns` | integer | unset | With `agent:livefeed` on, the most finished turns an agent pane keeps before older ones move to the History tab. Unset: no turn limit, only the 1 MB one. Takes effect when a pane is next opened. |
@@ -320,7 +337,7 @@ Keys in `settings.json` that connect AgentMux to a chat service, so messages the
 | `messaging:discord:enabled` | boolean | `false` | Connect the Discord bridge at startup. |
 | `messaging:discord:token` | string | unset | The Discord bot token. |
 | `messaging:discord:channel` | string | `""` | The channel ID whose messages come in, and where sends go by default. |
-| `messaging:discord:target` | string | unset | The agent ID that receives Discord messages. |
+| `messaging:discord:target` | string | unset | The agent ID that receives Discord messages. Use a plan or API key whose provider does not train on inputs. |
 | `messaging:discord:guild` | string | unset | The guild ID, for guild-scoped slash commands. |
 | `messaging:telegram:enabled` | boolean | `false` | Start the Telegram bridge (long polling) at startup. |
 | `messaging:telegram:token` | string | unset | The Telegram bot token, from @BotFather. |
@@ -366,7 +383,7 @@ For the `Desktop` tool, which lets an agent look at and control native desktop a
 
 ## Supervisor Settings
 
-For the [Swarm](/subagent-watcher/) Supervisor, which continues an agent's work in **Steady** or **Drive** mode. They are in the Swarm's Supervisor settings as well.
+For the [Swarm](/subagent-watcher/) Supervisor, which continues an agent's work in **Steady** or **Drive** mode. They are Settings ▸ **Supervisor**.
 
 | Setting | Type | Default | Description |
 |---------|------|---------|-------------|
@@ -461,7 +478,8 @@ See [What a paired device can see](/lan-discovery/#what-a-paired-device-can-see)
 | `notify:sound:agent.waiting.for.input` | boolean | `true` | A looping tone while an agent waits for you: a question, a tool permission, a browser hand-off or approval, an SSH consent or a widget install. Quiet while you're looking at that pane. |
 | `notify:sounds:waiting:volume` | number | `0.25` | Volume of the waiting tone, 0 to 1, under the master volume |
 | `notify:waiting:browser` | boolean | `true` | Include browser hand-offs and approvals in the waiting tone, the tab flash and the notification |
-| `notify:sound:agent.shutdown.pending` | boolean | `true` | A falling chime when something other than you asks to shut an agent down and you have 15 seconds (30 when another agent stops it) to keep it running, and when an agent's request for a sensitive operation, such as installing a widget or an upgrade, starts its countdown |
+| `notify:waiting:toast` | boolean | `true` | Show a toast that names the agent waiting on you, with a link to it. Independent of the waiting tone. |
+| `notify:sound:agent.shutdown.pending` | boolean | `true` | A falling chime when something other than you asks to shut an agent down and you have 30 seconds (15 when the agent is quitting itself) to keep it running, and when an agent's request for a sensitive operation, such as installing a widget or an upgrade, starts its countdown |
 | `notify:tooltones:enabled` | boolean | `true` | A quiet tone for every agent tool call |
 | `notify:tooltones:volume` | number | `0.25` | Volume of tool-call tones, 0 to 1, under the master volume |
 | `notify:tooltones:scope` | string | `"all"` | Which panes play tool-call tones: `"all"`, or `"focused"` (only the focused pane in the focused window) |
@@ -483,7 +501,7 @@ See [What a paired device can see](/lan-discovery/#what-a-paired-device-can-see)
 | `notify:os:accountunavailable` | boolean | `true` | Notify once per account when its agents reach a weekly usage limit or need you to sign in again. The notification never names the account. |
 | `notify:os:jobfailed` | boolean | `true` | Notify once when a [job](/jobs/) starts failing: one notification per streak, not per run. |
 | `notify:os:vaultexpiring` | boolean | `true` | Notify when a [Vault](/vault/) entry's expiry date is 14 days away, 3 days away and on the day, once each. The notification names the entry by its label, never its value. |
-| `notify:os:summary` | boolean | `true` | Show the agent's current session summary as a small line under its notifications |
+| `notify:os:summary` | boolean | `true` | Show what the agent is on as a small line under its notifications: its own status line when it is recent, else the Kanban task it holds. Left out when there is neither. |
 | `notify:os:preview` | string | `"redacted"` | How much of an agent's question the notification shows: `"redacted"`, `"full"` or `"none"`. Credential and destructive keywords always replace it with a generic message. |
 | `notify:pause:until` | integer | `0` | Time until which notifications are paused, in epoch milliseconds. Set from the tray icon's menu; `0` means not paused. |
 | `notify:pause:allowattention` | boolean | `false` | While paused, still notify when an agent needs your input or review |

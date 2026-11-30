@@ -40,10 +40,40 @@ A link in a reply, or anywhere AgentMux shows Markdown, opens inside AgentMux wh
 | A local file: `C:/…`, `C:\…`, `/…`, `~/…`, `\\host\share\…` or a `file:` URL | The **Editor**: a tab of the Editor on screen, else a new Editor pane. A file that isn't there is for the Editor to say so |
 | A local folder (a path that ends in `/`, or one that lists) | A **Files** pane on it |
 | `agentmux://task/<n>` | The **Kanban** (the one open, else a new one) with task #n's card open |
+| `agentmux://agent/<id>` | That agent's pane |
+| A place in AgentMux, such as `agentmux://settings/recording` or `agentmux://vault` | That place: a Settings section, a Vault section, a Memory section, a file at a line and so on. A pane already open in the window is reused |
 | Any other `agentmux:` link | Nothing: a link only navigates, so AgentMux never hands one to the system |
 | `mailto:`, `ssh:` and the like, and a relative link | The system's own handler, as before |
 
-**Ctrl+click** (**Cmd+click** on macOS) on a link, a widget in the bar, a palette entry or a file opens the pane it would open as a [floating window](/pane-types/#floating-panes) instead. A task link opens a new Kanban in its own window. A host without multiple windows ignores the modifier.
+**Ctrl+click** (**Cmd+click** on macOS) on a link, a widget in the bar, a palette entry or a file opens the pane it would open as a [floating window](/pane-types/#floating-panes) instead. A task link opens a new Kanban in its own window. A host without multiple windows ignores the modifier. The middle button on a place link opens it in a new pane.
+
+### Places
+
+A **deep link** names a place with ids, never labels, in the form `agentmux://view/place`. A link has one written form, is at most 512 bytes and never names a pane, tab or window. A link to a view or place this AgentMux doesn't have opens nothing. [Deep links](/deep-links/) lists every place. A few examples:
+
+| Link | Opens |
+|---|---|
+| `agentmux://settings/<section>` | A Settings tab: `appearance`, `animations`, `window`, `browser`, `terminal`, `keyboard`, `sounds`, `notifications`, `recording`, `devices`, `widgets`, `agents`, `supervisor`, `kanban` or `advanced` |
+| `agentmux://memory/<section>` | Memory on `global`, `personal`, `dreams`, `skills` or `bundles` |
+| `agentmux://kanban/task/<n>` | Task #n's card (`agentmux://task/<n>` is the same) |
+| `agentmux://kanban/pulls` | The Kanban on the cards with open pull requests |
+| `agentmux://audit/<section>` | Audit on `events`, `conversations`, `typed` or `storage` |
+| `agentmux://editor/<path>?line=<n>` | A file at a line |
+
+Text in AgentMux that names a place, such as the notice that points you at the setting that fixes it, is a link to it. An agent opens a place with the `Pane` tool's `open` and its `link`: see [Deep links](/deep-links/).
+
+In an agent's reply, a place link keeps the words the agent wrote and, when they aren't the place's own name, shows the real place beside them in muted text: "the docs (Vault)". A link whose words spell a different `agentmux://` address shows the real address instead. A bare `agentmux://` address in a reply is linked as it is, and one that isn't a place stays text. Shell output and a file's preview never draw a place as a link.
+
+### Names, tasks, pull requests and files
+
+AgentMux finds these in a message and links each to the thing it names, built from the thing itself, never from the text around it:
+
+- **An agent's name** opens its pane. It links only when the name is a whole agent name on your roster, so an ordinary word isn't linked as an agent; a numbered name such as one ending in `#3` links to that agent, never to the plain name, and a name two agents share isn't linked.
+- **A task number** opens its Kanban card, and a **pull request** or **issue** (`PR #12`, `pull 345`, `owner/repo#12`) opens its page.
+- **A web address** opens in your browser.
+- **A file** an agent's message names, with a known extension and an optional `:line`, such as `parser.rs`, `todo.md` or an absolute path. It links when it is in the agent's own folders: AgentMux checks it read-only when you hover it, a missing file or one outside the agent's folders is a muted word with the reason, and a click opens it as those folders allow. A name that is also a web site, such as one ending in `.rs` or `.sh`, links to the site when the agent has no such file.
+
+The same links appear in a Kanban card's text. A message from another computer makes no file links.
 
 ## The transcript
 
@@ -71,7 +101,7 @@ A link in a reply, or anywhere AgentMux shows Markdown, opens inside AgentMux wh
 | **Session outcome** (`session_outcome`) | Whether the agent could pick up its earlier conversation when it started. | A rule: "Session continued", "Session continued · reconstructed context" or "New session started", and for a fresh start a line saying what the agent does not have | Fixed | One or two lines |
 | **CLI notice** (`cli_notice`) | AgentMux's own report about the agent's program. See [CLI notices](#cli-notices). | A line, coloured by tone (information, success, warning or error), sometimes with a second line or a button | Fixed | One or two lines |
 | **Resume check** (`resume_preflight`) | Before the first message of a resumed pane: whether the agent will continue its conversation or start a new one. Never saved; it comes and goes. | "Checking whether this conversation can resume…", then "This agent will reconnect to its conversation…" or "…start a new conversation — the history below isn't available to it." | Fixed | One line |
-| **History link** (`history_link`) | A row at the top of the live transcript, and at gaps in it, that opens [Agent History](/pane-types/#agent-history). Not saved. | A row with an hourglass, "Earlier turns in the history" or a skipped-turns count, and "Open Agent History →" | Fixed | One line |
+| **History link** (`history_link`) | A row at the top of the live transcript, and at gaps in it, that opens [Agent History](/pane-types/#agent-history). Not saved. | A row with a history icon, "Earlier conversations preserved", "Earlier turns are in History" or a count such as "12 earlier turns", and "Open Agent History →" | Fixed | One line |
 | **Day divider** (`day_divider`) | A date separator, shown in Agent History only. Not saved. | A rule with the date, like "Sun, Aug 10 2026" | Fixed | One line |
 
 ### Messages that are not yours
@@ -89,7 +119,7 @@ Every message that is not the human's own words shows in one quiet container wit
 | **CLI message** | A turn the agent's program wrote itself |
 | **Earlier message** | A record with no verified origin, such as one saved before origins were recorded |
 
-The header names the origin AgentMux signed when it delivered the message, not what the text says, so text that claims to be a jekt or a note doesn't become one. A tag shows the sender's trust (`host-verified` and so on; a warning colour marks one nothing proved) and **signed** or **signature invalid**. A message that arrived late shows how late, such as "11 min late". A long body folds to four lines, with **Show more** and **Show less**. A message from another agent or a service that arrives as a `[JEKT:…]` block is shown as a jekt instead, in the same container, with its closed row and the tier and delivery tags (see [Jekts](#jekts)). In the [View](#choosing-what-the-pane-shows), a message with a signed origin other than AgentMux's own is governed by **Jekts and agent messages**, not **AgentMux notes**, and an **Earlier message** is never hidden.
+The header names the origin AgentMux signed when it delivered the message, not what the text says, so text that claims to be a jekt or a note doesn't become one. A tag shows the sender's trust (`host-verified` and so on; a warning colour marks one nothing proved) and **signed** or **signature invalid**. A message from a sender AgentMux can't show as an agent keeps the name it claimed, marked with `?`, and the pane shows it as a claim, not a proven sender. A message that arrived late shows how late, such as "11 min late". A long body folds to four lines, with **Show more** and **Show less**. A message from another agent or a service that arrives as a `[JEKT:…]` block is shown as a jekt instead, in the same container, with its closed row and the tier and delivery tags (see [Jekts](#jekts)). In the [View](#choosing-what-the-pane-shows), a message with a signed origin other than AgentMux's own is governed by **Jekts and agent messages**, not **AgentMux notes**, and an **Earlier message** is never hidden.
 
 ### Tool rows
 
@@ -182,7 +212,7 @@ These are not rows in the transcript. They sit above the message box, or float, 
 | **Activity dock** | Work that is still going: shells, subagents, long-running tool calls (shown with a rotating slash beside the short phrase the agent gave the call) and cron jobs. Sorted running first, then newest | Up to three rows, each with a status icon, name, elapsed time and buttons; the rest fold into "▸ N more". A process, tool call or subagent row shows the first five words of its text, with "…" when it was cut; hover for the whole text | A finished row stays for a few seconds (8 s when done, 3 s when stopped, 15 s when it failed), then goes |
 | **Retry row** | "Can't reach the API. Retrying: attempt 3 of 10, next in 18 s." with a **Stop** button | One line, counting down | It connects, or you stop it |
 | **Preparing row** | A container agent is starting: **Preparing…** and the phase. Not a turn: it has no timer and what you type isn't queued behind it | A spinner line above the message box | The container is up |
-| **While you were away** | A one-line digest of what happened while the pane was hidden: "3 turns · 2 jekts (Agent1, Agent2) · 1 finished task" | One line with a close button | You close it |
+| **While you were away** | A one-line digest of what happened while the pane was hidden: "3 turns · 2 jekts (Agent1, Agent2) · 1 finished task" | One line with a close button and the seconds left | You close it, or it hides itself after 10 seconds |
 | **Session notices** (Claude Code) | "Session was interrupted by a restart. Your next message will resume it."; "Couldn't resume the previous conversation — started a new one." (goes after 15 s); "Session has X lines. Consider archiving…" with **Archive**; "Archived" with **Restore** and **Export** | Banners above the message box | You dismiss them or act |
 | **Stopped banner** | "This agent is stopped. Its conversation is kept; Start runs it again from where it left off." with **Start** | A banner | You start the agent |
 | **Disconnected banner** | "Disconnected from stream" and how long ago, with **Reconnect** | A banner | It reconnects |
@@ -249,7 +279,7 @@ Press `Ctrl+F` (`⌘F`) in an agent pane to open the find bar in the pane's top 
 
 A pane shows its whole conversation by default (the **Full** view). Its **View** hides the routine work that has finished, so a long run reads as the replies and what needs you. It changes only what the list shows: the rows, the pane's [History](/pane-types/#agent-history), search and copy stay complete (`frontend/app/view/agent/virtualization/verbosity.ts`).
 
-Open the **View** popover from the eye button in the composer's control row, or with **Agent view…** in the command palette. The eye's label shows the view when the pane doesn't follow a default of Full: **Standard**, **Replies** or **Custom**, with **· this pane** when the pane keeps its own view. The popover offers:
+Open the **View** popover from the eye button in the composer's control row, or with **Agent view…** in the command palette. Every button and link in the popover shows a tooltip at once, on hover and on keyboard focus, saying what choosing it does. The eye's label shows the view when the pane doesn't follow a default of Full: **Standard**, **Replies** or **Custom**, with **· this pane** when the pane keeps its own view. The popover offers:
 
 | Preset | What it does |
 |---|---|

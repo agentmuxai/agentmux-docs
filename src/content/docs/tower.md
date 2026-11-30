@@ -33,13 +33,13 @@ AgentMux's total memory is always on screen: the headline figure, with how it ch
 | **Agents** | Each agent: its CLI, what runs for it (MCP servers, helpers) and what it started |
 | **Not placed** | Processes AgentMux started that no pane claims |
 
-Select a part or a row to chart it over **10 min** or **1 hour**. Memory is the first column in every table and the last to go when the pane is narrow, and tables sort by memory. Tower keeps the last hour, and notes in amber what grows unusually.
+When another AgentMux runs on this computer, a line says how much memory it uses; it is not counted here. Select a part or a row to chart it over **10 min** or **1 hour**. Memory is the first column in every table and the last to go when the pane is narrow, and tables sort by memory. Tower keeps the last hour, and notes in amber what grows unusually.
 
 ## Agents
 
 A rail on the left lists each agent running here, in the agent's colour, with its CPU and memory totals and a short CPU sparkline. Below the agents come **Terminals** (panes with no agent), **AgentMux** (the app itself) and **Everything else** (processes no pane started), so the entries add up to the whole machine. **Order agents by** sets the order: **Pane order**, **CPU**, **Memory** or **Name**. With no agents, the rail reads "No agents running."
 
-Select an entry to see its processes on the right as a tree, so you can see what started what, for example `claude → bash → cargo → rustc`. Processes with the same name under one parent collapse into a single line with their totals (`rustc.exe ×6`); expand it to see each one. An agent's support processes, such as its MCP servers, are shown dimmer than the work it started.
+Select an entry to see its processes on the right as a tree, so you can see what started what, for example `claude → bash → cargo → rustc`. **Expand all** and **Collapse all** open or fold the tree, and **More columns** adds **CPU time** (what the process used, with everything it started, exited ones included) and **Peak** (the most private memory seen). Processes with the same name under one parent collapse into a single line with their totals (`rustc.exe ×6`); expand it to see each one. An agent's support processes, such as its MCP servers, are shown dimmer than the work it started.
 
 Below the entry's totals, two small charts show its CPU and memory over the last 10 minutes.
 
@@ -47,7 +47,7 @@ This is the view for questions like "which agent is driving this `rustc.exe`, an
 
 ## Panes
 
-Each window of this computer's AgentMux, its tabs and its panes, with the pane's state, memory and CPU. Open a window to see its tabs and a tab to see its panes. An agent or terminal pane shows its processes, a browser pane every renderer its page runs in (a renderer shared across sites is counted once), a pane asleep to save memory says so, and a pane drawn in its window's own renderer shows a dash, with that renderer on the window's row. **Show this pane** brings a pane to the front.
+Each window of this computer's AgentMux, its tabs and its panes, with the pane's state, memory and CPU. Open a window to see its tabs and a tab to see its panes. An agent or terminal pane shows its processes, a browser pane every renderer its page runs in (a renderer shared across sites is counted once), a pane asleep to save memory says so, and a pane drawn in its window's own renderer shows a dash, with that renderer on the window's row. **Show this pane** brings a pane to the front. **Pre-warmed windows** lists the hidden windows AgentMux keeps loaded so that a new window or a tear-off opens at once.
 
 ## Processes
 

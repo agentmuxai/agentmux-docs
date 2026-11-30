@@ -154,6 +154,9 @@ Source: `run_identity_store_schema` in [`migrations.rs`](https://github.com/agen
 | `db_work_queue`, `db_work_claims` | The shared task queue and claims |
 | `db_coord_posts` | Coordination channel posts |
 | `db_vault_entries`, `db_vault_activity`, `db_vault_on_screen` | Vault entries (sealed), its activity log (never values), and visibility |
+| `db_work_card_prs`, `db_work_pr_unmatched` | The pull requests linked to each Kanban card, and the pull requests no rule matched to a card |
+| `db_dreams`, `db_dream_ops` | The record of Dreams, the memory organizer's passes, and the file changes each one proposes |
+| `db_sync_log`, `db_sync_chain`, `db_sync_collections`, `db_sync_keys`, `db_sync_lock` | The sync layer: its signed change log, each collection's membership chain and keys, and the computer-wide lock that lets one install act as the computer's member |
 
 It also defines the bundle, drone, cron, credential and native-memory tables for schema parity with `store.db`; they stay empty.
 
@@ -173,7 +176,7 @@ Triggers keep a revision counter and an incarnation id per file, so readers can 
 
 The shared store has the same schema but is stamped version 2 rather than 1, and 3 or 4 once compressed history is written to it. The number is a lock: builds that bundle SQLite older than 3.51.3, whose WAL-reset bug can corrupt a database several processes write, or that can't read the stored frame format, refuse to open it and run without it.
 
-An agent's conversation is written to both: its block's `output` in the per-version store and `agent:<id>:current` in the shared one, so it survives a new version and opens from any channel. The shared file is used by every srv on the computer; one of them, the holder of `filestore.db.owner`, truncates its WAL.
+A defined agent's conversation is written once, to `agent:<id>:current` in the shared store, so it survives a new version and opens from any channel; the streaming fragments of a reply in progress are held in `output.live` beside it, not in the conversation. A quick-launch provider's pane, which several panes share, keeps its conversation in its block's `output` in the per-version store. The shared file is used by every srv on the computer; one of them, the holder of `filestore.db.owner`, truncates its WAL.
 
 ## `sagas.db`
 

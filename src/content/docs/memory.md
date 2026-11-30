@@ -1,6 +1,6 @@
 ---
 title: "Memory"
-description: The Memory pane — Global Memory every agent starts with, each agent's Personal Memory, Skills, and the Bundles that package them.
+description: The Memory pane — Global Memory every agent starts with, each agent's Personal Memory, the Dreams record, Skills, and the Bundles that package them.
 ---
 
 :::caution[Alpha Software]
@@ -11,12 +11,13 @@ AgentMux is **alpha software** and under heavy active development. Many features
 
 ![The Memory widget when it first opens](../../assets/screenshots/widgets/widget-memory-small.png)
 
-Memory is a regular pane (icon: `brain`), opened from the widget bar like any other. It has four sections, as tabs along the top of the pane (`frontend/app/view/memory/memory.tsx`):
+Memory is a regular pane (icon: `brain`), opened from the widget bar like any other. It has five sections, as tabs along the top of the pane (`frontend/app/view/memory/memory.tsx`):
 
 | Section | What it manages |
 |---|---|
 | **Global** | Global Memory: instructions composed into every agent's startup file |
 | **Personal** | Personal Memory: what each agent writes in its own memory files, with history |
+| **Dreams** | The record of the passes that tidy what agents remember |
 | **Skills** | The skills you add, and which agents each one reaches |
 | **Bundles** | Instructions and skills packaged to give to agents; imports [ABF](/abf/) (`.abf`) files |
 
@@ -27,11 +28,12 @@ Memory opens on **Global**. The pane title names the section, for example "Memor
 - **Widget bar:** click **Memory**. It is pinned by default. If a Memory pane is already open in the tab, the click focuses it instead of opening another.
 - **Command palette:** run **Memory**. Searching for "skills" or "bundles" also finds it.
 - **macOS app menu:** **Memory…**.
-- **Keybinding:** bind `app:memory`.
+- **Keybinding:** `Ctrl+Shift+O` then `M` (`⌘⇧O` then `M`), or bind `app:memory` to your own keys.
 
 Links elsewhere in the app open Memory on the right section:
 
 - An agent pane's right-click menu has **Personal memory**, which opens **Personal** on that agent. The **Bundles…** dialog in its My Agents panel links to **Memory → Bundles**.
+- A deep link opens Memory on a section: `agentmux://memory/<section>`, with `global`, `personal`, `dreams`, `skills` or `bundles`. Add `?agent=<id>` to open **Personal** on one agent (an agent may name only itself). A link, a button or a notice that points at Memory opens the Memory pane already in the window instead of a second one. See [Deep links](/deep-links/).
 
 ## Global
 
@@ -108,6 +110,19 @@ A provider keeps an agent's memory files in a folder tied to its account and wor
 - **Shared folders:** two agents can end up with the same memory folder (same account and working directory, for example). AgentMux only syncs the record with a folder it can show belongs to this agent alone; a shared folder is left as it is (`crates/srv-core/src/backend/memory/dir_claims.rs`). The first time an agent's record meets a folder, a file whose content another agent's record already has is held for you to review instead of being taken over; it shows up in the adoption panel above.
 
 AgentMux also writes each file through to the `db_agent_native_memory` mirror on list, read and write. See `docs/specs/SPEC_MEMORY_FOLLOWS_THE_AGENT_2026_09_24.md` in the main repo for the design.
+
+## Dreams
+
+**Dreams** is the record of the passes that tidy what agents remember. Its header reads "Compact shortens what the agent is working with now. Dream tidies what it remembers. Prune clears old saved conversation to free space." The section is read-only: it applies, rejects and starts nothing, and only the AgentMux window reads it.
+
+Each pass is a row, newest first, with:
+
+- when it ran, and whose memory it tidied: an agent, or **Global Memory**;
+- what started it: **After a compaction**, **While idle**, **Memory built up**, **Nightly** or **Started by you**;
+- its state: **Queued**, **Running**, **Ready for review**, **Applied**, **Rejected**, **Reverted**, **Held** or **Failed**. A held pass says why: "Held: you were typing", "Held: the account is out of quota", "Held: another pass is running" or "Held: the memory changed";
+- what it cost: the tokens in and out, and the price, or "plan quota" when the agent's plan paid for it.
+
+Click a row to open what the pass proposes for each file: **Add**, **Merge**, **Rewrite** or **Remove**, with the file's name, how many characters it changes, "Merged from" the files it combined, the reason, and a diff of the text. A flag marks a change that needs a look. A pass that proposed nothing says "This dream proposed no changes." A long list ends with **Load more**, and an empty one says "No dreams yet. A pass that tidies an agent's memory is listed here, newest first."
 
 ## Skills
 

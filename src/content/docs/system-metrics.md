@@ -16,6 +16,7 @@ The Sysinfo pane displays live system metrics for the machine AgentMux runs on, 
 - Click **more** at the end of the widget bar and choose **Sysinfo** (chart icon). Right-click it there and choose **Pin to bar** to keep it on the bar.
 - Command palette (`Ctrl+P`): **Open System Info**.
 - Click **+** on any pane's tab strip and pick **Sysinfo**.
+- Press `Ctrl+Shift+O` then `I` (`⌘⇧O` then `I` on macOS).
 - Press `Ctrl+Shift+K` to turn the focused pane into the widget launcher, then choose **Sysinfo**.
 
 The starter layout on first launch, and in each new window, includes a Sysinfo pane above Swarm, next to the Agent pane.
@@ -169,7 +170,7 @@ One chart with what comes in above the axis and what goes out below, then **In**
 
 ![The Everything plot: a tile per area over shared charts for CPU, cores, memory, network and disk](../../assets/screenshots/widgets/sysinfo-advanced-everything.png)
 
-A tile for CPU, memory, network and disk (its value now, its low and high over the window, and a sparkline) above charts that share one time axis: CPU, every core as a heatmap, memory, network (in above, out below) and disk (read above, write below). Pick it when you want the whole machine in one glance.
+A tile for CPU, memory, network and disk (its value now, its low and high over the window, and a sparkline) above charts that share one time axis (as the pane narrows, the four tiles go from one row to two rows of two): CPU, every core as a heatmap, memory, network (in above, out below) and disk (read above, write below). Pick it when you want the whole machine in one glance.
 
 ### Controls
 

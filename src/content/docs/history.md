@@ -1,28 +1,28 @@
 ---
-title: History
-description: "The History pane: every agent's kept conversation, what was typed to each agent, and where the history is stored and for how long."
+title: Conversation history
+description: "The Audit pane's Conversations, Typed and Storage sections: every agent's kept conversation, what was typed to each agent, and where the history is stored and for how long."
 ---
 
 :::caution[Alpha Software]
 AgentMux is **alpha software** and under heavy active development. Many features described in these docs may be incomplete, unstable, or not yet implemented. Expect breaking changes between releases. We welcome bug reports and feedback on [GitHub Issues](https://github.com/agentmuxai/agentmux/issues) or [Discord](https://discord.com/invite/96erama9Ar).
 :::
 
-The **History** pane is the record of what agents did. **Agents** lists every agent's kept conversation and opens it, **Typed** lists what you typed to an agent, and **Storage** shows where the history is kept, how much there is and for how long.
+Conversation history is the record of what agents did, and it sits in three sections of the [Audit](/audit/) pane. **Conversations** lists every agent's kept conversation and opens it, **Typed** lists what you typed to an agent, and **Storage** shows where the history is kept, how much there is and for how long.
 
 ## Where to find it
 
-The History widget (icon: `clock-rotate-left`) is **not pinned** to the widget bar by default. Open it in any of these ways:
+Open the Audit pane and choose a section from the row along its top:
 
-- Click **more** at the end of the widget bar and choose **History**. Right-click it there and choose **Pin to bar** to keep it on the bar.
-- **Open History** in the command palette (`open:history`).
+- Click **more** at the end of the widget bar and choose **Audit**, or choose **Open Audit** in the command palette (`open:audit`), then pick **Conversations**, **Typed** or **Storage**. `Ctrl+Shift+O` then `H` (`⌘⇧O` then `H` on macOS) opens it on **Conversations**.
+- **Open Storage** in **Settings → Advanced** (the **Where history is kept** row), or in the status bar's history panel, opens the Audit on **Storage**.
 
-A tab holds one History: choosing it again brings back the one already open instead of opening a second. A segmented control along the top switches between the three views.
+A tab holds one Audit: choosing it again brings back the one already open. The section you chose is kept with the pane. A section loads when it is first shown.
 
-## Agents
+## Conversations
 
-**Agents** lists every agent that has a kept history, including agents whose pane is closed and agents that were deleted (marked **Deleted agent**). Type in **Filter agents** to narrow the list.
+**Conversations** lists every agent that has a kept history, including agents whose pane is closed and agents that were deleted (marked **Deleted agent**). Type in **Filter agents** to narrow the list. A line above it says how many agents there are, how much history is kept and how many earlier conversations are archived.
 
-The list updates by itself while an agent's conversation grows, when a conversation is archived and when an agent changes, so you don't need to refresh it.
+The list updates by itself while an agent's conversation grows, when a conversation is archived and when an agent changes. **Refresh** reads it again.
 
 | Column | What |
 |---|---|
@@ -32,7 +32,7 @@ The list updates by itself while an agent's conversation grows, when a conversat
 | **Archived** | How many earlier conversations it has archived (for example with **New conversation**) |
 | **Last active** | How long ago the agent last did anything |
 
-**Open history** shows the agent's whole recorded conversation in this pane, read-only. **Show sessions** lists the agent's sessions with their start, last activity, size, where the record is kept and the folder the session ran in.
+**Open conversation** shows the agent's whole recorded conversation in this pane, read-only. **Show sessions** lists the agent's sessions with their start, last activity, size, whether the record is **Current** or **Archived**, and the folder the session ran in.
 
 Nothing here is deleted by AgentMux. The record is kept forever.
 
@@ -44,16 +44,16 @@ What was typed to an agent is kept with the agent, up to the limit set by `agent
 
 ## Storage
 
-**Storage** shows how much agent history is on this machine and where it is kept: for each place, its size and file count. **Measure again** measures anew.
+**Storage** shows how much compacted conversation history is on this machine and where it is kept: the total, then each place with its size and file count. The CLI's own session files, archived sessions and the record of messages between agents are listed under **Not in the total**, so nothing is hidden. **Measure again** measures anew.
 
 - **Pane history compression** (setting `agent:transcriptframes`) says how much transcript is stored compressed, and the ratio.
-- **Reclaim** appears when the shared history store has a large amount of free space inside it (at least 1 GB, and at least a fifth of the file). Choose **Reclaim at next start** and AgentMux gives that space back to the disk the next time it starts. **Don't reclaim** cancels it.
+- **Reclaim** appears when the shared history store has a large amount of free space inside it (at least 1 GB, and at least a fifth of the file). Choose **Reclaim** with the size, then **Reclaim at next start**, and AgentMux gives that space back to the disk the next time it starts, before agents load; nothing is deleted. **Don't reclaim** cancels it.
 
 If the shared history store is found damaged, AgentMux tells you once. The next time AgentMux starts with no other AgentMux running, it rebuilds the store from the rows that can still be read, and puts back the conversations of agents whose rows were lost from their saved copies. The damaged file is kept next to the new one and is never deleted.
 
-**Retention** on that view says what is kept: agent history is kept forever and AgentMux deletes none of it on its own. Claude Code keeps its own session files, and AgentMux sets that cleanup to 36,500 days unless your Claude config already sets another value. Conversations archived by **New conversation** and inactive panes' archived transcripts are never pruned. The record of messages between agents is written to disk and kept (see [Audit](/audit/)).
+**Retention** on that view says what is kept: agent history is kept forever and AgentMux deletes none of it on its own. Claude Code keeps its own session files, and AgentMux sets that cleanup to 36,500 days unless your Claude config already sets another value. Conversations archived by **New conversation** and inactive panes' archived transcripts are never pruned. The record of messages between agents is written to disk and kept (see [Audit](/audit/#events)).
 
 ## See also
 
-- [Audit](/audit/): the record of messages between agents and what agents did with your secrets
+- [Audit](/audit/): the pane these sections are in, and its **Events** section
 - [Swarm](/subagent-watcher/): what agents are doing now

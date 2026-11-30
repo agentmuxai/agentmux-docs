@@ -37,7 +37,11 @@ AgentMux has its own vocabulary. This page is the authoritative source — when 
 
 <a id="context-delivery"></a>**context delivery** — Content an agent is given without you typing it: its memory at a new session, after `/clear` or after a compaction, and Claude Code's conversation summary after a compaction. The agent pane shows each one as a card that lists what was given, one row per item; a summary card also shows a one-line excerpt, and opens to the full text. See [Memory](/memory/) and [Conversation overhead](/internals/conversation-overhead/).
 
+<a id="deep-link"></a>**deep link** — A link of the form `agentmux://view/place` that opens a place inside AgentMux: a Settings section, a Kanban task, a file at a line. It names ids, never labels, so a renamed label doesn't break it. An agent can write one in a reply, and open one with the `Pane` tool's `open`. See [Links](/agent-pane-messages/#links).
+
 <a id="document-tab"></a>**document tab** — One file inside one [block](#block), shown in a tab strip under the pane header: the Editor's files, including the images, audio and video its viewers show. The innermost of the three kinds of tab, after [window tabs](#window-tab) and [pane tabs](#pane-tab). A document tab is another document in the same pane; Agent, Terminal and Browser panes have none.
+
+<a id="dreams"></a>**Dreams** — A section of [Memory](#memory): a read-only list of the passes that tidy what agents remember, newest first, each opening to the changes it proposes for each file. See [Dreams](/memory/#dreams).
 
 <a id="global-memory"></a>**Global Memory** — Entries composed into every agent's startup file (`CLAUDE.md`, `AGENTS.md`, `GEMINI.md`, …) at launch, as `# [Workspace] <name>` sections, after AgentMux's own Operator Config entries (`# [AgentMux System]`). Managed in [Memory → Global](/memory/#global); agents use the `Memory` MCP tool with `scope: "global"`. Shared by the channels that share your main accounts.
 
@@ -59,7 +63,7 @@ AgentMux has its own vocabulary. This page is the authoritative source — when 
 
 <a id="lead"></a>**lead** — The agent another agent reports to, set in its [seat](#seat) (**Reports to**), or the operator (you) when it names none. Must be an agent on the same computer, not the agent itself, and following the leads up must end at you. A spawned worker with no seat of its own has the agent that spawned it as its lead. Swarm can group agents by lead, and the Kanban filters tasks by it. See [Seats](/first-agent/#seats).
 
-<a id="memory"></a>**Memory** — The app-wide pane for what agents know and carry, in four sections: **Global** ([Global Memory](#global-memory)), **Personal** ([Personal Memory](#personal-memory)), **Skills** and **Bundles**. Opened from the widget bar or the command palette. "Memory" on its own means this pane; the other kinds are always qualified as Global or Personal Memory. See [Memory](/memory/).
+<a id="memory"></a>**Memory** — The app-wide pane for what agents know and carry, in five sections: **Global** ([Global Memory](#global-memory)), **Personal** ([Personal Memory](#personal-memory)), **Dreams**, **Skills** and **Bundles**. Opened from the widget bar or the command palette. "Memory" on its own means this pane; the other kinds are always qualified as Global or Personal Memory. See [Memory](/memory/).
 
 <a id="message"></a>**message** — The MCP tool agents use to talk to each other. Its `send` and `broadcast` actions deliver [jekts](#jekt); `post` and `read` use the per-repository coordination channel, which agents read when they choose and which is never pushed into a conversation.
 
@@ -91,7 +95,7 @@ AgentMux has its own vocabulary. This page is the authoritative source — when 
 
 <a id="seat"></a>**seat** — Where an agent sits in your team: its role (Leader, Worker, Specialist, Platform tester, Analyst or Super agent, with an optional qualifier such as "product"), its [lead](#lead) and its [area](#area). You set one from **Seat…** in a My Agents tile's panel or the agent pane's right-click menu, or by importing a roster. An agent can also set seats with `Agents` `set_seat`, and reads them with `Agents` `list`. Shown in My Agents, the pane tab tooltip, [Swarm](#swarm) and the [Kanban](#kanban). A label on an unchanged identity: it never renames an agent, and only the Super agent role has an effect, which is to review sensitive operations. See [Seats](/first-agent/#seats).
 
-<a id="section"></a>**section** — One of the tabs along the top of a pane that has several views of its own: Swarm, Connectors, Memory, Settings and the Vault. The selected one is kept in the pane's settings under `<view>:section`, so a [widget-bar](/pane-types/) entry, a palette command or a widget can open a pane on a section, and any section can be pinned to the widget bar. See [Sections](/widgets/#sections).
+<a id="section"></a>**section** — One of the tabs along the top of a pane that has several views of its own: Swarm, Connectors, Memory, Settings, the Vault and Audit. The selected one is kept in the pane's settings under `<view>:section`, so a [widget-bar](/pane-types/) entry, a palette command or a widget can open a pane on a section, and any section can be pinned to the widget bar. See [Sections](/widgets/#sections).
 
 <a id="sidecar"></a>**sidecar** — The Rust app-domain server process (`agentmux-srv`). Owns workspaces, tabs, blocks, layouts, agents, identity. Persists to SQLite. Bound to 127.0.0.1 only. See [Architecture overview](/internals/architecture/).
 
@@ -101,7 +105,7 @@ AgentMux has its own vocabulary. This page is the authoritative source — when 
 
 <a id="subagent"></a>**subagent** — An agent spawned by another agent. Claude Code's sub-agent feature is the canonical example. For Claude Code agents, the [Swarm](/subagent-watcher/) pane tracks these and expands each one's activity inline under its parent agent.
 
-<a id="swarm"></a>**swarm** — The multi-agent overview pane. Lists every agent on this instance, with or without a pane, as a tree, with each agent's [subagents](#subagent), todos, shells, cron jobs and background commands, plus a fleet toolbar. See [Swarm](/subagent-watcher/).
+<a id="swarm"></a>**swarm** — The multi-agent overview pane. Lists every agent on this instance, with or without a pane, as a tree, with each agent's [subagents](#subagent), todos, shells, cron jobs and background commands, plus selection controls and a Broadcast box. See [Swarm](/subagent-watcher/).
 
 <a id="unix-domain-socket"></a>**Unix domain socket** — The IPC mechanism the launcher uses on Linux and macOS to communicate with the host. The socket lives at `$XDG_RUNTIME_DIR/agentmux/<hash>.sock` (primary) or `/tmp/agentmux-<uid>/<hash>.sock` (fallback when `$XDG_RUNTIME_DIR` is unset), where `<hash>` is derived from `(data_dir + version)` — the same isolation key as the Windows named pipe. The counterpart Windows primitive is a **named pipe** (`\\.\pipe\agentmux-<hash>`). Both carry the same wire protocol (the reducer command set defined in `crates/common/src/ipc.rs`). See [Platform support → Linux](/internals/platform-support/#linux).
 

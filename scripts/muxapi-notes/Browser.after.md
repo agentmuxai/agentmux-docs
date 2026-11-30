@@ -1,0 +1,3 @@
+#### What the person sees of `Browser`
+
+The person's side of these actions is on two pages. [Browser pane](/browser-pane/#driving-the-browser-from-an-agent) covers the strip over a driven pane (Log, Pause, Auto-approve, Take over), the questions a committing click, a hand-off or a Vault sign-in raises, the standing powers in **Settings ▸ Browser ▸ Agents on sites**, and what a page hides from the agent. [Floating panes for agents](/floating-panes-for-agents/) covers where a browser opens (`floating`, `width`, `height`, `spot`, `x`, `y`), the **Agent browsers float** setting, and background sessions (`visible: false`, `list`, `show`, `hide`).

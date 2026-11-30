@@ -60,12 +60,15 @@ task dev
 npx vitest run
 cargo nextest run --workspace
 
-# 7. Add a changeset, then commit and push
+# 7. Run the pre-push gates CI runs on a PR that needs no build, one line per gate
+node scripts/preflight.mjs
+
+# 8. Add a changeset, then commit and push
 scripts/changeset.sh patch "fix(term): what changed, for the changelog"
 git commit -m "feat: description of change"
 git push -u origin yourname/feature-name
 
-# 8. Open a pull request on GitHub
+# 9. Open a pull request on GitHub
 ```
 
 ## Project structure

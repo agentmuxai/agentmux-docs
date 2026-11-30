@@ -48,11 +48,11 @@ See [Run as a Windows service](#run-as-a-windows-service) for what the service i
 | Command | What it does |
 |---|---|
 | `agentmux setup` | The first-run choices, then starts the server and offers to sign a browser in. |
-| `agentmux doctor` | Checks the machine for the server and says what to do about each problem. |
+| `agentmux doctor` | Checks the machine for the server and says what to do about each problem. `--port` checks the port you mean to run on. |
 | `agentmux start` | Starts the server in the background and waits until it answers. It works without `setup`: with nothing kept, it uses port 7380 and keeps secrets in owner-only files. |
 | `agentmux stop` | Asks the server to shut down. `--force` ends it at once if it has not left after 30 seconds. |
 | `agentmux restart` | Stops it, then starts it. Run it after an install to run the new version. |
-| `agentmux status` | Says whether the server is running, its version, address, data folder and whether the login service is installed. |
+| `agentmux status` | Says whether the server is running, its version, address, data folder, whether the login service is installed, how many browsers are signed in and how the recent sign-ins were confirmed. |
 | `agentmux open` | Signs a browser in (see [Sign a browser in](#sign-a-browser-in)). |
 | `agentmux logout` | Signs every browser out. |
 | `agentmux logs` | Shows the server's log. |
@@ -61,7 +61,7 @@ See [Run as a Windows service](#run-as-a-windows-service) for what the service i
 | `agentmux uninstall` | Removes what the install script put in place (see [Install](#install)). |
 | `agentmux run` | Runs the server in this terminal, which is what the login service (the Scheduled Task on Windows) runs. |
 
-`status`, `doctor` and `version` take `--json`. `doctor` takes no `--port`: it checks the port `setup` kept (7380 when there is none). `--channel <name>` before or after any command works on another server channel. Exit codes are 0 for done, 1 when the thing asked is not so (the server is not running, a check failed), 2 for a command used wrongly and 3 when the command could not do it.
+`status`, `doctor` and `version` take `--json`. `doctor` checks the port `setup` kept (7380 when there is none) unless you give `--port <port>` (1024 to 65534; a server that is running is judged on the port it runs on). `--channel <name>` before or after any command works on another server channel. `--home <folder>` before or after any command keeps everything in that folder instead of `~/.agentmux` (see [Where things are](#where-things-are)). Exit codes are 0 for done, 1 when the thing asked is not so (the server is not running, a check failed), 2 for a command used wrongly and 3 when the command could not do it.
 
 `start` and `run` take `--port` (1024 to 65534), `--secret-store`, `--public-origin`, `--srv-bin` and `--web-dir`; their defaults are what `setup` kept. When a login service is installed, `start` and `restart` refuse these flags, because the service starts the server from the saved settings: change them with `agentmux setup` instead.
 
@@ -120,7 +120,7 @@ These commands are for the service. `install`, `update` and `uninstall` need the
 | `agentmux service update` | Puts this program's version in the installed service and keeps its port, its data and the browsers' sign-ins. It does nothing when the service already runs this version, and refuses to go back to an older one. |
 | `agentmux service uninstall` | Stops and removes the service. Its program folder and its data stay. `--purge` also deletes the data (its agents, its keys and the browsers' sign-ins); it asks first, and `--yes` skips the question. With no terminal and no `--yes` it deletes nothing. |
 
-**Sign a browser in.** Run `agentmux open` in a normal terminal, as the person who ran `service install`; the service gives that account, and only it, read access to its key, so the check phrase works as [below](#sign-a-browser-in). A browser that signed in stays signed in across a restart of the service or of the computer, until it has been unused for 12 hours or a week has passed since you confirmed it. `agentmux logout` signs every browser out, and so does a changed `--secret-store` key.
+**Sign a browser in.** Run `agentmux open` in a normal terminal, as the person who ran `service install`; the service gives that account, and only it, read access to its key, so the check phrase works as [below](#sign-a-browser-in). A browser that signed in stays signed in across a restart of the service or of the computer, as for any AgentMux Headless (see [below](#sign-a-browser-in)). `agentmux logout` signs every browser out.
 
 **Update.** The install script (`-Headless` again) puts the new version in your own folder and prints the exact `agentmux service update` command for each service it finds, with `--channel` for a channel other than the default. It does not change the service itself: run the printed command, and allow the administrator step. Your sign-ins in the browser stay.
 
@@ -141,9 +141,11 @@ It opens your browser at the server, which shows a short **check phrase**. The t
 - The one-time code in the address works for 60 seconds and once.
 - `--print` prints the address for you to open in your own browser instead of opening one.
 - `--origin http://127.0.0.1:<port>` is for a browser that reaches the server on another address, such as the end of an SSH tunnel; it must match the server's `--public-origin`.
+- If the long address wraps in a narrow terminal and will not copy, `open` also prints the short address, `<origin>/auth/enter`, and the code on a line of its own: open the address in your browser and paste the code into the page.
 - Before it sends anything, `open` proves it holds the server's key file and the server proves itself to it; the key is never sent.
+- The server takes your answer only from a process on this machine that is outside every agent's process tree. An answer from inside an agent's tree, from a process the server cannot identify, or through a proxy is refused, and the refusal says what works. `agentmux status` lists how the recent sign-ins were confirmed.
 
-A signed-in browser stays signed in until it has had no request for 12 hours, and ends a week after you confirmed it whatever its use, when you sign in again with `agentmux open`. `agentmux logout` signs every browser out. In a signed-in browser, **Sign Out of This Browser** in the command palette ends that browser's own session.
+A signed-in browser stays signed in until it has had no request for 12 hours, and ends a week after you confirmed it whatever its use, when you sign in again with `agentmux open`. The server keeps its browsers' sign-ins across a restart in an owner-only file in its data folder, as digests only: no cookie or token is written. It ignores and clears the file when it cannot be trusted (another account can open it, it is damaged, its times do not add up, or it was made under another sign-in key you provided). `agentmux logout` signs every browser out. In a signed-in browser, **Sign Out of This Browser** in the command palette ends that browser's own session, and **Sign Out of Every Browser** ends all of them.
 
 ## What doctor checks
 
@@ -166,7 +168,7 @@ A signed-in browser stays signed in until it has had no request for 12 hours, an
 
 ## Where things are
 
-The server's data, settings and agents are in `~/.agentmux/channels/headless/` (on Windows, `%USERPROFILE%\\.agentmux\\channels\\headless\\`; another channel has its own folder there). `agentmux status` prints the exact data folder. Agent definitions, accounts and the rest of the account-wide data are in `shared/` under `~/.agentmux`, the same folder the desktop app uses, so a headless server on the same account shows the same agents. To run it fully apart from the desktop app, start it with `AGENTMUX_HOME_OVERRIDE` set to an empty folder. The server's log is `server.log` in the channel's folder, which `agentmux logs` reads.
+The server's data, settings and agents are in `~/.agentmux/channels/headless/` (on Windows, `%USERPROFILE%\\.agentmux\\channels\\headless\\`; another channel has its own folder there). `agentmux status` prints the exact data folder. Agent definitions, accounts and the rest of the account-wide data are in `shared/` under `~/.agentmux`, the same folder the desktop app uses, so a headless server on the same account shows the same agents. To run it fully apart from the desktop app, give it a folder of its own with `--home <folder>`: its own data and the agents, accounts and history that servers on that folder share all live there, and it shares nothing with the AgentMux on this machine. The login service that `setup` makes carries the same folder. The server's log is `server.log` in the channel's folder, which `agentmux logs` reads.
 
 ## See also
 

@@ -17,7 +17,7 @@ Start and resume agents. **My Agents** lists yours; **New Agent** offers the har
 
 ## Swarm
 
-A live tree of your agents with their subagents, todos and background commands, in two sections: **Supervisor** and **Broadcast**. Empty until an agent is running. See [Swarm](/subagent-watcher/).
+A live tree of your agents with their subagents, todos and background commands, with a **Filter** and a **Broadcast** input at the top. Empty until an agent is running. See [Swarm](/subagent-watcher/).
 
 ![The Swarm widget when it first opens](../../assets/screenshots/widgets/widget-swarm-small.png)
 
@@ -41,7 +41,7 @@ A code editor with syntax highlighting, document tabs and language-server diagno
 
 ## Memory
 
-Global and Personal Memory, Skills and Bundles. A new install has only AgentMux's own system entries. See [Memory](/memory/).
+Global and Personal Memory, Dreams, Skills and Bundles. A new install has only AgentMux's own system entries. See [Memory](/memory/).
 
 ![The Memory widget when it first opens](../../assets/screenshots/widgets/widget-memory-small.png)
 
@@ -73,11 +73,7 @@ A read-only task manager: what AgentMux costs in memory, what each agent and pan
 
 ## Atlas
 
-The agents the Swarm lists, drawn as a map of the machines they run on and who reports to whom. See [Atlas](/atlas/).
-
-## Reviews
-
-Every task's pull request and where its review stands, with the ones that wait on a person first.
+The agents the Swarm lists, drawn as a map, each ringed with the machine it runs on, and who reports to whom. See [Atlas](/atlas/).
 
 ## Messengers
 
@@ -87,9 +83,9 @@ A group of team chat and messaging apps: Discord, Slack, Telegram, WhatsApp and 
 
 The CLIs and system tools AgentMux uses, with their versions and where they are installed. See [First Agent Setup](/first-agent/#system-prerequisites).
 
-## Vault, History and Audit
+## Vault and Audit
 
-Three panes for overseeing agents, each in the widget bar's **more** menu. The [Vault](/vault/) keeps your secrets, which agents use by name without seeing them. [History](/history/) is every agent's kept conversation, and [Audit](/audit/) is the record of messages between agents and of what agents did with your secrets.
+Two panes for overseeing agents, each in the widget bar's **more** menu. The [Vault](/vault/) keeps your secrets, which agents use by name without seeing them. [Audit](/audit/) is the record of messages between agents and of what agents did with your secrets, and holds every agent's kept conversation.
 
 ## Sysinfo
 

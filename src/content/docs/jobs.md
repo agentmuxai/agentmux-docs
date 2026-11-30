@@ -17,7 +17,7 @@ An agent creates a job with the `Schedule` tool (action `create`, with `cron`) a
 
 ## The list
 
-The pane refreshes while it is shown. A line at the top says "Everything that runs by itself", and **New job** and **Pause all jobs** are beside it. One row per job:
+The pane refreshes while it is shown. A line at the top says "Everything that runs by itself: scheduled jobs, Drone graphs that have run, and approved cloud jobs that report in. A schedule is read in its own time zone.", and **New job** and **Pause all jobs** are beside it. One row per job:
 
 | Column | What |
 |---|---|
@@ -42,6 +42,7 @@ Click a row to open it. Its history lists each run with **When**, **Run**, **Too
 | **Pause** / **Resume** | Stops or restarts its scheduled runs. A paused job's skipped runs are logged as one row with a count |
 | **Delete** | Asks first, then removes the job. Its past runs stay in the history |
 | **Edit** | Opens the job in the editor |
+| **Open graph** | On a Drone job: opens its graph in the [Drone](/drone/) pane |
 | **Clone** | Starts a new job from this one |
 | **Dry run** | Shows what a run would do, and starts nothing: where it goes, the brief, the next fire times, the caps, and the outputs and Vault entries it names |
 | **Open owner** | Goes to the agent that owns the job |
@@ -63,13 +64,15 @@ Pinning a key lets no event in by itself: an event also has to match the key of 
 
 ## Creating and editing a job
 
-**New job** opens the editor. **Start from** offers a template or a blank job. Ten starter templates ship with AgentMux: backup verification, a daily digest, a dependency scan, documentation drift, a nightly build, an event-triggered job, a PR review, a stale sweep, a weekly report and a weekly status. Seven [Drone templates](/drone/#drone-templates) ship beside them. A template runs only once you have approved it (**Review and approve** in the template list; **Clone to a job** then starts a job from it). When the template has a newer version, a job made from it shows **Update available** (or **Update to approve**) in the list. Open the job and choose **Update to <version>**, or **Review <version>** if you haven't approved that version yet, to see what changes before you accept it. The editor asks for:
+**New job** opens the editor. **Start from** offers a template or a blank job. Ten starter templates ship with AgentMux: backup verification, a daily digest, a dependency scan, documentation drift, a nightly build, an event-triggered job, a PR review, a stale sweep, a weekly report and a weekly status. Eight [Drone templates](/drone/#drone-templates) ship beside them. A template runs only once you have approved it (**Review and approve** in the template list; **Clone to a job** then starts a job from it). For a Drone template the button is **Make a drone** instead: it asks for the drone's name and the template's settings, makes the drone and opens it in the Drone pane. A job that runs it is made as below. When the template has a newer version, a job made from it shows **Update available** (or **Update to approve**) in the list. Open the job and choose **Update to <version>**, or **Review <version>** if you haven't approved that version yet, to see what changes before you accept it. The editor asks for:
 
 - **Name**, and **Owner**: its leader gets the failure alerts. **You (no agent)** keeps them with you.
 - **Runs**: **On a schedule** (a cron expression, minute hour day-of-month month weekday, and an IANA **Time zone** such as Europe/Berlin; the days of the week are numbered as in standard cron: `0` and `7` are Sunday, `1` is Monday and `1-5` is Monday to Friday), **Every** (minutes; an agent job runs at most every 15 minutes), **Once** (at a time in your time zone) or **By hand**.
-- **Does**: **Message an agent** (the message is another agent's words to it, not your instruction), **File a task** (a Kanban task, for an agent or for anyone), or **Start a worker** (a worker with a brief, reporting to a leader you choose; it starts for each run and spends until it stops).
+- **Does**: **Message an agent** (the message is another agent's words to it, not your instruction), **File a task** (a Kanban task, for an agent or for anyone), **Start a worker** (a worker with a brief, reporting to a leader you choose; it starts for each run and spends until it stops) or **Run a drone** (choose a **Drone**: it reads what started the run as `{{trigger.*}}`, and its Agent blocks spend as they do when you press Run in the Drone pane).
 - **Policy**: what to do **if the last run is still going** (skip the new run, buffer one, or cancel the other), **if a run was missed** (skip it, or run the latest one when the agent is back), a **Timeout**, **Retries** for infrastructure failures (at most 3), and a **Group**: runs of one group go one at a time. Retries wait 1, 5 and 15 minutes. A job whose action is a Drone can't ask for retries. At most three agent runs that nobody is watching go at once, across all jobs; the others wait for a place. A job that declares a `deploy` output runs in the group `deploy`, so deploys go one at a time.
 - **Caps**, and **Enabled**: a disabled job doesn't run on its trigger.
+
+When a job that runs a drone is turned on, AgentMux checks the drone against the [Rule of Two](/drone/#what-a-drone-may-do-on-its-own) and refuses it with the reason when outside text could reach a write with no Approval on the way. When the drone has a block that changes things outside AgentMux, sends a Vault credential, or runs an agent on text from outside, the editor first shows what it will do (when the job starts and each such block), and nothing is saved until you choose **Turn it on**; **Not now** leaves the editor as it is. Saving a drone's graph is checked the same way against every job that is on and runs it.
 
 ## Event-triggered jobs
 
