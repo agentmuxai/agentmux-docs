@@ -68,7 +68,7 @@ Every cross-process edge has its own event format, its own ack semantics, and it
 This is where the [reducer stack](/internals/reducer-stack/) lives. Briefly:
 
 - **Layer 1 — launcher reducer** (`crates/launcher/src/reducer/`) owns process, window-mirror, pool, monitor and instance-registry state. Single-writer; durable JSONL event log.
-- **Layer 2 — host reducer** (`crates/cef/src/reducer/`) owns CEF-side coordination: pending window creations, browser panes, the browser map, drag, both warm pools, quit and window opacity — 34 host-internal commands.
+- **Layer 2 — host reducer** (`crates/cef/src/reducer/`) owns CEF-side coordination: pending window creations, browser panes, the browser map, drag, both warm pools, quit and window opacity — 35 host-internal commands.
 - **Layer 3 — srv reducer** (`crates/srv-core/src/reducer.rs` and `crates/srv-core/src/reducer/`) owns the app domain: workspaces, tabs, blocks, layouts.
 - **Layer 4 — frontend slices** project the above into per-pane Solid signals via per-slice reducer modules.
 

@@ -18,9 +18,9 @@ Everything lives under one root, `~/.agentmux` (`%USERPROFILE%\.agentmux` on Win
 | `channels/<channel>/wan-identity/wan.db` | The install's WAN instance keypair, agents' WAN signing keys, and WAN verification state. Shared by every version of the channel, so upgrades keep them |
 | `shared/store.db` | Accounts, bundles, drone definitions, MuxBus credential metadata, per-agent MuxBus machine credentials |
 | `shared/identity-store.db` | Agent-to-account links, skills, MCP servers, the task queue behind the [Kanban](/kanban/), and the [Vault](/vault/)'s entries, with their secret parts encrypted |
-| `shared/agents/transcripts/filestore.db` | Agent conversation transcripts, continuity summaries, and AgentMux's record of agents' memory and of Global Memory |
+| `shared/agents/transcripts/filestore.db` | Agent conversation transcripts, continuity summaries, and AgentMux's record of agents' memory and of Global Memory. The folder and every file in it are owner-only (see below) |
 | `shared/providers/<provider>/`, `shared/identities/<account>/<provider>/` | Agent CLIs' own login directories (see [provider CLI logins](#oauthconfigdir-provider-cli-logins)) |
-| `agents/<slug>/` | Default agent working directories, each with an `.mcp.json` holding that agent's signing keys |
+| `agents/<slug>/` | Default agent working directories, each with an `.mcp.json` listing the agent's MCP servers |
 | `agents/<name>.json`, `shared/agents/reactive/` | Registries of running agents, each entry including its instance's auth key |
 
 On channels other than `stable`, `shared/store.db` and `shared/identities/` are replaced by per-channel copies (`channels/<channel>/identity-store.db`, `channels/<channel>/identities/`) unless `AGENTMUX_ISOLATED_AUTH=0` is set (`isolated_auth_enabled` in `crates/common/src/data_paths.rs`).
@@ -36,13 +36,14 @@ These are restricted on their own as well:
 | `authkey.dev` | `0600` |
 | Registry files `agents/<name>.json` and `shared/agents/reactive/<agent>/<channel>.json` | `0600`, set at creation |
 | `.mcp.json` in an agent's working directory, and AgentMux's manifest of the entries it wrote (`.claude/.agentmux-managed-mcp-servers.json`) | `0600`, written to a temporary file and renamed into place |
+| The conversation store's folder (`shared/agents/transcripts/`) and every file in it, including the logs and copies a repair or a space reclaim leaves beside it | `0700` and `0600`, set again at every start |
 | `channels/<channel>/wan-identity/` and its `wan.db` | `0700` and `0600` |
 | The launcher's IPC socket directory (`$XDG_RUNTIME_DIR/agentmux/` or `/tmp/agentmux-<uid>/`) | `0700`, and refused if owned by another user |
 | The macOS sign-in helper script, a self-deleting temp file | `0700`, set at creation |
 
 An agent working directory outside `~/.agentmux` keeps its own permissions; of the files AgentMux writes there, only `.mcp.json` and its manifest are restricted. To confirm the root is closed, run `ls -ld ~/.agentmux`.
 
-**Windows:** files inherit the access control of your profile folder, which by default admits only you, SYSTEM and administrators. `authkey.dev` additionally gets an owner-only access list that doesn't inherit from its folder.
+**Windows:** files inherit the access control of your profile folder, which by default admits only you, SYSTEM and administrators. `authkey.dev` additionally gets an owner-only access list that doesn't inherit from its folder, and so do the conversation store's folder and every file in it (an access list of you and the system, set again at every start).
 
 ## Credentials, by kind
 
@@ -50,9 +51,13 @@ A credential attached to an identity account is stored as a `SecretRef`, a point
 
 ### `Keychain`: OS secret store
 
-API keys and tokens you add in Connectors → Accounts (a GitHub personal access token, an Anthropic or OpenAI API key, and so on) are stored in the OS secret store through the `keyring` crate: macOS Keychain, Windows Credential Manager, or Linux Secret Service. The entry uses service `agentmux` and account `acct:<account id>`; the database holds only this pointer and non-secret metadata (`crates/srv-core/src/identity/secret_store.rs`). The value is read at agent launch.
+Accounts whose key is kept in the OS secret store (a key or token that an account keeps outside the Vault, such as the key of an account connected with OAuth) are stored through the `keyring` crate: macOS Keychain, Windows Credential Manager, or Linux Secret Service. The entry uses service `agentmux` and account `acct:<account id>`; the database holds only this pointer and non-secret metadata (`crates/srv-core/src/identity/secret_store.rs`). The value is read at agent launch.
 
 On Linux you need a running Secret Service (GNOME Keyring, KWallet or similar). Without one, saving the key fails with an error; AgentMux has no plaintext fallback.
+
+### `Vault`: an entry of the Vault
+
+An API key you add to a new account in Connectors → Accounts with **Save and validate** is kept as an API key entry of the [Vault](/vault/), labelled *provider* **account key:** *name* and tagged `account-key`. The account row holds only the entry's id; the key is sealed in the entry like any other, you can copy or replace it in the Vault, and deleting the account deletes the entry. Replacing the key of an account keeps it where it is.
 
 ### `Env`: environment variable
 
@@ -72,9 +77,9 @@ AgentMux reads one of these tokens itself: at each launch it uses the Claude log
 
 The value is stored as-is in the database. `resolve_secret` returns it only in debug builds (`cfg(debug_assertions)`); release builds refuse it with an error.
 
-### `SecretsManager`: not implemented
+### `SecretsManager`: AWS Secrets Manager
 
-The variant exists, and resolving it always returns an "unsupported" error.
+AgentMux stores the secret's name or ARN and, for a JSON secret, the path of one field in it. The value is read from AWS Secrets Manager at agent launch, with this computer's own AWS login, and is never written to disk by AgentMux. A read that fails refuses the resolution with the reason.
 
 ### Credentials that aren't `SecretRef`s
 
@@ -84,17 +89,15 @@ The variant exists, and resolving it always returns an "unsupported" error.
 | Per-agent MuxBus machine credentials (client id, client secret, cached access token) | `shared/store.db`, table `db_agent_credentials` | **Plaintext** |
 | Passwords saved for HTTP Basic auth in browser panes | OS secret store, one entry per identity and site (`crates/srv-core/src/identity/browser_credential_store.rs`) | OS secret store |
 | Browser-pane cookies and site storage | `cef-cache/` | Chromium is started with `--password-store=basic` (and, on macOS, `--use-mock-keychain`) so it never touches the OS keychain; by the code's own description the cookie store then has only obfuscation-level encryption. Treat it as plaintext. |
-| Agents' signing keys: HMAC key, LAN and WAN Ed25519 private keys | `objects.db` (HMAC, LAN, and WAN keys minted before `wan.db` existed), `wan.db` (WAN), and, for the HMAC and LAN keys only, the agent's `.mcp.json` in its working directory | **Plaintext** |
+| Agents' signing keys: HMAC key, LAN and WAN Ed25519 private keys | `objects.db` (HMAC, LAN, and WAN keys minted before `wan.db` existed) and `wan.db` (WAN). They are in no file of the agent's working directory | **Plaintext** |
 | The install's WAN instance private key, which certifies its agents' WAN keys | `wan.db` | **Plaintext** |
 | Agents' identity tokens (`AGENTMUX_AGENT_TOKEN`) | `objects.db` | **Plaintext** |
 | `KEY=VALUE` lines in an agent definition's environment | `objects.db`, and copied into the pane's settings | **Plaintext** |
 | Instance auth key and host IPC token | `authkey.dev` (`0600`), `ipc-port-<hash>` (default permissions, inside the owner-only data root on Unix), registry files (`0600`) | Plaintext; regenerated at every launch |
 
-### Signing keys in `.mcp.json`
+### The agent's `.mcp.json`
 
-The agent's MCP server fetches its HMAC key and LAN private key from AgentMux with its identity token (`GET /agentmux/agents/self/keys`). As a fallback, AgentMux also writes them at every launch into the `mcpServers.agentmux.env` block of `.mcp.json` in the agent's **working directory**. The WAN key stays in `wan.db`: AgentMux signs WAN messages itself, and removes any WAN key from `.mcp.json` (`inject_jekt_signing_keys_into_mcp_json` and `write_mcp_json_respecting_user_servers` in `crates/srv-core/src/backend/agent_config.rs`). The file is written owner-only (`0600` on Unix). An existing `.mcp.json` is merged, not replaced: MCP server entries AgentMux didn't write, and other top-level keys, are kept; the `agentmux` entry is always AgentMux's. A file that can't be read or isn't a JSON object is left untouched, and the agent's MCP servers aren't written for that launch.
-
-The default working directory, `~/.agentmux/agents/<slug>/`, is excluded from git by a `*` rule in `~/.agentmux/.gitignore`. **If you set an agent's working directory to a project repository, AgentMux writes the agent's signing keys into that project's `.mcp.json`. Add `.mcp.json` to the project's `.gitignore` and don't commit it.** Anyone holding these keys can sign messages as that agent; see [Reactive event bus](/security/reactive-event-bus/#signing-keys).
+An agent's MCP server fetches its HMAC key and LAN private key from AgentMux with its identity token (`GET /agentmux/agents/self/keys`, served only to the agent the token names) and asks again when the HMAC key expires or a signature is rejected. The WAN key stays in `wan.db`: AgentMux signs WAN messages itself. No signing key is written into `.mcp.json` or any other file of the agent's working directory: the file holds references, not values, and AgentMux removes any signing key it finds in it when it starts (`inject_jekt_signing_keys_into_mcp_json` and `write_mcp_json_respecting_user_servers` in `crates/srv-core/src/backend/agent_config.rs`). The file is still written owner-only (`0600` on Unix). An existing `.mcp.json` is merged, not replaced: MCP server entries AgentMux didn't write, and other top-level keys, are kept; the `agentmux` entry is always AgentMux's. A file that can't be read or isn't a JSON object is left untouched, and the agent's MCP servers aren't written for that launch.
 
 ## The Vault
 
@@ -105,11 +108,15 @@ The [Vault](/vault/) holds the secrets you keep for agents to use: ID numbers, c
 - **Activity** records who did what to which entry, and where; never a value.
 - A `.vault` export, the Vault's own format, is an [age](https://age-encryption.org) file encrypted to a passphrase you choose. A `.kdbx` export is a KeePass database protected by a password, and the CSV and JSON exports are not encrypted. Only you export or import, from the Vault; no agent route starts either or chooses the file.
 
-Only you write the Vault, through the host process: AgentMux's server refuses Vault writes on every route an agent can reach, and no route returns a value to an agent. A value reaches a web page or a command only after you allow it for that site, or for that agent's commands. Reveal and Copy confirm it's you each time: with Windows Hello on Windows, and with Touch ID or your Mac's password on macOS. On Linux they are off for now.
+An agent can add an entry or change one, through the Vault tool, `Browser` `capture` or `Terminal` `run` with `capture`, with a reason: each such change is a line in the entry's history, the value it replaced is kept for 7 days, and the Vault shows you what agents changed so you can undo it (see [Changes by agents](/vault/#changes-by-agents)). Each agent is held to a pace of 30 changes an hour. Only you delete an entry, reveal or copy a value, or export, and no route returns a value to an agent. A value reaches a web page or a command only after you allow it for that site, or for that agent's commands. Reveal and Copy confirm it's you each time: with Windows Hello on Windows, and with Touch ID or your Mac's password on macOS. On Linux they are off for now.
 
-The Vault is kept off agents' screens. An agent's `UI` `screenshot` blacks out the Vault, and its `UI` `window` capture of any AgentMux window is refused while the Vault section is on screen in any AgentMux on the computer. The note that says so can be written only by the host, so an agent can't clear it; if AgentMux can't be asked, the capture is refused.
+The Vault is kept off agents' screens. An agent's `UI` `screenshot` blacks out the Vault, and its `UI` `window` capture of an AgentMux window blacks out the Vault, the Audit, Memory and your own profile's browser panes, from rectangles that only AgentMux's own window can report. If the window can't report them, or its layout changes while the frame is taken, the capture is refused.
 
 The same limits as the rest of this page apply: a process running as your user can read the OS secret store and the database, and so open the Vault.
+
+## Kept out of conversations
+
+AgentMux keeps the secrets it holds out of an agent's conversation record. A value that AgentMux itself keeps secret (its keys, an agent's token, a value of the Vault it handed to an agent's process, the sign-in values of an account, the keys in the OS secret store, the cloud sign-in, a messaging bridge's token, a key in an agent's environment lines) is never written into the stored conversation and never shown from it to a paired device: a line that holds one is stored with `[withheld]` in its place, whatever form the value is spelled in (as it is, base64, URL-encoded, hex or as JSON holds it). A value stays hidden while it can still be used, including after a newer one replaced it, until it expires or is revoked. The same holds for a conversation read back from the record and for a session exported with an agent. The list is bounded and never turns hiding off: a value too large for it is matched by an exact search, and if the list can't be used every line is shown as `[withheld]`. Tokens under 8 characters aren't hidden. A value that isn't in AgentMux's list isn't hidden.
 
 ## How credentials reach agent processes
 
@@ -135,7 +142,7 @@ It also sets `GH_CONFIG_DIR` in every Native agent process (not in container age
 
 ## What's not protected
 
-- **Anything running as your OS user** can read the database files, the `.mcp.json` files, the CLI login directories, and the environment of agent processes (for example `/proc/<pid>/environ` on Linux). On Windows and Linux it can also read AgentMux's OS secret-store entries; on macOS the Keychain may prompt first. The OS secret store protects against other users and offline disk access, not against your own processes.
+- **Anything running as your OS user** can read the database files, the CLI login directories, and the environment of agent processes (for example `/proc/<pid>/environ` on Linux). On Windows and Linux it can also read AgentMux's OS secret-store entries; on macOS the Keychain may prompt first. The OS secret store protects against other users and offline disk access, not against your own processes.
 - **A credential in an agent's environment is available to everything that agent runs.** If you give an agent a GitHub token and it runs `npm install`, every install script gets `GH_TOKEN` too.
 - **The `Env` variant trusts AgentMux's environment.** Whatever set that variable before AgentMux started decides what gets injected.
 - **Root or an administrator** can read all of the above.
@@ -153,7 +160,11 @@ These follow from running agents as you. If you need stronger isolation, use OS-
 - `crates/srv-core/src/identity/secret_store.rs`, `crates/srv-core/src/identity/browser_credential_store.rs`, `crates/srv-core/src/backend/storage/muxbus.rs` — OS secret store use
 - `crates/srv-core/src/backend/storage/agent_credentials.rs` — per-agent MuxBus machine credentials
 - `crates/srv-core/src/backend/vault/` — the Vault: its key, sealing, export and import
-- `crates/srv-core/src/backend/agent_config.rs` (`inject_jekt_signing_keys_into_mcp_json`, `write_mcp_json_respecting_user_servers`) — signing keys in `.mcp.json`
+- `crates/srv-core/src/backend/agent_config.rs` (`inject_jekt_signing_keys_into_mcp_json`, `write_mcp_json_respecting_user_servers`) — the agent's `.mcp.json`
+- `crates/srv/src/server/agent_self_keys.rs` — the agent's signing keys, served to the agent itself
+- `crates/srv-core/src/backend/transcript/withhold.rs` — values kept out of transcripts
+- `crates/srv-core/src/backend/storage/filestore/at_rest.rs` — the conversation store's owner-only folder
+- `crates/srv-core/src/backend/vault/account_key.rs` — an account's key kept in the Vault
 - `crates/srv-core/src/backend/reactive/registry.rs`, `crates/cef/src/dev_authfile.rs`, `crates/launcher/src/ipc/mod.rs` — the explicitly restricted files
 - `crates/cef/src/app/mod.rs` — Chromium password-store switches
 

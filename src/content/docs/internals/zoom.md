@@ -25,7 +25,9 @@ Four files own the input plumbing:
 
 The **per-pane path** converges on `setBlockZoom(blockId, factor)` which writes `term:zoom` on the block's meta via `SetMeta` RPC. Other components read it back through their block atom.
 
-The **chrome path** (`chromeZoomIn/Out`) updates `chromeZoomAtom`, the `--zoomfactor` CSS variable and the window's `sessionStorage`; it does NOT write block meta. Don't look for chrome zoom under `term:zoom` — it lives in the atom, scoped to the window, and starts again at 100% when AgentMux restarts.
+The agent pane draws two zooms. Its conversation takes the pane's zoom; the composer and the controls after the transcript (the permission and question panels, the queue, the banners, the activity dock, the composer strip, the find bar) follow chrome zoom, except the sign-in panel. `AGENT_PANE_CHROME_SELECTOR` in `frontend/app/store/chrome-zoom-target.ts` names those elements, and a `Ctrl+Wheel` over one steps chrome zoom, not the pane's.
+
+The **chrome path** (`chromeZoomIn/Out`) updates `chromeZoomAtom`, the `--zoomfactor` CSS variable and the window's `sessionStorage`; it does NOT write block meta. A wheel or trackpad sends several events a frame, so the page is brought to the wanted level once a frame (the first step of a burst at once, the rest with the next frame), not once per event. Don't look for chrome zoom under `term:zoom` — it lives in the atom, scoped to the window, and starts again at 100% when AgentMux restarts.
 
 A pane shows the level it just asked for before the backend has stored it. `setBlockZoom` (`frontend/app/store/zoom.ts`) holds the new level locally (`frontend/app/store/pane-zoom-local.ts`) until the metadata write settles, plus 1.5 s for its update to reach the cache, or drops it at once if the write is refused. Views read `paneZoom(blockId, meta)`, not `meta["term:zoom"]` directly, so a second wheel tick sent before the first came back steps from the right level.
 

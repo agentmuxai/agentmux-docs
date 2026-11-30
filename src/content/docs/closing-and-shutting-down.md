@@ -14,9 +14,9 @@ Two different things can happen to an agent, and AgentMux keeps them apart:
 
 ## Closing keeps agents running
 
-With the default setting (`agents:always_available`, on), closing a pane, tab or window **parks** the agents in it: the process, the conversation, its claims and its crons carry on as before, with no pane to show them. Open the agent from **My Agents** to see it again, whether it is idle or in the middle of a turn.
+With the default setting (`agents:always_available`, on), closing a pane, tab or window **parks** the agents in it: the process, the conversation, its claims and its crons carry on, with no pane to show them. Open the agent from **My Agents** to see it again, whether it is idle or in the middle of a turn.
 
-When a close parks agents, a notification says so for a few seconds: "KCont keeps running without a pane" (or "A and B keep running…", "A, B and 2 more keep running…"), with the line "Closing keeps it running. Shut down ends it." and an **Open** button that brings back the first agent. The others are in **My Agents**. The notification also has a **Shutdown** button that shuts the agents down from there. When shutting one down would lose something, the toast asks "Shut down *name*?" with **Shutdown** and **Keep running**, with no dialog. While it works it reads "Shutting down *name*…" ("2 of 3 done" for several), then "*name* was shut down", or "Couldn't shut down *name*" with the reason and a **Retry** button.
+When a close parks agents, a notification says so for a few seconds: "KCont keeps running without a pane" (or "A and B keep running…", "A, B and 2 more keep running…"), with the line "Closing keeps it running. Shut down ends it." and an **Open** button that brings back the first agent. The others are in **My Agents**. The notification also has a **Shutdown** button that shuts the agents down from there. The notification closes itself after 10 seconds and shows the time left; it waits while the pointer or the keyboard focus is on it. When shutting one down would lose something, the toast asks "Shut down *name*?" with **Shutdown** and **Keep running**, with no dialog. While it works it reads "Shutting down *name*…" ("2 of 3 done" for several), then "*name* was shut down", or "Couldn't shut down *name*" with the reason and a **Retry** button.
 
 Closing a **window** also keeps the window's place in the workspace. It is listed in the status bar's instance panel as a closed window, with how many of its agents keep running ("2 agents keep running without a window"). **Reopen** puts the window back as it was, and each agent is back in the tab it was in. This survives a restart of AgentMux. Terminals, browsers and other panes in the window do close.
 
@@ -24,7 +24,7 @@ Closing doesn't ask about working agents while they keep running. These closes s
 
 - **The last open window.** Closing it quits AgentMux; the window opens again at the next launch.
 - **Switching workspace.**
-- **Any close, with `agents:always_available` turned off.** Closing then ends the agents in it, as it did before.
+- **Any close, with `agents:always_available` turned off.** Closing then ends the agents in it.
 
 On Windows and Linux the question is the same however a window's close arrives: its close button, Alt+F4, the taskbar's **Close window**, or the window manager.
 
@@ -44,7 +44,7 @@ You can shut an agent down from:
 - **My Agents:** click the agent's tile; its panel has **Shut down**. It is there for every running agent, with a pane or without one.
 - **The agent pane's right-click menu:** **Shut down**.
 
-Other ways to end an agent keep their places: **Stop** in the [Swarm](/subagent-watcher/#fleet-toolbar) fleet toolbar and the `Stop` tool, which asks you for 30 seconds when another agent uses it.
+Other ways to end an agent keep their places: **Stop** in the [Swarm](/subagent-watcher/#selection-controls) selection controls and the `Stop` tool, which asks you for 30 seconds when another agent uses it. When an agent closes a browser pane (`Stop` `pane`, or `Browser` `close`) you have 10 seconds to keep it, and only the tab it names closes: the pane's other tabs stay, and the pane closes with it only when that was its last tab.
 
 ### When another agent asks to stop or close yours
 

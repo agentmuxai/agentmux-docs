@@ -39,7 +39,7 @@ my-bundle/
 | Widgets | Sandboxed widgets only. See [Widgets in a bundle](#widgets-in-a-bundle). |
 | Personal Memory | The memory files of **one agent**. Only an agent-scoped export writes them. |
 | Project instructions | The instruction files the agent was reading in its repository, recorded for reference. An import lists them and never installs them. |
-| Session history | The agent's conversations, one `.jsonl` file per session. Only the export with history writes them. |
+| Session history | The agent's conversations from AgentMux's own record, in its compact form, one `.jsonl` file per session. Only the export with history writes them. |
 
 A bundle holds no MCP servers and no account requirements: MCP servers belong to [Connectors](/connectors/#mcp-servers) and are bound to agents there. An export never contains a secret.
 

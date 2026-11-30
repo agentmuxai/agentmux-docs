@@ -21,7 +21,7 @@ This page is for IT teams, network admins and security reviewers who need to kno
 | Chromium remote debugging (CDP) | `agentmux-cef` | Loopback; port 9222 (release), 9223 (dev), or a free port | HTTP, WebSocket | **None** | Dev builds, or when `AGENTMUX_CDP_PORT` turns it on. **Off** in release builds by default |
 | Launcher IPC | `agentmux-launcher` | Windows named pipe `\\.\pipe\agentmux-<hash>\command`; Unix socket in `$XDG_RUNTIME_DIR/agentmux/` or `/tmp/agentmux-<uid>/` | Newline-delimited JSON | None | Always |
 | Server IPC (Windows) | `agentmux-srv` | Named pipe `\\.\pipe\agentmux-<hash>\srv-command` | Newline-delimited JSON | None | Windows, when started by the launcher |
-| Crash monitor (Windows) | `agentmux-srv` | Unix-domain socket `C:\CrashDumps\agentmuxsrv\monitor.sock` | Minidump IPC | None | Windows, always |
+| Crash monitor (Windows) | `agentmux-srv` | Unix-domain socket `monitor-<srv pid>.sock` in `%LOCALAPPDATA%\CrashDumps\agentmuxsrv\<instance>\`, your own profile folder | Minidump IPC | None | Windows, always |
 
 `agentmux-mcp`, the MCP server each agent runs, talks to its agent over stdio and opens no listener.
 
@@ -122,7 +122,7 @@ The launcher, the CEF host and the server talk over local IPC (`crates/launcher/
 
 - **Unix:** the launcher's socket lives in a directory AgentMux creates with mode `0700`, owned by you. It refuses to use the directory if it is a symlink, isn't a directory, or is owned by another user. Other OS users can't connect; any process running as you can.
 - **Windows:** the named pipes are created without an explicit security descriptor, so Windows' default named-pipe security applies. Microsoft documents that default as full control for LocalSystem, administrators and the creator, and read access for Everyone and anonymous. Remote clients are rejected.
-- **Windows crash monitor:** a helper process receives crash reports over a Unix-domain socket at the fixed path `C:\CrashDumps\agentmuxsrv\monitor.sock`, shared by all users and instances, and writes minidumps to `C:\CrashDumps\agentmuxsrv\`. The directory gets no explicit access control.
+- **Windows crash monitor:** a helper process receives crash reports over a Unix-domain socket, one for each srv process, in a folder of your own profile (`%LOCALAPPDATA%\CrashDumps\agentmuxsrv\<instance>\`, which Windows scopes to your account), and writes minidumps to the same folder. It keeps the newest 3 dumps and deletes any older than a week. A dump can hold secrets that were in flight, so it is never written to a folder every local user can read.
 
 ## What AgentMux connects out to
 

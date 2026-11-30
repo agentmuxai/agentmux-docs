@@ -36,6 +36,8 @@ The value is saved as `window:opacity` in the window's own meta. 100% is saved a
 
 Both controls stop at **35%**, because text becomes hard to read below that.
 
+Menus, submenus, popovers and drop-downs stay fully solid at any opacity, and a Browser pane fades with its window on Windows. Text keeps its sharp sub-pixel smoothing while a window is at 100%. A window you lower in a session that started at 100% fades through the system until the next start, and the Opacity menu then ends with **Menus turn solid after a restart**.
+
 ### The default opacity
 
 A window without an opacity of its own uses the channel default:

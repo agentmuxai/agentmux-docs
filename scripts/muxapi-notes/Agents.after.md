@@ -30,7 +30,7 @@ All of these are optional and combine with AND:
 | `limit`, `offset` | One page. The answer says `total`, `returned` and whether it was cut. |
 | `fields`, `detail` | Add a `facts` object to each row. `fields` is a comma list of groups, or `all`; `detail` is `basic`, `facts` (every group but `host`) or `full`. |
 
-The groups are `model` (id, label, effort, source, and a pending change), `runtime` (harness, native or container, image, permission mode, whether its pane is shown), `turn` (active, since, duration, last activity), `context` (tokens, window, percent, the point it compacts at, how often it has compacted), `account` (its label), `usage` (how much of each usage window of its account is used), `spend`, `task` (the Kanban tasks it holds), `session` and `host` (this AgentMux's name and version). A fact nothing says is left out, never filled in. A reading that has gone stale is marked `stale: true`, not dropped.
+The groups are `model` (id, label, effort, source, and a pending change), `runtime` (harness, native or container, image, permission mode, whether its pane is shown), `turn` (active, since, duration, last activity), `context` (tokens, window, percent, the point it compacts at, how often it has compacted), `account` (its label), `usage` (how much of each usage window of its account is used), `spend`, `task` (the Kanban tasks it holds), `quiet` (present only while the agent owes work and has gone quiet: since when, for how long, the tasks it holds and the agents told), `session` and `host` (this AgentMux's name and version). A fact nothing says is left out, never filled in. A reading that has gone stale is marked `stale: true`, not dropped.
 
 "Which agents are not on Sonnet, and what are they doing" is one call: `Agents` `status` with `model: "!sonnet"`.
 
@@ -42,7 +42,7 @@ The same agents, one compact line each, for a glance at a whole fleet:
 Worker-1 | working (turn 4m) | Sonnet 5.5 high | ctx 62% | Work | 5h 60% 7d 44% | #1234
 ```
 
-With the counts by state and by model, and with `group_by` (`model`, `state`, `host`, `account`, `provider` or `runtime`) the agents grouped. It takes the same filters and `limit` as `list`. A model that is only requested, or has a change waiting, ends in `?`.
+With the counts by state and by model, and with `group_by` (`model`, `state`, `host`, `account`, `provider` or `runtime`) the agents grouped. It takes the same filters and `limit` as `list`. A model that is only requested, or has a change waiting, ends in `?`. An agent that owes work and has gone quiet has `, quiet 22m` after its state.
 
 ##### Other machines
 

@@ -5,7 +5,7 @@ description: How the agent message list is rendered to stay snappy at 2000+ mess
 
 The agent pane displays the conversation as an ordered list of `DocumentNode`s — one per assistant message, user message, tool call, agent-to-agent message, shell command, etc. Long sessions accumulate 500-2000+ nodes. Rendering all of them in the DOM at once made the layout tree heavy enough that tab-switching INTO a pane with an active agent stalled for 200-300ms.
 
-The renderer (`frontend/app/view/agent/virtualization/`) keeps only the rows in view, plus 5 rows of overscan on each side, mounted in the virtualized region, and always mounts the trailing 50 nodes (the streaming buffer). Every other row is virtualized.
+The renderer (`frontend/app/view/agent/virtualization/`) keeps only the rows in view, plus 5 rows or 600 px of overscan on each side (whichever reaches further), mounted in the virtualized region, and always mounts the trailing 50 nodes (the streaming buffer). Every other row is virtualized. Rows just past the mounted window, up to 2400 px away and at most 80 at a time, are drawn as empty boxes of their own height (`skeleton-band.ts`), so a fast scroll past the window's edge, while the page is too busy to mount rows, shows the shape of a row and not blank space.
 
 ## Three architectural decisions
 
@@ -81,6 +81,7 @@ You may notice:
 | `held-release.ts` | Releases rows held open after arriving live once they scroll off the top |
 | `live-arrival.ts` | Decides whether a row arrived live or was loaded from history |
 | `show-settle.ts` | Decides when the catch-up after the pane is shown again is done |
+| `skeleton-band.ts` | The empty boxes drawn for rows just past the mounted window |
 | `keep-on-screen.ts` | Keeps the rows on screen in place when rows above them are removed or added |
 | `scroll-memo.ts` | Remembers where each pane was scrolled across a reload of its window |
 | `zoom-anchor-adapter.ts` | Keeps the text under the pointer in place when the pane zoom changes |

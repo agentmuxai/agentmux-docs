@@ -14,7 +14,7 @@ This page is the practical "something's off, where do I look first" reference. A
 | Launcher (early-startup) | `~/.agentmux/logs/agentmux-launcher.log` | `tail -F ~/.agentmux/logs/agentmux-launcher.log` |
 | Launcher reducer events | `<data-dir>/data/launcher-events.log` | `tail -F` directly (JSONL) |
 
-Host and srv log to the per-version `logs/` folder; only the launcher logs to the shared `~/.agentmux/logs/`, which is what `$AGENTMUX_LOG_DIR` holds inside a terminal pane.
+Host and srv log to the per-version `logs/` folder, which is what `$AGENTMUX_LOG_DIR` holds inside a terminal pane; only the launcher logs to the shared `~/.agentmux/logs/`.
 
 ### Pointer files
 
@@ -113,11 +113,21 @@ node ~/.agentmux/shell/muxspect.mjs watch <block_id>
 node ~/.agentmux/shell/muxspect.mjs help
 ```
 
-`muxspect instances [--json]` lists every live AgentMux instance on this machine. `muxspect --channel <name> <command>` runs a read against another instance, named as `instances` shows it, for `list`, `describe`, `watch`, `dock`, `layout` and `verify-sender`; it never runs `dock clear`.
+`muxspect instances [--json]` lists every live AgentMux instance on this machine. `muxspect --channel <name> <command>` runs a read against another instance, named as `instances` shows it, for `list`, `describe`, `watch`, `dock`, `layout`, `browsers` and `verify-sender`; it never runs `dock clear`.
 
 :::caution[Known gap — call the core directly for now]
 The bare `muxspect` shell function only loads in an *interactive* terminal pane (sourced from the shell rcfile). Tool-spawned shells — the primary intended use, an agent's own tool calls — don't source the rcfile, so `muxspect` is undefined there even though the env vars it needs (`$AGENTMUX_LOCAL_URL`, `$AGENTMUX_AUTH_KEY`) are present. **Until this is fixed**, call the deployed core directly instead of the shell function: `node ~/.agentmux/shell/muxspect.mjs <command>`. The wire protocol and commands are identical either way.
 :::
+
+### Which page each renderer draws
+
+```bash
+node ~/.agentmux/shell/muxspect.mjs browsers                      # CPU over 3 s
+node ~/.agentmux/shell/muxspect.mjs browsers --sample 10 --detail # longer, with main-thread time by kind of work
+node ~/.agentmux/shell/muxspect.mjs browsers --json
+```
+
+`browsers` answers "which renderer is busy, and why" on a running instance with no DevTools and no restart. It lists one row per renderer process (and one per browser that has none): the process id, CPU as a percent of one core over the sample, the role (`app-window`, `pool-window`, `browser-pane`), the page, whether Chromium thinks it is visible, the animations running in it, and the other browsers that share the process. A person's page shows its origin only, never a title, path or animation name. A page the browser discarded or the window froze is listed as `asleep` or `frozen` and is not asked; a page that does not answer in 1.5 s says so. It is read-only.
 
 ### Diagnosing a stuck Activity Dock entry
 
@@ -193,6 +203,20 @@ So:
 - **`muxlog host '\[fe\]'`** filters the host log to frontend output only.
 - **Live tail** during repro: keep the dev terminal open with `task dev`; `[fe]` lines appear inline.
 
+## Performance lines in the host log
+
+The page writes timing lines that start with `[perf]` to the host log, through the same `[fe]` path as its other output (`muxlog host '\[perf\]'`). They hold counts, durations and names of panes and scripts, never text you typed, a title, a path or an address.
+
+| Line | What it says |
+|---|---|
+| `[perf] typing key-to-paint` | Once a minute, per surface that had keys: how many keys, the median, the 95th and 99th percentile and the worst time from a key to its painted frame, the stalls of 100 ms and 250 ms or more, and what the stalls were (a forced layout, a websocket message, a frame callback, other script, no script) |
+| `[perf] frame-sample` | Frames sampled while you scroll, type or click, per pane and gesture (`scroll`, `key` or `pointer`): how many ran over 17, 33 and 50 ms, and the worst |
+| `[perf] tab-switch-swap` | A window-tab switch, from the click to the swap being painted, with the longest task in it and the time to the first frame; marks a switch a newer one superseded |
+| `[perf] tab-switch-dirty` | What the page was busy with in the second before the click: long-task time, what arrived, and the object updates still queued |
+| `[perf] border-content` | A pane border drag: how far behind its frame each pane's content was |
+| `[perf] control click-to-paint` | A click on a pane's Minimize, Maximize or Close: the action, the pane kind, the time to paint, the input delay, the handler time and the worst frame |
+| `[perf] stall-record` | One record of the last 15 seconds of what the page was doing, written when a stall of 250 ms or more happens (at most once in 30 s): long frames with their slowest scripts, long tasks, key times and IPC call names and times |
+
 ## Inspecting elements and opening DevTools
 
 DevTools is still the right tool for DOM/CSS inspection and network activity — just not for frontend app logs (those are the host log, above). Two ways to reach it, both available only while **Dev mode** is on (Settings ▸ Advanced ▸ Developer, `app:devmode`; off by default in an installed app, on in a `task dev` build) and both routed through the same `toggle_devtools`/`inspect_element_at` CEF IPC commands ([`crates/cef/src/commands/window/meta.rs`](https://github.com/agentmuxai/agentmux/blob/main/crates/cef/src/commands/window/meta.rs)):
@@ -237,11 +261,13 @@ grep -E "HiddenSinceOpen|HwndWithoutBrowser|WRR-DRIFT|wfr:gate|wfr:runner|pendin
 
 ## Sidecar crash dumps
 
-The sidecar runs as a separate process auto-spawned by the launcher (which owns its lifecycle). On Windows it starts a second copy of itself with `--crash-monitor`, an out-of-process crash monitor ([`crates/srv/src/crash_monitor.rs`](https://github.com/agentmuxai/agentmux/blob/main/crates/srv/src/crash_monitor.rs)). When the sidecar crashes (an access violation, heap corruption, a panic that aborts), the monitor writes a minidump to:
+The sidecar runs as a separate process auto-spawned by the launcher (which owns its lifecycle). On Windows it starts a second copy of itself with `--crash-monitor`, an out-of-process crash monitor ([`crates/srv/src/crash_monitor.rs`](https://github.com/agentmuxai/agentmux/blob/main/crates/srv/src/crash_monitor.rs)). When the sidecar crashes (an access violation, heap corruption, a panic that aborts), the monitor writes a minidump to your own profile folder, one folder per instance:
 
 ```
-C:\CrashDumps\agentmuxsrv\agentmuxsrv-<unix-ts>-<pid>.dmp
+%LOCALAPPDATA%\CrashDumps\agentmuxsrv\<instance>\agentmuxsrv-<unix-ts>-<pid>.dmp
 ```
+
+Each instance keeps its newest 3 dumps, and a dump older than a week is deleted when a srv starts or a dump is written. A dump can hold anything that was in memory, so it stays in your profile and is never put in a folder other users can read.
 
 A `__fastfail` crash (exit code `0xC0000409`, STACK_BUFFER_OVERRUN) bypasses the monitor. Only Windows Error Reporting's LocalDumps catches that, and AgentMux doesn't register it for you: run `scripts/register-crash-dumps.ps1` from the agentmux repo (it asks for elevation) to have WER write dumps of the current `agentmux-srv` binary to `C:\CrashDumps`. WER matches the exact executable name, which includes the version, so run it again after an upgrade.
 
@@ -267,7 +293,7 @@ Terminals opened inside AgentMux get an `AGENTMUX_*` env block. The `muxlog` hel
 
 ```bash
 echo "$AGENTMUX_BLOCKID"      # which block this terminal is in
-echo "$AGENTMUX_LOG_DIR"      # the shared folder with the launcher's log
+echo "$AGENTMUX_LOG_DIR"      # this instance's log folder (host and srv logs)
 echo "$AGENTMUX_VERSION"      # which version this terminal was launched against
 echo "$AGENTMUX_AGENT_ID"     # agent identity, if an agent owns the pane
 ```

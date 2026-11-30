@@ -54,7 +54,7 @@ Everything a recipient relies on is computed by the receiving instance. Nothing 
 | `Message` tool, actions `bulletin`, `read_bulletin`, `quota_mode` | agents | Not jekts: a short post read at an agent's next turn (Section 4.8). |
 | `POST /agentmux/reactive/inject` | the tool above, other instances, scripts | The full request (Section 3.2). Authenticated with the instance auth key or the LAN key ([who may call](/security/reactive-event-bus/#who-may-call-the-bus)). |
 | `POST /agentmux/reactive/inject-files` | the tool, when files are attached | Section 4.6. |
-| WebSocket `bus:inject`, `POST /api/bus/inject` | local callers | Delivered on this instance only, as `host`. |
+| WebSocket `bus:inject`, `POST /api/bus/inject` | local callers | Delivered on this instance only, as `host`. The three bus send routes (`/api/bus/send`, `/api/bus/inject`, `/api/bus/broadcast`) act for an agent, so a request must carry that agent's token and name that agent as the sender; a request with the instance key alone is refused. |
 | Scheduler (`Schedule`) | AgentMux | Sender `cron`. Never held. A fire this instance's scheduler delivers for a job whose definition has an identified writer is proven (Section 6.4). |
 | Slack, Discord, Telegram and WhatsApp bridges | AgentMux | Sender named after the bridge, delivered locally, no signature. |
 | Widgets (`agents.send`) | widgets with the `agents:send` permission | Sender `widget:<id>`, at most 8 KB. |

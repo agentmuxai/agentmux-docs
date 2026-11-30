@@ -5,6 +5,8 @@ description: How AgentMux renders dialogs — the canonical `<Modal>` primitive 
 
 A modal is for a question about a whole window or a whole tab: closing a window, closing a tab with running work, quitting. A confirm, prompt or approval anywhere else is a **panel inside the element that asks** (the pane, popover, row, menu or card the person just acted in), not a modal over the window, tab or pane. Keep the confirm; drop the modal. `frontend/app/modals/window-modal-guard.test.ts` lists the window-scope modals that exist (`window-modal-sites.json`), and a new one fails it.
 
+The reusable inline confirm is `ConfirmPanel` (`frontend/app/element/ui/ConfirmPanel.tsx`): it takes the question as its `title`, the answer's effect as its body, and Cancel and a confirm button (`confirmLabel`, `destructive` for a deletion). It sits in the flow of the row or card that asked, pushing what is below it down, and the confirm shows busy until `onConfirm` settles. Connectors uses it to confirm deleting an account.
+
 AgentMux has **one** modal system. Don't invent ad-hoc `.foo-modal-header` / `.foo-modal-body` classes for new dialogs — reuse the canonical chrome so every modal in the app looks and behaves the same.
 
 ## The system

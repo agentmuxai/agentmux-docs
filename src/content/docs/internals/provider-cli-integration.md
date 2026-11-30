@@ -19,7 +19,6 @@ AgentMux does not call AI provider APIs directly. Instead, it manages a provider
 | Qwen Code | `qwen` | `@qwen-code/qwen-code` | `subprocess` | `stream-json` (NDJSON) in Claude Code's frame shape, read by the Claude translator as `qwen-stream-json` |
 | Kimi | `kimi` | — (PyPI `kimi-cli`, installed by AgentMux into a private Python environment) | `subprocess` | `stream-json` (NDJSON) |
 | Muxcode | `muxcode` | `@agentmuxai/muxcode` | `subprocess` | `stream-json` (NDJSON) — reuses the Claude translator |
-| Antigravity | `agy` | — (the pinned release, downloaded by AgentMux) | `subprocess` | `stream-json` (NDJSON) in its own schema, with its own translator (`agy-stream-json`) |
 | OpenClaw | `openclaw` | `openclaw` | `acp` | ACP: JSON-RPC 2.0 over stdio |
 | GitHub Copilot CLI | `copilot` | `@github/copilot` | `acp` | ACP |
 | Pi | `pi-acp` | `pi-acp`, with `@earendil-works/pi-coding-agent` | `acp` | ACP |
@@ -34,6 +33,8 @@ AgentMux does not call AI provider APIs directly. Instead, it manages a provider
 | Muse Code | `muse` | — (the pinned release, downloaded by AgentMux) | `msp` | MSP: JSON-RPC 2.0 over stdio (`muse serve`), with its own translator |
 
 The **controller type** determines the spawn strategy: `persistent` keeps the CLI process alive between turns (Claude Code); `subprocess` spawns a fresh process per turn; `acp` keeps one process speaking the Agent Client Protocol over stdio; `msp` keeps one `muse serve` process speaking Muse Code's own protocol (MSP) over stdio; `terminal` opens a terminal pane that runs the CLI's own UI (see [The terminal tier](#the-terminal-tier)).
+
+Each harness also has a **tier**: the eight first-class ones (Claude Code, Codex, Gemini, Qwen Code, Kimi, GitHub Copilot CLI, Grok Build and Muse Code) are the ones AgentMux stands behind, and every other harness is **Preview**: installable and working, but not promised. The tier decides how the New Agent picker groups the harness, and it affects nothing about how the harness runs (`Tier` in `crates/srv-core/src/backend/providers.rs`, `tier` in the frontend catalog).
 
 :::note
 **Muxcode** is AgentMux's own first-party agentic coding CLI, not a typo — see [Auth flows](/auth/).

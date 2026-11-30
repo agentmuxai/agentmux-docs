@@ -152,7 +152,9 @@ per-channel UI state — so the mirror skips any definition with `is_seeded != 0
 
 ## `filestore.db` — content blobs
 
-Same writer (`agentmux-srv`), opened via `FileStore::open(<data-dir>/db/filestore.db)`. It holds per-block files, addressed by zone (the block's oid) and name, stored in 64 KB parts: terminal scrollback (`term`), agent output (`output`) and its index and state files. Agents' conversations are also written to a machine-wide transcripts store at `~/.agentmux/shared/agents/transcripts/filestore.db`, with the same schema, so they open from any channel or version (see [Data structure](/internals/data-structure/#filestoredb-per-version-and-shared-transcripts)).
+Same writer (`agentmux-srv`), opened via `FileStore::open(<data-dir>/db/filestore.db)`. It holds per-block files, addressed by zone (the block's oid) and name, stored in 64 KB parts: terminal scrollback (`term`), agent output (`output`) and its index and state files. A defined agent's conversation is written once, to the agent's own zone in a machine-wide transcripts store at `~/.agentmux/shared/agents/transcripts/filestore.db`, with the same schema, so it opens from any channel or version (see [Data structure](/internals/data-structure/#filestoredb-per-version-and-shared-transcripts)). While a reply streams, its fragments go to a live file (`output.live`) in that zone, not into the conversation; a finished reply is stored as complete lines, and a reply cut off by a crash or kill is kept as one interrupted line at the next start.
+
+The transcripts store is the only copy of a conversation, so it is held to a stricter standard than the other stores: its folder and every file in it are owner-only at every start (mode 0700 and 0600 on Linux and macOS, an access list of the user and the system on Windows), a commit waits for a full fsync, deletes overwrite the freed pages, and its structure is checked at start and every 30 minutes.
 
 Deleting `filestore.db` keeps your workspace structure, which is in `objects.db`, but loses each block's scrollback and output history in this version; agent conversations remain in the shared transcripts store.
 

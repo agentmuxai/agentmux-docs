@@ -20,7 +20,7 @@ An agent can show you something in a **floating window** instead of a docked pan
 
 An agent does not know your screen, so it names a spot rather than a coordinate. A value outside the work area is pulled in, and the answer says so (`clamped`) and says where the window went (`placed`). A floating browser with no size is 1040 x 760 (at most 90% of the work area), flush right and centred vertically, so the left of your screen stays visible. Several floating panes from one agent step over each other instead of stacking exactly.
 
-The window shows without taking your focus or caret, and a move or resize never raises it. On Windows that is exact; on Linux a new floating window can still take the foreground when it opens. An agent may have at most 4 floating panes open, and opening or placing them shares one limit of ten a minute with its other pane opens.
+The window shows without taking your focus or caret, and a move or resize never raises it. On Windows that is exact. On Linux (X11 or XWayland) the window manager can give the new window the foreground; for a few seconds after it opens, AgentMux asks the window manager to give it back to the window you were using, which can flicker for a frame. An agent may have at most 4 floating panes open, and opening or placing them shares one limit of ten a minute with its other pane opens.
 
 ## Place, resize, move, dock and float
 
@@ -42,6 +42,22 @@ When an agent is stopped, the floating panes it opened dock into its own tab. No
 
 - **Agent browsers float** (Settings, Agents, Browser windows; off by default) makes every browser an agent opens float when the agent says nothing about where it goes. An agent that passes `floating: false` or a `split` keeps its choice, and past 4 floating panes the next browser opens docked.
 - **Handing a page to you.** `Browser` `handoff` leaves the pane where it is. With `floating: true` the agent floats it first, so the step you are asked to do (a sign-in, a CAPTCHA) is in a window in front of you. The page reloads when it floats, so an agent that wants this asks before it fills anything in. The answer says when the pane could not float (it is not the agent's, it has 4 floating panes, it is a popup window, it is already waiting on you).
+
+## Background browser sessions
+
+`Browser` `open` with `visible: false` opens a **background session**: a browser no screen shows, which the agent drives like any other browser pane. It works on Windows and macOS; elsewhere the open is refused, and the answer says to open a floating pane instead. An agent may hold at most 2 background sessions, and there are at most 6 on the machine. Opening one shares the ten-a-minute limit of the agent's other pane opens.
+
+Your agent pane tells you about them: a strip headed "Browsing in the background, with no window on your screen:" has one row per session, with the site and the page's title, and a **Show** button that brings the page into view on the right of your screen. A shown session is a floating pane like any other, so it counts toward the agent's 4 floating panes.
+
+The agent has three more `Browser` actions for them:
+
+| `Browser` action | What it does |
+|---|---|
+| `list` | The browser panes the agent opened: each pane's id, address and title, whether it floats and whether it is a background session, and how many of its 2 sessions are in use |
+| `show` | Make one of its background sessions a floating pane you see, on the right |
+| `hide` | Put a floating browser pane it opened back in the background. It counts toward the limits again |
+
+A hand-off, and any other question that needs you (an approval, a sign-in, a value it asks you to type), shows the session first, so the question is where you can see it. Each open, show and hide, whether the agent or you made it, is recorded in the [Audit](/audit/) with the agent, the pane and the site's host.
 
 ## What an agent can read back
 

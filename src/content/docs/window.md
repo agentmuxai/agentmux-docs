@@ -28,7 +28,7 @@ The main window reopens where you left it, and maximized if it was, after a quit
 
 Hover **more** (or click it) to list the widgets that aren't pinned to the bar. Click one to open it.
 
-![The More list open under the widget bar, listing the widgets that aren't pinned: Kanban, Terminal, Editor, Messengers, Sysinfo, Drone, Vault, History, Toolchain, Tower and Audit](../../assets/screenshots/chrome/chrome-more-dropdown.png)
+![The More list open under the widget bar, listing the widgets that aren't pinned: Kanban, Terminal, Editor, Messengers, Sysinfo, Drone, Vault, Toolchain, Tower and Audit](../../assets/screenshots/chrome/chrome-more-dropdown.png)
 
 ### A tab's menu
 
@@ -70,13 +70,13 @@ From left to right:
 |------|-------|--------------|
 | Backend status | A status dot and how long the backend has been up | The backend panel |
 | **CPU** | Total CPU use | The load on each core |
-| **GPU** | GPU use, where the platform reports it | — |
+| **GPU** | GPU use, where the platform reports it | The graphics panel |
 | **Mem** | Memory used and total | — |
 | **PF** | Commit charge used and total: RAM plus the page file budget (Windows) | — |
-| **Disk** | How much of the system drive is free (its colour warns as it fills) | Free space on each drive |
+| **Disk** | How much of the system drive is used and how much is free, for example "Disk 13%/45GB free" (its colour warns as it fills) | Free space on each drive |
 | ↑ ↓ | Network upload and download | — |
 | **R** **W** | Disk reads and writes | — |
-| **GFX** | Whether the window is drawn by the GPU (`HW`), in software (`SW`), or without WebGL | — |
+| **GFX** | Whether the window is drawn by the GPU (`HW`), in software (`SW`), or without WebGL. It turns red while this window's page is busy | The graphics panel |
 | **Waiting on you** | One small button for each count above zero: a robot with the agents running (an agent counts as running when it has a process, with or without a pane), then, in the warning colour, the agents that ask you something, the Browser panes that need you, the Vault requests that wait on you, and the Kanban tasks that need you. A narrow bar shows one bell with the total instead. A bell-slash with a count shows asks that ended in the last 2 minutes | The list of what waits on you, one section each for **Asks**, **Browser**, **Vault** and **Tasks**, with who asks, what, how long it has waited and a button (**Go**, **Open** or **Answer**). With nothing waiting, it opens the [Swarm](/subagent-watcher/) |
 | **History** (clock icon) | How much agent history is kept on this computer. It sits just left of the token count | Where the history is kept |
 | ↑ ↓ (right) | Tokens your agents have sent and received this session | Token usage by service |
@@ -84,7 +84,9 @@ From left to right:
 | Host name | This computer's name, with the LAN discovery indicator (◇) and the MuxBus Cloud dot | The host panel |
 | Version | The AgentMux version | The instance panel |
 
-Hover an item for a short description. Each panel closes with `Esc` or a click outside it.
+On AgentMux Web, a hosted workspace that is about to stop shows **Stops in** and the time left at the right of the bar. Click it to see why it stops, and choose **Keep running** or **Stop now**.
+
+Hover an item for a short description. Each panel closes with `Esc` or a click outside it. A panel taller than the room in the window scrolls inside itself.
 
 AgentMux watches MuxBus and the model API of each provider your agents use: the **Anthropic API** (Claude), the **OpenAI API** (Codex) and the **Google AI API** (Gemini). Codex and Gemini join once one of their turns has reported. If an agent's CLI is pointed at a proxy or gateway, that address is watched as a service of its own, named with its host. On Windows, a change of network (a Wi-Fi switch, a VPN) is checked at once. Messages you type to an agent while its model API is out are held and sent when it answers; the agent's row in the [Swarm](/subagent-watcher/) says how many are held.
 
@@ -133,7 +135,7 @@ Tokens sent and received since the time shown, by service. **Reset counter** sta
 
 ### History size
 
-The figure in the status bar is the total of agent history on this computer. Click it to see where that history is kept: the CLI's own session files, the shared pane history, archived sessions and the jekt audit trail, each with its size, and the largest pane histories. The total counts the data the pane history holds, not the free space inside its file. That free space shows on its own **Reclaimable (not in the total)** line when there is some, and the copies of the pane history that older versions kept are listed as **Old copies, per version (not in the total)**. AgentMux keeps history forever, so the total only grows. The panel says when it was measured. **Measure again** measures anew, and **Open History** opens the [History](/history/) pane, where **Storage** can give the free space back.
+The figure in the status bar is the **Conversation history**: the compacted conversation history AgentMux keeps on this computer, the same for every agent. Click it to see its size and the **Largest pane histories**. The CLI's own session files, archived sessions and the jekt audit trail are listed too, under **Not in the total**, with the free space inside the history file as **Reclaimable free space** when there is some, so nothing is hidden. AgentMux keeps history forever, so the total only grows. The panel says when it was measured. **Measure again** measures anew, and **Open Storage** opens the [Audit](/audit/) pane on its **Storage** section, where the free space can be given back.
 
 ### Host
 

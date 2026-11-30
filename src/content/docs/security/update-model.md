@@ -45,6 +45,7 @@ The installers above are not signed on Windows and Linux, but the releases are. 
 
 - **AgentMux checks it before it downloads.** The app has the matching public key built in. It downloads an update only if the manifest verifies against that key and agrees with the file. The `.deb` and `.rpm` install helper makes the same check before it installs.
 - **It refuses with a message.** A release that wasn't signed ("vX.Y.Z wasn't signed, so AgentMux won't download it itself. Get it from the release page."), a signature that doesn't match ("The signature on vX.Y.Z doesn't match, so AgentMux won't download it. Don't install it; tell the AgentMux team."), a manifest that doesn't list the file for your install ("vX.Y.Z has no file for this kind of install."), and a manifest it couldn't fetch.
+- **The manifest also carries the release's upgrade floor**, the oldest version that may upgrade straight to it. AgentMux reads it from the verified manifest, never from the release notes, for the check and for the download, and uses the higher of that floor and the one built into the running app. An install older than the floor is told which version to install first, and the download refuses with the same reason. The `.deb` and `.rpm` install helper holds the release to the floor itself.
 - **The file is also checked against the SHA-256 GitHub lists for it.**
 - **Releases before v0.60.4 have no manifest.** AgentMux still downloads those, on that checksum alone.
 - **A file you download yourself is not checked by AgentMux.** The manifest lists each file's SHA-256, so you can compare it with the file's. On macOS you can also check the signature and notarization:
@@ -75,17 +76,17 @@ Every AgentMux version and channel on the machine shares that folder.
 |---|---|---|
 | Claude Code | `@anthropic-ai/claude-code` | 2.1.321 |
 | Codex | `@openai/codex` | 0.154.0 |
-| Gemini | `@google/gemini-cli` | 0.67.0 |
-| Qwen Code | `@qwen-code/qwen-code` | 0.27.1 |
-| OpenClaw | `openclaw` | 2026.11.2 |
-| Pi | `pi-acp`, with `@earendil-works/pi-coding-agent` | 0.0.34, with 1.0.4 |
+| Gemini | `@google/gemini-cli` | 0.71.1 |
+| Qwen Code | `@qwen-code/qwen-code` | 0.28.4 |
+| OpenClaw | `openclaw` | 2026.11.10 |
+| Pi | `pi-acp`, with `@earendil-works/pi-coding-agent` | 0.0.35, with 1.0.4 |
 | Mux Code | `@agentmuxai/muxcode` | 0.8.0 |
-| Copilot | `@github/copilot` | 1.0.108 |
-| Kilo Code CLI | `@kilocode/cli` | 7.8.27 |
-| Cline CLI | `cline` | 3.0.74 |
-| OpenCode | `opencode-ai` | 1.19.5 |
-| DeepSeek Harness | `@deepseek-ai/dsh` | 0.2.2-rc.1 (a prerelease) |
-| Crush | `@charmland/crush` | 0.98.1 |
+| Copilot | `@github/copilot` | 1.0.115 |
+| Kilo Code CLI | `@kilocode/cli` | 7.8.32 |
+| Cline CLI | `cline` | 3.0.75 |
+| OpenCode | `opencode-ai` | 1.19.6 |
+| DeepSeek Harness | `@deepseek-ai/dsh` | 0.2.2-rc.5 (a prerelease) |
+| Crush | `@charmland/crush` | 0.102.0 |
 
 The pins are in one file per harness under `crates/srv-core/src/backend/providers/` and change with AgentMux releases.
 
@@ -106,8 +107,8 @@ Five harnesses aren't on npm: Kimi Code CLI, goose, Grok Build, Aider and Muse C
 | Provider | Published as | Pinned version |
 |---|---|---|
 | Kimi Code CLI | PyPI `kimi-cli`, installed with `uv` | 1.52.0 |
-| goose | GitHub releases of `aaif-goose/goose` | 1.58.0 |
-| Grok Build | xAI's release of `grok` | 1.0.77 |
+| goose | GitHub releases of `aaif-goose/goose` | 1.60.2 |
+| Grok Build | xAI's release of `grok` | 1.0.92 |
 | Aider | PyPI `aider-chat`, installed with `uv` | 0.86.2 |
 | Muse Code | Meta's release of `muse` | 1.4.14-R7309.1 |
 
@@ -125,7 +126,7 @@ AgentMux's default MCP server catalog (git, fetch, sequential-thinking, memory, 
 
 ## Offline and managed deployment
 
-- To run offline, install AgentMux and the agent CLIs you need while connected. The six harnesses that aren't on npm need their vendor's download sites, and PyPI for Aider and Kimi Code CLI. See [Data sovereignty](/security/data-sovereignty/#offline-and-air-gapped-use).
+- To run offline, install AgentMux and the agent CLIs you need while connected. The five harnesses that aren't on npm need their vendor's download sites, and PyPI for Aider and Kimi Code CLI. See [Data sovereignty](/security/data-sovereignty/#offline-and-air-gapped-use).
 - For managed fleets, distribute the installer or packages through your own software-delivery tooling (Intune, Jamf, Ansible and the like). The Windows installer's per-user default fits unprivileged deployment.
 
 ## What we don't promise
