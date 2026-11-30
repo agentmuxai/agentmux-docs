@@ -86,11 +86,11 @@ Connectors doesn't bind accounts to agents. An agent's account is changed from t
 
 What Connectors shows is the other direction. A card reads "Used by N agents", and an open account lists those agents by name. Accounts that share a provider and an email are numbered (`user@example.com ·2`) so they can be told apart here and in the agent's menu.
 
-Right-click an account card for **Copy account ID**, **Fail over to this account** and **Delete account…**. **Fail over to this account** is ticked unless you have marked the account "never fail over to this": an agent that hits its usage limit is never moved onto a marked account by itself. See [Identity & Accounts → When an agent hits its usage limit](/identity/#when-an-agent-hits-its-usage-limit). The item is offered for accounts of the providers that run agents.
+Right-click an account card for **Copy account ID**, **Fail over to this account** and **Delete account…**. **Fail over to this account** is unticked until you tick it: an agent that hits its usage limit is never moved onto an account you have not allowed, because changing accounts to get round a limit can break a provider's terms of use. See [Identity & Accounts → When an agent hits its usage limit](/identity/#when-an-agent-hits-its-usage-limit). The item is offered for accounts of the providers that run agents.
 
 ### Failing over to another account
 
-When an agent reaches its usage limit, AgentMux moves it after its turn to another signed-in account of the same provider that has quota, and tells the agent and its lead (`agent:accountfailover`, on by default). It never picks a signed-out account. To keep an account out of this, right-click it and clear **Fail over to this account**. The item shows only for an account that agents run on.
+When an agent reaches its usage limit, AgentMux does not move it to another account unless you allow that account. To allow one, right-click it and tick **Fail over to this account**: the agent then moves after its turn to an allowed, signed-in account of the same provider that has quota, and AgentMux tells the agent and its lead (`agent:accountfailover` is the master switch). It never picks a signed-out account. To take an account out again, clear the tick. Switching an agent's account yourself always works. The item shows only for an account that agents run on.
 
 ### Credential storage
 

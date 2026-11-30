@@ -87,7 +87,7 @@ Obvious secrets are redacted from the continuity-summary prompt, but it is still
 | Toolchain pane version check | `registry.npmjs.org/<package>/latest`, when the pane opens (cached 6 hours) or on request |
 | Installing jq or ripgrep from the tool catalog | GitHub release downloads |
 | Installing Crush | npm, then Crush's install script downloads its binary from GitHub release downloads |
-| Installing a harness that isn't on npm | AgentMux downloads it, never the vendor's installer script. goose: `github.com` release downloads. Grok Build: `x.ai`. Antigravity: `storage.googleapis.com`. Muse Code: `lookaside.facebook.com`. Aider and Kimi Code CLI: `github.com` for the pinned `uv`, then `uv` fetches its private Python, and `pypi.org` serves the packages. |
+| Installing a harness that isn't on npm | AgentMux downloads it, never the vendor's installer script. goose: `github.com` release downloads. Grok Build: `x.ai`. Muse Code: `lookaside.facebook.com`. Aider and Kimi Code CLI: `github.com` for the pinned `uv`, then `uv` fetches its private Python, and `pypi.org` serves the packages. |
 | One-click Node.js, Git or Python install | winget, Homebrew, or your Linux package manager |
 | Validating a credential in Connectors → Accounts | `api.github.com/user`, `api.openai.com/v1/models`, `api.anthropic.com/v1/models`, or Slack `auth.test`, carrying the credential. An agent can also trigger this with the `Identity` tool (action `validate`). |
 | Signing in to MuxBus Cloud | AgentMux's sign-in service (`auth.agentmux.ai`) and `muxbus.agentmux.ai` |

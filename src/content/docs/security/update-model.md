@@ -101,12 +101,11 @@ The Toolchain pane also asks the npm registry for each npm CLI's latest version,
 
 ### Harnesses that aren't on npm
 
-Six harnesses aren't on npm: Kimi Code CLI, Antigravity, goose, Grok Build, Aider and Muse Code. AgentMux installs each one itself, into the same `~/.agentmux/shared/cli/<provider>/<pinned version>` folder, and never runs a vendor's installer script. Antigravity, goose, Grok Build and Muse Code are downloaded as the pinned release file straight from the vendor's address, checked against a SHA-256 built into AgentMux, and unpacked; a file that doesn't match is not installed. Aider and Kimi Code CLI are installed into a private Python environment with a pinned copy of `uv` (a release downloaded from `github.com/astral-sh/uv` and checked the same way), and every package in that environment is checked against a SHA-256 built into AgentMux.
+Five harnesses aren't on npm: Kimi Code CLI, goose, Grok Build, Aider and Muse Code. AgentMux installs each one itself, into the same `~/.agentmux/shared/cli/<provider>/<pinned version>` folder, and never runs a vendor's installer script. goose, Grok Build and Muse Code are downloaded as the pinned release file straight from the vendor's address, checked against a SHA-256 built into AgentMux, and unpacked; a file that doesn't match is not installed. Aider and Kimi Code CLI are installed into a private Python environment with a pinned copy of `uv` (a release downloaded from `github.com/astral-sh/uv` and checked the same way), and every package in that environment is checked against a SHA-256 built into AgentMux.
 
 | Provider | Published as | Pinned version |
 |---|---|---|
 | Kimi Code CLI | PyPI `kimi-cli`, installed with `uv` | 1.52.0 |
-| Antigravity | Google's release of `agy` | 1.5.2 |
 | goose | GitHub releases of `aaif-goose/goose` | 1.58.0 |
 | Grok Build | xAI's release of `grok` | 1.0.77 |
 | Aider | PyPI `aider-chat`, installed with `uv` | 0.86.2 |

@@ -7,7 +7,7 @@ description: Per-provider sign-in (OAuth vs API key), how AgentMux runs each CLI
 AgentMux is **alpha software** and under heavy active development. Many features described in these docs may be incomplete, unstable, or not yet implemented. Expect breaking changes between releases. We welcome bug reports and feedback on [GitHub Issues](https://github.com/agentmuxai/agentmux/issues) or [Discord](https://discord.com/invite/96erama9Ar).
 :::
 
-AgentMux supports nineteen providers: `claude`, `codex`, `muxcode`, `gemini`, `qwen`, `kimi`, `openclaw`, `pi`, `copilot`, `antigravity`, `kilo`, `cline`, `opencode`, `goose`, `grok`, `dsh`, `aider`, `crush` and `muse`. Each provider's CLI does its own sign-in and keeps its own credentials. AgentMux doesn't implement those logins: it runs the CLI's own login command and points the CLI at a config directory AgentMux manages, through the environment variable that CLI already supports (for example `CLAUDE_CONFIG_DIR` or `CODEX_HOME`).
+AgentMux supports eighteen providers: `claude`, `codex`, `muxcode`, `gemini`, `qwen`, `kimi`, `openclaw`, `pi`, `copilot`, `kilo`, `cline`, `opencode`, `goose`, `grok`, `dsh`, `aider`, `crush` and `muse`. Each provider's CLI does its own sign-in and keeps its own credentials. AgentMux doesn't implement those logins: it runs the CLI's own login command and points the CLI at a config directory AgentMux manages, through the environment variable that CLI already supports (for example `CLAUDE_CONFIG_DIR` or `CODEX_HOME`).
 
 `muxcode` ("Mux Code") is AgentMux's own agentic coding CLI (npm: `@agentmuxai/muxcode`). It emits Claude-compatible stream-JSON, so AgentMux reuses the Claude translator for it.
 
@@ -26,7 +26,6 @@ The per-provider values come from `frontend/app/view/agent/providers/catalog.ts`
 | OpenClaw | `oauth` | `openclaw models auth login --provider openai-codex` | `OPENCLAW_HOME` |
 | GitHub Copilot CLI | `oauth` | `copilot auth login` | `COPILOT_HOME` |
 | Pi | `cli-managed` | `pi-acp --terminal-login` | `PI_CODING_AGENT_DIR` |
-| Antigravity (AGY) | `cli-managed` | None: `agy` signs in the first time it runs | None: `agy` signs in once per machine |
 | Kilo Code CLI | `cli-managed` | `kilo auth login` | `XDG_DATA_HOME` |
 | Cline CLI | `cli-managed` | `cline auth` | `CLINE_DIR` |
 | OpenCode | `cli-managed` | `opencode auth login` | `XDG_DATA_HOME` |
@@ -55,7 +54,7 @@ Three providers are configured with their own CLI's login or config command and 
 
 ## CLI-managed providers
 
-For Pi, Antigravity and the nine newest harnesses (Kilo Code CLI, Cline CLI, OpenCode, goose, Grok Build, DeepSeek Harness, Aider, Crush and Muse Code), the CLI keeps its own sign-in and AgentMux binds no account. AgentMux points the CLI at its shared folder for the provider, so every agent of that provider uses the same sign-in, kept apart from any copy of the CLI you use outside AgentMux.
+For Pi and the nine newest harnesses (Kilo Code CLI, Cline CLI, OpenCode, goose, Grok Build, DeepSeek Harness, Aider, Crush and Muse Code), the CLI keeps its own sign-in and AgentMux binds no account. AgentMux points the CLI at its shared folder for the provider, so every agent of that provider uses the same sign-in, kept apart from any copy of the CLI you use outside AgentMux.
 
 - **Kilo Code CLI** and **OpenCode** run signed out on their own free models. Sign in to use your own account or keys.
 - **Cline CLI** and **Grok Build** refuse to start a session until you sign in. Grok Build also takes `XAI_API_KEY`.
@@ -94,11 +93,11 @@ There are two places.
 …
 ```
 
-This is `DataPaths::provider_auth_dir` in `crates/common/src/data_paths.rs`. The subdirectory name is the provider's `authDirName` (`frontend/app/view/agent/providers/types.ts`), which is the provider id (`claude`, `codex`, `muxcode`, `gemini`, `qwen`, `kimi`, `openclaw`, `copilot`, `pi`, `antigravity`, `kilo`, `cline`, `opencode`, `goose`, `grok`, `dsh`, `aider`, `crush`, `muse`). It is account-wide: every channel, version and instance on the machine shares it.
+This is `DataPaths::provider_auth_dir` in `crates/common/src/data_paths.rs`. The subdirectory name is the provider's `authDirName` (`frontend/app/view/agent/providers/types.ts`), which is the provider id (`claude`, `codex`, `muxcode`, `gemini`, `qwen`, `kimi`, `openclaw`, `copilot`, `pi`, `kilo`, `cline`, `opencode`, `goose`, `grok`, `dsh`, `aider`, `crush`, `muse`). It is account-wide: every channel, version and instance on the machine shares it.
 
 On Linux and macOS, AgentMux keeps its data root `~/.agentmux`, which holds both kinds of credential directory, readable only by your user account. It creates the folder with mode 0700, and on startup it removes group and other access from an existing one (`ensure_owner_only_dir` in `crates/common/src/data_paths.rs`). On Windows your user profile's permissions already restrict it to you.
 
-Every provider except the seven account-backed ones runs on the ambient directory, apart from Antigravity and Aider, which read no config-dir variable. The seven account-backed providers need a bound account: without one the agent can't start until you sign in or bind an account.
+Every provider except the seven account-backed ones runs on the ambient directory, apart from Aider, which reads no config-dir variable. The seven account-backed providers need a bound account: without one the agent can't start until you sign in or bind an account.
 
 **Account directories.** An OAuth login made through AgentMux for Claude Code, Codex CLI, Gemini CLI, GitHub Copilot CLI, OpenClaw, Grok Build or Muse Code is saved as an account with its own directory, `<identities>/<account_id>/<provider>/`, where `<provider>` is the `authDirName`. When an agent is bound to such an account, AgentMux points the CLI's config-dir variable there instead of at the ambient directory. Where `<identities>` lives depends on the channel, as described next.
 

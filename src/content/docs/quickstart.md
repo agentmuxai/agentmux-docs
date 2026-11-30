@@ -49,7 +49,7 @@ The agent then starts in the pane. Type a message and press `Enter` to send it; 
 
 ![A finished turn: the test run, the agent's summary, and the turn's time, tokens and cost](../../assets/screenshots/agent/agent-conversation.png)
 
-To start without paying, open the card of Antigravity, GitHub Copilot CLI, Grok Build, OpenCode, Kilo Code CLI or Cline CLI: a **Use *name* for free** guide links its sign-up page and lists the next steps (see [Using a provider with a free sign-in](/first-agent/#using-a-provider-with-a-free-sign-in)).
+To start without paying, use Gemini CLI with a Google AI Studio API key, or open the card of GitHub Copilot CLI, Grok Build, OpenCode, Kilo Code CLI or Cline CLI: a **Use *name* for free** guide links its sign-up page and lists the next steps (see [Using a provider with a free sign-in](/first-agent/#using-a-provider-with-a-free-sign-in)).
 
 See [First Agent Setup](/first-agent/) for the details of every step.
 

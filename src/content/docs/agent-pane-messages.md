@@ -234,7 +234,6 @@ The agent pane reads each provider's output with a provider-specific reader in t
 | **Codex CLI** | Yes | Yes (its reasoning, and its plan updates, shown as Thinking) | Yes: `Shell` (commands), `FileChange`, `WebSearch`, MCP tools | A command's output streams in the row |
 | **Gemini CLI** | Yes | No | Yes (the tool's own name) | |
 | **Kimi Code** | Yes | Yes | Yes | |
-| **Antigravity** | Yes | No | Yes | |
 | **OpenClaw**, **GitHub Copilot CLI**, **Pi**, **Kilo**, **Cline**, **Goose**, **Grok Build**, **DeepSeek Harness** (ACP) | Yes | Yes | Yes | |
 | **OpenCode** (ACP) | Yes | Yes | Yes | Token use is read from the prompt's answer |
 | **Muse Code** | Yes | Yes (reasoning appears once it completes, not while it streams) | Yes | |
