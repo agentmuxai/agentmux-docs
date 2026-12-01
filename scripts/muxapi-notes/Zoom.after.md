@@ -4,7 +4,7 @@ A change by an agent is never silent. The window shows a notice that names the a
 
 #### Which panes a call reaches
 
-- **Your own tab.** `get`, `set`, `reset`, `fit` and `check` work on the panes of the tab your own pane is in, and on the pinned panes that are on screen with it, plus the chrome of your own window. A pane of another tab or window is refused `not_found`.
+- **Your own tab.** `get`, `set`, `reset`, `fit` and `check` work on the panes of the tab your own pane is in, and on the pinned panes that are on screen with it, plus the chrome of your own window. A pane of another tab or window is refused `not_in_your_tab`.
 - **Browser panes** are zoomed by emulation, so the page lays out at the new size; they are refused while a person's prompt is open in the pane.
 - **Limits.** A local agent makes 30 changes a minute, counted per agent.
 
@@ -14,7 +14,7 @@ A change by an agent is never silent. The window shows a notice that names the a
 
 #### Another machine (`host`)
 
-`host` runs `get`, `check`, `set`, `fit`, `reset` and `undo` on a machine that trusts you (a LAN peer, or another AgentMux on the same computer), as the same agent; the notice there shows `agent@machine`. There is no relay path: a machine reached only through the cloud answers `not_reachable`.
+`host` runs `get`, `check`, `set`, `fit`, `reset` and `undo` on a machine that trusts you (a LAN peer, or another AgentMux on the same computer), as the same agent; the notice there shows `agent@machine`. There is no relay path: a machine reached only through the cloud is refused.
 
 - A `get` with `host` answers for the window the person used last and the tab it shows, and returns `window.id` and `tab.id`. Every other call must pass those as `window` and `tab`; without them it is refused `window_and_tab_required`, and once the person has moved to another tab or window it is refused `tab_changed`, so a change never lands on whatever happens to be in front. Name the `block` of a pane from that `get` for `set` and `reset` of a pane.
 - `get` and `check` need an install the other machine has approved, as reads of its screen do; changes need one too.
