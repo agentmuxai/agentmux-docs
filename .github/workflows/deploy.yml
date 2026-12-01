@@ -11,6 +11,14 @@ on:
         description: "Build, then list what a deploy would upload and delete per section of the site; change nothing"
         type: boolean
         default: false
+      allow_large_delete:
+        description: "Delete even when that is more than half the bucket. Only after a dry run showed the deletes are pages that moved or were removed on purpose; say why in the next input"
+        type: boolean
+        default: false
+      large_delete_reason:
+        description: "Why the large delete is right (required with allow_large_delete; written to the run's summary)"
+        type: string
+        default: ""
 
 concurrency:
   group: deploy-prod${{ inputs.dry_run && '-dry-run' || '' }}
@@ -87,13 +95,28 @@ jobs:
           aws s3 sync dist/ s3://${{ env.DOCS_BUCKET }}/ \
             --exclude "*.html"
 
+      - name: A large delete needs its reason (recorded in the run's summary)
+        if: ${{ inputs.allow_large_delete }}
+        env:
+          REASON: ${{ inputs.large_delete_reason }}
+        run: |
+          if [ -z "$REASON" ]; then
+            echo "allow_large_delete needs large_delete_reason: say why the deletes are right" >&2
+            exit 1
+          fi
+          {
+            echo "### Large delete allowed"
+            echo
+            printf '%s\n' "$REASON"
+          } >> "$GITHUB_STEP_SUMMARY"
+
       - name: Upload changed HTML, then delete what is no longer built
         # normalize-mtimes sets all dist mtimes to a fixed epoch, so s3 sync
         # skips an HTML page when only the CSS hash inside it changes. The
         # script compares content (MD5 against the object's ETag) instead, so
         # a deploy uploads only the pages that changed, then deletes every key
         # (HTML included) that dist/ no longer has.
-        run: node scripts/publish-html.mjs --bucket "${{ env.DOCS_BUCKET }}" ${{ inputs.dry_run && '--dry-run' || '' }}
+        run: node scripts/publish-html.mjs --bucket "${{ env.DOCS_BUCKET }}" ${{ inputs.dry_run && '--dry-run' || '' }} ${{ inputs.allow_large_delete && '--allow-large-delete' || '' }}
 
       - name: Invalidate CloudFront
         if: ${{ !inputs.dry_run }}

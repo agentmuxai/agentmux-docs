@@ -92,7 +92,7 @@ the keys `dist/` no longer has, HTML included, after the new HTML is up: stale r
 typedoc pages used to pile up in the bucket and stay reachable. It refuses to delete when
 `dist/` looks broken (too few files, no `index.html` / `user-guide/index.html`, or the plan would delete more than half the bucket,
 which means a section such as the Rust reference is missing; `--allow-large-delete` overrides). Its
-unit tests run in the PR check (`node --test scripts/publish-html.test.mjs`).
+unit tests run in the PR check (`node --test scripts/publish-html.test.mjs`). Run the workflow with `dry_run` first: it prints the uploads and deletes per section of the site. If the deletes are pages that moved or were removed on purpose (a crate split moves a whole section of the Rust reference), run it with `allow_large_delete` and a `large_delete_reason`, which goes into the run's summary.
 
 **`build:full` is required for production.** Plain `npm run build` skips the typedoc and rustdoc generation steps, which means `/api/typescript/` and `/api/rust/` would be served as fallback indices that link to crate paths that the publish step's delete pass just removed. Use `build:full` so the dist tree includes the generated reference content. The CI workflow always uses `build:full`; only fall back to plain `build` for local style/structure iteration (see Build section below).
 
