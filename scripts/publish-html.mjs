@@ -24,8 +24,9 @@
  * Usage: node scripts/publish-html.mjs --bucket <name> [--dist dist] [--dry-run]
  *   --dry-run  list the bucket (read-only) and print what a deploy would
  *              upload and delete; change nothing.
- *   --allow-large-delete  delete even when that is more than half the bucket
- *              (a deploy refuses by default: it means dist/ is missing a section).
+ *   --allow-large-delete  delete even when a section the bucket holds has nothing in dist/
+ *              (a deploy refuses by default: the build probably lost the section), or the
+ *              plan deletes nearly the whole bucket.
  * The bucket may also come from DOCS_BUCKET.
  */
 
@@ -121,10 +122,26 @@ export function breakdown(local, remote, uploads, deletes) {
   return [...rows.values()].sort((a, b) => b.uploadsNew + b.uploadsChanged + b.deletes - (a.uploadsNew + a.uploadsChanged + a.deletes));
 }
 
-/** Why a plan must not run, or null: deleting over half the bucket means dist/ lost a section. */
-export function deleteProblem(summary) {
-  if (summary.deletes > summary.remoteObjects / 2) {
-    return `it would delete ${summary.deletes} of ${summary.remoteObjects} objects (more than half); dist/ is probably missing a section`;
+/** A section the bucket holds at least this many objects of, and dist/ none, was lost by the build, not removed by hand. */
+const MIN_VANISHED_SECTION = 20;
+
+/** The share of the bucket a deploy may delete whatever the sections say: a backstop, not the guard. */
+const MAX_DELETE_SHARE = 0.9;
+
+/**
+ * Why a plan must not run, or null. The guard is per section (see `breakdown`): a section the bucket holds and dist/ has none of
+ * means the build lost it (a Rust reference that did not build, a folder that did not come through). A section that shrinks or
+ * moves does not stop a deploy: after a long gap between deploys a crate split moves thousands of pages, and the plan is right.
+ * `sections` are the rows of `breakdown`; the total is only a backstop, for a plan that deletes nearly everything.
+ */
+export function deleteProblem(summary, sections = []) {
+  const vanished = sections.filter((s) => s.local === 0 && s.remote >= MIN_VANISHED_SECTION);
+  if (vanished.length) {
+    const list = vanished.map((s) => `${s.section} (${s.remote} objects)`).join(', ');
+    return `dist/ has nothing of ${list}, which the bucket holds; the build probably lost ${vanished.length === 1 ? 'it' : 'them'}`;
+  }
+  if (summary.deletes > summary.remoteObjects * MAX_DELETE_SHARE) {
+    return `it would delete ${summary.deletes} of ${summary.remoteObjects} objects (over ${MAX_DELETE_SHARE * 100} percent); dist/ is probably incomplete`;
   }
   return null;
 }
@@ -283,8 +300,9 @@ async function main() {
   const remote = await listBucket(bucket);
   const { uploads, deletes, summary } = plan(local, remote);
   console.log(`[publish-html] ${dryRun ? 'dry run: ' : ''}${JSON.stringify(summary)}`);
-  for (const r of breakdown(local, remote, uploads, deletes).slice(0, 40)) console.log(`[publish-html] section ${JSON.stringify(r)}`);
-  const tooMany = deleteProblem(summary);
+  const sections = breakdown(local, remote, uploads, deletes);
+  for (const r of sections.slice(0, 40)) console.log(`[publish-html] section ${JSON.stringify(r)}`);
+  const tooMany = deleteProblem(summary, sections);
   if (tooMany && !allowLargeDelete) {
     if (!dryRun) throw new Error(`refusing to publish: ${tooMany} (--allow-large-delete overrides)`);
     console.log(`[publish-html] a real run would refuse: ${tooMany}`);
