@@ -243,7 +243,7 @@ Version 2 is settled by UID first: a UID that belongs to another agent fails. If
 | Window | 2,100 seconds in the past, 300 in the future |
 | Replay | a signature already delivered from that install and agent fails |
 
-**Install pin.** A verified signature proves that some install of the account certified the key; it doesn't say which install is meant to speak for an agent name. The first install the account's presence list shows speaking for a name on a channel (stable, dev) is **pinned**. An install that isn't listed, is listed as gone, or can't be looked up pins nothing. A later verified message for the same name and channel from a different install **fails** like any failed WAN check (forced sensitive tier, stop required, `TRUST=network-claimed`) and the delivered message opens with a line naming the pinned install and the one it came from. This install's own agents are never pinned. Pins are dropped on sign-out or an account switch, and you move them in Settings > Paired devices > Pinned senders.
+**Install pin.** A verified signature proves that some install of the account certified the key; it doesn't say which install is meant to speak for an agent name. The first install the account's presence list shows speaking for a name on a channel (stable, dev) is **pinned**. An install that isn't listed, is listed as gone, or can't be looked up pins nothing. A later verified message for the same name and channel from a different install **fails** like any failed WAN check (forced sensitive tier, stop required, `TRUST=unverified`) and the delivered message opens with a line naming the pinned install and the one it came from. This install's own agents are never pinned. Pins are dropped on sign-out or an account switch, and you move them in Settings > Paired devices > Pinned senders.
 
 Only installs signed in to the **same** MuxBus Cloud account can verify each other. A check that **fails**: the envelope doesn't match the message, the certificate or key record is wrong, the signature doesn't verify, or it is a replay. A check that is **not done**: another account, missing fields, a stale signature, or a key the directory can't supply. A verified signature carries the sending install's status: `approved` (this install itself; there is no control yet to approve another install), `new` (another install of the account) or `revoked` (the account's key directory marks the install revoked **and** returns the revocation record the install signed with its own key for that id; an answer that says revoked without a valid signed record is ignored).
 
@@ -270,7 +270,8 @@ The first matching row wins:
 | `lan-verified` | `DELIVERY=lan` and the LAN signature verified |
 | `channel-verified` | `DELIVERY=channel` and the cross-channel signature verified |
 | `wan-verified` | `DELIVERY=wan` and the same-account WAN signature verified (with `INSTANCE` and `INSTANCE_STATUS`) |
-| `network-claimed` | any other `lan` or `wan` jekt |
+| `unverified` | the check of that tier was made and failed: the LAN signature, or the key pinned for the sender's name, on `lan`; the cross-channel signature on `channel`; the same-account WAN signature on `wan` |
+| `network-claimed` | any other `lan` or `wan` jekt: nothing was checked |
 | `host-verified` | `host` or `channel`, and the host check verified; or a fire of this instance's own scheduler for a job whose definition has an identified writer (Section 6.4) |
 | `unverified` | `host` or `channel`, and the host check failed |
 | `self-declared` | `host` or `channel`, and there was nothing to check against (bridges, a name with no key here, a message that only names itself `cron`, a scheduler fire for a job with no identified writer) |
@@ -289,7 +290,7 @@ The first matching row wins:
 6. **The body or a file name matches a keyword**, for every sender, verified or not (Section 7.4).
 7. **The body is a transcript request**: JSON with `"type": "transcript_request"`, a `request_id` and `max_lines`.
 
-Lack of proof alone does not make a jekt sensitive: clean text from a `self-declared` or `network-claimed` sender arrives at its declared tier. A failed cross-channel check does not force `sensitive` either, but it does prevent `ESCALATE=none`.
+Lack of proof alone does not make a jekt sensitive: clean text from a `self-declared` or `network-claimed` sender arrives at its declared tier. A check that failed is a different thing from no check: it reads `TRUST=unverified` on every tier. A failed cross-channel check does not force `sensitive` either, but it does prevent `ESCALATE=none`.
 
 ### 6.3 ESCALATE
 
