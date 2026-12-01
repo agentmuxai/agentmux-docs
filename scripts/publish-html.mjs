@@ -96,6 +96,31 @@ export function plan(local, remote) {
   };
 }
 
+/** The part of the site a key belongs to: its first folder, and for the generated references (`api/rust/<crate>`, `api/typescript/...`) the first three. */
+export function sectionOf(key) {
+  const parts = key.split('/');
+  if (parts.length === 1) return '(top level)';
+  return parts[0] === 'api' && parts.length > 3 ? parts.slice(0, 3).join('/') : parts[0];
+}
+
+/**
+ * Per section of the site: the objects in the bucket, the files in dist/, and what a deploy uploads (new, changed) and deletes.
+ * Sorted by the most that moves, so a section that vanished (every object deleted, none built) or appeared stands out.
+ */
+export function breakdown(local, remote, uploads, deletes) {
+  const rows = new Map();
+  const row = (key) => {
+    const name = sectionOf(key);
+    if (!rows.has(name)) rows.set(name, { section: name, remote: 0, local: 0, uploadsNew: 0, uploadsChanged: 0, deletes: 0 });
+    return rows.get(name);
+  };
+  for (const key of remote.keys()) row(key).remote++;
+  for (const key of local.keys()) row(key).local++;
+  for (const key of uploads) row(key)[remote.has(key) ? 'uploadsChanged' : 'uploadsNew']++;
+  for (const key of deletes) row(key).deletes++;
+  return [...rows.values()].sort((a, b) => b.uploadsNew + b.uploadsChanged + b.deletes - (a.uploadsNew + a.uploadsChanged + a.deletes));
+}
+
 /** Why a plan must not run, or null: deleting over half the bucket means dist/ lost a section. */
 export function deleteProblem(summary) {
   if (summary.deletes > summary.remoteObjects / 2) {
@@ -258,6 +283,7 @@ async function main() {
   const remote = await listBucket(bucket);
   const { uploads, deletes, summary } = plan(local, remote);
   console.log(`[publish-html] ${dryRun ? 'dry run: ' : ''}${JSON.stringify(summary)}`);
+  for (const r of breakdown(local, remote, uploads, deletes).slice(0, 40)) console.log(`[publish-html] section ${JSON.stringify(r)}`);
   const tooMany = deleteProblem(summary);
   if (tooMany && !allowLargeDelete) {
     if (!dryRun) throw new Error(`refusing to publish: ${tooMany} (--allow-large-delete overrides)`);

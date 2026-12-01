@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { deleteProblem, distProblem, etagMd5, plan, remove, upload } from './publish-html.mjs';
+import { breakdown, deleteProblem, distProblem, etagMd5, plan, remove, sectionOf, upload } from './publish-html.mjs';
 
 const md5 = (text) => createHash('md5').update(text).digest('hex');
 
@@ -47,6 +47,25 @@ test('plan deletes every key that is no longer built, HTML included, and nothing
   assert.deepEqual(deletes.sort(), ['_astro/old.css', 'api/rust/old/struct.Gone.html']);
   assert.equal(summary.deletesHtml, 1);
   assert.equal(summary.deletesOther, 1);
+});
+
+test('breakdown counts uploads and deletes per section of the site, so a vanished or moved section shows', () => {
+  assert.equal(sectionOf('index.html'), '(top level)');
+  assert.equal(sectionOf('user-guide/a/b.html'), 'user-guide');
+  assert.equal(sectionOf('api/rust/agentmux_srv/struct.A.html'), 'api/rust/agentmux_srv');
+  const local = new Map([['index.html', md5('a')], ['api/rust/new_crate/x.html', md5('b')], ['user-guide/g.html', md5('c')]]);
+  const remote = new Map([
+    ['index.html', `"${md5('a')}"`],
+    ['api/rust/old_crate/x.html', '"e1"'],
+    ['api/rust/old_crate/y.html', '"e2"'],
+    ['user-guide/g.html', `"${md5('old')}"`],
+  ]);
+  const { uploads, deletes } = plan(local, remote);
+  const rows = Object.fromEntries(breakdown(local, remote, uploads, deletes).map((r) => [r.section, r]));
+  assert.deepEqual(rows['api/rust/old_crate'], { section: 'api/rust/old_crate', remote: 2, local: 0, uploadsNew: 0, uploadsChanged: 0, deletes: 2 });
+  assert.equal(rows['api/rust/new_crate'].uploadsNew, 1);
+  assert.equal(rows['user-guide'].uploadsChanged, 1);
+  assert.equal(rows['(top level)'].deletes, 0);
 });
 
 test('plan against an unchanged site does nothing', () => {

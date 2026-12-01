@@ -6,6 +6,11 @@ name: Build & Deploy
 #   gh-agent workflow run deploy.yml -R agentmuxai/agentmux-docs
 on:
   workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Build, then list what a deploy would upload and delete per section of the site; change nothing"
+        type: boolean
+        default: false
 
 concurrency:
   group: deploy-prod
@@ -75,6 +80,7 @@ jobs:
           aws-region: us-east-1
 
       - name: Sync non-HTML assets to S3
+        if: ${{ !inputs.dry_run }}
         # No --delete here: nothing is removed until the new HTML is live (the
         # next step), so a page never points at an asset that is already gone.
         run: |
@@ -87,9 +93,10 @@ jobs:
         # script compares content (MD5 against the object's ETag) instead, so
         # a deploy uploads only the pages that changed, then deletes every key
         # (HTML included) that dist/ no longer has.
-        run: node scripts/publish-html.mjs --bucket "${{ env.DOCS_BUCKET }}"
+        run: node scripts/publish-html.mjs --bucket "${{ env.DOCS_BUCKET }}" ${{ inputs.dry_run && '--dry-run' || '' }}
 
       - name: Invalidate CloudFront
+        if: ${{ !inputs.dry_run }}
         run: |
           INVAL=$(aws cloudfront create-invalidation \
             --distribution-id ${{ env.DOCS_DISTRIBUTION_ID }} \
@@ -102,6 +109,7 @@ jobs:
             --id "$INVAL"
 
       - name: Verify — CSS hash must match between live site and S3
+        if: ${{ !inputs.dry_run }}
         run: |
           LIVE=$(curl -sf "https://docs.agentmux.ai/user-guide/" \
             | grep -o 'common\.[^"]*\.css' | head -1)
