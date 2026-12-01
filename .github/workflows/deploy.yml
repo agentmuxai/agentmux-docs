@@ -13,7 +13,7 @@ on:
         default: false
 
 concurrency:
-  group: deploy-prod
+  group: deploy-prod${{ inputs.dry_run && '-dry-run' || '' }}
   cancel-in-progress: true
 
 jobs:
