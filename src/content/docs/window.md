@@ -58,7 +58,9 @@ The mouse's Back and Forward side buttons re-select the panes you had selected b
 
 **Dates and times.** Relative times ("5 min. ago", "now") and dates follow your language and regional format, not fixed English wording or a US date order. This covers the update check's last-checked time, the input-history search, notifications (which show their date once they are over a week old), the history size panel's "measured" time and a LAN peer's last-seen time.
 
-**Zoom.** `Ctrl`+scroll over a pane zooms that pane; over the title bar, the status bar or a pane header it zooms the interface itself, which starts again at 100% when AgentMux restarts. `Ctrl+Shift`+scroll zooms every pane in the window. See [Keybindings](/keybindings/#find--zoom) and [Zoom system](/internals/zoom/).
+**Zoom.** `Ctrl`+scroll over a pane zooms that pane; over the title bar, the status bar or a pane header it zooms the interface itself, which starts again at 100% when AgentMux restarts. `Ctrl+Shift`+scroll zooms every pane in the window. See [Keybindings](/keybindings/#find--zoom) and [Zoom system](/internals/zoom/). An agent can read and set the same zooms with the `Zoom` tool; every change it makes shows a notice with **Undo** (see [MuxAPI](/internals/muxapi/)).
+
+**Pinned panes.** Pin a pane to keep it on screen, in the same place, in every tab of its window: click the thumbtack in the pane's header, choose **Pin to window** in the pane's menu, or press `Ctrl+Shift+J` (`Cmd+Shift+J` on macOS). A pinned pane moves into a band along an edge of the window, and the panes of each tab make room beside it; the band holds up to 3 pinned panes and takes at most half the window. A pinned pane is one pane, so switching tabs does not reload it. **Unpin from window** (the same menu and shortcut) puts it back as an ordinary pane of the tab that is showing. An agent pins and unpins with the `Pane` tool's `pin` and `unpin` actions.
 
 ## Status bar
 
