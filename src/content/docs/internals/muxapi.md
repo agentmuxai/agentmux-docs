@@ -227,7 +227,7 @@ Not every agent is shown every tool. `Calendar`, `Drive` and `Gmail` appear only
 <!-- BEGIN GENERATED: mcp-area-table -->
 | Area | Tools |
 |---|---|
-| Where you are, and the panes around you | [`Pane`](#pane), [`UI`](#ui) |
+| Where you are, and the panes around you | [`Pane`](#pane), [`UI`](#ui), [`Zoom`](#zoom) |
 | Browser panes | [`Browser`](#browser) |
 | Terminals and commands | [`Terminal`](#terminal) |
 | Other agents | [`Agents`](#agents), [`Message`](#message), [`Presence`](#presence), [`Stop`](#stop), [`Sensitive`](#sensitive) |
@@ -295,11 +295,15 @@ Your place in the AgentMux UI, and the panes you show the user. Every call takes
 
 `dock`: put a floating pane you opened back into your own tab, beside your pane on the side split names, or where it came from; its window closes and the pane keeps its id.
 
-`float`: give a docked pane you opened a window of its own, with the same size, spot, x and y an open takes (a browser: 1040 x 760, flush right); at most 4 floating panes. A browser is made again in its new window, so its page reloads at its address: float it before you fill anything in, or open it with floating: true. Closing a pane is in Stop, with the other actions that end work.
+`float`: give a docked pane you opened a window of its own, with the same size, spot, x and y an open takes (a browser: 1040 x 760, flush right); at most 4 floating panes. A browser is made again in its new window, so its page reloads at its address: float it before you fill anything in, or open it with floating: true.
+
+`pin`: keep a pane on screen in every tab of its window (your own, or one you opened; target_id, default yours): it moves into one band along an edge of the window, up to 3 panes, taking at most half the window across the band. edge (left, right, top, bottom; default left) and size (0.1 to 0.5, default 0.3) matter for the first pin only, later pins join the band. It answers {pane, pinned, edge, size, order}, or the refusal and why (no room, too many pins, a floating pane, a pane that is not yours).
+
+`unpin`: put a pinned pane back into the tab that is showing. whoami says pinned: true for a pinned pane (its tab is the tab showing now), and layout lists them under the window as pinned [{pane, view, edge, size, order}], not under a tab. Closing a pane is in Stop, with the other actions that end work.
 
 | Parameter | Type | Description |
 |---|---|---|
-| `action` (required) | `"whoami"` \| `"layout"` \| `"open"` \| `"new_tab"` \| `"activate_tab"` \| `"focus_window"` \| `"rename"` \| `"resize"` \| `"move"` \| `"place"` \| `"dock"` \| `"float"` | What to do |
+| `action` (required) | `"whoami"` \| `"layout"` \| `"open"` \| `"new_tab"` \| `"activate_tab"` \| `"focus_window"` \| `"rename"` \| `"resize"` \| `"move"` \| `"place"` \| `"dock"` \| `"float"` \| `"pin"` \| `"unpin"` | What to do |
 | `query` | `"layout"` \| `"windows"` \| `"workspaces"` \| `"tabs"` | layout: what to return (default layout) |
 | `view` | `"editor"` \| `"media"` \| `"files"` \| `"settings"` \| `"vault"` \| `"connectors"` \| `"memory"` \| `"kanban"` \| `"swarm"` \| `"audit"` \| `"atlas"` \| `"drone"` \| `"toolchain"` \| `"tower"` \| `"help"` \| `"shortcuts"` \| `"sysinfo"` | open: the kind of pane; with path for editor, media and files, else with place |
 | `link` | `string` | open: a deep link, agentmux://view/place?key=value#anchor (for example agentmux://settings/recording#recording.engine or agentmux://kanban/task/48139) |
@@ -317,6 +321,8 @@ Your place in the AgentMux UI, and the panes you show the user. Every call takes
 | `spot` | `"center"` \| `"right"` \| `"left"` \| `"top"` \| `"bottom"` \| `"top-right"` \| `"top-left"` \| `"bottom-right"` \| `"bottom-left"` | open with floating, and move, place, float: a named place in the work area of the monitor the app window is on (a browser: right). Values outside the work area are pulled in, and the answer says so (placed.clamped) |
 | `x` | `number` | open with floating, and move, place, float: the window's left edge in CSS pixels from the work area's left; give y too; wins over spot |
 | `y` | `number` | open with floating, and move, place, float: the window's top edge in CSS pixels from the work area's top; give x too |
+| `edge` | `"left"` \| `"right"` \| `"top"` \| `"bottom"` | pin: the edge of the window the band sits on, when this pin makes the band (default left) |
+| `size` | `number` | pin: the band's thickness as a fraction of the window, when this pin makes the band (default 0.3) |
 | `collapse_tree` | `boolean` | open editor: the file-tree sidebar starts collapsed by default for a file; false opens it expanded; only for a newly made pane, an existing Editor pane keeps its own tree |
 | `viewer` | `"text"` \| `"large"` \| `"image"` \| `"media"` \| `"pdf"` \| `"hex"` \| `"info"` | open editor: show the file in this viewer instead of the one the editor picks (for example hex for the bytes of any file, text to read a binary file as text, large for a text file over 10 MB) |
 | `line` | `integer` | open editor (text viewer): put the cursor on this line and scroll to it |
@@ -327,7 +333,7 @@ Your place in the AgentMux UI, and the panes you show the user. Every call takes
 | `tab_id` | `string` | activate_tab: the tab, from layout |
 | `window_id` | `string` | focus_window: the window, from layout (default: yours) |
 | `target` | `"window"` \| `"tab"` \| `"pane"` \| `"workspace"` \| `"file"` | rename: what to rename |
-| `target_id` | `string` | resize, move, place, dock, float: the pane to act on (a block_id of a pane you opened, from layout). rename: its id (window_id, tab_id, block_id or workspace_id, from layout or whoami); default: yours. open editor or media: the block_id of the Editor pane (view editor, from layout) to put the file in, instead of the one chosen for you; an error if it is not an Editor |
+| `target_id` | `string` | resize, move, place, dock, float: the pane to act on (a block_id of a pane you opened, from layout). pin, unpin: the pane (your own, or one you opened); default yours. rename: its id (window_id, tab_id, block_id or workspace_id, from layout or whoami); default: yours. open editor or media: the block_id of the Editor pane (view editor, from layout) to put the file in, instead of the one chosen for you; an error if it is not an Editor |
 
 #### `UI`
 
@@ -374,6 +380,61 @@ Inspect and drive AgentMux's own UI. Every call takes an action.
 | `title_contains` | `string` | window: a case-insensitive part of the title (ignored with pid) |
 | `index` | `number` | window: which of several matching windows (0-based); without it several matches return the candidates |
 
+#### `Zoom`
+
+Read and set zoom by value: a pane's, and the chrome's (the title bar, status bar and panels of your window). Every call takes an action.
+
+`get`: the zoom of every pane in your tab and of your window's chrome, each as a number (1.0 is 100%) with its min, max and step; scope pane (with block) reads one pane, scope window the chrome only. A pane whose view has no pane zoom says supported: false.
+
+`set`: target pane (block, default your own pane) or chrome, with value (0.5 to 2.0, or a string like "83%"); a value out of range is refused, not clamped.
+
+`reset`: back to 100% for target pane, chrome, or all (every pane in your tab; chrome: true adds the chrome). Every set and reset answers with an undo_token; undo with that token puts back what you changed, except what the person changed since (it lives 60 seconds). The person is told in the window, with who changed what and an Undo. You may change only panes in the tab that holds your own pane and your own window; another tab or window is refused with not_in_your_tab. A change is refused with person_prompt_showing while an approval or question for the person is open, and over 30 changes a minute with rate_limited. Nothing here moves focus.
+
+`fit`: the largest zoom at which a pane's content is not cut off (block, blocks or "all" for every pane of your tab); it never enlarges a pane unless you pass max, refuses with too_narrow below 50% or when the smallest text would go under min_text_px (default 8), and apply: false measures and changes nothing.
+
+`check`: read-only, which text is cut off (with its label) and which columns are out of view, and the smallest text, for the panes you name or all of them; ok is true only when nothing is cut. Order for a screen: set the chrome, fit the panes, then check. A terminal, agent, editor, browser or log pane reflows or scrolls by design and always fits. A pane in another tab, or one not on screen, is refused. A browser pane is zoomed with Browser (action zoom). host: the same calls on another machine you are trusted by (a LAN peer or another channel on this host), as the agent you are: get first, and it names the window the person used last and its showing tab; every set, fit, reset, check and undo there must carry that window and tab (window_and_tab_required, or tab_changed once the person has moved on), and names a block from that get. The person there sees your name and Undo, may have remote operations off, and a remote caller may make 10 changes a minute.
+
+| Parameter | Type | Description |
+|---|---|---|
+| `action` (required) | `"get"` \| `"set"` \| `"reset"` \| `"undo"` \| `"fit"` \| `"check"` | What to do |
+| `scope` | `"tab"` \| `"pane"` \| `"window"` | get: all panes of your tab and the chrome (default tab), one pane (with block), or the chrome only |
+| `target` | `"pane"` \| `"chrome"` \| `"all"` | set: pane or chrome. reset: pane, chrome or all |
+| `block` | `string` | A pane in your tab (its block id from get or Pane layout). set and reset with target pane: default your own pane |
+| `value` | `number or string` | set: the zoom, 0.5 to 2.0 (1.0 is 100%), or a string like "83%" |
+| `chrome` | `boolean` | reset with target all: also reset the chrome |
+| `token` | `string` | undo: the undo_token a set or reset answered with |
+| `blocks` | `array of string` | fit, check: several panes of your tab by block id |
+| `max` | `number` | fit: the most to zoom a pane to (default: its zoom now, so fit never enlarges) |
+| `min_text_px` | `number` | fit, check: the smallest effective text size in CSS pixels (default 8) |
+| `axis` | `"x"` \| `"y"` \| `"both"` | fit, check: which overflow counts (default x, sideways; y adds rows below the bottom of a scroller) |
+| `apply` | `boolean` | fit: false only measures (default true) |
+| `host` | `string` | Another machine, by the name Agents list shows (name[/channel[/install]]); omitted: this instance |
+| `window` | `string` | With host, on every call but get: the window id a get of that machine named (its window.id) |
+| `tab` | `string` | With host, on every call but get: the tab id a get of that machine named (its tab.id) |
+| `reason` | `string` | With host: why, shown to the person there |
+
+#### What the person sees of `Zoom`
+
+A change by an agent is never silent. The window shows a notice that names the agent, the pane or the chrome, and the old and new zoom, with an **Undo** button; `undo` from the agent does the same for that agent's own last change. A prompt that is waiting on the person (a confirm, an approval) is not covered by a change: `set` and `reset` are refused with `person_prompt_showing` until it is answered. The range is 0.5 to 2.0 (1.0 is 100%).
+
+#### Which panes a call reaches
+
+- **Your own tab.** `get`, `set`, `reset`, `fit` and `check` work on the panes of the tab your own pane is in, and on the pinned panes that are on screen with it, plus the chrome of your own window. A pane of another tab or window is refused `not_in_your_tab`.
+- **Browser panes** are zoomed by emulation, so the page lays out at the new size; they are refused while a person's prompt is open in the pane.
+- **Limits.** A local agent makes 30 changes a minute, counted per agent.
+
+#### `fit` and `check`
+
+`check` measures a pane at a zoom without changing anything: whether its content fits, which columns are clipped or out of view, and whether the text would be smaller than a readable size (`min_text_px`). `fit` searches for the largest zoom, up to `max`, at which nothing is clipped, and applies it when `apply` is true. It answers `too_narrow` when the columns do not fit at any allowed zoom, and `text_too_small` when they fit only below the readable text size.
+
+#### Another machine (`host`)
+
+`host` runs `get`, `check`, `set`, `fit`, `reset` and `undo` on a machine that trusts you (a LAN peer, or another AgentMux on the same computer), as the same agent; the notice there shows `agent@machine`. There is no relay path: a machine reached only through the cloud is refused.
+
+- A `get` with `host` answers for the window the person used last and the tab it shows, and returns `window.id` and `tab.id`. Every other call must pass those as `window` and `tab`; without them it is refused `window_and_tab_required`, and once the person has moved to another tab or window it is refused `tab_changed`, so a change never lands on whatever happens to be in front. Name the `block` of a pane from that `get` for `set` and `reset` of a pane.
+- `get` and `check` need an install the other machine has approved, as reads of its screen do; changes need one too.
+- A remote agent makes 10 changes a minute. A browser pane is not zoomed over `host`: use `Browser` for that.
+
 ### Browser panes
 
 #### `Browser`
@@ -392,7 +453,7 @@ signin (entry): sign in with a sign-in the person saved in the Vault for this si
 
 generate_password (ref, reason, username): on a sign-up form, make the new account's password: ref is the first password field of the form (a snapshot line; one marked new-password, one followed by a confirmation field, or the only one in a form with a Create account button). The Vault makes a strong password under the field's own rules, keeps it as a sign-in of this tab's profile before the site sees it, and types it into the field and its confirmation field; you never see it. The person is asked first (Allow once or Deny; reason says what the account is for), then the pane shows "creating an account" for 10 seconds, and they can stop it. A form that also asks for the current password changes an existing account's password: name the field for the NEW password (not the current one); the person is asked every time (no Always, silence is a no), and the new password waits beside the saved sign-in's, which stays the one that works until the form is sent with it, when the old one is kept 7 days for the person to put back. You fill the current password with signin first. It needs a saved sign-in for the site in this tab's profile (username names which, when there is more than one) and is not available in an Incognito tab. Then fill the other fields yourself (username is only what the entry is first labelled with; the one the form is sent with is kept) and click the form's button, which asks as any committing click does. If the site rejects the password, call it again: the new one replaces the refused one. navigate (url), back, forward, reload.
 
-zoom (factor 0.25 to 2.0 or "50%", or width for a desktop viewport in CSS pixels scaled to fit the pane, or fit to show the whole page width, or reset): show the pane's page smaller or larger when a click can't reach its target because the pane is small (a dialog or side panel taller than the pane, a sticky bar over a button, a menu the page hides at a narrow width); the page lays out for a window of the zoomed size, refs and clicks work as before, nothing of the user's own zoom changes, and every answer for a zoomed pane ends with a line saying so until you reset it or the pane is no longer yours. A click that can't land says why (outside the visible area, cut off by a container, covered by something) and suggests it. locate (x, y, image_width), click_at (x, y, image_width): for a part of a page the snapshot cannot describe (a canvas, the picture of a button, a control with no name): look at a screenshot of the pane (UI screenshot), and give the point in that image's pixels from its top left corner, with image_width the image's width in pixels (so the point is scaled to the page whatever the display or zoom); locate answers with the element a click there would land on (its role, name and frame) and a ref, and clicks nothing; click_at is locate and then a click on that ref, with every rule a click has (a click that submits asks the person first). A point over plain text, a picture or a canvas with nothing to take a ref by is refused: take the step with handoff. To type, fill the ref of the field you located: there is no typing at a point.
+zoom (factor 0.25 to 2.0 or "50%", or layout_width for a desktop viewport in CSS pixels scaled to fit the pane, or fit to show the whole page width, or reset): show the pane's page smaller or larger when a click can't reach its target because the pane is small (a dialog or side panel taller than the pane, a sticky bar over a button, a menu the page hides at a narrow width); the page lays out for a window of the zoomed size, refs and clicks work as before, nothing of the user's own zoom changes, and every answer for a zoomed pane ends with a line saying so until you reset it or the pane is no longer yours. A click that can't land says why (outside the visible area, cut off by a container, covered by something) and suggests it. locate (x, y, image_width), click_at (x, y, image_width): for a part of a page the snapshot cannot describe (a canvas, the picture of a button, a control with no name): look at a screenshot of the pane (UI screenshot), and give the point in that image's pixels from its top left corner, with image_width the image's width in pixels (so the point is scaled to the page whatever the display or zoom); locate answers with the element a click there would land on (its role, name and frame) and a ref, and clicks nothing; click_at is locate and then a click on that ref, with every rule a click has (a click that submits asks the person first). A point over plain text, a picture or a canvas with nothing to take a ref by is refused: take the step with handoff. To type, fill the ref of the field you located: there is no typing at a point.
 
 `key`: press a named key or insert text into the focused element (selector focuses one first). focus (selector), focus_info.
 
@@ -433,7 +494,7 @@ terminal (text, enter, keys, until_text, timeout_seconds): type into the web ter
 | `title` | `string` | open: the pane's title |
 | `visible` | `boolean` | open: false opens a background session, a browser window kept off every screen (Windows and macOS only for now; default true). list names the browser panes you hold and which are background sessions; show (pane) makes a background session a floating pane the person sees; hide (pane) puts a floating browser pane you opened back in the background (it counts against the same caps) |
 | `floating` | `boolean` | handoff: float the pane first (see handoff). open: a floating window over the app instead of a docked pane (default false, unless the person turned on Settings &gt; Agents &gt; Agent browsers float, which floats every browser you open when you say nothing; floating: false keeps one docked). It shows without taking the user's focus and is 1040 x 760 flush right unless you give a size or place; at most 4 floating panes at a time; the answer says where it went (placed) |
-| `width` | `number or boolean` | zoom: lay the page out as a window this many CSS pixels wide (320 to 3840), scaled to fit the pane; true is a desktop 1280 |
+| `width` | `number or string` | open with floating: the window's width in CSS pixels (900) or a share of the work area ("60%") |
 | `height` | `number or string` | open with floating: the window's height in CSS pixels (900) or a share of the work area ("60%") |
 | `spot` | `"center"` \| `"right"` \| `"left"` \| `"top"` \| `"bottom"` \| `"top-right"` \| `"top-left"` \| `"bottom-right"` \| `"bottom-left"` | open with floating: a named place in the work area of the monitor the app window is on (default right) |
 | `x` | `number` | locate, click_at: the point's distance from the left edge of the screenshot, in its pixels; open with floating: the window's left edge in CSS pixels from the work area's left (give y too; wins over spot) |
@@ -466,6 +527,7 @@ terminal (text, enter, keys, until_text, timeout_seconds): type into the web ter
 | `selector` | `string` | focus: a CSS selector to focus; key: one to focus first (without it, the focused element must already be in the pane) |
 | `ignore_cache` | `boolean` | reload: bypass the HTTP cache |
 | `factor` | `number or string` | zoom: 0.25 to 2.0, or a percentage like "50%" (below 1 shows more of the page, above 1 less) |
+| `layout_width` | `number or boolean` | zoom: lay the page out as a window this many CSS pixels wide (320 to 3840), scaled to fit the pane; true is a desktop 1280. (width is the size of a floating window; zoom still reads it as this when layout_width is not given) |
 | `fit` | `boolean` | zoom: zoom out until the page's whole width fits the pane (never below 25%) |
 | `reset` | `boolean` | zoom: back to 100% |
 | `scope` | `string` | snapshot (and snapshot: true): read only one element's part of the page: a ref from a snapshot or find (e12), or, with no ref yet, a role and quoted name like dialog "Edit item" (or just "Edit item"): the first element find would list |
@@ -620,12 +682,25 @@ Other agents: who is reachable, what they are doing, and opening them; and your 
 
 `migrate_ids`: the agent id update, the one Settings &gt; Agents &gt; Outdated agent ids runs (a fork an older build named by chaining every generation, loap-loap-2, gets the id it would get today, loap-2; the old id still receives messages for 30 days). Give step: plan (the default; reads and changes nothing: the agents with an outdated id, the new id each would get, any that is taken with a suggested one, what still runs and what blocks), stop (asks every pane running an affected agent to stop, each with its user's 30 second keep-running window: the answer says how long to wait, and your own pane stops too if it is one), apply (migrates what the plan can; resumes a run that stopped partway), or rollback (undoes the last finished run). choices: [{uid, new_slug}] gives an agent whose own new id is taken another one. Run plan first and read it; nothing changes until stop or apply.
 
+`export`: save an agent as a portable archive file (.abf, kind agent) under YOUR working folder, for yourself or an agent you lead (not another agent: its conversation is its own to share). It carries the agent's definition (an allowlist: no permissions, shell, environment, accounts or working folder), Personal Memory and its conversation in the compact form, with a readable transcript, signed by this computer; never Vault values, keys, sign-ins, workspace files or the provider's own session file. The history is carried as it is: a secret that was pasted into a conversation and is not a value AgentMux holds is in the file, so scrub (default true) also withholds anything shaped like a key. Params: agent (default: you), include ([memory, history], default both), scrub, to (a name or path ending .abf under your working folder; default exports/&lt;slug&gt;-&lt;time&gt;.abf; an existing file is never overwritten). The answer has the path, size, parts, warnings and what is not in it. A container agent cannot export yet. bring_back / move_status: an agent saved with export and hand_over: true (a move by file) is stopped here and marked handed over, and starts nowhere on this computer until bring_back clears the mark (for yourself or an agent you lead; an agent marked moved needs force: true); move_status says where it stands.
+
+`import`: put an agent archive (.abf, from export) in My Agents. It reads the file without trust (every part is checked against its manifest first, a signature that does not verify is refused), takes only an allowlist of settings (never permissions, shell, environment, accounts or a working folder; a super seat is never carried), puts the conversation in as history (imported lines are never shown as typed by the person), puts Personal Memory in its record with an arrival-note.md that says where it came from, and makes the agent last. It arrives STOPPED: nothing starts it. It asks the user as create does. Params: file (a name or path ending .abf under your working folder), mode (move, the default: the same agent arrives under its id, refused where that id is already an agent here; or copy: a new agent with a new id), name (default: its own; a copy gets " copy" after it), dry_run (read and check, say what would be made, ask no one), user_instruction. The answer lists what it carries, what was not taken, blockers and warnings. A container agent cannot import yet.
+
 | Parameter | Type | Description |
 |---|---|---|
-| `action` (required) | `"list"` \| `"status"` \| `"conversations"` \| `"transcript"` \| `"open"` \| `"spawn"` \| `"create"` \| `"workers"` \| `"routes"` \| `"start"` \| `"stop"` \| `"detach"` \| `"delete"` \| `"watch"` \| `"search_history"` \| `"context"` \| `"compact"` \| `"fresh"` \| `"ready"` \| `"env_get"` \| `"env_set"` \| `"set_seat"` \| `"ask_go_ahead"` \| `"ask_pin_change"` \| `"rename"` \| `"update"` \| `"bundles"` \| `"hide"` \| `"unhide"` \| `"update_container"` \| `"message_stats"` \| `"set_container_limits"` \| `"container_caches"` \| `"migrate_ids"` \| `"rotate_token"` \| `"mute_quiet"` | What to do |
-| `host` | `string` | list, status: a LAN peer's name, or all for this machine and every peer. start, open, stop, set_seat, rename, update (model and effort), env_get, env_set: another machine, by the name Agents list shows, to run it there instead of here; agent (or seats) then names agents on that machine. An open there goes in a tab of its own named for you, made if missing, without focus: it never uses the person's tab, and tab_id, focus and split settings are not used. Named on each call, never remembered; it must be a LAN peer that has pinned your key and whose install this machine trusts. The answer says which machine gave it; a stop of an agent there still waits for its user's keep-running window. Absent means this machine; the other actions refuse it. |
+| `action` (required) | `"list"` \| `"status"` \| `"conversations"` \| `"transcript"` \| `"open"` \| `"spawn"` \| `"create"` \| `"workers"` \| `"routes"` \| `"start"` \| `"stop"` \| `"detach"` \| `"delete"` \| `"watch"` \| `"search_history"` \| `"context"` \| `"compact"` \| `"fresh"` \| `"ready"` \| `"env_get"` \| `"env_set"` \| `"set_seat"` \| `"ask_go_ahead"` \| `"ask_pin_change"` \| `"rename"` \| `"update"` \| `"bundles"` \| `"hide"` \| `"unhide"` \| `"update_container"` \| `"message_stats"` \| `"set_container_limits"` \| `"container_caches"` \| `"migrate_ids"` \| `"rotate_token"` \| `"mute_quiet"` \| `"export"` \| `"import"` \| `"bring_back"` \| `"move_status"` \| `"move"` | What to do |
+| `host` | `string` | move: the computer to move the agent to, by the name Agents list shows (srv asks that computer; nothing runs there as a result of host alone). list, status: a LAN peer's name, or all for this machine and every peer. start, open, stop, set_seat, rename, update (model and effort), env_get, env_set: another machine, by the name Agents list shows, to run it there instead of here; agent (or seats) then names agents on that machine. An open there goes in a tab of its own named for you, made if missing, without focus: it never uses the person's tab, and tab_id, focus and split settings are not used. Named on each call, never remembered; it must be a LAN peer that has pinned your key and whose install this machine trusts. The answer says which machine gave it; a stop of an agent there still waits for its user's keep-running window. Absent means this machine; the other actions refuse it. |
 | `reason` | `string` | host: one line, why; the other machine shows it as yours. mute_quiet: why, in a few words. ask_pin_change: why the pin should change, one sentence, at most 300 characters; the person reads it |
 | `minutes` | `integer` | mute_quiet: how long the agent will be quiet, 1 to 240; 0 lifts the mute |
+| `file` | `string` | import: the archive to read, a name or path ending .abf under your working folder |
+| `mode` | `"move"` \| `"copy"` | import: move (default) keeps the agent's id; copy makes a new agent with a new id |
+| `dry_run` | `boolean` | import: read and check the archive, say what would be made, and make nothing. move: ask the destination and say what would be sent; stop there |
+| `include` | `array of string` | export: what to put in (default: memory and history) |
+| `scrub` | `boolean` | export: also withhold anything shaped like a key or token (default true) |
+| `hand_over` | `boolean` | export: a move by file: stop the agent here and mark it handed over once the file is written, so it starts nowhere here until bring_back |
+| `resume` | `boolean` | move: continue a move that stopped after the agent was handed over, as a new attempt |
+| `force` | `boolean` | bring_back: of an agent that moved to another computer, start it here although it may be running there |
+| `to` | `string` | export: the file to write, a name or path ending .abf under your working folder (default: exports/&lt;slug&gt;-&lt;time&gt;.abf); an existing file is never overwritten |
 | `agent` | `string` | transcript: the agent's name (its AGENTMUX_AGENT_ID); open: its name or definition id, case-insensitive; start, stop, detach, delete, rotate_token, watch, rename, update, bundles: its id or slug (required); env_get, env_set: the definition's id or slug (default: yours); update_container, set_container_limits, container_caches: the container agent's id or slug (required) |
 | `days` | `integer` | message_stats: how many days back (default 7, at most 31) |
 | `max_lines` | `integer` | transcript, watch: the most lines to return (default 100, at most 500) |
@@ -634,7 +709,7 @@ Other agents: who is reachable, what they are doing, and opening them; and your 
 | `wait_seconds` | `integer` | watch: with after, wait up to this long (at most 25) for a new line |
 | `tab_id` | `string` | open: the tab to open it in (default: the active tab) |
 | `focus` | `boolean` | open: ignored. An agent's open never takes the person's tab, focus or caret |
-| `name` | `string` | rename: the agent's new name (required; one line, at most 64 characters). create: the new agent's name (required). spawn: the worker's name, e.g. Loap-4 (default: "&lt;your name&gt; worker N") |
+| `name` | `string` | rename: the agent's new name (required; one line, at most 64 characters). create: the new agent's name (required). import: the agent's name here (default: its own). spawn: the worker's name, e.g. Loap-4 (default: "&lt;your name&gt; worker N") |
 | `model` | `string` | spawn: the worker's model: opus, sonnet, haiku or a claude-… id (default: yours; Claude agents only); with a route, a model that route serves, from routes (default: the route's). create: the model on route. update: the model, on the route the agent is already on, or for an agent not on a route the model its pane runs (see update). list, status: only agents on a model whose id or short name contains this; !x means not x |
 | `fields` | `string` | list, status: the live-fact groups to include per agent, a comma list of model, runtime, turn, context, account, usage, spend, task, quiet, session, host, or all |
 | `detail` | `"basic"` \| `"facts"` \| `"full"` | list, status: basic (default), facts (every group but host) or full (all groups) |
@@ -661,7 +736,7 @@ Other agents: who is reachable, what they are doing, and opening them; and your 
 | `workers` | `array of object` | spawn: several workers at once, [{brief, name?, model?, effort?, account?, runtime?, container_image?, harness?, route?, memory_mb?, cpus?}], with one approval for all (instead of brief, name, model, effort and account) |
 | `agents` | `array of object` | open: several agents at once, [{agent, tab_id?, focus?}], opened one after another once all are checked (instead of agent; at most 16) |
 | `account` | `string` | list, status: only agents whose account's stable id or label contains this. spawn, create: the account to run the worker on, by id or email, from Identity accounts (default: yours, or another signed-in one if yours can't run) |
-| `user_instruction` | `string` | spawn, create: the user's own words in this turn asking for the worker, verbatim; leave it out if they didn't ask, and the user sees the card |
+| `user_instruction` | `string` | spawn, create, import: the user's own words in this turn asking for it, verbatim; leave it out if they didn't ask, and the user sees the card |
 | `query` | `string` | search_history: a case-insensitive substring of message text and tool arguments (required; may be empty only with tool, meaning every call to that tool) |
 | `tool` | `string` | search_history: only calls to this tool, e.g. "Message"; the built-in tool and an MCP tool recorded with its server prefix (mcp__agentmux__Message) alike. It matches the recorded name, not prose about it |
 | `role` | `"user"` \| `"assistant"` | search_history: only your own messages (assistant) or what you were told (user) |
@@ -887,6 +962,8 @@ The task queue behind the operator's Kanban (the Kanban pane): work any agent on
 
 `get`: one task whole, by id (its number, or work#12), read-only: the payload it was filed with, who it is for and who holds it, its links, note, question and checklist, what it starts after and its last history lines. Use it to re-read a brief after a compaction or a fresh start instead of working from a summary.
 
+`tokens`: one task's token tally and where it went (by stage, cause, agent and model, and the waste signals), as counts; get already shows one line of it, so ask only when you need the detail. AgentMux counts tokens for you: never count or report your own.
+
 `hold`: put a waiting task on hold, so no one takes it until it is taken off hold; use it when a task waits on something outside your control (a reply, a decision), and on a task you are working on (with its attempt) to pause it without using up an attempt.
 
 `unhold`: take a task off hold when what it waited on has arrived, whoever held it; it waits again for whoever it is for. Any agent can hold or unhold any waiting task; the Kanban shows who did.
@@ -895,7 +972,7 @@ The task queue behind the operator's Kanban (the Kanban pane): work any agent on
 
 | Parameter | Type | Description |
 |---|---|---|
-| `action` (required) | `"enqueue"` \| `"claim"` \| `"heartbeat"` \| `"complete"` \| `"release"` \| `"list"` \| `"get"` \| `"update"` \| `"ask"` \| `"submit"` \| `"hold"` \| `"unhold"` \| `"accept"` \| `"send_back"` \| `"edit"` \| `"move"` \| `"start"` \| `"answer"` \| `"cancel"` \| `"reopen"` \| `"retry"` \| `"take_back"` \| `"reassign"` \| `"boards"` \| `"board_create"` \| `"board_edit"` \| `"board_archive"` \| `"board_unarchive"` \| `"board_default"` \| `"board_delete"` \| `"board_cancel_delete"` | What to do |
+| `action` (required) | `"enqueue"` \| `"claim"` \| `"heartbeat"` \| `"complete"` \| `"release"` \| `"list"` \| `"get"` \| `"tokens"` \| `"update"` \| `"ask"` \| `"submit"` \| `"hold"` \| `"unhold"` \| `"accept"` \| `"send_back"` \| `"edit"` \| `"move"` \| `"start"` \| `"answer"` \| `"cancel"` \| `"reopen"` \| `"retry"` \| `"take_back"` \| `"reassign"` \| `"boards"` \| `"board_create"` \| `"board_edit"` \| `"board_archive"` \| `"board_unarchive"` \| `"board_default"` \| `"board_delete"` \| `"board_cancel_delete"` | What to do |
 | `title` | `string` | enqueue: a short summary |
 | `payload` | `string` | enqueue: the full instruction injected into whoever claims it, written as a standalone prompt |
 | `for` | `"me"` | enqueue: "me" files it in your own backlog, to take after your current work (not with target_agent) |
@@ -915,7 +992,7 @@ The task queue behind the operator's Kanban (the Kanban pane): work any agent on
 | `captions` | `array of string` | update, submit: a short caption for each of files, in the same order (e.g. "after: narrow width") |
 | `ui_change` | `boolean` | enqueue, update, submit: the task changes the UI, so handing it in for the operator's review needs media |
 | `no_media_reason` | `string` | update, submit: why a UI task is handed in without media (shown on the card) |
-| `id` | `string` | get, heartbeat, complete, release, update, ask, submit, hold, unhold, accept, send_back, edit, move, start, answer, cancel, reopen, retry, take_back, reassign: the task's number (12) or id, from claim or list; claim: take this task and no other |
+| `id` | `string` | get, tokens, heartbeat, complete, release, update, ask, submit, hold, unhold, accept, send_back, edit, move, start, answer, cancel, reopen, retry, take_back, reassign: the task's number (12) or id, from claim or list; claim: take this task and no other |
 | `attempt` | `integer` | heartbeat, complete, release, update, ask, submit: the attempt number from claim; hold: only to pause a task you are working on |
 | `result` | `string` | complete, submit: what was done, with links (PR, issue) where relevant; required |
 | `handback` | `boolean` | release: the task is outside your area: back to the pool with no attempt used, never parked as failed, and not offered to you by an unnamed claim again |

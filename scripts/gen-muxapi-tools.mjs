@@ -21,7 +21,7 @@ const check = process.argv.includes("--check");
 
 /** The page's areas, in reading order: the heading, the tools in it, and a note for a tool only some agents see. */
 const AREAS = [
-    { title: "Where you are, and the panes around you", tools: ["Pane", "UI"] },
+    { title: "Where you are, and the panes around you", tools: ["Pane", "UI", "Zoom"] },
     { title: "Browser panes", tools: ["Browser"] },
     { title: "Terminals and commands", tools: ["Terminal"] },
     { title: "Other agents", tools: ["Agents", "Message", "Presence", "Stop", "Sensitive"] },
