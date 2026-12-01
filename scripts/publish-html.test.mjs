@@ -86,10 +86,18 @@ test('distProblem refuses a dist/ that is too small or lacks the core pages', ()
   assert.match(distProblem(new Map()), /only 0 files/);
 });
 
-test('deleteProblem refuses a plan that deletes over half the bucket', () => {
-  assert.equal(deleteProblem({ deletes: 40, remoteObjects: 100 }), null);
-  assert.equal(deleteProblem({ deletes: 50, remoteObjects: 100 }), null);
-  assert.match(deleteProblem({ deletes: 51, remoteObjects: 100 }), /more than half/);
+test('deleteProblem refuses a section the build lost, not one that shrank or moved', () => {
+  const row = (section, remote, local) => ({ section, remote, local, uploadsNew: 0, uploadsChanged: 0, deletes: remote - local });
+  // A crate split: one section lost most of its pages and another gained them; the plan is right, though it deletes over half.
+  const split = [row('api/rust/old_crate', 20000, 9000), row('api/rust/new_crate', 1000, 10000), row('user-guide', 50, 50)];
+  assert.equal(deleteProblem({ deletes: 11000, remoteObjects: 21050 }, split), null);
+  // A section the bucket holds and dist/ has none of: the build lost it.
+  const lost = [row('api/rust/agentmux_srv', 20000, 0), row('user-guide', 50, 50)];
+  assert.match(deleteProblem({ deletes: 20000, remoteObjects: 20050 }, lost), /nothing of api\/rust\/agentmux_srv \(20000 objects\)/);
+  // A few pages of a small section gone is an ordinary removal.
+  assert.equal(deleteProblem({ deletes: 5, remoteObjects: 100 }, [row('old-page', 5, 0), row('user-guide', 95, 95)]), null);
+  // The backstop: nearly the whole bucket, whatever the sections say.
+  assert.match(deleteProblem({ deletes: 95, remoteObjects: 100 }, [row('a', 100, 5)]), /over 90 percent/);
   assert.equal(deleteProblem({ deletes: 0, remoteObjects: 0 }), null);
 });
 
