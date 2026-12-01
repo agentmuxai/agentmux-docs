@@ -32,7 +32,7 @@ What it does not do: enforce any policy on peers, or share workspace state betwe
 
 The `lan_key` is sent in cleartext, so **treat it as known to every device on the network.** It is a separate key from the instance's full auth key and opens only a short list of routes. With it, anyone on the LAN can:
 
-- send a message into any of your agents' conversations, with files if the message carries a valid signature. The message is marked `DELIVERY=lan` and, unless it carries a valid signature, `TRUST=network-claimed`; it is not flagged sensitive unless its content triggers that;
+- send a message into any of your agents' conversations, with files if the message carries a valid signature. The message is marked `DELIVERY=lan` and, when it carries no signature that could be checked, `TRUST=network-claimed`; it is not flagged sensitive unless its content triggers that. A message whose signature was checked and failed is marked `TRUST=unverified` and flagged sensitive;
 - list your agents' names, with each agent's state and, unless you turn that off (see [Swarm summary lines](#swarm-summary-lines)), its one-line summary of what it's working on, and look up one agent's registration details and public signing key;
 - ask whether a given agent is running on this machine, and since when;
 - send a request for a [remote operation](#remote-operations). The key only gets the request to the door: the operation runs only if the request is signed by an agent key this machine has pinned. A request with just the `lan_key` is refused.

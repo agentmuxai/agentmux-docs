@@ -270,7 +270,8 @@ The first matching row wins:
 | `lan-verified` | `DELIVERY=lan` and the LAN signature verified |
 | `channel-verified` | `DELIVERY=channel` and the cross-channel signature verified |
 | `wan-verified` | `DELIVERY=wan` and the same-account WAN signature verified (with `INSTANCE` and `INSTANCE_STATUS`) |
-| `network-claimed` | any other `lan` or `wan` jekt |
+| `unverified` | the check of that tier was made and failed: the LAN signature, or the key pinned for the sender's name, on `lan`; the cross-channel signature on `channel`; the same-account WAN signature on `wan` |
+| `network-claimed` | any other `lan` or `wan` jekt: nothing was checked |
 | `host-verified` | `host` or `channel`, and the host check verified; or a fire of this instance's own scheduler for a job whose definition has an identified writer (Section 6.4) |
 | `unverified` | `host` or `channel`, and the host check failed |
 | `self-declared` | `host` or `channel`, and there was nothing to check against (bridges, a name with no key here, a message that only names itself `cron`, a scheduler fire for a job with no identified writer) |
@@ -289,7 +290,7 @@ The first matching row wins:
 6. **The body or a file name matches a keyword**, for every sender, verified or not (Section 7.4).
 7. **The body is a transcript request**: JSON with `"type": "transcript_request"`, a `request_id` and `max_lines`.
 
-Lack of proof alone does not make a jekt sensitive: clean text from a `self-declared` or `network-claimed` sender arrives at its declared tier. A failed cross-channel check does not force `sensitive` either, but it does prevent `ESCALATE=none`.
+Lack of proof alone does not make a jekt sensitive: clean text from a `self-declared` or `network-claimed` sender arrives at its declared tier. A check that failed is a different thing from no check: it reads `TRUST=unverified` on every tier. A failed cross-channel check does not force `sensitive` either, but it does prevent `ESCALATE=none`.
 
 ### 6.3 ESCALATE
 
