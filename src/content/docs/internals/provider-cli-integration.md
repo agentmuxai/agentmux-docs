@@ -27,10 +27,6 @@ The **controller type** determines the spawn strategy: `persistent` keeps the CL
 
 Each harness also has a **tier**: the six first-class ones (Claude Code, Codex, Gemini, GitHub Copilot CLI, Grok Build and Muse Code) are the ones AgentMux stands behind, and every other harness is **Preview**: installable and working, but not promised. The tier decides how the New Agent picker groups the harness, and it affects nothing about how the harness runs (`Tier` in `crates/srv-core/src/backend/providers.rs`, `tier` in the frontend catalog).
 
-:::note
-**Muxcode** is AgentMux's own first-party agentic coding CLI, not a typo — see [Auth flows](/auth/).
-:::
-
 Provider definitions live in `frontend/app/view/agent/providers/catalog.ts` (frontend) and `crates/srv-core/src/backend/providers.rs` (backend, source of truth for the table above).
 
 ## Provider (harness) vs. model vendor
