@@ -31,25 +31,18 @@ Each agent CLI (Claude Code, Codex, Gemini, and the rest) talks directly to its 
 
 ### Harness defaults AgentMux changes
 
-Some harnesses send telemetry, update themselves, or read other tools' configuration by default. For the nine newest harnesses, AgentMux sets each documented opt-out it can when it launches the agent:
+Some harnesses send telemetry, update themselves, or read other tools' configuration by default. For OpenCode, Grok Build, DeepSeek Harness and Muse Code, AgentMux sets each documented opt-out it can when it launches the agent:
 
 | Harness | What AgentMux turns off |
 |---|---|
-| Kilo Code CLI | Self-update (`KILO_DISABLE_AUTOUPDATE=1`), and reading your Claude Code instructions in `~/.claude/` (`KILO_DISABLE_CLAUDE_CODE_PROMPT=1`) |
-| Cline CLI | Self-update (`CLINE_NO_AUTO_UPDATE=1`) |
 | OpenCode | Self-update (`OPENCODE_DISABLE_AUTOUPDATE=1`), and reading your Claude Code instructions in `~/.claude/` (`OPENCODE_DISABLE_CLAUDE_CODE_PROMPT=1`) |
-| goose | Telemetry (`GOOSE_TELEMETRY_OFF=1`), and the OS keyring (`GOOSE_DISABLE_KEYRING=1`): goose keeps its keys in a file in its config folder instead |
 | Grok Build | Telemetry (`GROK_TELEMETRY_ENABLED=false`), self-update (`GROK_DISABLE_AUTOUPDATER=1`), and importing Claude Code's and Cursor's rules, skills, agents, MCP servers, hooks and sessions (the `GROK_CLAUDE_…_ENABLED` and `GROK_CURSOR_…_ENABLED` variables, set to `0`) |
 | DeepSeek Harness | Telemetry (`DSH_TELEMETRY_DISABLED=1`), and the upload of session logs to DeepSeek with each request. No variable controls that upload, so AgentMux writes a profile patch into DeepSeek Harness's config folder that turns it off. It does this only when you have no patch there; delete or edit the file to change it. |
-| Aider | Analytics (`--analytics-disable`), update checks (`--no-check-update`), release notes, and edits to your repository's `.gitignore` (`--no-gitignore`) |
-| Crush | Usage metrics (`CRUSH_DISABLE_METRICS=1`, `DO_NOT_TRACK=1`), and downloading a newer model-provider list (`CRUSH_DISABLE_PROVIDER_AUTO_UPDATE=1`) |
 | Muse Code | Telemetry (`TBH_DISABLE_TELEMETRY=1`) and self-update (`MUSE_NO_AUTO_UPDATE=1`) |
 
 What AgentMux doesn't change:
 
-- **Cline CLI** and **Kilo Code CLI** have telemetry on by default, and AgentMux sets no opt-out for it. Turn it off in their own settings if you want it off.
 - **Muse Code** subscriptions run in contributor mode by default, which lets Meta train on your content. That is an account setting; change it in Muse Code's settings.
-- **Crush** adds an `Assisted-by` line to the commits it makes. AgentMux leaves that to your Crush configuration.
 - **Grok Build** and **Muse Code** read project rules only in a trusted folder. AgentMux trusts the agent's own folder for them, not the repositories the agent works in.
 
 ### Automatic, without a click
@@ -86,8 +79,7 @@ Obvious secrets are redacted from the continuity-summary prompt, but it is still
 | Installing an agent CLI | `registry.npmjs.org`; your own npm configuration is ignored |
 | Toolchain pane version check | `registry.npmjs.org/<package>/latest`, when the pane opens (cached 6 hours) or on request |
 | Installing jq or ripgrep from the tool catalog | GitHub release downloads |
-| Installing Crush | npm, then Crush's install script downloads its binary from GitHub release downloads |
-| Installing a harness that isn't on npm | AgentMux downloads it, never the vendor's installer script. goose: `github.com` release downloads. Grok Build: `x.ai`. Muse Code: `lookaside.facebook.com`. Aider and Kimi Code CLI: `github.com` for the pinned `uv`, then `uv` fetches its private Python, and `pypi.org` serves the packages. |
+| Installing a harness that isn't on npm | AgentMux downloads it, never the vendor's installer script. Grok Build: `x.ai`. Muse Code: `lookaside.facebook.com`. |
 | One-click Node.js, Git or Python install | winget, Homebrew, or your Linux package manager |
 | Validating a credential in Connectors → Accounts | `api.github.com/user`, `api.openai.com/v1/models`, `api.anthropic.com/v1/models`, or Slack `auth.test`, carrying the credential. An agent can also trigger this with the `Identity` tool (action `validate`). |
 | Signing in to MuxBus Cloud | AgentMux's sign-in service (`auth.agentmux.ai`) and `muxbus.agentmux.ai` |
@@ -121,7 +113,7 @@ MCP servers are programs your agents run. What they connect to is up to them. Ag
 
 - A **Claude Code** agent can be pointed at another Anthropic-compatible endpoint, for example one inside your network, with the agent definition's model vendor base URL. AgentMux passes it as `ANTHROPIC_BASE_URL` (`crates/srv-core/src/backend/providers.rs`).
 - For every other provider, AgentMux has no base-URL setting and rejects one. An agent definition's environment block can set extra variables, but not ones AgentMux already sets.
-- AgentMux has no setting of its own for a local model with Mux Code or any other provider. Whether a CLI can use a local model is up to that CLI.
+- AgentMux has no setting of its own for a local model with any provider. Whether a CLI can use a local model is up to that CLI.
 
 **Agent CLIs must be installed first.** AgentMux installs them itself, at the version it was tested with, from the public npm registry and from the vendors' release addresses; it ignores your own npm configuration, so a mirror you name there is not used. On an isolated network, install on a connected machine running the same AgentMux version and copy the folders: CLIs live in `~/.agentmux/shared/cli/<provider>/<pinned version>/`. Or switch on **Use the CLI on my PATH** for a CLI in the Toolchain pane and put your own copy on `PATH`. Remove or pre-install the default MCP servers, which are otherwise downloaded on first use.
 

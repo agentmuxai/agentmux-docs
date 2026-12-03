@@ -310,7 +310,7 @@ Browser profiles, the standing powers you give agents on sites and **Pause all a
 | `agent:overlapnotes` | boolean | `true` | When an agent edits a file that another agent on this computer has uncommitted, or edited in the last two hours (same repository and path, in any clone), AgentMux sends the editing agent a short `[AgentMux]` note naming the other agent, so it can message them first. At most one note per other agent and file every two hours, and three per agent every ten minutes. |
 | `agent:accountfailover` | boolean | `true` | Move an agent that hits a usage limit to another account. After its turn, it moves to another signed-in account of the same provider that has quota, never a signed-out one or one you unticked **Fail over to this account** on (right-click an account in Connectors → Accounts), and AgentMux tells the agent and its lead in one note. `false` turns it off for every account. See [Identity & Accounts](/identity/#when-an-agent-hits-its-usage-limit). |
 | `agent:mcpselfheal` | boolean | `true` | When an agent's AgentMux tools (its MCP server) don't connect, AgentMux reconnects them twice, then restarts the agent once without the shell prefix (the conversation continues), and otherwise tells the agent and shows it in the pane. `false`: only show and tell, with no automatic repair. |
-| `agent:livefeed` | boolean | `true` | Agent panes keep the turn in flight plus about 1 MB of finished turns; older turns move to the pane's History tab, so long conversations don't slow the pane down. Applies to Claude, Codex, Kimi and Gemini agents. `false` keeps every turn in the pane and pages older ones in as you scroll up. Takes effect when a pane is next opened. |
+| `agent:livefeed` | boolean | `true` | Agent panes keep the turn in flight plus about 1 MB of finished turns; older turns move to the pane's History tab, so long conversations don't slow the pane down. Applies to Claude, Codex and Gemini agents. `false` keeps every turn in the pane and pages older ones in as you scroll up. Takes effect when a pane is next opened. |
 | `agent:livefeedturns` | integer | unset | With `agent:livefeed` on, the most finished turns an agent pane keeps before older ones move to the History tab. Unset: no turn limit, only the 1 MB one. Takes effect when a pane is next opened. |
 | `agent:turnscopedtail` | boolean | `true` | Agent panes keep only the turn in flight (and anything still running) always on the page; older messages are virtualized. `false` keeps the last 50 messages on the page. Takes effect when a pane is next opened. |
 | `agent:view` | string or object | `"full"` | What agent panes show. A preset name (`"full"`, `"standard"` or `"replies"`) or an object with any of `thinking`, `tools` and `jekts` (`"auto"`, `"expanded"`, `"collapsed"` or `"hidden"`), `notes` (`"shown"` or `"hidden"`) and `context` (`"auto"` or `"hidden"`); a missing or unknown switch takes Full's value. A pane that has its own view ignores it. Set from a pane's View popover with **Make this the default**. See [Choosing what the pane shows](/agent-pane-messages/#choosing-what-the-pane-shows). |
@@ -599,23 +599,16 @@ AgentMux respects these environment variables:
 | `CODEX_HOME` | Per-instance Codex CLI auth dir |
 | `GEMINI_CLI_HOME` | Per-instance Gemini CLI auth dir |
 | `GEMINI_FORCE_FILE_STORAGE` | `true` — required for Gemini CLI auth-dir isolation |
-| `OPENCLAW_HOME` | Per-instance OpenClaw auth dir |
-| `KIMI_SHARE_DIR` | Per-instance Kimi Code CLI auth dir |
 | `COPILOT_HOME` | Per-instance GitHub Copilot CLI auth dir |
-| `QWEN_HOME` | Qwen Code auth dir |
-| `MUXCODE_CONFIG_DIR` | Mux Code config dir |
 | `PI_CODING_AGENT_DIR` | Pi auth and config dir |
-| `XDG_DATA_HOME` | Kilo Code CLI and OpenCode: their data dir, which holds their sign-in |
-| `CLINE_DIR` | Cline CLI config and data dir |
-| `GOOSE_PATH_ROOT` | goose config, data and state dir |
+| `XDG_DATA_HOME` | OpenCode: its data dir, which holds its sign-in |
 | `GROK_HOME` | Grok Build config, sign-in and sessions dir |
 | `DSH_HOME` | DeepSeek Harness profiles, sessions and credentials dir |
-| `CRUSH_GLOBAL_DATA` | Crush data dir, which holds its sign-ins and keys |
 | `XDG_CONFIG_HOME` | Muse Code: its config dir, which holds its sign-in |
 | `OPENAI_API_KEY` | Optional fallback for Codex agent panes (OAuth is the primary path) |
 | `GEMINI_API_KEY` | Optional fallback for Gemini agent panes (OAuth is the primary path) |
 
-The per-provider `*_HOME` / `*_CONFIG_DIR` variables are set automatically by AgentMux at launch (sourced from each provider's `authConfigDirEnvVar` field in `PROVIDERS`). Setting them manually is only useful when scripting an out-of-AgentMux workflow against the same auth dirs. `XDG_DATA_HOME` and `XDG_CONFIG_HOME` are set only for the agents of the providers named above, not for AgentMux itself. Aider has no such variable: it keeps its state in `~/.aider`.
+The per-provider `*_HOME` / `*_CONFIG_DIR` variables are set automatically by AgentMux at launch (sourced from each provider's `authConfigDirEnvVar` field in `PROVIDERS`). Setting them manually is only useful when scripting an out-of-AgentMux workflow against the same auth dirs. `XDG_DATA_HOME` and `XDG_CONFIG_HOME` are set only for the agents of the providers named above, not for AgentMux itself.
 
 ## Data Directories
 

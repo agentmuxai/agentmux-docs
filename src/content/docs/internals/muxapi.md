@@ -218,7 +218,7 @@ For widget panes that run a local HTTP server, the frontend passes a per-widget 
 
 ## MCP tools (the agent-facing slice)
 
-These are the tools `agentmux-mcp` registers for every agent (`crates/mcp/src/tool_schemas.rs`). Most providers that support MCP get them automatically; Claude Code, Codex, Gemini and Kimi read them from the agent's configuration files.
+These are the tools `agentmux-mcp` registers for every agent (`crates/mcp/src/tool_schemas.rs`). Most providers that support MCP get them automatically; Claude Code, Codex and Gemini read them from the agent's configuration files.
 
 There is **one tool per area, and every call takes an `action`**: `Pane` with `action: "open"`, not a separate `OpenEditor`. The descriptions and parameters below are the ones agents see, so they are the reference; the parameters an action doesn't use are ignored. Earlier versions had one tool per action (`WhoAmI`, `SendMessage`, `Shell`, `WorkEnqueue`, `FleetBulkStop`, …); those names are gone.
 

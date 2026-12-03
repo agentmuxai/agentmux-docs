@@ -7,9 +7,7 @@ description: Per-provider sign-in (OAuth vs API key), how AgentMux runs each CLI
 AgentMux is **alpha software** and under heavy active development. Many features described in these docs may be incomplete, unstable, or not yet implemented. Expect breaking changes between releases. We welcome bug reports and feedback on [GitHub Issues](https://github.com/agentmuxai/agentmux/issues) or [Discord](https://discord.com/invite/96erama9Ar).
 :::
 
-AgentMux supports eighteen providers: `claude`, `codex`, `muxcode`, `gemini`, `qwen`, `kimi`, `openclaw`, `pi`, `copilot`, `kilo`, `cline`, `opencode`, `goose`, `grok`, `dsh`, `aider`, `crush` and `muse`. Each provider's CLI does its own sign-in and keeps its own credentials. AgentMux doesn't implement those logins: it runs the CLI's own login command and points the CLI at a config directory AgentMux manages, through the environment variable that CLI already supports (for example `CLAUDE_CONFIG_DIR` or `CODEX_HOME`).
-
-`muxcode` ("Mux Code") is AgentMux's own agentic coding CLI (npm: `@agentmuxai/muxcode`). It emits Claude-compatible stream-JSON, so AgentMux reuses the Claude translator for it.
+AgentMux supports nine providers: `claude`, `codex`, `gemini`, `pi`, `copilot`, `opencode`, `grok`, `dsh` and `muse`. Each provider's CLI does its own sign-in and keeps its own credentials. AgentMux doesn't implement those logins: it runs the CLI's own login command and points the CLI at a config directory AgentMux manages, through the environment variable that CLI already supports (for example `CLAUDE_CONFIG_DIR` or `CODEX_HOME`).
 
 The per-provider values come from `frontend/app/view/agent/providers/catalog.ts` (`PROVIDERS`: `authType`, `authCheckCommand`, `authLoginCommand`, `authConfigDirEnvVar`, `authExtraEnv`) and `crates/srv-core/src/backend/providers.rs`.
 
@@ -19,49 +17,34 @@ The per-provider values come from `frontend/app/view/agent/providers/catalog.ts`
 |---|---|---|---|
 | Claude Code | `oauth` | `claude auth login` | `CLAUDE_CONFIG_DIR` |
 | Codex CLI | `oauth` | `codex login` | `CODEX_HOME` |
-| Mux Code | `api-key` | `muxcode auth login` | `MUXCODE_CONFIG_DIR` |
 | Gemini CLI | `oauth` | `gemini auth login` | `GEMINI_CLI_HOME` (plus `GEMINI_FORCE_FILE_STORAGE=true`) |
-| Qwen Code | `api-key` | `qwen auth` | `QWEN_HOME` |
-| Kimi Code CLI | `api-key` | `kimi login` | `KIMI_SHARE_DIR` |
-| OpenClaw | `oauth` | `openclaw models auth login --provider openai-codex` | `OPENCLAW_HOME` |
 | GitHub Copilot CLI | `oauth` | `copilot auth login` | `COPILOT_HOME` |
 | Pi | `cli-managed` | `pi-acp --terminal-login` | `PI_CODING_AGENT_DIR` |
-| Kilo Code CLI | `cli-managed` | `kilo auth login` | `XDG_DATA_HOME` |
-| Cline CLI | `cli-managed` | `cline auth` | `CLINE_DIR` |
 | OpenCode | `cli-managed` | `opencode auth login` | `XDG_DATA_HOME` |
-| goose | `cli-managed` | `goose configure` | `GOOSE_PATH_ROOT` (plus `GOOSE_DISABLE_KEYRING=1`) |
 | Grok Build | `cli-managed` | `grok login` | `GROK_HOME` |
 | DeepSeek Harness | `cli-managed` | `dsh web` (set the key on its Models page) | `DSH_HOME` |
-| Aider | `cli-managed` | None: set your model provider's key in the environment | None: Aider keeps its state in `~/.aider` |
-| Crush | `cli-managed` | `crush login` | `CRUSH_GLOBAL_DATA` |
 | Muse Code | `cli-managed` | `muse login` | `XDG_CONFIG_HOME` |
 
-Kilo Code CLI and OpenCode keep their sign-in under `XDG_DATA_HOME`, and Muse Code under `XDG_CONFIG_HOME`. AgentMux sets that variable to the provider's folder, and the CLI makes its own `kilo`, `opencode` or `muse` folder inside it. Each of these variables was checked against the installed CLI: setting it moves where the CLI keeps its sign-in.
+OpenCode keeps its sign-in under `XDG_DATA_HOME`, and Muse Code under `XDG_CONFIG_HOME`. AgentMux sets that variable to the provider's folder, and the CLI makes its own `opencode` or `muse` folder inside it. Each of these variables was checked against the installed CLI: setting it moves where the CLI keeps its sign-in.
 
-AgentMux checks whether a CLI is signed in by running its own status command (for example `claude auth status --json` or `codex login status`). The nine newest harnesses have no status command AgentMux can rely on, so for them there is no check: the launch goes ahead, and a CLI that isn't signed in says so in the pane when its session starts.
+AgentMux checks whether a CLI is signed in by running its own status command (for example `claude auth status --json` or `codex login status`). The newest harnesses (OpenCode, Grok Build, DeepSeek Harness and Muse Code) have no status command AgentMux can rely on, so for them there is no check: the launch goes ahead, and a CLI that isn't signed in says so in the pane when its session starts.
 
 ## OAuth providers
 
-Seven providers use a login of their own: Claude Code, Codex CLI, Gemini CLI, OpenClaw, GitHub Copilot CLI, Grok Build (`grok login`, with a SuperGrok or X Premium+ account) and Muse Code (`muse login`, with a Meta account). OpenClaw's login is OpenAI's "Sign in with ChatGPT" flow, because OpenClaw uses Codex as its backing model. OpenClaw also needs its own Gateway daemon running; `openclaw onboard` sets that up.
+Six providers use a login of their own: Claude Code, Codex CLI, Gemini CLI, GitHub Copilot CLI, Grok Build (`grok login`, with a SuperGrok or X Premium+ account) and Muse Code (`muse login`, with a Meta account).
 
-All seven are account-backed: an agent using one of them must have an account bound for that provider (see [Connectors → Accounts](/connectors/#accounts)), or AgentMux refuses to start the CLI (`provider_class` in `crates/srv-core/src/identity/resolver/provider.rs`, enforced in `inject_identity_env` in `crates/srv-core/src/identity/resolver/inject.rs`).
+All six are account-backed: an agent using one of them must have an account bound for that provider (see [Connectors → Accounts](/connectors/#accounts)), or AgentMux refuses to start the CLI (`provider_class` in `crates/srv-core/src/identity/resolver/provider.rs`, enforced in `inject_identity_env` in `crates/srv-core/src/identity/resolver/inject.rs`).
 
 AgentMux does not pass an API-key environment variable to these CLIs as a fallback.
 
-## API-key providers
-
-Three providers are configured with their own CLI's login or config command and a key: Mux Code, Qwen Code and Kimi Code CLI. Mux Code also counts as signed in when a local model is installed; its `auth login` pulls a default local model when nothing is configured. A Kimi Code login is for interactive use: for unattended work, use an API key. Qwen Code talks to an OpenAI-compatible endpoint (for example OpenRouter), set through `OPENAI_BASE_URL`, `OPENAI_API_KEY` and `OPENAI_MODEL`.
-
 ## CLI-managed providers
 
-For Pi and the nine newest harnesses (Kilo Code CLI, Cline CLI, OpenCode, goose, Grok Build, DeepSeek Harness, Aider, Crush and Muse Code), the CLI keeps its own sign-in and AgentMux binds no account. AgentMux points the CLI at its shared folder for the provider, so every agent of that provider uses the same sign-in, kept apart from any copy of the CLI you use outside AgentMux.
+For Pi and the four newest harnesses (OpenCode, Grok Build, DeepSeek Harness and Muse Code), the CLI keeps its own sign-in and AgentMux binds no account. AgentMux points the CLI at its shared folder for the provider, so every agent of that provider uses the same sign-in, kept apart from any copy of the CLI you use outside AgentMux.
 
-- **Kilo Code CLI** and **OpenCode** run signed out on their own free models. Sign in to use your own account or keys.
-- **Cline CLI** and **Grok Build** refuse to start a session until you sign in. Grok Build also takes `XAI_API_KEY`.
-- **goose** has no sign-in of its own: `goose configure` picks a model provider and key once. Until then its session fails, naming `GOOSE_PROVIDER`. AgentMux sets `GOOSE_DISABLE_KEYRING=1`, so goose keeps its keys in a file in its folder instead of the OS keyring, whose prompt could block an agent nobody is watching.
+- **OpenCode** runs signed out on its own free models. Sign in to use your own account or keys.
+- **Grok Build** refuses to start a session until you sign in. It also takes `XAI_API_KEY`.
 - **DeepSeek Harness** starts signed out but needs a DeepSeek API key for its first prompt. Set it on the Models page of `dsh web`, or as `DEEPSEEK_API_KEY`.
-- **Aider** has no login. It reads your model provider's key from the environment.
-- **Crush** also takes a key set in its own UI, and **Muse Code** takes `META_API_KEY`.
+- **Muse Code** takes `META_API_KEY`.
 
 ## Signing in from an agent pane
 
@@ -71,8 +54,8 @@ When an agent pane launches, AgentMux runs the CLI's auth check. If it fails, th
 
 **Log in** goes through `frontend/app/view/agent/flows/run-provider-login.ts` (`runProviderLogin`):
 
-1. For the seven account-backed providers (Claude Code, Codex CLI, Gemini CLI, GitHub Copilot CLI, OpenClaw, Grok Build and Muse Code), AgentMux first allocates an account directory and points the login there. If the agent already has an account bound for the provider, that account's directory is reused.
-2. It runs the login command and waits about 15 seconds for a login link in the CLI's output. If it finds one, it opens it in your browser and shows the link in the pane with a box for pasting an authorization code, which is passed to the running login command. Claude Code and OpenClaw run the login in a pseudo-terminal. AgentMux then waits up to 5 minutes for the login to finish.
+1. For the six account-backed providers (Claude Code, Codex CLI, Gemini CLI, GitHub Copilot CLI, Grok Build and Muse Code), AgentMux first allocates an account directory and points the login there. If the agent already has an account bound for the provider, that account's directory is reused.
+2. It runs the login command and waits about 15 seconds for a login link in the CLI's output. If it finds one, it opens it in your browser and shows the link in the pane with a box for pasting an authorization code, which is passed to the running login command. Claude Code runs the login in a pseudo-terminal. AgentMux then waits up to 5 minutes for the login to finish.
 3. If the CLI prints no link, AgentMux opens a terminal window for the login. For the account-backed providers it waits up to 5 minutes for the CLI's auth check to succeed in the account directory. For the other providers it can't detect completion: finish the login in the terminal, then log in again from the pane.
 4. On success, the account is saved and linked to the agent.
 
@@ -93,13 +76,13 @@ There are two places.
 …
 ```
 
-This is `DataPaths::provider_auth_dir` in `crates/common/src/data_paths.rs`. The subdirectory name is the provider's `authDirName` (`frontend/app/view/agent/providers/types.ts`), which is the provider id (`claude`, `codex`, `muxcode`, `gemini`, `qwen`, `kimi`, `openclaw`, `copilot`, `pi`, `kilo`, `cline`, `opencode`, `goose`, `grok`, `dsh`, `aider`, `crush`, `muse`). It is account-wide: every channel, version and instance on the machine shares it.
+This is `DataPaths::provider_auth_dir` in `crates/common/src/data_paths.rs`. The subdirectory name is the provider's `authDirName` (`frontend/app/view/agent/providers/types.ts`), which is the provider id (`claude`, `codex`, `gemini`, `copilot`, `pi`, `opencode`, `grok`, `dsh`, `muse`). It is account-wide: every channel, version and instance on the machine shares it.
 
 On Linux and macOS, AgentMux keeps its data root `~/.agentmux`, which holds both kinds of credential directory, readable only by your user account. It creates the folder with mode 0700, and on startup it removes group and other access from an existing one (`ensure_owner_only_dir` in `crates/common/src/data_paths.rs`). On Windows your user profile's permissions already restrict it to you.
 
-Every provider except the seven account-backed ones runs on the ambient directory, apart from Aider, which reads no config-dir variable. The seven account-backed providers need a bound account: without one the agent can't start until you sign in or bind an account.
+Every provider except the six account-backed ones runs on the ambient directory. The six account-backed providers need a bound account: without one the agent can't start until you sign in or bind an account.
 
-**Account directories.** An OAuth login made through AgentMux for Claude Code, Codex CLI, Gemini CLI, GitHub Copilot CLI, OpenClaw, Grok Build or Muse Code is saved as an account with its own directory, `<identities>/<account_id>/<provider>/`, where `<provider>` is the `authDirName`. When an agent is bound to such an account, AgentMux points the CLI's config-dir variable there instead of at the ambient directory. Where `<identities>` lives depends on the channel, as described next.
+**Account directories.** An OAuth login made through AgentMux for Claude Code, Codex CLI, Gemini CLI, GitHub Copilot CLI, Grok Build or Muse Code is saved as an account with its own directory, `<identities>/<account_id>/<provider>/`, where `<provider>` is the `authDirName`. When an agent is bound to such an account, AgentMux points the CLI's config-dir variable there instead of at the ambient directory. Where `<identities>` lives depends on the channel, as described next.
 
 ### Isolated auth by channel
 
@@ -113,7 +96,7 @@ See [Identity & Accounts](/identity/#persistence) for how an agent's link to an 
 
 ## Connectors: Accounts
 
-The **Accounts** section of [Connectors](/connectors/) (**Connectors → Accounts**) manages accounts. It shows a tile per service: **AgentMux**, **GitHub**, **Google**, **AWS**, **OpenAI**, **Anthropic**, **xAI**, **Moonshot**, **Slack** and **Custom** (`frontend/app/view/accounts/accounts-catalog.ts`, `SERVICE_CATALOG`). Clicking **AgentMux** opens its own sign-in panel for AgentMux Cloud. If that sign-in stops working (its refresh was refused, or the cloud moved to a new sign-in service), the panel and the host popover in the status bar show your email with a **Sign in again** button, and AgentMux stops reconnecting with the old sign-in until you do (`frontend/app/view/accounts/AgentMuxConnectPanel.tsx`, `frontend/app/statusbar/HostPopover.tsx`). **xAI** and **Moonshot** are text only: Grok Build and Kimi Code sign in inside the agent, so there is nothing to connect from here. Clicking any other tile offers **Connect with OAuth**, **Add API key / token**, or both:
+The **Accounts** section of [Connectors](/connectors/) (**Connectors → Accounts**) manages accounts. It shows a tile per service: **AgentMux**, **GitHub**, **Google**, **AWS**, **OpenAI**, **Anthropic**, **xAI**, **Slack** and **Custom** (`frontend/app/view/accounts/accounts-catalog.ts`, `SERVICE_CATALOG`). Clicking **AgentMux** opens its own sign-in panel for AgentMux Cloud. If that sign-in stops working (its refresh was refused, or the cloud moved to a new sign-in service), the panel and the host popover in the status bar show your email with a **Sign in again** button, and AgentMux stops reconnecting with the old sign-in until you do (`frontend/app/view/accounts/AgentMuxConnectPanel.tsx`, `frontend/app/statusbar/HostPopover.tsx`). **xAI** is text only: Grok Build signs in inside the agent, so there is nothing to connect from here. Clicking any other tile offers **Connect with OAuth**, **Add API key / token**, or both:
 
 - **Anthropic → Connect with OAuth** runs the Claude Code login inside AgentMux, and **OpenAI → Connect with OAuth** runs Codex's own login with a ChatGPT account.
 - **GitHub → Connect** uses AgentMux's own GitHub App through AgentMux Cloud, so it needs an AgentMux Cloud sign-in: without one the tile says **Sign in to AgentMux Cloud to connect GitHub** and offers the sign-in. If you save an OAuth app of your own for GitHub (its client ID), Connect uses GitHub's device flow with it, and needs no sign-in. **Google** and **Slack** use a PKCE browser login with an OAuth app of your own: paste its client ID and client secret (`frontend/app/view/accounts/oauth-catalog.ts`). A connected GitHub account reads "Connected as @login" in its details and asks to reconnect if you revoke it on GitHub. A Google account can give agents Gmail, Calendar and Drive, service by service: see [Connectors → Google](/connectors/#google-calendar-drive-and-gmail).
@@ -124,7 +107,7 @@ The Add Account form:
 
 ![Connect Custom, a provider with no validator: Name, Provider, Kind, Display name, Secret backend, Key / token and Notes, with Save without validating and Cancel](../../assets/screenshots/memory/connectors-account-add.png)
 
-Each account shows a status dot: green (valid), red (expired or invalid), amber (checking) or grey (unknown). For Claude Code, Codex CLI and OpenClaw accounts, the status is refreshed from the account's credential file each time AgentMux starts a bound agent's CLI.
+Each account shows a status dot: green (valid), red (expired or invalid), amber (checking) or grey (unknown). For Claude Code and Codex CLI accounts, the status is refreshed from the account's credential file each time AgentMux starts a bound agent's CLI.
 
 An agent's account is chosen from the agent: click the login email in its composer strip (see [Identity & Accounts](/identity/#changing-an-agents-account)). When an agent bound to one of these accounts starts, AgentMux sets that account's key in the agent's environment:
 
@@ -133,17 +116,16 @@ An agent's account is chosen from the agent: click the login email in its compos
 | GitHub | `GITHUB_TOKEN`, `GH_TOKEN` |
 | Anthropic | `ANTHROPIC_API_KEY` |
 | OpenAI | `OPENAI_API_KEY` |
-| Kimi | `MOONSHOT_API_KEY` |
 | AWS | `AWS_ACCESS_KEY_ID` |
 
-These mappings are in `crates/srv-core/src/identity/resolver/provider.rs` (`provider_class`). Keys for other services are not put in the environment. The Add Account form has no Kimi option.
+These mappings are in `crates/srv-core/src/identity/resolver/provider.rs` (`provider_class`). Keys for other services are not put in the environment.
 
 ## Accounts vs the ambient directory
 
 These are independent layers:
 
 - **The ambient directories** are account-wide, provider-scoped and always global. Every instance on the machine shares them.
-- **[Accounts](/identity/)** are bound per agent: a new agent takes the provider's first account, and you change it later from the account chip in the agent's composer strip. They override the ambient directory for that agent, and the seven account-backed providers require one. Like the ambient directories, they are shared by every channel unless [`AGENTMUX_ISOLATED_AUTH=1`](#isolated-auth-by-channel) isolates one.
+- **[Accounts](/identity/)** are bound per agent: a new agent takes the provider's first account, and you change it later from the account chip in the agent's composer strip. They override the ambient directory for that agent, and the six account-backed providers require one. Like the ambient directories, they are shared by every channel unless [`AGENTMUX_ISOLATED_AUTH=1`](#isolated-auth-by-channel) isolates one.
 
 Two agents in the same instance can use different accounts for the same provider.
 
@@ -156,7 +138,7 @@ export KIMI_SHARE_DIR=~/.agentmux/shared/providers/kimi
 kimi login
 ```
 
-Agents using that provider without a bound account then pick up the login. This doesn't work for the seven account-backed providers: a login in the ambient directory doesn't satisfy their account requirement, so use **Log in** in the agent pane or Connectors → Accounts. This is rarely needed; **Log in** in the agent pane covers the usual case.
+Agents using that provider without a bound account then pick up the login. This doesn't work for the six account-backed providers: a login in the ambient directory doesn't satisfy their account requirement, so use **Log in** in the agent pane or Connectors → Accounts. This is rarely needed; **Log in** in the agent pane covers the usual case.
 
 ## See also
 

@@ -16,25 +16,16 @@ AgentMux does not call AI provider APIs directly. Instead, it manages a provider
 | Claude Code | `claude` | `@anthropic-ai/claude-code` | `persistent` | `stream-json` (NDJSON) |
 | Codex | `codex` | `@openai/codex` | `subprocess` | JSONL — `codex exec --json` (NDJSON, one JSON object per line; not a single JSON blob) |
 | Gemini | `gemini` | `@google/gemini-cli` | `subprocess` | `stream-json` (NDJSON) |
-| Qwen Code | `qwen` | `@qwen-code/qwen-code` | `subprocess` | `stream-json` (NDJSON) in Claude Code's frame shape, read by the Claude translator as `qwen-stream-json` |
-| Kimi | `kimi` | — (PyPI `kimi-cli`, installed by AgentMux into a private Python environment) | `subprocess` | `stream-json` (NDJSON) |
-| Muxcode | `muxcode` | `@agentmuxai/muxcode` | `subprocess` | `stream-json` (NDJSON) — reuses the Claude translator |
-| OpenClaw | `openclaw` | `openclaw` | `acp` | ACP: JSON-RPC 2.0 over stdio |
 | GitHub Copilot CLI | `copilot` | `@github/copilot` | `acp` | ACP |
 | Pi | `pi-acp` | `pi-acp`, with `@earendil-works/pi-coding-agent` | `acp` | ACP |
-| Kilo Code CLI | `kilo` | `@kilocode/cli` | `acp` | ACP |
-| Cline CLI | `cline` | `cline` | `acp` | ACP |
 | OpenCode | `opencode` | `opencode-ai` | `acp` | ACP |
-| goose | `goose` | — (the pinned GitHub release, downloaded by AgentMux) | `acp` | ACP |
 | Grok Build | `grok` | — (the pinned release, downloaded by AgentMux) | `acp` | ACP |
 | DeepSeek Harness | `dsh` | `@deepseek-ai/dsh` | `acp` | ACP |
-| Aider | `aider` | — (PyPI `aider-chat`, installed by AgentMux into a private Python environment) | `terminal` | None: its own UI in a terminal pane |
-| Crush | `crush` | `@charmland/crush` | `terminal` | None: its own UI in a terminal pane |
 | Muse Code | `muse` | — (the pinned release, downloaded by AgentMux) | `msp` | MSP: JSON-RPC 2.0 over stdio (`muse serve`), with its own translator |
 
-The **controller type** determines the spawn strategy: `persistent` keeps the CLI process alive between turns (Claude Code); `subprocess` spawns a fresh process per turn; `acp` keeps one process speaking the Agent Client Protocol over stdio; `msp` keeps one `muse serve` process speaking Muse Code's own protocol (MSP) over stdio; `terminal` opens a terminal pane that runs the CLI's own UI (see [The terminal tier](#the-terminal-tier)).
+The **controller type** determines the spawn strategy: `persistent` keeps the CLI process alive between turns (Claude Code); `subprocess` spawns a fresh process per turn; `acp` keeps one process speaking the Agent Client Protocol over stdio; `msp` keeps one `muse serve` process speaking Muse Code's own protocol (MSP) over stdio.
 
-Each harness also has a **tier**: the eight first-class ones (Claude Code, Codex, Gemini, Qwen Code, Kimi, GitHub Copilot CLI, Grok Build and Muse Code) are the ones AgentMux stands behind, and every other harness is **Preview**: installable and working, but not promised. The tier decides how the New Agent picker groups the harness, and it affects nothing about how the harness runs (`Tier` in `crates/srv-core/src/backend/providers.rs`, `tier` in the frontend catalog).
+Each harness also has a **tier**: the six first-class ones (Claude Code, Codex, Gemini, GitHub Copilot CLI, Grok Build and Muse Code) are the ones AgentMux stands behind, and every other harness is **Preview**: installable and working, but not promised. The tier decides how the New Agent picker groups the harness, and it affects nothing about how the harness runs (`Tier` in `crates/srv-core/src/backend/providers.rs`, `tier` in the frontend catalog).
 
 :::note
 **Muxcode** is AgentMux's own first-party agentic coding CLI, not a typo — see [Auth flows](/auth/).
@@ -46,7 +37,7 @@ Provider definitions live in `frontend/app/view/agent/providers/catalog.ts` (fro
 
 "Provider" throughout this page (also called "harness" in code) means *which CLI tool is driving the session*: Claude Code, Codex, Gemini, and so on. That is a distinct concept from **model vendor**: the underlying LLM backend actually serving responses for that session.
 
-Each provider declares its default vendor(s) via `supported_vendors` in `crates/srv-core/src/backend/providers.rs` — most-default-first, e.g. Claude Code → `["anthropic"]`, Codex → `["openai"]`, OpenClaw → `["openai", "anthropic", "google"]` since it's model-agnostic. This is purely descriptive/display data (drives the dual-icon vendor badge and the agent picker's default-vendor inference); it doesn't gate anything at spawn time.
+Each provider declares its default vendor(s) via `supported_vendors` in `crates/srv-core/src/backend/providers.rs` — most-default-first, e.g. Claude Code → `["anthropic"]`, Codex → `["openai"]`. This is purely descriptive/display data (drives the dual-icon vendor badge and the agent picker's default-vendor inference); it doesn't gate anything at spawn time.
 
 What *does* gate spawn-time behavior is `base_url_env_var` — the environment variable a provider reads to redirect its model vendor backend off the default endpoint (e.g. Claude Code's `ANTHROPIC_BASE_URL`, pointing it at Bedrock, Vertex, OpenRouter, or a custom proxy). This is set only where independently verified per provider, not guessed — as of this writing only Claude Code has a confirmed one.
 
@@ -57,7 +48,7 @@ The **effective vendor** an agent is actually using is computed, not stored: a n
 Before spawning, AgentMux resolves the CLI binary path via the `ResolveCliCommand` RPC. The resolution order is:
 
 1. **Your own copy**, only for a provider you switched on **Use the CLI on my PATH** for in the Toolchain pane (`cli:usepath`): the CLI on `PATH`, else in the folder its own installer uses by default (a running AgentMux keeps the `PATH` it started with). AgentMux uses it as it is.
-2. **AgentMux-managed install**, for every provider: `~/.agentmux/shared/cli/<provider>/<pinned version>/`, shared by every AgentMux version and channel on the machine. AgentMux installs it there at the pinned version the first time it's needed (`npm install` for the npm packages; a checksum-checked download for goose, Grok Build and Muse Code; a private Python environment for Aider and Kimi), so agents run a known, tested version regardless of what the user has globally installed. AgentMux never runs a vendor's installer script. A copy on `PATH` is never used unless the setting above is on, so it can't make a missing install read as found.
+2. **AgentMux-managed install**, for every provider: `~/.agentmux/shared/cli/<provider>/<pinned version>/`, shared by every AgentMux version and channel on the machine. AgentMux installs it there at the pinned version the first time it's needed (`npm install` for the npm packages; a checksum-checked download for Grok Build and Muse Code), so agents run a known, tested version regardless of what the user has globally installed. AgentMux never runs a vendor's installer script. A copy on `PATH` is never used unless the setting above is on, so it can't make a missing install read as found.
 
 If neither finds the CLI, the launch fails with the install step as a hint.
 
@@ -74,7 +65,7 @@ The construction process:
 
 1. **Start from base args** — `ProviderDefinition.launchArgs` (e.g., `["-p", "--output-format", "stream-json", "--verbose", "--include-partial-messages"]` for Claude).
 2. **Strip conflicting flags** — any `--dangerously-skip-permissions`, `--permission-mode`, `--yolo`, `--model`, and `--effort` flags already in the base are removed so runtime values take precedence.
-3. **Append permission mode** — Claude Code only: `--permission-mode <value>`. The `bypass` mode becomes `--dangerously-skip-permissions`, or, when the CLI runs on the control protocol, the `default` mode with AgentMux answering its permission requests. Kimi, Gemini and Qwen take `--yolo` in their base args; the other harnesses get no permission flag.
+3. **Append permission mode** — Claude Code only: `--permission-mode <value>`. The `bypass` mode becomes `--dangerously-skip-permissions`, or, when the CLI runs on the control protocol, the `default` mode with AgentMux answering its permission requests. Gemini takes `--yolo` in its base args; the other harnesses get no permission flag.
 4. **Append model and effort** (Claude Code):
    - `--model <opus|sonnet|haiku>`
    - `--effort <low|medium|high|xhigh|max>` — left out for a model that takes no effort (Haiku). Codex also takes `--model`.
@@ -165,7 +156,7 @@ Source: `crates/srv-core/src/agents/translator/claude.rs`.
 
 ### ACP
 
-OpenClaw, GitHub Copilot CLI, Pi, Kilo Code CLI, Cline CLI, OpenCode, goose, Grok Build and DeepSeek Harness speak the Agent Client Protocol: JSON-RPC 2.0 over stdio rather than NDJSON. One controller drives all of them (`crates/srv-core/src/backend/blockcontroller/acp.rs`), and one translator renders them (`frontend/app/view/agent/providers/acp-translator.ts`), so a new ACP harness needs configuration, not protocol code.
+GitHub Copilot CLI, Pi, OpenCode, Grok Build and DeepSeek Harness speak the Agent Client Protocol: JSON-RPC 2.0 over stdio rather than NDJSON. One controller drives all of them (`crates/srv-core/src/backend/blockcontroller/acp.rs`), and one translator renders them (`frontend/app/view/agent/providers/acp-translator.ts`), so a new ACP harness needs configuration, not protocol code.
 
 - **Session start.** After `initialize`, the controller sends `session/new`, or `session/load` to resume when the agent says it supports that. Both carry the agent's MCP servers from its `.mcp.json`, AgentMux's own `agentmux` server included, in ACP's shape. Every ACP agent gets the stdio servers; HTTP and SSE servers go only to an agent whose `initialize` response says it takes them.
 - **Permissions.** AgentMux approves tool use by default, as it does for every harness: it answers `session/request_permission` with the agent's "allow always" option, else "allow once". AgentMux adds no permission flags to an ACP harness's command line.
@@ -176,16 +167,6 @@ OpenClaw, GitHub Copilot CLI, Pi, Kilo Code CLI, Cline CLI, OpenCode, goose, Gro
 Codex is launched as `codex exec --json --dangerously-bypass-approvals-and-sandbox -` (`launch_args` in `crates/srv-core/src/backend/providers.rs`): the `exec` subcommand runs non-interactively, `--json` emits **JSONL** — newline-delimited JSON, one frame per line, not a single JSON document — and the trailing `-` reads the prompt from stdin. Its init frame looks like `{"type":"thread.started","thread_id":"..."}`, contrasted with Claude's `{"type":"system","subtype":"init","session_id":"..."}` and Gemini's `{"type":"init","session_id":"..."}` — Codex is the one provider keyed on `thread_id` rather than `session_id` (`session_id_field: "thread_id"`).
 
 Codex frames go through the same line-buffered, fast-reject front door described above. In an interactive pane they are not translated by the `Translator` trait: the subprocess controller captures the session id (`crates/srv-core/src/backend/blockcontroller/subprocess/host_spawn.rs`) and publishes the raw frames as WPS events, and the frontend renders them with `frontend/app/view/agent/providers/codex-translator.ts`. The Rust `CodexTranslator` handles only the answer text of a one-shot turn, for `/btw`.
-
-## The terminal tier
-
-Aider and Crush have no interface AgentMux can parse: no ACP, and no structured output it can read. They use the `terminal` controller type. Launching one turns the agent's pane into a terminal pane (`view: "term"`, an interactive command run on start) that runs the CLI with its launch arguments in the agent's folder (`TERMINAL_PANE_META` in `frontend/app/view/agent/launch-args.ts`).
-
-AgentMux still does the launch work it does for every harness: it writes the startup instructions file (`AGENTS.md`) and sets the CLI's config folder and opt-out variables. Where the CLI won't read the file by itself, the launch passes it: Aider runs as `aider --read AGENTS.md`.
-
-What the terminal tier doesn't get: an AgentMux transcript, token counts, resume, AgentMux's MCP tools, or a model picker. The CLI's own UI does those. A terminal-tier CLI also can't be a `.cmd` wrapper on Windows.
-
-Crush moves to ACP when upstream ships it.
 
 ## Step 5 — Subprocess lifecycle and signal handling
 
