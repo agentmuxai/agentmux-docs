@@ -12,40 +12,31 @@ This guide walks through creating and running an agent. In AgentMux an agent is 
 
 A **harness** is the CLI tool that runs an agent, such as Claude Code or Codex CLI. The UI and the code mostly call it a "provider". A harness is distinct from the **model vendor**, the LLM backend that actually serves its responses.
 
-AgentMux knows eighteen providers: Claude Code, Codex CLI, Mux Code, Gemini CLI, Qwen Code, Kimi Code CLI, OpenClaw, Pi, GitHub Copilot CLI, Kilo Code CLI, Cline CLI, OpenCode, goose, Grok Build, DeepSeek Harness, Aider, Crush and Muse Code. They're defined in `frontend/app/view/agent/providers/catalog.ts` (`PROVIDERS`) and `crates/srv-core/src/backend/providers.rs`. The agent picker has a template for sixteen of them. Mux Code and Qwen Code don't have one yet.
+AgentMux knows nine providers: Claude Code, Codex CLI, Gemini CLI, Pi, GitHub Copilot CLI, OpenCode, Grok Build, DeepSeek Harness and Muse Code. They're defined in `frontend/app/view/agent/providers/catalog.ts` (`PROVIDERS`) and `crates/srv-core/src/backend/providers.rs`. The agent picker has a template for each.
 
-Most harnesses run in the agent pane: AgentMux reads the CLI's structured output and shows the conversation, tool calls and edits itself. Aider and Crush have no interface AgentMux can read that way yet. They run in the **terminal tier**: the card opens a terminal pane running the CLI's own UI in the agent's folder. AgentMux still writes the agent's startup file and points the CLI at its config folder, but it shows no transcript, token count or resume for them. The CLI's own UI does that. Muse Code isn't in that tier: AgentMux drives it in the agent pane over its own protocol, MSP.
+Every harness runs in the agent pane: AgentMux reads the CLI's structured output and shows the conversation, tool calls and edits itself. AgentMux drives Muse Code over its own protocol, MSP.
 
 | Provider | How AgentMux runs it | Installed from | Sign-in |
 |---|---|---|---|
 | **Claude Code** | `claude --input-format stream-json --output-format stream-json …`, one long-running process. Container agents run `claude -p …` once per turn instead. | npm `@anthropic-ai/claude-code` | OAuth |
 | **Codex CLI** | `codex exec --json --dangerously-bypass-approvals-and-sandbox -`, once per turn | npm `@openai/codex` | OAuth |
-| **Mux Code** | `muxcode run -p`, once per turn | npm `@agentmuxai/muxcode` | API key or local model |
 | **Gemini CLI** | `gemini --output-format stream-json --yolo -p ""`, once per turn | npm `@google/gemini-cli` | OAuth |
-| **Qwen Code** | `qwen --output-format stream-json --include-partial-messages --yolo -p ""`, once per turn | npm `@qwen-code/qwen-code` | API key |
-| **Kimi Code CLI** | `kimi --print --output-format stream-json --yolo`, once per turn, with the prompt on stdin | PyPI `kimi-cli`, in a private Python environment | API key |
-| **OpenClaw** | `openclaw acp`, the Agent Client Protocol (ACP) over stdio. It needs OpenClaw's own Gateway daemon running. | npm `openclaw` | OAuth |
 | **GitHub Copilot CLI** | `copilot --acp` (ACP) | npm `@github/copilot` | OAuth |
 | **Pi** | `pi-acp` (ACP), an adapter that runs the `pi` CLI installed beside it | npm `pi-acp` and `@earendil-works/pi-coding-agent` | The CLI's own sign-in |
-| **Kilo Code CLI** | `kilo acp` (ACP) | npm `@kilocode/cli` | The CLI's own sign-in (`kilo auth login`). It runs signed out on Kilo's free models. |
-| **Cline CLI** | `cline --acp` (ACP) | npm `cline` | The CLI's own sign-in (`cline auth`) |
 | **OpenCode** | `opencode acp` (ACP) | npm `opencode-ai` | The CLI's own sign-in (`opencode auth login`). It runs signed out on OpenCode's free models. |
-| **goose** | `goose acp` (ACP) | A GitHub release of `aaif-goose/goose` | A model provider and key, set once with `goose configure` |
 | **Grok Build** | `grok agent stdio` (ACP) | xAI's release of `grok` | The CLI's own sign-in (`grok login`), or `XAI_API_KEY` |
 | **DeepSeek Harness** (preview) | `dsh --profile acp` (ACP) | npm `@deepseek-ai/dsh` (a prerelease) | A DeepSeek API key, set in its web UI (`dsh web`) or as `DEEPSEEK_API_KEY` |
-| **Aider** | `aider --read AGENTS.md --analytics-disable …` in a terminal pane | PyPI `aider-chat`, in a private Python environment | Your model provider's key in the environment, such as `OPENAI_API_KEY` or `ANTHROPIC_API_KEY` |
-| **Crush** | `crush` in a terminal pane | npm `@charmland/crush` | The CLI's own sign-in (`crush login`), or a key set in its UI |
 | **Muse Code** | `muse serve --trust-workspace` (MSP) | Meta's release of `muse` | The CLI's own sign-in (`muse login`, a Meta account), or `META_API_KEY` |
 
 DeepSeek Harness is marked **preview**: upstream ships only prereleases and says to expect breaking changes. Its ACP mode can't replay an earlier session, so resuming one reopens it without its history.
 
-For the nine newest harnesses, AgentMux turns off telemetry, self-update and other data defaults where the CLI lets it. See [Data sovereignty](/security/data-sovereignty/#harness-defaults-agentmux-changes) for the list.
+For OpenCode, Grok Build, DeepSeek Harness and Muse Code, AgentMux turns off telemetry, self-update and other data defaults where the CLI lets it. See [Data sovereignty](/security/data-sovereignty/#harness-defaults-agentmux-changes) for the list.
 
 See [Auth flows](/auth/) for each provider's login command and credential location.
 
 ## First-class and preview harnesses
 
-Eight harnesses are **first-class**: Claude Code, Codex CLI, GitHub Copilot CLI, Gemini CLI, Grok Build, Kimi Code CLI, Muse Code and Qwen Code. They are the ones AgentMux stands behind, and mostly each lab's own harness. The other ten are **preview**: Mux Code, OpenClaw, Pi, Kilo Code CLI, Cline CLI, OpenCode, goose, DeepSeek Harness, Aider and Crush. A preview harness installs and works, but AgentMux does not support it to the same depth. OpenClaw is an orchestrator, a harness that drives other agents, so it is preview to keep it from reading as a peer of the lab harnesses.
+Six harnesses are **first-class**: Claude Code, Codex CLI, GitHub Copilot CLI, Gemini CLI, Grok Build and Muse Code. They are the ones AgentMux stands behind, and mostly each lab's own harness. The other three are **preview**: Pi, OpenCode and DeepSeek Harness. A preview harness installs and works, but AgentMux does not support it to the same depth.
 
 In the agent picker the first-class cards come first. The preview cards sit in a collapsed section, **Preview agent CLIs**, with a count; it remembers whether you left it open, and each card in it carries a **Preview** tag. An agent that already runs a preview harness is unaffected. The tier decides the picker, the defaults and these pages, and nothing about containers.
 
@@ -57,14 +48,13 @@ A card's caption starts with how its harness is paid for, by how it signs in, th
 |---|---|---|
 | Claude Code, Codex CLI, GitHub Copilot CLI | The lab's own account | The plan: "Your Claude plan", "Your ChatGPT plan" or "Your Copilot plan" |
 | Grok Build, Muse Code | An xAI or Meta account | How it signs in ("xAI sign-in", "Meta sign-in"), nothing about a plan: AgentMux has not confirmed what the account's plan covers |
-| Kimi Code CLI, Qwen Code | Your own key | That the key is the bill: "Your Moonshot key" or "Your own key" |
 | Gemini CLI | A Gemini API key. Its Google sign-in (the `oauth` row above) works only where Google still allows it, which it no longer does for personal Google accounts | That the key is the bill: "Your Gemini key" |
 
 A lab's flat-rate plan usually applies only through the lab's own harness. A different harness signed in to the same plan can be billed per token, as extra usage, instead of from the flat allowance, so a harness signed in to a subscription is not free even when no key is involved. AgentMux does not check this for you: each vendor's terms decide, and they change. The preview harnesses make no billing claim on their cards. [Model routes](/model-routes/) always bill per token, and AgentMux counts what they spend.
 
 ## You don't need to preinstall the agent CLIs
 
-AgentMux manages its own agent CLIs and installs every one of them itself, at the version it was tested with, into `~/.agentmux/shared/cli/<provider>/<version>/`. The npm-based CLIs come from `npm install <package>@<version>` (never a global install). AgentMux uses the public npm registry for it and ignores your own `.npmrc`. Five harnesses aren't on npm. AgentMux downloads the pinned release of goose, Grok Build and Muse Code from the vendor and checks it against a checksum built into AgentMux, and it sets up Aider and Kimi Code CLI in a private Python environment from hash-checked packages. It never runs a vendor's installer script. Every AgentMux version and channel on the machine shares that folder, so a CLI is installed again only when an AgentMux update changes its pinned version. AgentMux always uses that copy, never a CLI you installed yourself, and it keeps each agent's login and settings in its own folders rather than in your `~/.claude`, `~/.codex` and similar. To run your own copy of a CLI instead, switch on **Use the CLI on my PATH** for it in the Toolchain pane (the widget bar's **more** → **Toolchain**). AgentMux then runs the copy it finds on your `PATH`, or in the folder the CLI's own installer uses, and never changes it.
+AgentMux manages its own agent CLIs and installs every one of them itself, at the version it was tested with, into `~/.agentmux/shared/cli/<provider>/<version>/`. The npm-based CLIs come from `npm install <package>@<version>` (never a global install). AgentMux uses the public npm registry for it and ignores your own `.npmrc`. Two harnesses aren't on npm. AgentMux downloads the pinned release of Grok Build and Muse Code from the vendor and checks it against a checksum built into AgentMux. It never runs a vendor's installer script. Every AgentMux version and channel on the machine shares that folder, so a CLI is installed again only when an AgentMux update changes its pinned version. AgentMux always uses that copy, never a CLI you installed yourself, and it keeps each agent's login and settings in its own folders rather than in your `~/.claude`, `~/.codex` and similar. To run your own copy of a CLI instead, switch on **Use the CLI on my PATH** for it in the Toolchain pane (the widget bar's **more** → **Toolchain**). AgentMux then runs the copy it finds on your `PATH`, or in the folder the CLI's own installer uses, and never changes it.
 
 This isolates the tools, not what an agent can do: a Native agent still runs on your computer, with your files, your `HOME` and your `PATH`.
 
@@ -74,7 +64,7 @@ The Toolchain pane lists each agent CLI with its version, where it runs from and
 
 ### System prerequisites
 
-The npm-based CLIs need **Node.js** and **npm**. Some need a recent Node.js: Gemini CLI 20 or later, Claude Code and Qwen Code 22, Pi 22.19, DeepSeek Harness 24.9, OpenClaw 24.16, and Mux Code 24.18.1. Claude Code and OpenClaw also need **Git**. The other CLIs bring what they need: Aider and Kimi Code CLI carry their own private Python. If one of these is missing when you pick a harness, AgentMux lists it with an install link, and for Git, Node.js, npm and Python a one-click install. The one-click install uses winget on Windows or Homebrew on macOS (if you have them), or your distribution's package manager on Linux. They show as the first step of the panel under the card; click **Check again** once the tool is installed. A tool installed with one click may show "installed, restart AgentMux to use it" until you restart AgentMux. If the tool is installed somewhere AgentMux can't see on `PATH`, **Continue anyway** moves on. The Toolchain pane (the widget bar's **more** → **Toolchain**, or **Open Toolchain** in the command palette) shows the same information for all tools at any time.
+The npm-based CLIs need **Node.js** and **npm**. Some need a recent Node.js: Gemini CLI 20 or later, Claude Code 22, Pi 22.19 and DeepSeek Harness 24.9. Claude Code also needs **Git**. If one of these is missing when you pick a harness, AgentMux lists it with an install link, and for Git, Node.js, npm and Python a one-click install. The one-click install uses winget on Windows or Homebrew on macOS (if you have them), or your distribution's package manager on Linux. They show as the first step of the panel under the card; click **Check again** once the tool is installed. A tool installed with one click may show "installed, restart AgentMux to use it" until you restart AgentMux. If the tool is installed somewhere AgentMux can't see on `PATH`, **Continue anyway** moves on. The Toolchain pane (the widget bar's **more** → **Toolchain**, or **Open Toolchain** in the command palette) shows the same information for all tools at any time.
 
 ## Create an agent
 
@@ -88,7 +78,7 @@ Open an Agent pane. The starter layout already has one; you can also click **Age
 
 ### Free and Local tags
 
-A **Free** tag on a card means the harness has a way to use it at no cost: Gemini CLI (with a free AI Studio key), GitHub Copilot CLI, Kilo Code CLI, Cline CLI, OpenCode and Grok Build. A **Local** tag means the CLI's own documentation describes using a model that runs on this computer, through Ollama or LM Studio for example. Hover a tag for its tooltip:
+A **Free** tag on a card means the harness has a way to use it at no cost: Gemini CLI (with a free AI Studio key), GitHub Copilot CLI, OpenCode and Grok Build. A **Local** tag means the CLI's own documentation describes using a model that runs on this computer, through Ollama or LM Studio for example. Hover a tag for its tooltip:
 
 - **Free** gives the lead ("Free with a Google sign-in"), the limits the vendor states, up to two catches (for example that free usage may be used to improve models, or that the lineup rotates), and when AgentMux last checked the vendor's page.
 - **Local** says how the CLI points at a local model, any catch, and whether AgentMux has run it against a local model itself ("Works in AgentMux's own test with *model*", or "Documented by the CLI, not tested by AgentMux").
@@ -99,7 +89,7 @@ The chips **Free**, **Local** and **Installed** above the cards narrow the grid 
 
 ### Using a provider with a free sign-in
 
-For GitHub Copilot CLI, Grok Build, OpenCode, Kilo Code CLI and Cline CLI, the panel under the card starts with a guide, **Use *name* for free**, when you have no account for that provider: what is free and its limits, **Open the sign-up page** (which opens in your browser, not in a pane), the steps to follow after it, up to two catches, and when the information was checked. It goes away once you have an account for the provider. Grok Build, OpenCode, Kilo Code CLI and Cline CLI have no sign-in check AgentMux can run, so the guide stays until you have an account for them. Gemini CLI's free route is an API key, which has no guide.
+For GitHub Copilot CLI, Grok Build and OpenCode, the panel under the card starts with a guide, **Use *name* for free**, when you have no account for that provider: what is free and its limits, **Open the sign-up page** (which opens in your browser, not in a pane), the steps to follow after it, up to two catches, and when the information was checked. It goes away once you have an account for the provider. Grok Build and OpenCode have no sign-in check AgentMux can run, so the guide stays until you have an account for them. Gemini CLI's free route is an API key, which has no guide.
 
 Clicking a card opens a panel under it, pushing the cards below it down; click the card again, or press `Esc`, to close it. The panel shows only the steps that apply: the prerequisites and the install above, then the new agent's fields. It makes a new, independent agent and leaves the template unchanged, and what you type is kept if you open another card and come back. Fields, top to bottom:
 
@@ -169,7 +159,7 @@ The pane's own right-click menu has **Seat…** and **Personal memory** for the 
 
 ## Sign in
 
-Claude Code, Codex CLI, Gemini CLI, GitHub Copilot CLI, OpenClaw, Grok Build and Muse Code need an account bound to the agent (see [Connectors → Accounts](/connectors/#accounts)). AgentMux refuses to start them without one; it doesn't fall back to a login in a shared folder. The other providers use AgentMux's shared login for that provider.
+Claude Code, Codex CLI, Gemini CLI, GitHub Copilot CLI, Grok Build and Muse Code need an account bound to the agent (see [Connectors → Accounts](/connectors/#accounts)). AgentMux refuses to start them without one; it doesn't fall back to a login in a shared folder. The other providers use AgentMux's shared login for that provider.
 
 When an agent pane launches, AgentMux runs the CLI's own auth check. If the CLI isn't signed in, the pane shows **Not signed in**. If the provider needs an account and none is bound, it shows **No account linked**. Both rows have these actions:
 
@@ -179,9 +169,9 @@ When an agent pane launches, AgentMux runs the CLI's own auth check. If the CLI 
 
 ![A new agent that isn't signed in: Not signed in, with Log in, Login via terminal, Use dev@acme.example, Copy error and Details](../../assets/screenshots/agent/agent-sign-in.png)
 
-For the seven providers above, a successful login is saved as an account in Connectors → Accounts and bound to the agent. For the other providers, the login lands in AgentMux's shared folder for that provider. Aider is the exception: it has no login and no config-folder variable, so it reads model keys from the environment and keeps its own state in `~/.aider`. [Auth flows](/auth/) explains where credentials are kept.
+For the six providers above, a successful login is saved as an account in Connectors → Accounts and bound to the agent. For the other providers, the login lands in AgentMux's shared folder for that provider. [Auth flows](/auth/) explains where credentials are kept.
 
-The nine newest harnesses have no status command AgentMux can rely on, so it can't tell before launch whether they're signed in. If one isn't, the CLI says so in the pane (for example "Authentication required"). Their logins are interactive, so AgentMux runs them in a terminal window.
+OpenCode, Grok Build, DeepSeek Harness and Muse Code have no status command AgentMux can rely on, so it can't tell before launch whether they're signed in. If one isn't, the CLI says so in the pane (for example "Authentication required"). Their logins are interactive, so AgentMux runs them in a terminal window.
 
 ## Bundles
 
@@ -193,12 +183,12 @@ A **bundle** is a reusable set of instructions and tools that you give to agents
 | **Description** | Optional. |
 | **Suggested for** | Optional: the provider the bundle was made with in mind. A hint only. |
 | **Suggested vendor** | Optional, and shown only when that provider supports more than one vendor. |
-| **Instructions** | Text AgentMux delivers through the provider's startup instructions file, such as `CLAUDE.md`, `AGENTS.md` or `GEMINI.md`. All nine newest harnesses use `AGENTS.md`. Aider doesn't read it by itself, so AgentMux passes it with `--read AGENTS.md`. Grok Build and Muse Code read project rules only in a trusted folder, so AgentMux trusts the agent's own folder for them. Kimi Code CLI reads no such file, so instructions don't reach it. |
+| **Instructions** | Text AgentMux delivers through the provider's startup instructions file, such as `CLAUDE.md`, `AGENTS.md` or `GEMINI.md`. OpenCode, Grok Build, DeepSeek Harness and Muse Code use `AGENTS.md`. Grok Build and Muse Code read project rules only in a trusted folder, so AgentMux trusts the agent's own folder for them. |
 | **Per-provider instruction overrides** | Alternative instructions for particular providers. |
 
 Click **Save**. After saving, a bundle's detail view also links **skills** from the catalog in Memory, or adds skills private to the bundle.
 
-An agent's MCP servers come from [Connectors](/connectors/#mcp-servers), not from a bundle. AgentMux writes an agent's MCP servers, plus its own `agentmux` server, to `.mcp.json` in the agent's working directory, the file Claude Code reads. If you launch an agent in your own project and it already has a `.mcp.json`, AgentMux merges its servers into that file instead of replacing it. Your own entries and other top-level keys are kept, and on a name clash AgentMux's entry wins. On each launch AgentMux replaces only the entries it wrote itself, so a server you unbind disappears from the file. A `.mcp.json` that isn't valid JSON is left untouched. Harnesses that run over ACP, and Muse Code over MSP, get the same servers from AgentMux when their session starts, so they don't need to read the file. The terminal-tier harnesses (Aider and Crush) don't get them from AgentMux. The file holds the agent's message-signing key, so on Linux and macOS it's written readable only by your user account (mode 0600). Consider adding it to your project's `.gitignore` (`crates/srv-core/src/backend/agent_config.rs`, `write_mcp_json_respecting_user_servers`). The startup file AgentMux writes for an agent (`CLAUDE.md`, `AGENTS.md` and the like, or `AGENTMUX_MEMORY.md` in the agent's `.claude` folder) is kept out of your commits: each time AgentMux writes one in a git repository it adds the file to that repository's own `.git/info/exclude`, which is never committed or pushed. A file your project already tracks stays tracked.
+An agent's MCP servers come from [Connectors](/connectors/#mcp-servers), not from a bundle. AgentMux writes an agent's MCP servers, plus its own `agentmux` server, to `.mcp.json` in the agent's working directory, the file Claude Code reads. If you launch an agent in your own project and it already has a `.mcp.json`, AgentMux merges its servers into that file instead of replacing it. Your own entries and other top-level keys are kept, and on a name clash AgentMux's entry wins. On each launch AgentMux replaces only the entries it wrote itself, so a server you unbind disappears from the file. A `.mcp.json` that isn't valid JSON is left untouched. Harnesses that run over ACP, and Muse Code over MSP, get the same servers from AgentMux when their session starts, so they don't need to read the file. The file holds the agent's message-signing key, so on Linux and macOS it's written readable only by your user account (mode 0600). Consider adding it to your project's `.gitignore` (`crates/srv-core/src/backend/agent_config.rs`, `write_mcp_json_respecting_user_servers`). The startup file AgentMux writes for an agent (`CLAUDE.md`, `AGENTS.md` and the like, or `AGENTMUX_MEMORY.md` in the agent's `.claude` folder) is kept out of your commits: each time AgentMux writes one in a git repository it adds the file to that repository's own `.git/info/exclude`, which is never committed or pushed. A file your project already tracks stays tracked.
 
 A bundle works with any agent: the agent's own provider decides which harness it launches with, and an agent's provider is fixed once it's created (fork the agent to run it on another). A bundle's instructions go into the agent's startup file after Global Memory. See [Bundles](/bundles/) for the full configuration surface.
 

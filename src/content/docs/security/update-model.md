@@ -77,16 +77,10 @@ Every AgentMux version and channel on the machine shares that folder.
 | Claude Code | `@anthropic-ai/claude-code` | 2.1.321 |
 | Codex | `@openai/codex` | 0.154.0 |
 | Gemini | `@google/gemini-cli` | 0.71.1 |
-| Qwen Code | `@qwen-code/qwen-code` | 0.28.4 |
-| OpenClaw | `openclaw` | 2026.11.10 |
 | Pi | `pi-acp`, with `@earendil-works/pi-coding-agent` | 0.0.35, with 1.0.4 |
-| Mux Code | `@agentmuxai/muxcode` | 0.8.0 |
 | Copilot | `@github/copilot` | 1.0.115 |
-| Kilo Code CLI | `@kilocode/cli` | 7.8.32 |
-| Cline CLI | `cline` | 3.0.75 |
 | OpenCode | `opencode-ai` | 1.19.6 |
 | DeepSeek Harness | `@deepseek-ai/dsh` | 0.2.2-rc.5 (a prerelease) |
-| Crush | `@charmland/crush` | 0.102.0 |
 
 The pins are in one file per harness under `crates/srv-core/src/backend/providers/` and change with AgentMux releases.
 
@@ -94,27 +88,24 @@ What this does and doesn't guarantee:
 
 - Only the top-level package version is pinned. Its dependencies resolve fresh at install time; there is no lockfile.
 - **AgentMux checks no hash.** Integrity is whatever npm provides: TLS to the registry and the registry's own integrity metadata. AgentMux installs from the public registry, `https://registry.npmjs.org/`, with empty user and global npm configuration, so your own `.npmrc` and any mirror it names are ignored.
-- Packages' install scripts run. AgentMux removes its own `AGENTMUX_*` variables from their environment. Some packages download their native binary in that step: Crush's fetches it from GitHub releases.
+- Packages' install scripts run. AgentMux removes its own `AGENTMUX_*` variables from their environment.
 - Node.js is not bundled. If npm is missing, AgentMux points you to nodejs.org, or offers a one-click install through winget (`OpenJS.NodeJS.LTS`), Homebrew, or your Linux package manager via `pkexec`. Those package managers do their own verification.
-- Kilo Code CLI, Cline CLI and OpenCode can update themselves. AgentMux turns that off when it launches them, so the pinned version is the one that runs.
+- OpenCode can update itself. AgentMux turns that off when it launches it, so the pinned version is the one that runs.
 
 The Toolchain pane also asks the npm registry for each npm CLI's latest version, to show whether yours is behind. It only displays the result; nothing is installed.
 
 ### Harnesses that aren't on npm
 
-Five harnesses aren't on npm: Kimi Code CLI, goose, Grok Build, Aider and Muse Code. AgentMux installs each one itself, into the same `~/.agentmux/shared/cli/<provider>/<pinned version>` folder, and never runs a vendor's installer script. goose, Grok Build and Muse Code are downloaded as the pinned release file straight from the vendor's address, checked against a SHA-256 built into AgentMux, and unpacked; a file that doesn't match is not installed. Aider and Kimi Code CLI are installed into a private Python environment with a pinned copy of `uv` (a release downloaded from `github.com/astral-sh/uv` and checked the same way), and every package in that environment is checked against a SHA-256 built into AgentMux.
+Two harnesses aren't on npm: Grok Build and Muse Code. AgentMux installs each one itself, into the same `~/.agentmux/shared/cli/<provider>/<pinned version>` folder, and never runs a vendor's installer script. Each is downloaded as the pinned release file straight from the vendor's address, checked against a SHA-256 built into AgentMux, and unpacked; a file that doesn't match is not installed.
 
 | Provider | Published as | Pinned version |
 |---|---|---|
-| Kimi Code CLI | PyPI `kimi-cli`, installed with `uv` | 1.52.0 |
-| goose | GitHub releases of `aaif-goose/goose` | 1.60.2 |
 | Grok Build | xAI's release of `grok` | 1.0.92 |
-| Aider | PyPI `aider-chat`, installed with `uv` | 0.86.2 |
 | Muse Code | Meta's release of `muse` | 1.4.14-R7309.1 |
 
-AgentMux runs its own copy at the pinned version, never one you installed yourself, unless you switch on **Use the CLI on my PATH** for that CLI in the Toolchain pane. It turns off self-update where the CLI allows it, so the pinned version doesn't change under a running agent: Grok Build gets `GROK_DISABLE_AUTOUPDATER=1`, Muse Code `MUSE_NO_AUTO_UPDATE=1`, and Aider `--no-check-update`. On Windows, AgentMux runs Muse Code's native binary rather than its launcher, which would otherwise update itself.
+AgentMux runs its own copy at the pinned version, never one you installed yourself, unless you switch on **Use the CLI on my PATH** for that CLI in the Toolchain pane. It turns off self-update where the CLI allows it, so the pinned version doesn't change under a running agent: Grok Build gets `GROK_DISABLE_AUTOUPDATER=1` and Muse Code `MUSE_NO_AUTO_UPDATE=1`. On Windows, AgentMux runs Muse Code's native binary rather than its launcher, which would otherwise update itself.
 
-AgentMux's maintainers track every pin against its upstream releases on npm, PyPI, GitHub releases or the vendor's release channel, and raise it in a later AgentMux release. The app itself asks only npm, for the Toolchain pane.
+AgentMux's maintainers track every pin against its upstream releases on npm, GitHub releases or the vendor's release channel, and raise it in a later AgentMux release. The app itself asks only npm, for the Toolchain pane.
 
 ## Tool catalog
 
@@ -126,7 +117,7 @@ AgentMux's default MCP server catalog (git, fetch, sequential-thinking, memory, 
 
 ## Offline and managed deployment
 
-- To run offline, install AgentMux and the agent CLIs you need while connected. The five harnesses that aren't on npm need their vendor's download sites, and PyPI for Aider and Kimi Code CLI. See [Data sovereignty](/security/data-sovereignty/#offline-and-air-gapped-use).
+- To run offline, install AgentMux and the agent CLIs you need while connected. The two harnesses that aren't on npm need their vendor's download sites. See [Data sovereignty](/security/data-sovereignty/#offline-and-air-gapped-use).
 - For managed fleets, distribute the installer or packages through your own software-delivery tooling (Intune, Jamf, Ansible and the like). The Windows installer's per-user default fits unprivileged deployment.
 
 ## What we don't promise

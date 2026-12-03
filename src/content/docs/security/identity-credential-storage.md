@@ -65,7 +65,7 @@ AgentMux stores only the variable name and reads the value at launch from **the 
 
 ### `OAuthConfigDir`: provider CLI logins
 
-For Claude Code, Codex, Gemini, Copilot and OpenClaw logins, AgentMux stores only a directory path, and points the CLI at it with the CLI's config-directory variable (`CLAUDE_CONFIG_DIR`, `CODEX_HOME`, `GEMINI_CLI_HOME`, `COPILOT_HOME`, `OPENCLAW_HOME`). The CLI writes and refreshes its own tokens there, in its own format; AgentMux does not encrypt them. The directories are:
+For Claude Code, Codex, Gemini and Copilot logins, AgentMux stores only a directory path, and points the CLI at it with the CLI's config-directory variable (`CLAUDE_CONFIG_DIR`, `CODEX_HOME`, `GEMINI_CLI_HOME`, `COPILOT_HOME`). The CLI writes and refreshes its own tokens there, in its own format; AgentMux does not encrypt them. The directories are:
 
 - `shared/providers/<provider>/`, the default login shared by every agent of that provider, on every channel;
 - `shared/identities/<account>/<provider>/`, one per account;
@@ -123,7 +123,7 @@ AgentMux keeps the secrets it holds out of an agent's conversation record. A val
 At each agent launch (`inject_identity_env` in `crates/srv-core/src/identity/resolver/inject.rs`):
 
 1. AgentMux looks up the accounts linked to the agent's definition.
-2. For an **API-key** account it resolves the `SecretRef` and sets the provider's variables in the process environment: `GITHUB_TOKEN` and `GH_TOKEN` for GitHub, `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `MOONSHOT_API_KEY` (Kimi), `AWS_ACCESS_KEY_ID`. A failed resolution is logged and skipped.
+2. For an **API-key** account it resolves the `SecretRef` and sets the provider's variables in the process environment: `GITHUB_TOKEN` and `GH_TOKEN` for GitHub, `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `AWS_ACCESS_KEY_ID`. A failed resolution is logged and skipped.
 3. For an **OAuth** account it sets the CLI's config-directory variable. If the account can't be resolved, the launch is refused, unless the agent is set to use the ambient login.
 4. Credentials go into the process environment, never onto the command line. Container agents receive them through the Docker API, not `docker exec -e`.
 5. The log records account ids, providers and the number of variables injected, not the values.

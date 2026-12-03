@@ -259,15 +259,12 @@ The agent pane reads each provider's output with a provider-specific reader in t
 
 | Provider (reader) | Reply | Thinking | Tool rows | Notes |
 |---|---|---|---|---|
-| **Claude Code**, **Mux Code** (Claude's stream) | Yes | Yes | Yes; names pass through: Read, Edit, Bash, Write, Grep, Glob, Task, Agent, Workflow, `mcp__<server>__<tool>` | The approval and question panels come from this stream, as do the session notices, and the subagent rows in the dock and the Swarm are tracked only for Claude Code |
-| **Qwen Code** (Claude's stream, cache-aware) | Yes | Yes | Yes | Same shapes as Claude Code (it does not split cached tokens out) |
+| **Claude Code** (Claude's stream) | Yes | Yes | Yes; names pass through: Read, Edit, Bash, Write, Grep, Glob, Task, Agent, Workflow, `mcp__<server>__<tool>` | The approval and question panels come from this stream, as do the session notices, and the subagent rows in the dock and the Swarm are tracked only for Claude Code |
 | **Codex CLI** | Yes | Yes (its reasoning, and its plan updates, shown as Thinking) | Yes: `Shell` (commands), `FileChange`, `WebSearch`, MCP tools | A command's output streams in the row |
 | **Gemini CLI** | Yes | No | Yes (the tool's own name) | |
-| **Kimi Code** | Yes | Yes | Yes | |
-| **OpenClaw**, **GitHub Copilot CLI**, **Pi**, **Kilo**, **Cline**, **Goose**, **Grok Build**, **DeepSeek Harness** (ACP) | Yes | Yes | Yes | |
+| **GitHub Copilot CLI**, **Pi**, **Grok Build**, **DeepSeek Harness** (ACP) | Yes | Yes | Yes | |
 | **OpenCode** (ACP) | Yes | Yes | Yes | Token use is read from the prompt's answer |
 | **Muse Code** | Yes | Yes (reasoning appears once it completes, not while it streams) | Yes | |
-| **Aider**, **Crush** | A terminal | No | No | No translator: the pane shows the program's own terminal output, and none of the rows above except the ones AgentMux adds itself (banners, notes) |
 
 Tool names a provider uses that AgentMux doesn't recognise are shown as **Other** with the provider's own name.
 
