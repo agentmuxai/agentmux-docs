@@ -134,8 +134,8 @@ Two agents in the same instance can use different accounts for the same provider
 For a provider that runs on the ambient directory, you can sign its CLI in yourself, outside AgentMux, by setting its config-dir variable first:
 
 ```bash
-export GROK_HOME=~/.agentmux/shared/providers/grok
-grok login
+export XDG_DATA_HOME=~/.agentmux/shared/providers/opencode
+opencode auth login
 ```
 
 Agents using that provider without a bound account then pick up the login. This doesn't work for the six account-backed providers: a login in the ambient directory doesn't satisfy their account requirement, so use **Log in** in the agent pane or Connectors → Accounts. This is rarely needed; **Log in** in the agent pane covers the usual case.
