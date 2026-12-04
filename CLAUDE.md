@@ -35,7 +35,7 @@ Custom CSS overrides Starlight's CSS custom properties. Key details:
 ### Deployment
 
 No CDK. Static S3 + CloudFront. **Deploys are on demand** via `.github/workflows/deploy.yml`
-(`workflow_dispatch` only, since 2026-11-01, to save cost). **A merge to `main` publishes
+(`workflow_dispatch`, since 2026-11-01, to save cost, and a `repository_dispatch` of type `release` that each AgentMux release sends: one deploy per release, with the large-delete guard at its default). **A merge to `main` publishes
 nothing:** the change reaches `docs.agentmux.ai` only when someone runs the workflow. Don't
 tell a user a merged change is live; say it is merged and waits for the next deploy.
 

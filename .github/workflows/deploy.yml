@@ -4,7 +4,13 @@ name: Build & Deploy
 # publishes nothing. PRs still build and check links in pr-check.yml. To
 # publish the current main:
 #   gh-agent workflow run deploy.yml -R agentmuxai/agentmux-docs
+#
+# A release also asks for a deploy (a `repository_dispatch` of type `release`, sent by the release's own run in agentmuxai/agentmux
+# with a short-lived token for this repository alone), so the site's version and download links follow the release at once.
+# That event carries no inputs: it is a plain deploy, with the large-delete guard at its default (never allowed).
 on:
+  repository_dispatch:
+    types: [release]
   workflow_dispatch:
     inputs:
       dry_run:
