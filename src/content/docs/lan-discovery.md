@@ -43,13 +43,38 @@ It can't reach anything else in the API. The `lan_key` is regenerated each time 
 
 ## Enable it
 
-Click the hostname in the status bar to open the host popover, and flip the **LAN discovery** toggle. The popover then lists the peers found (see [The network pill](#the-network-pill)), or says `Searching for peers…`.
+Click the hostname in the status bar to open the host popover, and flip the **LAN discovery** toggle. The network part of the popover is the same on every page, the AgentMux Headless page in a browser included, so a Headless server turns LAN discovery on from its own browser window. The popover then lists the peers found (see [The network pill](#the-network-pill)), or says `Searching for peers…`.
 
 ![The host popover with LAN discovery switched off, and Pair a device](../../assets/screenshots/chrome/chrome-status-host.png)
 
 The toggle writes `"network:lan_discovery": true` to `settings.json` and starts discovery and the LAN listeners **immediately**, with no restart. Turning it off stops advertising, closes the LAN listeners and clears the peer list.
 
 You can also set `"network:lan_discovery": true` in `settings.json` by hand (`~/.agentmux/channels/settings.json` on the stable channel). A hand edit takes effect at the next start of AgentMux; only the toggle applies immediately.
+
+### What the popover says about this computer
+
+The network part of the popover lists, in order:
+
+1. **This computer's name**, with one line that says where it stands on the network:
+
+   | Line | Meaning |
+   |---|---|
+   | Off: other computers can't find this one | LAN discovery is off |
+   | On and listening; no other computer found yet | Discovery is on and this computer is announced; no peer has answered yet |
+   | On and listening | Discovery is on, this computer is announced, and peers were found |
+   | On, but it could not start | LAN discovery is on but could not start; the reason is shown under the switch |
+   | On, but other computers can't see this one | This computer hears peers but is not announced on any address (see [The network pill](#the-network-pill)) |
+   | On, but the firewall stops other computers reaching this one | A firewall rule blocks incoming connections (see [Windows Firewall](#windows-firewall)) |
+   | On, but your administrator's firewall may stop other computers reaching this one | The firewall is managed by your administrator, so AgentMux cannot tell |
+
+2. The **LAN discovery** switch, with its warnings and the peers it found.
+3. The **Publish to my devices** switch: whether this computer tells your signed-in devices it is online when they are not on this network. It is the same setting as [Publish this computer to my devices](#publish-this-computer-to-my-devices) (`cloud:publishpresence`, on unless set to `false`) and applies at once.
+4. The **MuxBus Cloud** sign-in.
+5. **All network settings**, which closes the popover and opens the Devices settings.
+
+A change to either switch applies at once. If it fails, the reason is shown under that switch.
+
+The computer's own rows (operating system, IP address, process id, data folder and ports) and the pairing panel are shown only on the machine that runs the page: a page served from another machine never describes that machine as this one.
 
 ## The network pill
 
