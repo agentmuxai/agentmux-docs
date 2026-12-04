@@ -212,6 +212,22 @@ On a machine with no screen, or where agents should run with no window open, ins
 
 AgentMux checks for updates in the background and downloads a newer release when it finds one; the status bar then offers **Restart to update**. You can also click the version in the status bar to open the instance panel and choose **Check for update**; with the background steps off (`update:auto`, `update:autodownload`), **Download** then fetches the file for your install. Either way the file is checked against the release's signed manifest (see [Update model](/security/update-model/#signed-releases)). **Upgrade & restart** waits for your agents to finish their turns, installs it and starts AgentMux again. Your tabs come back and your agents resume. See [Window → Maintenance and updating](/window/#maintenance-and-updating) for the buttons and what each one does.
 
+### The version panel
+
+The instance panel that opens from the version also tells you about this install, in plain words:
+
+| Row | What it says |
+|---|---|
+| **Build** | The build's own label, only when it says more than the version (a local build) |
+| **Installed as** | How AgentMux was installed: Windows, installer; Windows, portable; Windows, Microsoft Store; macOS app; Linux, AppImage; Linux, portable; or Linux, package manager |
+| **Updates** | What the last update check found: "Up to date", "v*x.y.z* is available", "A local build; latest release v*x.y.z*", "Not checked yet" or "Unknown". For a Microsoft Store install it says what the Store itself answered, such as "The Microsoft Store has no newer version" |
+| **Last check** | When that check answered, in UTC; left out for a Microsoft Store install, whose line says when it asked |
+| **Update checks** | **Automatic**, or **Only when asked** (`update:auto`) |
+| **Update download** | **Automatic**, or **Only when asked** (`update:autodownload`) |
+| **Data folder** | Where this install keeps its data, shown only for the machine that runs the page |
+
+The rows it always had (version, channel, commit, runtime, CEF and build time) stay as they were. **Copy details** copies every row as plain text under the heading "AgentMux details", one line per row, for a bug report. It holds no token, key or account.
+
 AgentMux can install the update itself for:
 
 - the Windows installer and portable builds;
