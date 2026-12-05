@@ -39,7 +39,7 @@ It puts the program in `%LOCALAPPDATA%\AgentMux\Headless\<version>`, makes `%LOC
 
 See [Run as a Windows service](#run-as-a-windows-service) for what the service is and how to update or remove it.
 
-**Update** by running the same command again: it installs the new version beside the old one, moves the link and removes the old folder. `agentmux update` prints the command for your system. Then run `agentmux restart` to run the new version.
+**Update** with `agentmux update` (see [Update](#update)). Running the install command again also works, and it is the way to repair a folder or to get past a version that cannot upgrade itself.
 
 **Uninstall** with `agentmux uninstall`: it removes the login service or task, the program folder and its links (on Windows, the PATH entry too). It does not remove a [Windows service](#run-as-a-windows-service) and refuses while one is installed: run `agentmux service uninstall` first. Your data folders stay unless you add `--remove-data` (it asks first, or take `--yes`); the shared folder your desktop app uses is never touched.
 
@@ -51,13 +51,13 @@ See [Run as a Windows service](#run-as-a-windows-service) for what the service i
 | `agentmux doctor` | Checks the machine for the server and says what to do about each problem. `--port` checks the port you mean to run on. |
 | `agentmux start` | Starts the server in the background and waits until it answers. It works without `setup`: with nothing kept, it uses port 7380 and keeps secrets in owner-only files. |
 | `agentmux stop` | Asks the server to shut down. `--force` ends it at once if it has not left after 30 seconds. |
-| `agentmux restart` | Stops it, then starts it. Run it after an install to run the new version. |
+| `agentmux restart` | Stops it, then starts it. |
 | `agentmux status` | Says whether the server is running, its version, address, data folder, whether the login service is installed, how many browsers are signed in and how the recent sign-ins were confirmed. |
 | `agentmux open` | Signs a browser in (see [Sign a browser in](#sign-a-browser-in)). |
 | `agentmux logout` | Signs every browser out. |
 | `agentmux logs` | Shows the server's log. |
 | `agentmux version` | Shows the version. |
-| `agentmux update` | Prints the command that installs the current release over this one. |
+| `agentmux update` | Upgrades this server to the latest release and follows it to the new version (see [Update](#update)). `--check` only says what it would do; `--rollback` goes back to the version before. |
 | `agentmux uninstall` | Removes what the install script put in place (see [Install](#install)). |
 | `agentmux run` | Runs the server in this terminal, which is what the login service (the Scheduled Task on Windows) runs. |
 
@@ -66,6 +66,37 @@ See [Run as a Windows service](#run-as-a-windows-service) for what the service i
 `start` and `run` take `--port` (1024 to 65534), `--secret-store`, `--public-origin`, `--srv-bin` and `--web-dir`; their defaults are what `setup` kept. When a login service is installed, `start` and `restart` refuse these flags, because the service starts the server from the saved settings: change them with `agentmux setup` instead.
 
 `agentmux logs` shows the last 50 lines. `--lines <n>` changes how many, `--since <age>` shows only what was written in the last while (a number and `s`, `m`, `h` or `d`, such as `30m`), and `-f` keeps showing new lines until you interrupt it.
+
+## Update
+
+AgentMux Headless upgrades itself, from the terminal or from its page in the browser. It checks for a new release like the desktop app (a minute after it starts, then about every six hours; the settings `update:auto` and `update:autodownload` and `AGENTMUX_NO_AUTO_UPDATE` apply the same way) and downloads it, but it installs nothing until you say so. The download is checked against the release's signed manifest first (see [Update model](/security/update-model/#signed-releases)).
+
+**From the terminal.**
+
+```
+agentmux update [--check] [--yes] [--now] [--version <x.y.z>] [--rollback]
+```
+
+- `agentmux update --check` says what would happen (the version, where it is installed, what the restart stops) and changes nothing. It says when this is already the latest release.
+- `agentmux update` shows the same, asks `Upgrade to <version> now? [y/N]` and then follows the upgrade: it waits until every agent has finished its turn, restarts the server into the new version, and ends with `Upgraded to <version>`. Ctrl-C while it waits for agents cancels the upgrade; the server keeps running. `--now` does not wait for the agents' turns. `--yes` skips the question, for scripts; with no terminal and no `--yes` it refuses and changes nothing.
+- `--version <x.y.z>` names the release to install. It must be the latest release and newer than the one running; to install another version, run the install command again.
+- With no server running, `agentmux update` upgrades the install and starts the server again.
+- Run it in your own terminal. A terminal inside an AgentMux agent cannot upgrade the server on its own.
+
+**From the browser.** When a newer release is ready, the status bar says so, and **Upgrade & restart** does the same as the command. The page then covers itself with "Upgrading to *x.y.z*", says where the upgrade is (waiting for agents, stopping the server, starting the new version) and reloads by itself when the new version answers. You stay signed in.
+
+**If the new version does not start.** AgentMux puts the old version back and starts it. The page says "The new version did not start; *x.y.z* is running again." with the reason, and `agentmux update` prints the same reason the next time you run it. `agentmux update --rollback` goes back to the version before the last upgrade, on purpose; it refuses when there is no earlier version.
+
+**What it keeps.** Your agents, settings and sign-ins come back as they do after a desktop upgrade. The version you came from stays on disk, and every older folder is removed once the new version has run for a day. A folder some program is still running from is never removed.
+
+**Other channels.** Channels of the same install share one program folder, and an upgrade restarts only the channel you upgraded. `agentmux update --check` names the other channels that still run an older version (`work runs 0.60.54`); `agentmux --channel work restart` moves one.
+
+**When it cannot upgrade itself,** it says why and what to do, with no change made:
+
+- it runs in a container: pull the new image and recreate the container;
+- it is not in the folder the install command makes: run the install command again;
+- it is a [Windows service](#run-as-a-windows-service): run `agentmux update` in your own terminal; the administrator step that follows is the service's (see below);
+- it is older than the release can upgrade from: run the install command once, then `agentmux update`.
 
 ## setup
 
@@ -122,7 +153,7 @@ These commands are for the service. `install`, `update` and `uninstall` need the
 
 **Sign a browser in.** Run `agentmux open` in a normal terminal, as the person who ran `service install`; the service gives that account, and only it, read access to its key, so the check phrase works as [below](#sign-a-browser-in). A browser that signed in stays signed in across a restart of the service or of the computer, as for any AgentMux Headless (see [below](#sign-a-browser-in)). `agentmux logout` signs every browser out.
 
-**Update.** The install script (`-Headless` again) puts the new version in your own folder and prints the exact `agentmux service update` command for each service it finds, with `--channel` for a channel other than the default. It does not change the service itself: run the printed command, and allow the administrator step. Your sign-ins in the browser stay.
+**Update.** Run `agentmux update` in your own terminal (`--channel` for a channel other than the default). It fetches and checks the release in your own folder, then runs `agentmux service update`, and you allow the administrator step; the service itself changes only then. A service the new version cannot start is put back as it was. The page of a service shows that a newer release is ready and says to run `agentmux update` in an administrator terminal, because a browser cannot show that step. Running the install script (`-Headless` again) and the `agentmux service update` command it prints does the same. Your sign-ins in the browser stay.
 
 **Uninstall.** `agentmux service uninstall`, then `agentmux uninstall` if you also want the copy in your own folder removed. `agentmux uninstall` refuses while a service of the channel is installed, and says so.
 
