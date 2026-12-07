@@ -4,7 +4,7 @@ description: "Every kind of row an agent pane can show, with one name for each: 
 ---
 
 :::caution[Alpha Software]
-AgentMux is **alpha software** and under heavy active development. Many features described in these docs may be incomplete, unstable, or not yet implemented. Expect breaking changes between releases. We welcome bug reports and feedback on [GitHub Issues](https://github.com/agentmuxai/agentmux/issues) or [Discord](https://discord.com/invite/96erama9Ar).
+AgentMux is **alpha software** and under heavy active development. Many features described in these docs may be incomplete, unstable, or not yet implemented. Expect breaking changes between releases. We welcome bug reports and feedback on [GitHub Issues](https://github.com/agentmuxai/agentmux/issues) or [Discord](https://agentmux.ai/discord).
 :::
 
 An [agent pane](/pane-types/#agent) shows a lot more than the conversation. This page names every kind of row it can show, so that "the explainer text", "the italic text" and "the grey line about the cloud" each have one name. The names here are the ones the other docs use. Each row also gives the name the code uses, for anyone reading the source or a bug report.

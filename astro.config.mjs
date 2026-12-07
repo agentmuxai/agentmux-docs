@@ -69,7 +69,7 @@ export default defineConfig({
 			customCss: ['./src/styles/custom.css'],
 			social: [
 				{ icon: 'github', label: 'GitHub', href: 'https://github.com/agentmuxai/agentmux' },
-				{ icon: 'discord', label: 'Discord', href: 'https://discord.com/invite/96erama9Ar' },
+				{ icon: 'discord', label: 'Discord', href: 'https://agentmux.ai/discord' },
 			],
 			sidebar: [
 				{

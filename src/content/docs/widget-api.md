@@ -4,7 +4,7 @@ description: "The AgentMux widget API: the widget.json manifest, the widget SDK'
 ---
 
 :::caution[Alpha Software]
-AgentMux is **alpha software** and under heavy active development. Many features described in these docs may be incomplete, unstable, or not yet implemented. Expect breaking changes between releases. We welcome bug reports and feedback on [GitHub Issues](https://github.com/agentmuxai/agentmux/issues) or [Discord](https://discord.com/invite/96erama9Ar).
+AgentMux is **alpha software** and under heavy active development. Many features described in these docs may be incomplete, unstable, or not yet implemented. Expect breaking changes between releases. We welcome bug reports and feedback on [GitHub Issues](https://github.com/agentmuxai/agentmux/issues) or [Discord](https://agentmux.ai/discord).
 :::
 
 Everything a sandboxed widget can use. For a first widget, start with [Build a widget](/build-a-widget/). The SDK's [`v1.d.ts`](https://github.com/agentmuxai/agentmux/blob/main/sdk/widget-sdk/v1.d.ts) has the same API as TypeScript types.

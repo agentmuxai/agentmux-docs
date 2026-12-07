@@ -3,7 +3,7 @@ title: "Pane Types"
 ---
 
 :::caution[Alpha Software]
-AgentMux is **alpha software** and under heavy active development. Many features described in these docs may be incomplete, unstable, or not yet implemented. Expect breaking changes between releases. We welcome bug reports and feedback on [GitHub Issues](https://github.com/agentmuxai/agentmux/issues) or [Discord](https://discord.com/invite/96erama9Ar).
+AgentMux is **alpha software** and under heavy active development. Many features described in these docs may be incomplete, unstable, or not yet implemented. Expect breaking changes between releases. We welcome bug reports and feedback on [GitHub Issues](https://github.com/agentmuxai/agentmux/issues) or [Discord](https://agentmux.ai/discord).
 :::
 
 AgentMux organizes your workspace into panes — individual views that can be split, rearranged, and magnified. A pane isn't locked to one type, though: it holds an ordered list of tabs, and any tab can be any widget type — see [Pane tabs](#pane-tabs) below for how that works and how it differs from a pane *split*.

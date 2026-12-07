@@ -4,7 +4,7 @@ description: "The Atlas pane: every agent on every machine as a map, with who re
 ---
 
 :::caution[Alpha Software]
-AgentMux is **alpha software** and under heavy active development. Many features described in these docs may be incomplete, unstable, or not yet implemented. Expect breaking changes between releases. We welcome bug reports and feedback on [GitHub Issues](https://github.com/agentmuxai/agentmux/issues) or [Discord](https://discord.com/invite/96erama9Ar).
+AgentMux is **alpha software** and under heavy active development. Many features described in these docs may be incomplete, unstable, or not yet implemented. Expect breaking changes between releases. We welcome bug reports and feedback on [GitHub Issues](https://github.com/agentmuxai/agentmux/issues) or [Discord](https://agentmux.ai/discord).
 :::
 
 The **Atlas** draws the agents the [Swarm](/subagent-watcher/) lists as a map: each agent is a node that says which computer it runs on, and a line runs from an agent to each agent that reports to it. While agents work, lines show the messages and tasks passing between them. Each node lists the Kanban tasks of its agent. It reads the same agents as the Swarm, so the two always agree.

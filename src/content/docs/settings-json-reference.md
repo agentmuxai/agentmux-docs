@@ -3,7 +3,7 @@ title: "settings.json reference"
 ---
 
 :::caution[Alpha Software]
-AgentMux is **alpha software** and under heavy active development. Many features described in these docs may be incomplete, unstable, or not yet implemented. Expect breaking changes between releases. We welcome bug reports and feedback on [GitHub Issues](https://github.com/agentmuxai/agentmux/issues) or [Discord](https://discord.com/invite/96erama9Ar).
+AgentMux is **alpha software** and under heavy active development. Many features described in these docs may be incomplete, unstable, or not yet implemented. Expect breaking changes between releases. We welcome bug reports and feedback on [GitHub Issues](https://github.com/agentmuxai/agentmux/issues) or [Discord](https://agentmux.ai/discord).
 :::
 
 Every key AgentMux reads from `settings.json`, in one place: its type, its default, the values it accepts, the platform it applies to and what it does. The tables are generated from the same settings list AgentMux builds its starting `settings.json` from, so a key here is a key the file can hold. For how each group of settings looks in the Settings pane, and the settings that have a longer story, see the [Settings Reference](/settings/).

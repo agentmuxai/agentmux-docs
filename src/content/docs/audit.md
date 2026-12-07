@@ -4,7 +4,7 @@ description: "The Audit pane: every message between agents, fleet and pane actio
 ---
 
 :::caution[Alpha Software]
-AgentMux is **alpha software** and under heavy active development. Many features described in these docs may be incomplete, unstable, or not yet implemented. Expect breaking changes between releases. We welcome bug reports and feedback on [GitHub Issues](https://github.com/agentmuxai/agentmux/issues) or [Discord](https://discord.com/invite/96erama9Ar).
+AgentMux is **alpha software** and under heavy active development. Many features described in these docs may be incomplete, unstable, or not yet implemented. Expect breaking changes between releases. We welcome bug reports and feedback on [GitHub Issues](https://github.com/agentmuxai/agentmux/issues) or [Discord](https://agentmux.ai/discord).
 :::
 
 The **Audit** pane is the record of what happened between agents and with your secrets. A row of four sections runs along its top: **Events**, **Conversations**, **Typed** and **Storage**. The chosen section is kept with the pane, and a section loads when it is first shown. **Events** is one feed, newest first, with a **Secrets** block below it. The other three are [conversation history](/history/): each agent's kept conversations, what you typed to an agent, and where the history is kept.
