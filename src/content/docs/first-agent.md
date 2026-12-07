@@ -155,6 +155,23 @@ The pane's own right-click menu has **Seat…** and **Personal memory** for the 
 
 An agent can read and change a definition's environment too, with the `Agents` tool's `env_get` and `env_set`. It can't write a credential-looking variable, with one exception: it can set `GOOGLE_CLOUD_API_KEY`, `GOOGLE_API_KEY`, `GEMINI_API_KEY` or `XAI_API_KEY` to a `vault:<entry id>` reference, for an API key in a Vault you opened to both agents (never for a container agent, an agent on a model server of its own, or, for a Google key, an agent with a linked Google account), and it can set `GOOGLE_CLOUD_PROJECT`, `GOOGLE_CLOUD_LOCATION` and `CLOUD_ML_REGION` (lowercase letters, digits and dashes) and `GOOGLE_GENAI_USE_VERTEXAI` (`true` or `false`).
 
+### Importing an agent from another computer
+
+An agent archive (an `.abf` file that the `Agents` tool's `export` writes) brings an agent into My Agents from another computer. An agent runs `Agents` `import` with the file, and AgentMux reads it without trusting it: every part is checked against the archive's manifest first. The agent arrives **stopped**: nothing starts it until someone does, and its Personal Memory has an `arrival-note.md` that says where it came from. Like creating an agent, the import asks you first.
+
+The archive is signed by the computer that wrote it, but the key that proves the signature is inside the archive. So a signature that checks out only says the file was signed by the key it names. AgentMux words where the archive is from by what this computer already knows:
+
+| What the card, the arrival note and the answer say | When |
+|---|---|
+| "from *computer*, verified: this computer wrote it" | The key is this install's own |
+| "from *computer*, verified: a computer on this network that this one pins" | The key belongs to a computer on your network that this one has pinned |
+| "from *computer*, verified: a computer of the account that this one pins" | The key belongs to a computer of your account that this one has pinned |
+| "from *computer*, verified: the computer that offered it and signed the offer" | The agent was offered over the network and you decided on that offer |
+| "from an unknown computer (it says "*name*", but nothing here pins the key that signed it, so that is only its own claim)" | The signature checks out, but no computer this one pins has that key |
+| "not signed, so from an unknown computer" | The archive has no signature |
+
+*Computer* is the name this computer's own record gives the key, never a name the archive claims for itself. An archive whose signature does not check out is refused: it was changed after it was written, or was not written by the computer it names. An archive that is not from a pinned computer, or that names a paid model route, is always asked about, even when your own message asked for the import.
+
 ## Sign in
 
 Claude Code, Codex CLI, Gemini CLI, GitHub Copilot CLI, Grok Build and Muse Code need an account bound to the agent (see [Connectors → Accounts](/connectors/#accounts)). AgentMux refuses to start them without one; it doesn't fall back to a login in a shared folder. The other providers use AgentMux's shared login for that provider.
