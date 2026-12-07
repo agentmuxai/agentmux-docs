@@ -21,7 +21,7 @@ Install it from a terminal with the release's install script, which checks the d
 curl -fsSL https://agentmux.ai/install.sh | sh -s -- --headless
 ```
 
-Add `--setup` to also run `agentmux setup` with its defaults and a login service (see [setup](#setup)). The script links the command as `agentmux-headless` in `~/.local/bin`, and as `agentmux` too when nothing of that name is there (the desktop app's launcher has that name and is not replaced). Examples below say `agentmux`; where something else has the name, read `agentmux-headless`. An Intel Mac has no Headless package.
+Add `--setup` to also run `agentmux setup` with its defaults and a login service (see [setup](#setup)). The script links the command as `agentmux-headless` in `~/.local/bin`, and as `agentmux` too when nothing of that name is there (the desktop app's launcher has that name and is not replaced). Examples below say `agentmux`; where something else has the name, read `agentmux-headless`. An Intel Mac has no Headless package. The programs in the macOS package are signed with AgentMux Corp's Developer ID and notarized.
 
 **Windows** (PowerShell) installs for you only, with no administrator rights:
 
@@ -29,7 +29,7 @@ Add `--setup` to also run `agentmux setup` with its defaults and a login service
 & ([scriptblock]::Create((irm https://agentmux.ai/install.ps1))) -Headless
 ```
 
-It puts the program in `%LOCALAPPDATA%\AgentMux\Headless\<version>`, makes `%LOCALAPPDATA%\AgentMux\Headless\current` a link to it, and adds `%LOCALAPPDATA%\AgentMux\Headless\current\bin` to your user PATH. Open a new PowerShell window so the PATH is read, then run `agentmux setup`. The package is not code-signed. Started from a PowerShell window, the programs ran without a Windows prompt in our check; double-clicking one in File Explorer may show a Windows security warning. Nothing is written outside your profile.
+It puts the program in `%LOCALAPPDATA%\AgentMux\Headless\<version>`, makes `%LOCALAPPDATA%\AgentMux\Headless\current` a link to it, and adds `%LOCALAPPDATA%\AgentMux\Headless\current\bin` to your user PATH. Open a new PowerShell window so the PATH is read, then run `agentmux setup`. The package's five programs are signed with AgentMux Corp's certificate, so Windows names AgentMux Corp as the publisher. Nothing is written outside your profile.
 
 **Optional: run it as a Windows service.** At the end the installer asks whether you also want AgentMux Headless to run as a Windows service, so that it starts when the computer does, with nobody signed in. The answer is **no** unless you say yes: the installer never sets it up by itself, and if you decline, AgentMux Headless stays as above and starts at sign-in, as a Scheduled Task once you run `agentmux setup`. The question says what the service does, that Windows asks you to allow an administrator step, and how to remove it. It is offered by this installer only: the desktop app and its installer do not have it. To say yes ahead of time, for a script that has a person to answer the administrator prompt, add the switch:
 
@@ -47,18 +47,20 @@ See [Run as a Windows service](#run-as-a-windows-service) for what the service i
 
 | Command | What it does |
 |---|---|
-| `agentmux setup` | The first-run choices, then starts the server and offers to sign a browser in. |
+| `agentmux setup` | The first-run choices, then starts the server and offers to sign a browser in. `agentmux setup --check` only looks (see [Check a machine before the first run](#check-a-machine-before-the-first-run)). |
 | `agentmux doctor` | Checks the machine for the server and says what to do about each problem. `--port` checks the port you mean to run on. |
 | `agentmux start` | Starts the server in the background and waits until it answers. It works without `setup`: with nothing kept, it uses port 7380 and keeps secrets in owner-only files. |
 | `agentmux stop` | Asks the server to shut down. `--force` ends it at once if it has not left after 30 seconds. |
 | `agentmux restart` | Stops it, then starts it. |
-| `agentmux status` | Says whether the server is running, its version, address, data folder, whether the login service is installed, how many browsers are signed in and how the recent sign-ins were confirmed. It also says who can reach this computer: whether other AgentMux computers on the local network can find it, whether it is reachable through the relay, and whether it is listed among your devices. |
+| `agentmux status` | Says whether the server is running, its version, address, data folder, whether the login service is installed, how many browsers are signed in and how the recent sign-ins were confirmed, and, on an `account:` line, whether an AgentMux account is connected (see [AgentMux account](#agentmux-account)). It also says who can reach this computer: whether other AgentMux computers on the local network can find it, whether it is reachable through the relay, and whether it is listed among your devices. |
 | `agentmux open` | Signs a browser in (see [Sign a browser in](#sign-a-browser-in)). |
 | `agentmux logout` | Signs every browser out. |
+| `agentmux account` | Says whether an AgentMux account is connected to this server, signs one in through your browser, or signs it out (see [AgentMux account](#agentmux-account)). |
 | `agentmux logs` | Shows the server's log. |
 | `agentmux version` | Shows the version. |
 | `agentmux update` | Upgrades this server to the latest release and follows it to the new version (see [Update](#update)). `--check` only says what it would do; `--rollback` goes back to the version before. |
 | `agentmux uninstall` | Removes what the install script put in place (see [Install](#install)). |
+| `agentmux jekt` | Sends a message to an agent (`agentmux jekt send --to <agent> --message <text>`) or reads the messages waiting for an agent (`agentmux jekt inbox`) through the running server, from a script or a helper program. Both take the agent's own token from `--token-file` or `--token-fd`, never from the command line or the environment. A send with no token goes through as unproven: labelled `TRUST=self-declared`, at the `info` tier, never starting a stopped agent. `jekt:tokenless_sends` set to `false` refuses those sends. The inbox needs a token. |
 | `agentmux run` | Runs the server in this terminal, which is what the login service (the Scheduled Task on Windows) runs. |
 
 `status`, `doctor` and `version` take `--json`. `doctor` checks the port `setup` kept (7380 when there is none) unless you give `--port <port>` (1024 to 65534; a server that is running is judged on the port it runs on). `--channel <name>` before or after any command works on another server channel. `--home <folder>` before or after any command keeps everything in that folder instead of `~/.agentmux` (see [Where things are](#where-things-are)). Exit codes are 0 for done, 1 when the thing asked is not so (the server is not running, a check failed), 2 for a command used wrongly and 3 when the command could not do it.
@@ -78,18 +80,21 @@ agentmux update [--check] [--yes] [--now] [--version <x.y.z>] [--rollback]
 ```
 
 - `agentmux update --check` says what would happen (the version, where it is installed, what the restart stops) and changes nothing. It says when this is already the latest release.
-- `agentmux update` shows the same, asks `Upgrade to <version> now? [y/N]` and then follows the upgrade: it waits until every agent has finished its turn, restarts the server into the new version, and ends with `Upgraded to <version>`. Ctrl-C while it waits for agents cancels the upgrade; the server keeps running. `--now` does not wait for the agents' turns. `--yes` skips the question, for scripts; with no terminal and no `--yes` it refuses and changes nothing.
+- `agentmux update` shows the same, asks `Upgrade to <version> now? [y/N]` and then follows the upgrade: it waits until every agent has finished its turn (an agent on an ACP harness such as the DeepSeek Harness, which cannot be asked to pause, has its turn cancelled after 2 minutes), restarts the server into the new version, and ends with `Upgraded to <version>`. Ctrl-C while it waits for agents cancels the upgrade; the server keeps running. `--now` does not wait for the agents' turns. `--yes` skips the question, for scripts; with no terminal and no `--yes` it refuses and changes nothing.
 - `--version <x.y.z>` names the release to install. It must be the latest release and newer than the one running; to install another version, run the install command again.
 - With no server running, `agentmux update` upgrades the install and starts the server again.
-- Run it in your own terminal. A terminal inside an AgentMux agent cannot upgrade the server on its own.
+- Run it in your own terminal. A terminal inside an AgentMux agent does not upgrade the server: it asks for the upgrade (or, with `--rollback`, the rollback) instead, says so, and you approve it in the page or run the command yourself.
+- The upgrade is carried out by a helper program that is not part of the server, so it goes on while the server stops and starts. The helper switches the install to the new version, watches that it answers, and puts the old version back when it does not.
 
-**From the browser.** When a newer release is ready, the status bar says so, and **Upgrade & restart** does the same as the command. The page then covers itself with "Upgrading to *x.y.z*", says where the upgrade is (waiting for agents, stopping the server, starting the new version) and reloads by itself when the new version answers. You stay signed in.
+**From the browser.** When a newer release is ready, the status bar says so. Click the version to open the version panel: it has **Download**, **Upgrade & restart** (the same as the command) and **Cancel**. An agent's request for an upgrade shows as a prompt, "*agent* asks to upgrade AgentMux to *x.y.z*", with **Upgrade now** and **Later**. These buttons work only in a browser you signed in with `agentmux open`. The page then covers itself with "Upgrading to *x.y.z*", says where the upgrade is (waiting for agents, stopping the server, starting the new version) and reloads by itself when the new version answers. You stay signed in.
 
 **If the new version does not start.** AgentMux puts the old version back and starts it. The page says "The new version did not start; *x.y.z* is running again." with the reason, and `agentmux update` prints the same reason the next time you run it. `agentmux update --rollback` goes back to the version before the last upgrade, on purpose; it refuses when there is no earlier version.
 
-**What it keeps.** Your agents, settings and sign-ins come back as they do after a desktop upgrade. The version you came from stays on disk, and every older folder is removed once the new version has run for a day. A folder some program is still running from is never removed.
+**When another version uses the shared folder.** Your agents, accounts and history live in a folder every AgentMux on your account shares, and two versions cannot write it at once. When another AgentMux of another version is running (a desktop app, or another Headless install), `agentmux update` and **Upgrade & restart** refuse before anything stops. The message names that AgentMux and says to update it to the same version or close it, then try again. When that other AgentMux is a desktop, updating the desktop first works too: a desktop that starts beside an older Headless asks that server to upgrade to the desktop's own version, the way `agentmux update --yes` does.
 
-**Other channels.** Channels of the same install share one program folder, and an upgrade restarts only the channel you upgraded. `agentmux update --check` names the other channels that still run an older version (`work runs 0.60.54`); `agentmux --channel work restart` moves one.
+**What it keeps.** Your agents, settings and sign-ins come back as they do after a desktop upgrade. The version you came from stays on disk, and every older folder is removed once the new version has run for a day, but only when that upgrade finished cleanly and none is under way. A folder some program is still running from is never removed. `agentmux doctor` shows the version folders' total size and which version a rollback goes back to (see [What doctor checks](#what-doctor-checks)).
+
+**Other channels.** Channels of the same install share one program folder, and an upgrade restarts only the channel you upgraded. `agentmux update --check` names the other channels that still run an older version (`work runs 0.60.54`), and so does the upgrade panel in the browser, beside **Upgrade & restart**; `agentmux --channel work restart` moves one.
 
 **When it cannot upgrade itself,** it says why and what to do, with no change made:
 
@@ -118,11 +123,28 @@ A rerun changes only what it is told to. The choices are kept in the channel's f
 
 Models sign in where their command-line tools do: run the tool (for example `claude`) once in a terminal pane of the server.
 
+### Check a machine before the first run
+
+`agentmux setup --check` looks at the computer and says what the first run still needs. It asks nothing and changes nothing, and takes no other `setup` flag. Name what you want to do first with `--goal`: `agent` (the default) needs git, Node.js 20 or newer and npm, and about 2 GB free; `container` needs a container engine that answers (Docker or Podman) and about 10 GB free. Give `--goal` once for each goal you want checked.
+
+```bash
+agentmux setup --check --goal container
+```
+
+It prints one line per step, `ok` or `todo`, with what to do under each step that is not done. The steps are `git`, `node`, `npm`, `container_engine` and `disk`, and each is `ok`, `missing`, `too_old`, `not_working` or `low_disk`. The exit code is 0 when every step is done and 1 when one is left. With `--json` it prints one line of JSON instead, with `ok`, the version, the system, the goals, the `steps` (`id`, `goal`, `status`, `detail`, `fix`) and a flat `statuses` map from step to status, for a script on a computer that has no JSON tool.
+
+## AgentMux account
+
+A Headless server has no window of its own to sign in to an AgentMux account (the account the host panel's **MuxBus Cloud** row signs in), so the sign-in runs in a browser.
+
+- **From the page.** In a browser signed in to the server, **Sign in** on the host panel's **MuxBus Cloud** row opens the sign-in page in a new tab. When the browser blocks it, the panel shows a link, **Open the sign-in page (in this browser, or on another computer)**: the page may be opened on any computer. The server finishes the sign-in when you have done it there, and waits about five minutes. If it does not finish in time, the panel says "The sign-in did not finish in time. Try again."
+- **From the terminal.** `agentmux account` (the same as `agentmux account status`) says whether an account is connected; `--json` prints the answer as one line. `agentmux account sign-in` prints the sign-in page's address, opens it, and waits for you to finish; `--print` only prints the address, and `--provider Google` or `--provider SignInWithApple` goes straight to that provider. `agentmux account sign-out` disconnects the account and asks first; `--yes` does not. Run these in your own terminal: a terminal inside an agent changes nothing. `agentmux status` ends with the same answer on its `account:` line.
+
 ## Local network
 
-By default a Headless server keeps to its own machine. To let other AgentMux computers on your local network find it, answer yes when `agentmux setup` asks, or run `agentmux setup --lan` (`--no-lan` turns it off again). This turns on the same setting as the desktop app's **LAN discovery** switch, `network:lan_discovery` in the channel's `settings.json`, and is described on [LAN discovery](/lan-discovery/). Other computers still need your approval to pair, and your firewall must let them in: `setup` does not change it. `agentmux status` says whether the setting is on, in a line that starts `local network:`.
+By default a Headless server keeps to its own machine. To let other AgentMux computers on your local network find it, answer yes when `agentmux setup` asks, or run `agentmux setup --lan` (`--no-lan` turns it off again). This turns on the same setting as the desktop app's **LAN discovery** switch, `network:lan_discovery` in the channel's `settings.json`, and is described on [LAN discovery](/lan-discovery/). Other computers still need your approval to pair, and your firewall must let them in: `setup` does not change it. `agentmux status` says whether the setting is on, in a line that starts `local network:`. In a browser signed in to the server, the host panel (click the computer's name in the status bar) has the same **LAN discovery** switch, a **Publish to my devices** switch and a link to **All network settings**; see [What the popover says about this computer](/lan-discovery/#what-the-popover-says-about-this-computer).
 
-**On macOS** the setting alone is not enough. AgentMux Headless runs as a background program, and macOS's Local Network privacy keeps it from announcing itself on your network until you allow it. macOS shows no prompt for this. Open **System Settings > Privacy & Security > Local Network** and switch on the entry for AgentMux Headless, then run `agentmux restart`. Until the signed Headless builds ship, the switch may need turning on again after an update.
+**On macOS** the setting alone is not enough. AgentMux Headless runs as a background program, and macOS's Local Network privacy keeps it from announcing itself on your network until you allow it. macOS shows no prompt for this. Open **System Settings > Privacy & Security > Local Network** and switch on the entry for AgentMux Headless, then run `agentmux restart`.
 
 To check that it worked, open AgentMux on another computer on the same network with LAN discovery on: this Mac is listed in its network popover (see [The network pill](/lan-discovery/#the-network-pill)). `agentmux status` reads the setting, not what macOS allows, so it says `local network: yes` even while macOS is blocking the announcement.
 
@@ -142,7 +164,7 @@ A Windows service starts when the computer does, before anyone signs in, and kee
 agentmux service install
 ```
 
-Windows asks you once to allow an administrator step. The command first reads the program you ran it from, checks every file and holds them, then the administrator step installs exactly those files and starts the service. Nothing you can change from your own account runs as an administrator.
+Windows asks you once to allow an administrator step. The command first reads the program you ran it from, checks every file and holds them, then the administrator step installs exactly those files and starts the service. Nothing you can change from your own account runs as an administrator. The administrator step installs a release only when every program in it carries a valid signature from AgentMux Corp, and refuses it otherwise.
 
 - **Where it is.** The program is in `%ProgramFiles%\AgentMux\Headless\<version>`, which only administrators can change, with `current` pointing at the version in use. The service's data is in `%ProgramData%\AgentMux\Headless`, a folder only the service's account and administrators can open. The service is named `AgentMuxHeadless` (shown as "AgentMux Headless" in the Services list); another channel (`agentmux --channel work service install`) gets `AgentMuxHeadless-work` and its own folders with `-work` in their names.
 - **Who it runs as.** Its own account, `NT SERVICE\AgentMuxHeadless`: no password, not your account, never an administrator and not the all-powerful system account. It starts after a failure: Windows restarts it after a minute, twice, and then leaves it to you.
@@ -201,8 +223,9 @@ A signed-in browser stays signed in until it has had no request for 12 hours, an
 - **node version**: Node.js 20 or newer, which is the least any agent in the new-agent panel needs; some agents need a newer one.
 - **certificates** (Linux): the system's certificates are found. Without them every https request the server makes (models, updates, connected accounts) fails. Install the `ca-certificates` package, or point `SSL_CERT_FILE` at a bundle, then restart the server.
 - **libraries** (Linux): `libdbus-1.so.3` and `libxcb.so.1`, which the agent tools use.
-- **shared folder**: another AgentMux of a different version holds the folder this version's data needs, so the server did not start. Close that AgentMux and run `agentmux start`, or update one of the two so both are the same version.
+- **shared folder**: the last start was refused because another AgentMux of a different version holds the folder this version's data needs, and the check names it. Close that AgentMux and run `agentmux start`, or update one of the two so both are the same version.
 - **version**: the running server is not the installed version; `agentmux restart` runs the installed one.
+- **versions** (an install made by the install command): how many version folders the install keeps, their total size, and the previous version, which `agentmux update --rollback` goes back to. It warns when another instance of the install still runs an older version (`work runs 0.60.54`), with the command that moves it, `agentmux --channel work restart`.
 - **service**: whether a login service (on Windows, the per-user Scheduled Task) is installed and runs this install of the command.
 - **windows service** (Windows): when a [Windows service](#run-as-a-windows-service) is installed, its state, its account, the program it runs, its version and the time of its last start. It warns when the service is stopped, runs as another account, or is an older version than this install (`agentmux service update` puts this one in).
 
@@ -214,8 +237,7 @@ The server works in your browser, but the AgentMux on another computer never lis
 
 1. Run `agentmux status` on the Mac. The line `local network:` should say `yes`. If it says `no`, run `agentmux setup --lan`.
 2. Open **System Settings > Privacy & Security > Local Network** and check that the entry for AgentMux Headless is on. macOS does not ask: a program that was never allowed is simply kept off the network. Switch it on and run `agentmux restart`.
-3. After an update, look at the switch again: until the signed Headless builds ship, an update can turn it off.
-4. Check that your firewall lets other computers in (see [LAN discovery](/lan-discovery/)), and that both computers are on the same network.
+3. Check that your firewall lets other computers in (see [LAN discovery](/lan-discovery/)), and that both computers are on the same network.
 
 ## Where things are
 

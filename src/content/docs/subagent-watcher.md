@@ -196,6 +196,8 @@ After this instance's own agents, Swarm lists the agents of other AgentMux insta
 
 Once other instances have agents, the list is cut into parts, each under a heading with the place and the number of its agents: this computer first (its name, with the channel when other channels run on it too), then the others. A filter that hides every row of a place hides its heading too. Inside the parts, the order is this machine's other channels first, then LAN peers, then the cloud tier, then by machine and by name. Swarm loads them when it opens and again every 12 seconds.
 
+A computer that runs a newer AgentMux than this one can't be read: it has no agent rows. It is listed apart from the agents under **Computers that need a newer AgentMux**, one line each, with the computer's name, "needs AgentMux {version} or newer" (or "needs a newer AgentMux" when its version isn't known), its channel and platform, and how long ago it was last seen when that is not recent. The line stays even when no agent is listed, so a computer that is there isn't taken for one that is missing.
+
 Each is one row with no children:
 
 | Element | What it shows |

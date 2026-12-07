@@ -25,7 +25,7 @@ AgentMux does not call AI provider APIs directly. Instead, it manages a provider
 
 The **controller type** determines the spawn strategy: `persistent` keeps the CLI process alive between turns (Claude Code); `subprocess` spawns a fresh process per turn; `acp` keeps one process speaking the Agent Client Protocol over stdio; `msp` keeps one `muse serve` process speaking Muse Code's own protocol (MSP) over stdio.
 
-Each harness also has a **tier**: the six first-class ones (Claude Code, Codex, Gemini, GitHub Copilot CLI, Grok Build and Muse Code) are the ones AgentMux stands behind, and every other harness is **Preview**: installable and working, but not promised. The tier decides how the New Agent picker groups the harness, and it affects nothing about how the harness runs (`Tier` in `crates/srv-core/src/backend/providers.rs`, `tier` in the frontend catalog).
+Each harness also has a **tier**: every built-in harness is first-class, and a harness you register yourself with a manifest is **Custom**: AgentMux promises nothing about it. The tier decides how the New Agent picker groups the harness, and it affects nothing about how the harness runs (`Tier` in `crates/srv-core/src/backend/providers.rs`, `tier` in the frontend catalog).
 
 Provider definitions live in `frontend/app/view/agent/providers/catalog.ts` (frontend) and `crates/srv-core/src/backend/providers.rs` (backend, source of truth for the table above).
 

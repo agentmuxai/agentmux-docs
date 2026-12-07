@@ -150,6 +150,12 @@ Different AgentMux versions can run simultaneously without interfering. On macOS
 
 This is independent of tear-off: it applies whenever two different versions launch at the same time, regardless of how they were launched.
 
+## Two versions and the shared folder
+
+Your agents, accounts and history are in the shared folder (`~/.agentmux/shared/`), which every channel and version uses. Two versions cannot write it at once, so the AgentMux that started first keeps it for as long as it runs. A second one of another version waits about 20 seconds for it to leave (an upgrade restarts the server, and the old one may still be going), and then starts without the shared folder: its agents, accounts and history are the channel's own until you restart it alone, and AgentMux records an incident that says so.
+
+When the new version first has to update the shared data and the other one still holds it, it does not start. The desktop shows a dialog, **AgentMux cannot start yet**, that names the running AgentMux (its version, and its channel when it has one) and says to close it and open AgentMux again. When the one that holds the folder is an older [AgentMux Headless](/headless-server/), the desktop first asks that server to upgrade to its own version, as `agentmux update --yes` does, and waits up to two minutes for it. A Headless upgrade (`agentmux update`, or **Upgrade & restart** in its page) refuses before it stops anything while another version holds the folder, and says which.
+
 ## Browser state
 
 Browser state (cookies, local storage, IndexedDB, service workers, cached JS, DevTools settings) lives on disk in the version-scoped CEF cache (`channels/<channel>/versions/<v>/cef-cache/`). It's shared between instances of the same (channel, version) running simultaneously, and isolated from other versions on the same channel as well as other channels entirely. See [What's per-instance vs per-version vs per-channel](#whats-per-instance-vs-per-version-vs-per-channel).

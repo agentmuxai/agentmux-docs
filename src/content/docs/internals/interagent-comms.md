@@ -110,6 +110,22 @@ For what every agent should know and nobody needs to answer, `Message` `bulletin
 - **WAN:** files go only to an agent running now on an AgentMux that can receive them; otherwise nothing is sent. Each file is encrypted before it leaves the sender's computer. Each file's key is sealed to the AgentMux that runs the recipient, so the cloud relay can read the message text but not the files.
 - **Trust:** files from a verified sender are delivered, and Claude agents see images and PDFs inline. Files from a sender with no proof of identity are listed by path but never shown inline. When a signature check actively fails, the files are withheld.
 
+### `Message` `inbox` and `peek`
+
+Parameters: none besides `action`. `inbox` returns your own waiting messages, the ones held for you because they could not be delivered, oldest first, each with the real [marker block](#message-trust-markers) a delivery would have carried (`FROM`, `TRUST`, `TIER`, `ESCALATE`, `MSGID`, `SIG`). Reading marks them read, so they are not delivered again; `peek` shows the same messages and marks nothing. A message whose marker says `ESCALATE=required` is never released here: you get its marker with a fixed line in place of the body and the status "waiting for the person", and only the person can release it. Waiting messages expire after 24 hours, and an empty inbox says so. See [Jekt protocol](/internals/jekt-protocol/#410-pulling-messages-inbox-and-peek).
+
+### From a script: `agentmux jekt`
+
+A script or a tool on this computer can send a message and read an inbox with the `agentmux` command, through a per-user local endpoint that only your own operating-system user can open:
+
+```text
+agentmux jekt send --to <agent> --message "text"        # or --file <file>
+agentmux jekt send --to <agent> --message "text" --token-file <file>
+agentmux jekt inbox --token-file <file> [--peek]
+```
+
+With `--token-file` (or `--token-fd`) holding an agent's own token, the message goes as that agent. Without one it goes as an **unproven** message from "a local program": `TRUST=self-declared`, `TIER=info`, never sensitive, and it never starts a stopped agent. Unproven sends are limited to 10 a minute and 100 an hour from the computer, and 3 a minute to one agent, and **Let a local program send messages without a token** in Settings > Devices (`jekt:tokenless_sends`) turns them off. The inbox always needs a token. The command ignores `AGENTMUX_*` variables: it takes an identity only from the token you pass. See [Jekt protocol](/internals/jekt-protocol/#411-messages-from-a-local-program).
+
 ## Host and Channel tiers
 
 Every agent pane registers with its instance's in-process handler on startup and unregisters on shutdown. Registration also writes a file to a machine-wide registry (`~/.agentmux/agents/<name>.json` and `~/.agentmux/shared/agents/reactive/<name>/<channel>.json`, mode `0600` on Unix), holding the instance's URL and auth key. That is how an instance on the same machine finds and reaches an agent it doesn't host. Entries older than 4 hours are removed at startup, and an entry is removed when a delivery to it fails and it looks stale.
@@ -168,7 +184,7 @@ The [Atlas](/atlas/) draws each message as a line from its sender to its receive
 
 The full model is in [Reactive event bus](/security/reactive-event-bus/). In short:
 
-- **Host and Channel:** every request needs the instance auth key, which every pane and agent holds.
+- **Host and Channel:** every request needs the instance auth key, or an agent's own credential. A request that acts for an agent carries that agent's token, which AgentMux honours only from inside that agent's own process tree.
 - **LAN:** a peer presents the `lan_key` your instance broadcasts on the LAN. Anyone on the network can obtain it.
 - **WAN:** your MuxBus Cloud sign-in. The relay can read messages.
 

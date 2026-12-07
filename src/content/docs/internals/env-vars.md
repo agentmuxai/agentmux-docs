@@ -94,14 +94,16 @@ An `AGENTMUX_*` variable reaches a pane only if it is on the allow-list `PANE_EN
 
 | Group | Variables |
 |-------|-----------|
-| The instance's loopback API | `AGENTMUX_LOCAL_URL`, `AGENTMUX_AUTH_KEY` |
+| The instance's loopback API | `AGENTMUX_LOCAL_URL`, `AGENTMUX_AUTH_KEY` (the instance key in a terminal you type in, the agent's own credential in an agent's panes and processes) |
 | Which pane | `AGENTMUX_BLOCKID`, `AGENTMUX_TABID` |
 | Which build | `AGENTMUX_VERSION`, `AGENTMUX_BUILD`, `AGENTMUX_INSTANCE_CHANNEL`, `AGENTMUX_LOG_DIR` |
 | Agent identity | `AGENTMUX_AGENT_ID`, `AGENTMUX_AGENT_SLUG`, `AGENTMUX_AGENT_DISPLAY`, `AGENTMUX_INSTANCE_SLUG` |
 
 `AGENTMUX` itself (the nesting sentinel) is always set to `1` and never stripped. On Linux, the AppImage's own `APPIMAGE`, `APPDIR`, `OWD` and `ARGV0`, and this version's folder in `LD_LIBRARY_PATH`, are removed too.
 
-An agent's turn gets more variables than a plain pane, which srv sets when it starts the turn: `AGENTMUX_AGENT_UID`, `AGENTMUX_AGENT_TOKEN` (the agent's own token), the former names and slugs after a rename, the git author and committer identity, and the GitHub-broker switches. `crates/srv-core/src/backend/agent_env_scope.rs` lists each with the reason it reaches a container agent or doesn't. The MCP server entry in an agent's `.mcp.json` (`crates/srv-core/src/backend/mcp_json_identity.rs`) also carries the signing keys for jekts (`AGENTMUX_JEKT_KEY` and the LAN and WAN keys). Treat those as secrets and never log them.
+An agent's shell never asks a person for a credential, so these five are set in it, whatever the shell carried: `GIT_TERMINAL_PROMPT=0`, `GIT_ASKPASS=false`, `SSH_ASKPASS=false`, `SSH_ASKPASS_REQUIRE=never` and `GCM_INTERACTIVE=never`. A `git` or `ssh` that needs a password ends with its own failure and opens no window. The terminals you type in keep their prompts, and an agent's own SSH tool sets its askpass for that one command, so its prompts still reach you through AgentMux's approval window.
+
+An agent's turn gets more variables than a plain pane, which srv sets when it starts the turn: `AGENTMUX_AGENT_UID`, `AGENTMUX_AGENT_TOKEN` (the agent's own token, honoured only from the process tree of the agent it was issued to), the former names and slugs after a rename, the git author and committer identity, and the GitHub-broker switches. `crates/srv-core/src/backend/agent_env_scope.rs` lists each with the reason it reaches a container agent or doesn't. The MCP server entry in an agent's `.mcp.json` (`crates/srv-core/src/backend/mcp_json_identity.rs`) also carries the signing keys for jekts (`AGENTMUX_JEKT_KEY` and the LAN and WAN keys). Treat those as secrets and never log them.
 
 ---
 
@@ -460,7 +462,9 @@ and Claude's bash output does not stream to the drone/log pane.
 
 **SECURITY:** Do not log this value. It authenticates all WebSocket connections to the srv instance for the lifetime of that srv process.
 
-**Container agents** don't get this value. Their `docker exec` environment carries a per-pane token starting `amxc_` in the same variable, which srv accepts on every route except the ones that run commands on the host, read host files or belong to the app itself (`crates/srv-core/src/backend/route_audience.rs`; the `amxc_` prefix is `TOKEN_PREFIX` in `crates/srv-core/src/backend/container/credential.rs`). See [Trust model](/security/trust-model/#container-agents).
+**Agents** don't get this value either. A host agent's processes, and a terminal pane an agent opens, carry the agent's own credential in the same variable (it starts with `amxh_`): it names the agent, so a request on it is attributed to that agent whatever header it carries, and it is refused on the WebSocket, on the app's own routes, on the generic object gateway and on every route that acts for the person. A terminal you type in keeps the instance key.
+
+**Container agents** get their own as well. Their `docker exec` environment carries a per-pane token starting `amxc_` in the same variable, which srv accepts on every route except the ones that run commands on the host, read host files or belong to the app itself (`crates/srv-core/src/backend/route_audience.rs`; the `amxc_` prefix is `TOKEN_PREFIX` in `crates/srv-core/src/backend/container/credential.rs`). See [Trust model](/security/trust-model/#container-agents).
 
 ---
 

@@ -45,6 +45,7 @@ Click any service tile to connect or manage credentials:
 
 - **OAuth providers** (Claude, Codex, Gemini, GitHub Copilot) — clicking **Connect** opens a PKCE or Device Flow browser login. The resulting token is stored in a per-account credential dir under `~/.agentmux/shared/identities/<account_id>/<provider>/` (never plaintext via AgentMux). Tokens are validated against the live service on load — an expired token shows a ⚠ badge.
 - **GitHub** — the tile offers two choices: **Use AgentMux's GitHub App** (no GitHub credentials needed on this computer: you choose the repositories, and agents push and open PRs and issues there as `muxagent[bot]`) and **Add a personal access token** (your own token, kept in your OS keychain; the agents you link it to act as you). A line at the top of the **Connect GitHub** section says which way agents reach GitHub now: through the App, through your personal access token, through your own GitHub sign-in, or, with none of these connected, with your own GitHub login on this computer. On a computer that has `gh-agent`, the line reads "This computer's gh-agent gives agents their GitHub identity.", whichever account is connected. The App's **Connect GitHub** needs an **AgentMux Cloud sign-in**. It uses AgentMux's own GitHub App through AgentMux Cloud, which is where the GitHub tokens your agents use come from. Without a sign-in, the Connect button is replaced by **Sign in to AgentMux Cloud to connect GitHub**, a note that GitHub tokens for your agents come from AgentMux Cloud, and the sign-in choices: **Continue with Google**, **Continue with Apple** or email (the same sign-in as the **AgentMux** tile and Settings). When you are signed in, the status turns connected and **Connect** comes back. If you save an OAuth app of your own for GitHub in the tile's form, Connect uses that instead and needs no sign-in. See [A connected GitHub account](#a-connected-github-account).
+- **xAI** — **Connect with OAuth** runs Grok Build's own sign-in with a Grok or X account: your browser opens the sign-in page with the device code already filled in, and the account is saved when you finish there. See [Auth flows](/auth/#connectors-accounts).
 - **Google** — a PKCE browser login with an OAuth client of your own. See [Google: Calendar, Drive and Gmail](#google-calendar-drive-and-gmail).
 - **API key providers** — clicking **Connect** opens an inline key entry field. **Validate & Save** checks the key against the service before it's saved. The key is kept as an `api-key` entry in the [Vault](/vault/), labelled `<provider> account key: <name>`, and the account holds only the entry's id; deleting the account deletes the entry. For Anthropic and OpenAI the form asks only for a name, a display name and the key: the provider and the kind are already chosen.
 
@@ -86,7 +87,7 @@ An agent can also turn a service on for itself, or for another agent, with the s
 
 Connectors doesn't bind accounts to agents. An agent's account is changed from the agent: click the login email in its composer strip and choose an account, or **Sign in with another account…**. The menu lists every signed-in account of the agent's provider, with its quota state. See [Identity & Accounts → Changing an agent's account](/identity/#changing-an-agents-account).
 
-What Connectors shows is the other direction. A card reads "Used by N agents", and an open account lists those agents by name. Accounts that share a provider and an email are numbered (`user@example.com ·2`) so they can be told apart here and in the agent's menu.
+What Connectors shows is the other direction. A card reads "Used by N agents", and an open account lists those agents by name. An account is shown by its email. There is one login per email for each provider: signing in to an account again doesn't add a second login, and logins that turn out to be copies of one account merge into the one that works, with their agents moving to it after their turn. The one case where two accounts share an email is an address in two organisations of a provider (a personal and a Team sign-in), and then the organisation follows the email (`user@example.com (Acme Team)`).
 
 Right-click an account card for **Copy account ID**, **Fail over to this account** and **Delete account…**. **Delete account…** asks in a panel under the account's row, with **Delete account** and **Cancel**. **Fail over to this account** is ticked by default: clear it to keep agents from being moved onto that account when they hit a usage limit. See [Identity & Accounts → When an agent hits its usage limit](/identity/#when-an-agent-hits-its-usage-limit). The item is offered for accounts of the providers that run agents.
 
@@ -138,7 +139,7 @@ Durable terminals need the helper on the host. The first terminal you open on a 
 
 All the terminals waiting on the same host share one question, so a restart with several of them open asks once. If the helper is later removed from the host, the next terminal asks again. A first terminal on a host it can't reach (a mistyped name, a host that's down) becomes a plain terminal showing ssh's error after a few tries, instead of reconnecting for ever. An install that an agent's pane needs is always asked about, whatever the settings say.
 
-To remove the helper, expand the host's row here and choose **Remove helper**. **Sessions…** lists the host's durable terminal sessions.
+To remove the helper, expand the host's row here and choose **Remove helper**. **Sessions…** lists the host's durable terminal sessions, the ones kept in tmux included. See [SSH sessions that survive a dropped link](/pane-types/#ssh-sessions-that-survive-a-dropped-link) for how the tmux fallback behaves.
 
 The settings:
 
@@ -147,6 +148,8 @@ The settings:
 | Settings ▸ Terminal ▸ **Keep SSH sessions alive** (`term:durable`) | Whether SSH terminals are durable | **On, else a plain terminal** (the default: durable where the helper is or gets installed), **Always (needs the helper)**, **Never** |
 | Settings ▸ Terminal ▸ **Install the helper on new hosts** (`conn:helper`) | Whether to ask before installing the helper | **Ask first** (the default), **Always**, **Never** |
 | A host's row here: **Keep sessions alive** and **Install the helper** | The same two, for that host only | They override the settings above |
+| Settings ▸ Terminal ▸ **Fall back to tmux** (`term:tmuxfallback`) and **Where tmux is** (`tmux:path`) | When the helper can't be used on a host with tmux 2.1 or newer, keep the session in tmux instead | On by default; the path is for a tmux the login shell doesn't find |
+| A host's row here: **Use tmux when the helper can't be used** and **Where tmux is on this host** | The same two, for that host only | **Durable sessions here** on the row says which holds the sessions (the helper, tmux with its version, or a plain terminal) |
 
 ### Remote terminals in the tab strip
 

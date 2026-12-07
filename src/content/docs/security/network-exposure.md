@@ -10,7 +10,7 @@ This page is for IT teams, network admins and security reviewers who need to kno
 | Listener | Process | Bind | Protocol | Authentication | When |
 |---|---|---|---|---|---|
 | AgentMux server (web and ws ports) | `agentmux-srv` | `127.0.0.1`, two ports from the range 29700 to 29799 (the next two free ones; if fewer than two are free, the OS chooses) | HTTP, WebSocket | `X-AuthKey` (instance auth key). Public: `GET /`, `/webhook/whatsapp` | Always |
-| AgentMux server, LAN listeners | `agentmux-srv` | The same two ports on every non-loopback interface address | HTTP | Only a short list of LAN-peer routes, each taking the `lan_key` or the auth key; a request for a remote operation also needs a valid signature. Public: `GET /`, `/health`, `/webhook/whatsapp` | LAN discovery on (default **off**) |
+| AgentMux server, LAN listeners | `agentmux-srv` | The same two ports on every non-loopback interface address (on Windows, only IPv4 addresses the firewall covers) | HTTP | Only a short list of LAN-peer routes, each taking the `lan_key` or the auth key; a request for a remote operation also needs a valid signature. Public: `GET /`, `/health`, `/webhook/whatsapp` | LAN discovery on (default **off**) |
 | Mobile viewer | `agentmux-srv` | A third port of the same range, on every non-loopback interface address | HTTPS (self-signed certificate the device pins by the fingerprint in the pairing QR) | A per-device viewer token handed out once against a pairing code shown on this screen, stored hashed and revocable; never the LAN key or the auth key | LAN discovery on |
 | Container gateway | `agentmux-srv` | Linux only: the gateway address of Docker's `agentmux-agents` network, never `0.0.0.0` | HTTP | Only a live container token, only from that network's subnet; the instance key and the LAN key are refused | A container agent is running |
 | mDNS | `agentmux-srv` | UDP 5353, multicast | mDNS / DNS-SD | None | LAN discovery on |
@@ -40,11 +40,11 @@ Authentication (`auth_middleware` in `crates/srv/src/server/auth.rs`):
 
 CORS reflects only the origins `http://127.0.0.1[:port]` and `http://localhost[:port]`. A web page from any other origin can't read responses. A page still can't call any authenticated route without the key. `/ws` also refuses a WebSocket upgrade whose `Origin` header is anything other than those two (`ws_origin_guard` in `crates/srv/src/server/routes.rs`); a client that sends no `Origin`, such as the launcher or `agentmux-mcp`, is allowed. Every key and token a caller presents is compared in constant time (`crates/common/src/secret_eq.rs`).
 
-Every terminal pane and Native agent process receives the auth key as `AGENTMUX_AUTH_KEY`. See the [trust model](/security/trust-model/) for what that means. [Container agents](/security/trust-model/#container-agents) get a narrower per-agent token in the same variable instead.
+Every terminal pane you type in receives the auth key as `AGENTMUX_AUTH_KEY`, and a Native agent's processes receive a credential of the agent's own in the same variable. See the [trust model](/security/trust-model/#the-auth-key-and-an-agents-credential) for what that means. [Container agents](/security/trust-model/#container-agents) get a narrower per-agent token in the same variable instead.
 
 ## LAN listeners
 
-When you turn on LAN discovery, `LanListenerSupervisor` binds the server's two ports again on **every non-loopback interface address**: all IPv4 addresses, and all IPv6 addresses except link-local. That includes VPN and virtual adapters. It re-checks the interface list every 20 seconds, and removes the listeners when you turn LAN discovery off.
+When you turn on LAN discovery, `LanListenerSupervisor` binds the server's two ports again on **every non-loopback interface address**: all IPv4 addresses, and all IPv6 addresses except link-local. That includes VPN and virtual adapters. On Windows it binds only the IPv4 addresses of networks that Windows Firewall is proven to let other computers reach, and no IPv6 address; see [LAN discovery](/lan-discovery/#windows-firewall). It re-checks the interface list every 20 seconds, and removes the listeners when you turn LAN discovery off.
 
 These listeners serve **only the routes LAN peers need** (`build_routers_with` in `crates/srv/src/server/routes.rs`, the `lan` router), with no filtering by source address. From any network that can reach one of those addresses:
 
@@ -131,7 +131,8 @@ The launcher, the CEF host and the server talk over local IPC (`crates/launcher/
 | Destination | When |
 |---|---|
 | Your agents' model providers | Made by the agent CLIs, not by AgentMux |
-| `api.anthropic.com/v1/models` | At each launch, when a Claude login token is found |
+| `api.anthropic.com/v1/models` | At each launch and when a model menu opens, when a Claude login token is found |
+| `api.deepseek.com/user/balance` | About every five minutes, only while an agent runs on the DeepSeek Harness and the Vault holds a **DeepSeek API key** entry |
 | `muxbus.agentmux.ai`, `muxbus-ws.agentmux.ai` | Only after you sign in to MuxBus Cloud |
 | `registry.npmjs.org` | Installing an agent CLI; checking CLI versions in the Toolchain pane |
 | `github.com`, `api.github.com` | Update checks (in the background by default, or when you choose **Check for update** or an agent asks through the `App` tool) and release downloads |

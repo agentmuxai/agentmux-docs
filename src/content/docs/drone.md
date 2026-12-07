@@ -11,18 +11,27 @@ A **drone** is a saved graph of blocks. Each block does one thing: run an agent,
 
 ## Where to find it
 
-Open **Drone** from **more** at the end of the widget bar, or pin it there. The pane has a top bar, a Trigger card and a canvas:
+Open **Drone** from **more** at the end of the widget bar, or pin it there. The pane opens on cards, not on the canvas. A **Filter drones** box and a sort menu (**Recently used** or **Name**) sit at the top, and two groups of cards follow:
+
+- **My drones** lists each drone you or an agent saved. A card shows the drone's name, its description (or "{n} steps"), whether it is **On** (a job runs it), **Off**, **Running** or **Needs you**, when it last ran and how it ended ("Ran {time} · ok", "Running now", "Has not run yet"), and "Made by {agent}" when an agent made it. With no drone yet, the group explains what a drone is. Click a card to open the drone on the canvas.
+- **Templates** lists the [templates](#drone-templates) AgentMux ships, then **Blank**. A template card shows what it does, what starts it (**On a schedule**, **When something happens**, **When a request arrives**, **When a file changes**, **When a web address changes**, **When AgentMux does something** or **From a button**) and what it touches (**Tells an agent**, **Files a task**, **Changes something outside**, **Uses a Vault credential**, **Runs an agent**), with its state: **Approved**, **Asks first**, **Changed since approved** or **Invalid**. Click it to approve and fill in its settings under the card. **Blank** opens a new drone with one empty **Agent** block. The templates for developing AgentMux itself are folded under **For developing AgentMux ({count})**.
+
+A note under the templates says that a block that changes something outside AgentMux, or reads a credential from the Vault, is listed on its card and asks for your OK the first time it runs.
+
+An open drone shows a top bar, a Trigger card and a canvas:
 
 - **Untitled Drone**: the drone's name.
 - One chip per block type: **Variables**, **Agent**, **Message**, **Task**, **Notify**, **App query**, **Spawn**, **API**, **Condition**, **Once**, **Approval** and **Response**. Drag a chip onto the canvas, or click it to add the block at the centre. In a thin pane the chips collapse to icons.
-- **Open…** lists your saved drones. **New** starts a blank one, **From a template…** opens [New from a template](#drone-templates), and **Save** saves it.
+- **Back to drones** returns to the cards. **New** starts a blank drone, **From a template…** opens [New from a template](#drone-templates), and **Save** saves it.
 - **▶ Run** saves the drone and runs it by hand. It is off until the drone has exactly one **Response** block, and its tooltip says what is missing. A run by hand has no dollar cap.
 
 The **Trigger** card is a strip above the canvas. It lists what starts the drone: **By hand** with a **▶ Run** button, and a row for each [job](/jobs/) that runs the drone, with the job's name, its trigger (**timer**, **app event**, **file change**, **local webhook**, **poll** or **expect**) and **Open job**, which opens the Jobs pane. With no job it says "No job runs this drone yet." Under the rows, **Agents that may fire it** lists the agents that made the drone or were given it (**made by** an agent); **Stop {agent} firing it** removes one, and **Give it to an agent…** adds one. When there is none, the card says "No agent made this drone or was given it, so an agent that fires it asks you first." A run that waits for your answer shows an **Approval needed** card above the canvas.
 
-Drag from a block's output port to another block's input port to wire them. Click a block to edit its fields in place. A **Runs** panel at the bottom lists the drone's runs with their status, a short id and the output or the error; the zoom buttons zoom in, zoom out and fit the view.
+Drag from a block's output port to another block's input port to wire them. Click a block to edit its fields in place: a field's heading is the ghost text inside it, and its example or explanation shows at once when you hover it. A **Runs** panel at the bottom lists the drone's runs with their status, a short id and the output or the error; the zoom buttons zoom in, zoom out and fit the view.
 
-The pane adds the twelve blocks above. A saved graph can also hold **Transform**, **Wait**, **Join**, **For each**, **Drone** and **Run** blocks, [error edges](#errors-retries-and-timeouts) and [loops](#loops). The engine runs them; the pane has no chip for them, so they come in with a [template](#drone-templates) or a graph saved through the `upsertdrone` command.
+When an agent saves the drone you have open, a notice appears under the top bar. With no unsaved edits, the pane shows their version and says "{agent} changed this drone. You are looking at their version." with **OK**. With unsaved edits, it keeps them and says "{agent} changed this drone while you were editing. Your edits are not saved yet." with **Use theirs** and **Keep mine**. Nothing you typed is replaced unless you choose **Use theirs**.
+
+The pane adds the twelve blocks above. A saved graph can also hold **Transform**, **Wait**, **Join**, **For each**, **Drone** and **Run** blocks, [error edges](#errors-retries-and-timeouts) and [loops](#loops). The engine runs them; the pane has no chip for them, so they come in with a [template](#drone-templates), a graph an agent saves with the [`Drone` tool](#the-drone-tool-for-agents), or a graph saved through the `upsertdrone` command.
 
 ## Blocks
 
@@ -62,7 +71,7 @@ The **API** block refuses a literal address that is loopback, private or link-lo
 | **MuxBus** | Whether cloud messages reach this computer | `state`, `connected`, `signed_in`, `since_ms`, `last_ok_ms`, `last_error` |
 | **All agents** | Every agent here, and which of those that should be running are not | `count`, `wanted_running`, `up`, `all_up`, `problem_count`, `problems`, `problem_names` |
 | **One agent** | One agent's availability (**Agent**: its name) | `found`, `state`, and the availability fields |
-| **Kanban tasks** | Tasks, filtered by **Holder**, **State** and **PR link**; each may be empty | `count`, `tasks` (default 50, at most 200) |
+| **Kanban tasks** | Tasks, filtered by **Holder**, **State** and **PR link**; each may be empty. A saved graph can also set `idle_days`, a whole number of days: only tasks nobody has updated for that long are listed (0 or left out lists all). Each task in the answer has `updated_at` and `idle_days` | `count`, `tasks` (default 50, at most 200) |
 | **LAN peers** | The other AgentMux computers on the LAN, and whether each answered this computer's last polls | `count`, `answered`, `peers` |
 | **Job runs** | Recent runs of one job (**Job**: a name or id), or the newest run of every job when empty | `found`, `count`, `runs`, `last_ok` (default 20, at most 100) |
 | **Global Memory entry** | One Global Memory entry, read-only: **Entry** (its name or id, written in the graph) and **Characters** (how much to read; 4,000 when empty, at most 20,000). An entry of the system tier is not offered | `found`, `id`, `name`, `content`, `chars`, `truncated` |
@@ -211,7 +220,7 @@ A run also ends when its **Agent** blocks have spent the run's dollar cap: "stop
 
 ## Cancelling a run
 
-A run stops when its job's timeout passes, when the job's next run starts with overlap **cancel other**, or when you answer `cancel` to a step that needs attention. The block in flight ends, an **Agent** block's process with it, the run ends **cancelled**, and the job's row says why. The Drone pane has no stop button.
+A run stops when its job's timeout passes, when the job's next run starts with overlap **cancel other**, when you answer `cancel` to a step that needs attention, or when an agent calls the [`Drone` tool](#the-drone-tool-for-agents) with `cancel`. The block in flight ends, an **Agent** block's process with it, the run ends **cancelled**, and the job's row says why. The Drone pane has no stop button.
 
 ## Waiting and restarts
 
@@ -223,7 +232,7 @@ A block that only reads is simply run again after a restart. A block with effect
 - **Skip it**, giving the output it is taken to have said (outside text, and its cost counts against the run's cap).
 - **Cancel the run.**
 
-The answer is the `resolvedronerun` command, with `run_again`, `skip` (and `output`) or `cancel`. Only your own window can send it: an agent's call is refused. A run that isn't answered waits; its job's timeout still stops it.
+The answer is the `resolvedronerun` command, with `run_again`, `skip` (and `output`) or `cancel`. Only your own window can send that command: an agent's call is refused. An agent answers the same three questions with the [`Drone` tool](#the-drone-tool-for-agents): `rerun_step`, `skip` and `cancel`, recorded as that agent. Nobody but you answers an **Approval**. A run that isn't answered waits; its job's timeout still stops it.
 
 ### Waiting
 
@@ -235,7 +244,7 @@ A **Wait** block stops the run and holds no process while it waits. It takes exa
 | `until` | A time, as `2026-12-01T09:00:00Z` |
 | `on` | An event, named by a label. The run's `Waiting` event gives the key that ends it |
 
-A wait is at most 30 days. The run's status reads `waiting`. A wait on an event ends when `resumedronewait` is called with that key, once, and what the event says (at most 64 KB) is `{{<block id>.payload}}`, outside text. The wait is kept in the checkpoint: after a restart it goes on where it was, a time that passed meanwhile ends it at once with `late` set, and an event that came while AgentMux was stopped is not remembered, so its source sends it again. A **Wait** with its own `timeout_seconds` keeps that limit across a restart rather than starting over, and an event wait whose limit already passed fails before it opens its key again.
+A wait is at most 30 days. The run's status reads `waiting`. A wait on an event ends when `resumedronewait` is called with that key, or an agent calls the `Drone` tool's `resume`, once, and what the event says (at most 64 KB) is `{{<block id>.payload}}`, outside text. The wait is kept in the checkpoint: after a restart it goes on where it was, a time that passed meanwhile ends it at once with `late` set, and an event that came while AgentMux was stopped is not remembered, so its source sends it again. A **Wait** with its own `timeout_seconds` keeps that limit across a restart rather than starting over, and an event wait whose limit already passed fails before it opens its key again.
 
 ### Calling another drone
 
@@ -247,23 +256,31 @@ A **Run** block runs `command`, a list (the program, then its arguments, no shel
 
 ## Running a drone
 
-- **By hand:** **▶ Run** in the pane, or the `rundrone` command with a `drone_id` and an optional `input` (at most 64 KB) that the drone reads as `{{trigger.<field>}}`. An agent's `rundrone` is held to what an agent may fire (see [The `Drone` tool for agents](#the-drone-tool-for-agents)), and its run is recorded as that agent.
-- **From a job:** set the job's action to a drone. The trigger fires it, the job's [caps and policy](/jobs/#creating-and-editing-a-job) apply, and the run shows in the job's history with a **Drone run** link. A drone job can use a **Timeout** and overlap **cancel other**; it can't ask for retries. See [event-triggered jobs](/jobs/#event-triggered-jobs) for the triggers that start one from an event.
+- **By hand:** **▶ Run** in the pane, or the `rundrone` command with a `drone_id` and an optional `input` (at most 64 KB) that the drone reads as `{{trigger.<field>}}`. An agent's `rundrone` starts only what the `Drone` tool's `fire` would start at once (see [The `Drone` tool for agents](#the-drone-tool-for-agents)), and its run is recorded as that agent.
+- **From a job:** set the job's action to a drone, in the job editor or with the `Schedule` tool's `create` and a `drone_id`. The trigger fires it, the job's [caps and policy](/jobs/#creating-and-editing-a-job) apply, and the run shows in the job's history with a **Drone run** link. A drone job can use a **Timeout** and overlap **cancel other**; it can't ask for retries. See [event-triggered jobs](/jobs/#event-triggered-jobs) for the triggers that start one from an event.
 - **From another drone:** a **Drone** block.
 
-A started run is replayed from a step with `replaydronerun`: a new run starts from a finished run's checkpoint on the same graph version, and a block with effects says what it said before instead of doing it again, unless the call asks `do_it_for_real`.
+A started run is replayed from a step with `replaydronerun`, or an agent's `replay`: a new run starts from a finished run's checkpoint on the same graph version, and a block with effects says what it said before instead of doing it again, unless the call asks `do_it_for_real`. An agent's replay is held to what its `fire` of that drone would be.
 
 ## Drone templates
 
-AgentMux ships eight Drone templates. A template runs only once you approve it, and its prompt names its trigger, the size of its graph and how many blocks start an agent, every call that writes outside AgentMux, its outputs and secrets, and its default caps. Its graph is checked when it is read: at most 100 blocks and 300 edges, and no **Drone** or **Run** block. A template's text can hold `{{param.<name>}}` placeholders, filled from the parameters you give.
+AgentMux ships sixteen Drone templates. A template runs only once you approve it, and its prompt names its trigger, the size of its graph and how many blocks start an agent, every call that writes outside AgentMux, its outputs and secrets, and its default caps. Its graph is checked when it is read: at most 100 blocks and 300 edges, and no **Drone** or **Run** block. A template's text can hold `{{param.<name>}}` placeholders, filled from the parameters you give.
 
-To use one, choose **From a template…** in the Drone pane (or **Make a drone** in the Jobs pane's **New job** list). The **New from a template** panel lists each template with its state: **Approved**, **Needs approval**, **Changed since approved** or **Invalid**. Choose **Review and approve** to read its prompt and approve it, then **Use**: give the drone a **Name**, fill in the template's settings and choose **Make the drone** (**Back** returns to the list). The drone opens on the canvas as an ordinary drone you can edit; making it starts nothing. Then make a job whose action is that drone. An agent can do the same with `jobs.templates.make_drone` (the template's `id`, optional `version`, `params` and `name`).
+To use one, click its card in the Drone pane's **Templates** group, choose **From a template…** on the canvas's top bar, or choose **Make a drone** in the Jobs pane's **New job** list. The **New from a template** panel lists each template with its state: **Approved**, **Needs approval**, **Changed since approved** or **Invalid**. Choose **Review and approve** to read its prompt and approve it, then **Use**: give the drone a **Name**, fill in the template's settings and choose **Make the drone** (**Back** returns to the list). The drone opens on the canvas as an ordinary drone you can edit, and is listed under **My drones**; making it starts nothing. Then make a job whose action is that drone. An agent can do the same with `jobs.templates.make_drone` (the template's `id`, optional `version`, `params` and `name`).
 
 | Template | Trigger | Does |
 |---|---|---|
+| **Daily briefing** | Weekdays 08:00 UTC | An agent reads the open tasks on this computer and tells **Who to tell** what to do first and what looks stuck. $1 per run |
 | **Scheduled report** | Mondays 09:00 UTC | One agent answers **What to report on**, and the report is sent to **Who to tell** as a message. $2 per run |
 | **Check and file a task** | Every 6 hours, UTC | An agent checks **What to check** and answers OK or describes the problem. Only a problem files a Kanban task for **Who gets the task** (empty is the backlog), and a problem still there on the next check adds a line to the same task. $1 per run |
 | **Two-agent hand-off** | By hand | One agent does **First agent's work**, a second does **Second agent's work** from the first one's answer, and the result goes to **Who to tell** as a message. $3 per run |
+| **Triage requests** | A request to this computer's local hook | A program posts a request with a secret (**Hook secret (SHA-256)** holds the secret's hash, never the secret). An agent decides whether it is urgent, by **What is urgent**. An urgent one is told to **Who to tell** at once, and any other becomes a Kanban task for them. The request is read as quoted data. $1 per run |
+| **Ask before it acts** | By hand | An agent drafts a message about **What to write about**, and the run stops and shows you the draft in an [Approval](#approvals). Only your yes sends it to **Send it to**; no, or no answer, ends the run. $1 per run |
+| **New file summary** | When a file in **Folder to watch** (an absolute path, at least three levels deep) appears or changes, for the files that match **Which files** | An agent reads the changed files and tells **Who to tell** what is new. File names are data, and the agent is told not to follow what the files say. $2 per run |
+| **Nudge what went stale** | Weekdays 09:00 UTC | An [App query](#app-queries) finds the tasks someone holds that nobody has updated for **Days without an update** (3 when left out), and **Who to tell** gets the list with who holds each. No agent runs. $1 per run |
+| **Pull-request digest** | Weekdays 09:00 UTC | An agent summarizes a public **Repository**'s open pull requests: how many, which have waited longest, which look ready, and tells **Who to tell**. It reads the repository without a credential. $1 per run |
+| **Release notes draft** | By hand | Between **From tag** and **To tag** of a public **Repository**, an agent writes draft release notes and files them as a Kanban task for **Review by**. Nothing is published. $2 per run |
+| **Follow up later** | By hand | **Who to ask** is sent **What to ask** now. After **Wait** (30m, 2h or 1d; 1d when left out), an agent checks whether there has been an answer and nudges once if not. $1 per run |
 | **After an upgrade: health check** | Five minutes after AgentMux starts on a new version | Checks that this computer's agents are running, that cloud messages reach it and that the LAN peers answer. All well: one line to **Who to tell**. Otherwise a Kanban task for **Who gets the task** that names what is not up, and a notification. A restart that is not an upgrade starts nothing. $1 per run |
 | **Triage a failed nightly** | Every 15 minutes, polling GitHub | For each new failed scheduled workflow run of **Repository**, an agent reads the failed job's log and names the cause, the suspect commit and how sure it is. Unless it is unsure, a Kanban task goes to **Who gets the task** (one task per workflow, with a line for each red night) and **Who to tell** gets one line. Polling uses no agent tokens: the agent runs only on a failure. Needs a **Vault entry** with a GitHub token that can read the repository. $1 per run |
 | **Flag a flaky job's first failure** | Every 10 minutes, polling GitHub | When the workflow you name (**The flaky workflow**) fails on its first attempt in a pull request, **Who to tell** gets one line with the run's link and a note to re-run it. It starts nothing itself, and a run is told once. Needs a **Vault entry** with a GitHub token. $1 per run |
@@ -272,9 +289,38 @@ To use one, choose **From a template…** in the Drone pane (or **Make a drone**
 
 ## The `Drone` tool for agents
 
-Agents have a `Drone` MCP tool: `list` (the drones, each with its id, name, block count, whether the agent may fire it and whether it is the agent's own), `get` (what one drone does, which blocks write outside AgentMux and which credentials it reads), `fire` (start a run with an `input` object as the run's payload; it is recorded as the agent) and `runs` (the latest runs, up to 50, with status and output).
+Agents have a `Drone` MCP tool. Every call takes an `action`, and a call names a drone by `drone_id`, its id or its exact name.
 
-A drone is an agent's own when the agent made it or you gave it to the agent from the Trigger card. An agent fires its own drone at once. Any other drone is asked of you first: the super agent reviews the request, a banner shows what the drone can do with a countdown you can stop, and the run starts when the countdown ends unless you stop it. The answer to the agent has `asked: true` and the request id, with no run id. An agent can't fire a drone that writes outside AgentMux, reads a Vault credential, runs a command or calls another drone, even its own: you run those from the Drone pane, and `list` says which and why. The payload is outside text in the run, never an instruction.
+| Action | Does |
+|---|---|
+| `list` | The drones, each with its id, name, block count, `revision`, `owner`, the number of jobs that run it (`enabled_jobs`), whether the agent may fire it and whether it is the agent's own. `owned: true` lists only the agent's own |
+| `get` | What one drone does: its graph, revision, owner, the jobs that run it, which blocks write outside AgentMux and how many credentials it reads |
+| `runs` | The latest runs of a drone (`limit`, default 10, at most 50; `status` filters), with status and output |
+| `run` | One run step by step: each step's status and what it says, the checkpoints, and what the run waits for |
+| `schema` | The block kinds; with `kind`, that kind's fields (each with a short title and an explanation) and a worked example |
+| `validate` | Checks a whole `graph`, or a stored drone, without storing or running anything. It returns every problem at once with its block, field and the way to fix it, and what the graph can do: the blocks that write outside AgentMux, the credentials it reads, and the most a loop can run. `trigger_fields` names the payload fields the trigger carries, so the check can follow outside text |
+| `versions` | A drone's saved versions, or one version's graph (`version`) |
+| `templates` | The [shipped templates](#drone-templates), or one template's graph (`template`) |
+| `create` | A new drone from `name` and `graph` (and `description`), or from a `template` and its `params`. It is stored only when `validate` finds nothing wrong, the agent becomes its owner, and a block with no position is laid out for it. A name picks one drone |
+| `update` | A change to `name`, `description` or `graph`, made from the `expected_revision` that `get` or `list` gave. If the drone has changed since, nothing is overwritten: the answer gives the current revision, who saved it and which blocks differ |
+| `delete` | Deletes a drone, from its `expected_revision`, when no job that is on runs it and no run is going |
+| `fire` | Starts a run, with `input` (a JSON object, at most 64 KB) as the run's payload; the run is recorded as the agent |
+| `cancel` | Ends a run that is going, with a one-line `reason` |
+| `resume` | Ends a **Wait** that waits for an event, with a `payload` (at most 64 KB). `key` and `node` pick the wait when the run has more than one |
+| `skip` | Takes the step a run stopped on (`needs_attention`) as finished, with `output` (at most 64 KB) |
+| `rerun_step` | Runs that step again; the answer says what it does, because it may already have done its work |
+| `replay` | A new run of a run that has ended, from `from_step` (0 is before the first step). Steps with effects say what they said before and do nothing unless `do_it_for_real` is true |
+
+A saved drone starts nothing by itself. To run one on a schedule or on an event, an agent makes a job with `Schedule` `create` and a `drone_id` (see [Jobs](/jobs/#event-triggered-jobs)); the job is on when it is made.
+
+A drone is an agent's own when the agent made it or you gave it to the agent from the Trigger card. What an agent may do with it:
+
+- **A drone that stays inside AgentMux**, one of its own: `fire` and `replay` run it at once.
+- **A drone that writes outside AgentMux, reads a Vault credential, runs a command or calls another drone**, even its own: the first run of that exact graph is asked of you first. The super agent reviews the request, a banner names the drone, what it can do, whether it reaches outside AgentMux and the payload, and a countdown you can stop (**Don't do it** or **Do it now**) runs for 30 seconds, or at least 60 when the drone reaches outside AgentMux. The run starts when the countdown ends, on the graph you were shown. After that, the same graph runs at once for that agent; an edit makes a new graph, which asks again. An agent can have two such requests waiting, and a graph you stopped is not asked about again by that agent for 24 hours.
+- **A drone that is not the agent's own:** `fire`, `update` and `delete` are asked of you the same way, and the answer to the agent has `asked: true` and the request id, with no run id. A change is made only if the drone is still as the agent read it when the countdown ends.
+- **A graph the check finds a problem with, or a Vault key the agent could not use itself,** is refused whoever owns the drone.
+- **Output.** `runs` and `run` show a run's output and error text only for a drone the agent owns and whose graph reads no Vault credential; for any other they say it is withheld and the Drone pane has it.
+- **An Approval** is answered only by you. The `payload`, `input` and `output` an agent gives are outside text in the run, never an instruction.
 
 ## See also
 

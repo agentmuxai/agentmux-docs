@@ -50,7 +50,7 @@ After that this copy is a GitHub install: it doesn't update through the Store, a
 
 Download `AgentMux-<version>-x64-setup.exe` and run it. It's an Inno Setup installer. By default it installs for the current user into `%LOCALAPPDATA%\Programs\AgentMux`, with no administrator prompt. It also offers an install for all users, into Program Files, which needs administrator rights. It adds a Start menu entry, and a desktop shortcut if you tick that box.
 
-The installer and the portable build are not code-signed, so Windows SmartScreen may show "Windows protected your PC". Choose **More info**, then **Run anyway**.
+The installer, and the programs in the portable build, are signed with AgentMux Corp's certificate, so Windows names AgentMux Corp as the publisher. If SmartScreen still shows "Windows protected your PC", choose **More info**, then **Run anyway**.
 
 ### Portable (.7z)
 
@@ -138,13 +138,49 @@ tar -xJf AgentMux_*_amd64-portable.tar.xz
 
 This needs no install step. It isn't covered by the one-time sandbox fix described below; if your system blocks the sandbox, use the AppImage, `.deb` or `.rpm` instead.
 
+The first start adds AgentMux to your desktop's app launcher (an entry and the icons, in `~/.local/share`) and makes the `agentmux://` links open AgentMux, so you can start it from the launcher and its dock icon shows the logo. The icons include a scalable one, so a launcher that draws the icon large stays sharp. Moving the folder or installing a new version writes the entry again for the new place.
+
+### Install script (Linux and macOS)
+
+```bash
+curl -fsSL https://agentmux.ai/install.sh | sh
+```
+
+The script uses your package manager when it finds one (`apt`, `dnf` or `zypper` on Linux). Without one, or with `--method download`, it downloads the portable `.tar.xz`, checks it against the release's signed manifest, unpacks it into `~/.local/share/agentmux`, and links `~/.local/bin/agentmux` to it, with the app-launcher entry above.
+
+When `~/.local/bin` is not on your `PATH` yet, the script adds it in the startup file of the shell you use, so a new terminal finds `agentmux`: for zsh, `~/.zprofile` and `~/.zshrc`; for bash, the profile file your login shell reads (`~/.bash_profile`, `~/.bash_login` or `~/.profile`) and `~/.bashrc` when it exists; for fish, `~/.config/fish/conf.d/agentmux.fish`; for another shell, `~/.profile`. It says which files it changed. The lines sit between `# >>> agentmux PATH >>>` and `# <<< agentmux PATH <<<`: delete them to undo. `--no-modify-path` leaves the startup files alone. Run `install.sh --help` for the other options.
+
+### Uninstall the portable build (Linux)
+
+```bash
+agentmux --uninstall
+```
+
+(or `./AgentMux/agentmux.sh --uninstall` from the unpacked folder) removes what installing put in your folders: the app-launcher entries and icons, the `agentmux://` link handler and the start-at-login entry when they are this install's, `~/.local/bin/agentmux` when it links to this folder, and the program folder itself when the install script unpacked it. It keeps your data in `~/.agentmux` and AgentMux's entries in the system keyring. It leaves the `PATH` lines in your shell's startup file.
+
+| Option | What it does |
+|---|---|
+| `--dry-run` | Lists what it would remove and changes nothing. |
+| `--purge` | Also deletes `~/.agentmux` (your agents, workspaces and settings) and the AgentMux entries in the system keyring. It asks you to type `yes` first. |
+| `--yes` | Skips that question, for a script. With `--purge` and no terminal, it deletes nothing unless you give `--yes`. |
+
+It refuses while this install is running: quit every window first, and nothing is removed. `--purge` refuses while any AgentMux of yours is running, installed or a development build, because they all share `~/.agentmux`.
+
 ### Display server
 
 When `WAYLAND_DISPLAY` is set, AgentMux runs as a native Wayland client. Otherwise it uses X11. Window transparency (`window:transparent`) works on native Wayland too and applies live. To force a backend, set `AGENTMUX_OZONE_PLATFORM=wayland` or `AGENTMUX_OZONE_PLATFORM=x11`. The logic is in `crates/cef/src/app/mod.rs` (the Linux Ozone branch).
 
+A Wayland desktop that starts Xwayland itself can have a dead one: the X socket exists and nothing answers. AgentMux asks the X server once at each start, with a deadline of about a second and a half, and when it does not answer, starts the window on Wayland only instead of waiting for it. On Hyprland, AgentMux shows no splash screen, because the X11 splash can make Hyprland's Xwayland exit for the rest of the session; `AGENTMUX_SPLASH=on` shows it anyway. When the window cannot start and the desktop has no dialog tool (`zenity` or `kdialog`) to say so, AgentMux sends the failure as a desktop notification (through `notify-send`); with neither, it prints it in the terminal.
+
+Desktop notifications on Linux carry the AgentMux icon, so it shows on a first install without restarting your desktop shell.
+
 ### GPU
 
 AgentMux uses hardware Vulkan when it's available. Otherwise, before using hardware OpenGL, it starts a short probe to check that the GPU really renders (a render node in `/dev/dri` and a renderer that isn't a software one such as llvmpipe), and falls back to software rendering if not (`crates/cef/src/app/gpu.rs`, `crates/cef/src/app/gl_probe.rs`; the `AGENTMUX_ANGLE` override is read in `crates/cef/src/app/mod.rs`). This keeps AgentMux from opening an invisible window in a VM or on a GPU without working 3D. To pick Chromium's ANGLE backend yourself, set `AGENTMUX_ANGLE` (for example `AGENTMUX_ANGLE=gl`); it takes priority over the check.
+
+A computer whose graphics driver crashes the window starts without graphics acceleration. When the window process crashes and Chromium's log says the GPU process failed, or it crashes the same way twice, AgentMux starts it again without acceleration at once. If that window stays up for 30 seconds, AgentMux remembers it for this graphics setup, and later launches start without acceleration from the first window until the setup changes (a new AgentMux version or kernel, a different graphics card or driver, a Mesa update) or 14 days pass. Set `AGENTMUX_GPU_RETRY=1` to ignore that memory for one start and try the GPU again. The status bar's **GFX** item reads `SW` while the window is drawn in software.
+
+A virtual GPU that cannot scan out under Wayland (VMware's SVGA3D) starts in software on a Wayland session, so the window does not crash on its first start. `AGENTMUX_GPU_TIER=hw-gl` forces the hardware path.
 
 ### Sandbox blocked by AppArmor (Ubuntu)
 
@@ -239,9 +275,11 @@ Any other install opens the release page instead, and you install it yourself. I
 
 The Microsoft Store build shows **Update in the Store** instead, which asks the Store to download and install the update. When it can't, it opens the Store page.
 
-You can still download a release and install it by hand. Quit the old version first: close its windows, or, if you turned on **Keep running after all windows are closed** or it was started at login, use **Quit AgentMux** in its tray icon's menu (see [System tray](#system-tray)). Your settings and agents carry over, because every release build uses the same `stable` channel. See [Update model](/security/update-model/).
+You can still download a release and install it by hand. Quit the old version first: close its windows, or, if you turned on **Keep running after all windows are closed** or it was started at login, use **Quit AgentMux** in its tray icon's menu (see [System tray](#system-tray)). Your settings and agents carry over, because every release build uses the same `stable` channel. See [Update model](/security/update-model/). When another version of AgentMux is still running as the new one starts, the new one may ask you to close it first: see [Two versions and the shared folder](/multi-instance/#two-versions-and-the-shared-folder).
 
 If AgentMux's background service stops unexpectedly, AgentMux starts it again and reopens your windows. If it keeps stopping (more than 3 times within 2 minutes), AgentMux gives up and closes.
+
+When AgentMux restarts its window after the window stopped unexpectedly, a notice says so. If that happens again, the notice shows once with a count, such as "(3 times)", instead of once for each time. A restart notice you have not read is closed at the next start after a day.
 
 ## Next Steps
 

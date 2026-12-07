@@ -5,7 +5,7 @@ description: How the agent message list is rendered to stay snappy at 2000+ mess
 
 The agent pane displays the conversation as an ordered list of `DocumentNode`s — one per assistant message, user message, tool call, agent-to-agent message, shell command, etc. Long sessions accumulate 500-2000+ nodes. Rendering all of them in the DOM at once made the layout tree heavy enough that tab-switching INTO a pane with an active agent stalled for 200-300ms.
 
-The renderer (`frontend/app/view/agent/virtualization/`) keeps only the rows in view, plus 5 rows or 600 px of overscan on each side (whichever reaches further), mounted in the virtualized region, and always mounts the trailing 50 nodes (the streaming buffer). Every other row is virtualized. Rows just past the mounted window, up to 2400 px away and at most 80 at a time, are drawn as empty boxes of their own height (`skeleton-band.ts`), so a fast scroll past the window's edge, while the page is too busy to mount rows, shows the shape of a row and not blank space.
+The renderer (`frontend/app/view/agent/virtualization/`) keeps only the rows in view, plus 3 rows or 300 px of overscan on each side (whichever reaches further), mounted in the virtualized region, and always mounts the trailing 50 nodes (the streaming buffer). Every other row is virtualized. Rows just past the mounted window, up to 2400 px away and at most 80 at a time, are drawn as empty boxes of their own height (`skeleton-band.ts`), so a fast scroll past the window's edge, while the page is too busy to mount rows, shows the shape of a row and not blank space.
 
 ## Three architectural decisions
 

@@ -9,7 +9,7 @@ AgentMux is **alpha software** and under heavy active development. Many features
 
 A **model route** lets a Claude Code agent run on a different model than your plan's, and pay for it with a key of yours instead of a plan. The agent is the same agent: same pane, same conversation, same tools. Only the model that answers, and who pays for it, change.
 
-AgentMux offers one route today, **OpenRouter**. It serves Claude Code agents only.
+AgentMux offers two routes, **OpenRouter** and **Bedrock**. Both serve Claude Code agents only.
 
 ## How it works
 
@@ -18,6 +18,8 @@ The agent's Claude Code never gets your key. AgentMux's server (srv) hands it a 
 AgentMux counts what each agent uses, in dollars, and stops an agent that reaches its [daily cap](#spend-caps).
 
 ## The models
+
+### OpenRouter
 
 | Model | Context | Reads images |
 |---|---|---|
@@ -28,13 +30,26 @@ AgentMux counts what each agent uses, in dollars, and stops an agent that reache
 | **Kimi K3** | 1M | yes |
 | **Kimi K3.1 Pro** | 1M | yes |
 
-Every model on the route calls tools and thinks. A model that can't read images is refused for a conversation that already holds some. The prices AgentMux counts spend with are shown beside each model in the agent's **Model** popup, in dollars per million tokens in and out (`crates/srv-core/src/backend/model_gateway/catalog.rs`).
+### Bedrock
+
+| Model | Context | Reads images |
+|---|---|---|
+| **Claude Sonnet 5.5** (the route's default) | 1M | yes |
+| **Claude Fable 5.2** | 1M | yes |
+| **Claude Opus 5.5** | 1M | yes |
+| **Claude Haiku 5.5** | 1M | yes |
+| **Amazon Ergo** | 1M | no |
+| **DeepSeek V3.2** | 164K | no |
+
+The Bedrock route sends the agent's requests to AWS Bedrock in the region you choose. **Settings ▸ Advanced ▸ Agent panes** has **Bedrock region** (`model:bedrock_region`, `us-east-1` unless you change it; it must be a region that serves the models above) and **Bedrock profile** (`model:bedrock_profile`): **Global** may use any commercial region and has no premium, **US** stays in US regions and costs about 10 percent more per token. DeepSeek V3.2 is served in its own region only, so the profile changes nothing for it. A change takes effect at the next request.
+
+Every model on a route calls tools and thinks, except DeepSeek V3.2 on Bedrock, which does not think. A model that can't read images is refused for a conversation that already holds some. The prices AgentMux counts spend with are shown beside each model in the agent's **Model** popup, in dollars per million tokens in and out (`crates/srv-core/src/backend/model_gateway/catalog.rs`).
 
 An agent on a 1M-token model compacts its conversation at 300K tokens rather than near the end of the window, so it doesn't re-read a million tokens on every turn. If you set a smaller `CLAUDE_CODE_AUTO_COMPACT_WINDOW` in the agent's environment in My Agents, that one is kept. If the context is still more than 1.5 times that point, AgentMux sends the agent `/compact` itself, between turns and never in the middle of one. If two tries leave it over, the agent's pane shows a warning line and its leader gets one note.
 
 ## Add the route's key
 
-A route needs an **API key** entry in the Vault whose **Label** starts with **OpenRouter API key** (capitals don't matter, and a longer label such as `OpenRouter API key (work)` works). Add it in the Vault's **API keys** section; see [The Vault](/vault/#add-an-entry). Without it, the route's models in the **Model** popup are greyed with **key missing: add "OpenRouter API key" in the Vault**, and an agent that asks for the route is told to ask you for the entry.
+A route needs an **API key** entry in the Vault whose **Label** starts with the route's name: **OpenRouter API key** for OpenRouter, **Bedrock API key** for Bedrock (capitals don't matter, and a longer label such as `OpenRouter API key (work)` works). Add it in the Vault's **API keys** section; see [The Vault](/vault/#add-an-entry). Without it, the route's models in the **Model** popup are greyed with **key missing: add "OpenRouter API key" in the Vault** (or the Bedrock one), and an agent that asks for the route is told to ask you for the entry.
 
 ## Put an agent on a route
 
@@ -48,7 +63,9 @@ An agent may change its own model on its route up to six times an hour, since ea
 
 A change is kept only once the agent's first turn on the new place works. If the provider refuses the turn (for example a thinking block or an image the model can't take), the agent goes back to where it was and the pane says so.
 
-The pane's header and footer show the model that really answers, and hovering the header's model badge reads `DeepSeek V4.1 Flash via OpenRouter`.
+The pane's header and footer show the model that really answers, and hovering the header's model badge reads `DeepSeek V4.1 Flash via OpenRouter`. The agent's cost for the day and the model's context window come from AgentMux's gateway and its catalog.
+
+A route that refuses a request (a Bedrock model your AWS account has no access to, a key the route turns down) is shown as **The model route refused the request**, with the provider's own reason, not as a sign-in problem: the agent has no sign-in to fix and keeps taking messages. Change its model, or send the message again once the route allows it.
 
 ## Spend caps
 
@@ -57,9 +74,15 @@ An agent on a model route, or on an Anthropic API-key account, has two caps, cou
 | Cap | Default | Covers |
 |---|---|---|
 | **Per agent** | $50 a day (change the default for every agent with `model:agent_spend_cap_usd` in settings.json; an agent's own cap wins) | what that agent uses through its route |
-| **Per route** | $500 a day | what every agent on the route uses together (the OpenRouter route, and the Anthropic API-key route) |
+| **Per route** | $500 a day | what every agent on the route uses together (the OpenRouter route, the Bedrock route, and the Anthropic API-key route) |
 
-The figure is the provider's own charge for each response when it carries one, otherwise the model's price from the table above. An agent on a login (a plan) has plan limits and no cap. An agent on the DeepSeek Harness uses its own key and reports no cost, so nothing is counted for it.
+The figure is the provider's own charge for each response when it carries one, otherwise the model's price from the table above. An agent on a login (a plan) has plan limits and no cap.
+
+### The DeepSeek Harness
+
+An agent on the DeepSeek Harness calls DeepSeek itself with its own key, so no gateway counts its calls. AgentMux reads what it used today from the harness's own session logs (the numbers only, never the conversation) once a minute and prices the tokens at DeepSeek's published rates, counting the peak and off-peak hours, and a model it doesn't know at the dearer rate. The agent has the same per-agent cap and the same 50%, 80% and 100% steps as an agent on a route, and shows the same chip. At 100% the turn in flight is interrupted and the card says so, but nothing can refuse the harness's next request: send it nothing until you raise the cap or the UTC day ends. The agent's pane shows the model the harness reports.
+
+AgentMux also reads the balance of the DeepSeek account, and how far it has fallen today, every few minutes while an agent runs on the harness and the Vault holds an **API key** entry whose **Label** starts with **DeepSeek API key**. The balance is the whole account's, so it is shown beside the figure of each harness agent (`Agents` `list`) and with the routes (`Agents` `routes`), never in place of it. Replacing the key starts the day's count again.
 
 ### What you see as an agent spends
 
@@ -84,7 +107,7 @@ When the route's cap is the one used, the card reads **Stopped: the cap for Open
 ### Set a cap
 
 - **An agent's cap:** use **Spend cap…** in the agent's row menu in the My Agents list, **Raise to** on the card, or ask its leader. A leader sets it with `Agents` `update` and `spend_cap_usd` (a number of dollars, at least $0.01; `0` or `none` for no cap) and zeroes today's figure with `reset_spend_today`. An agent may lower its own cap, never raise or lift it, and can't reset its figure.
-- **The route's cap:** in **Settings ▸ Advanced ▸ Agent panes**, **OpenRouter daily cap** is the most all agents together may use through OpenRouter in a UTC day, in dollars, and **Anthropic API key daily cap** is the same for agents on an Anthropic API-key account; `0` is no cap. The fields write `model:spend_cap_usd:openrouter` and `model:spend_cap_usd:anthropic`, which you can also set in settings.json (`"none"` works there too). AgentMux reads it at each request, so a raise lets the next one through. The card an agent shows when the route's cap is used says to raise it in **Settings (Advanced)**.
+- **The route's cap:** in **Settings ▸ Advanced ▸ Agent panes**, **OpenRouter daily cap** is the most all agents together may use through OpenRouter in a UTC day, in dollars, **Bedrock daily cap** is the same for Bedrock, and **Anthropic API key daily cap** is the same for agents on an Anthropic API-key account; `0` is no cap. The fields write `model:spend_cap_usd:openrouter`, `model:spend_cap_usd:bedrock` and `model:spend_cap_usd:anthropic`, which you can also set in settings.json (`"none"` works there too). AgentMux reads it at each request, so a raise lets the next one through. The card an agent shows when the route's cap is used says to raise it in **Settings (Advanced)**.
 
 ## When the key itself runs out
 

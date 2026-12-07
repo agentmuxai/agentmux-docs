@@ -13,11 +13,17 @@ Each AgentMux window has its own **theme** and its own **opacity**. Changing the
 
 Open the AgentMux logo menu → **Theme** and pick a theme. Only the window you opened the menu in changes. The menu checks the theme that window is on.
 
-![The Theme submenu: the dark themes, then the light ones, with the current theme checked](../../assets/screenshots/chrome/chrome-logo-theme.png)
+AgentMux has one look, the Omarchy look, in 24 themes. They are the only themes. **Anduril Bluechip** is the default and comes first; the rest follow in Omarchy's order:
+
+| Dark | Light |
+|---|---|
+| Anduril Bluechip, Catppuccin, Ethereal, Everforest, Gruvbox, Hackerman, Jade Horse, Kanagawa, Last Horizon, Lumon, Matte Black, Miasma, Nord, Retro 82, Ristretto, Solitude, Starship, Tokyo Night, Vantablack | Catppuccin Latte, Flexoki Light, Lupine, Rose Pine, White |
+
+The look is the same in every theme and only the colours change: flat surfaces with a thin edge and no shadows, hard (square) corners, tight spacing, and a monospace face, JetBrains Mono NL, for the whole interface, including the agent's replies and thinking and Markdown previews. Switches have hard corners and a square thumb, and the pane header's **Maximize** and **Restore** are drawn with hard corners. A theme that can't be found shows as the default.
 
 The choice is saved with the window, as `window:theme` in the window's own meta, so it comes back when you restart AgentMux.
 
-A window without a theme of its own uses **Settings ▸ Appearance ▸ Theme**, the `window:theme` key in `settings.json`. Changing that default changes every window that has no theme of its own, and leaves the others alone. With neither set, the theme is `default`.
+A window without a theme of its own uses **Settings ▸ Appearance ▸ Theme**, the `window:theme` key in `settings.json`. Changing that default changes every window that has no theme of its own, and leaves the others alone. With neither set, the theme is `omarchy-anduril-bluechip`, Anduril Bluechip. A theme's `window:theme` value is `omarchy-` and its name in lower case with dashes, for example `omarchy-tokyo-night`.
 
 ## Opacity
 
@@ -57,7 +63,7 @@ Floating panes have no AgentMux logo menu. Their opacity is set from the Instanc
 
 ## The app icon
 
-The AgentMux icon is flat and hard-edged: a square tile with four square blocks, in a dark version and a light one. The dark one is the default, and the only one wherever a single icon is possible (the Linux launcher, the portable Windows exe, the tray). The light one has a light tile with a darker edge, so it shows on a light taskbar: the Microsoft Store build on Windows picks it when the taskbar is light. On macOS the Dock icon is the four blocks on Apple's rounded tile.
+The AgentMux icon is flat and hard-edged: four flat blocks of one thickness on a dark square tile. It is the same on every surface (the launcher, the taskbar, the tray, the title-bar menu button, the Browser pane's loading mark). On macOS the Dock icon is the same tile on Apple's rounded shape.
 
 ## Platform support
 

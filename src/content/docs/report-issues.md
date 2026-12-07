@@ -32,7 +32,7 @@ To find the version, click the version number (for example `v<version>`) at the 
 | **Runtime** | Platform and architecture |
 | **Build Time** | When the build was made |
 
-**Version**, **Channel**, **Commit** and **CEF** each have a copy button. Include them in your report.
+**Version**, **Channel**, **Commit** and **CEF** each have a copy button. Below them the panel says how AgentMux was installed (**Installed as**), what the last update check found (**Updates** and **Last check**), whether updates are checked and downloaded automatically (**Update checks** and **Update download**) and where its data is (**Data folder**); a local build also has a **Build** row. **Copy details** copies every row as plain text under the heading "AgentMux details", one line per row, with no token, key or account in it. Paste that into your report; it is the quickest way to give the version and the install in one go.
 
 ![The instance panel: Version, Channel, Commit, CEF, Runtime and Build Time at the top, each of the first four with a copy button](../../assets/screenshots/chrome/chrome-status-instance.png)
 

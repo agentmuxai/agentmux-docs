@@ -46,6 +46,7 @@ What was typed to an agent is kept with the agent, up to the limit set by `agent
 
 **Storage** shows how much compacted conversation history is on this machine and where it is kept: the total, then each place with its size and file count. The CLI's own session files, archived sessions and the record of messages between agents are listed under **Not in the total**, so nothing is hidden. **Measure again** measures anew.
 
+- **Made of (about)** splits the total by kind, with each kind's share: **Prose** (what you and the agent wrote), **From other agents** (messages from agents, services and schedules), **Thinking**, **Tool calls**, **Tool results** and **Other**. A kind with nothing in it is left out, and the sizes are approximate because kinds compress differently. Hover **Prose** or **From other agents** for a note on what it holds. The status bar's history panel shows the same list, under **What it is made of (about)**.
 - **Pane history compression** (setting `agent:transcriptframes`) says how much transcript is stored compressed, and the ratio.
 - **Reclaim** appears when the shared history store has a large amount of free space inside it (at least 1 GB, and at least a fifth of the file). Choose **Reclaim** with the size, then **Reclaim at next start**, and AgentMux gives that space back to the disk the next time it starts, before agents load; nothing is deleted. **Don't reclaim** cancels it.
 

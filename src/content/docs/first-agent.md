@@ -24,23 +24,17 @@ Every harness runs in the agent pane: AgentMux reads the CLI's structured output
 | **GitHub Copilot CLI** | `copilot --acp` (ACP) | npm `@github/copilot` | OAuth |
 | **Pi** | `pi-acp` (ACP), an adapter that runs the `pi` CLI installed beside it | npm `pi-acp` and `@earendil-works/pi-coding-agent` | The CLI's own sign-in |
 | **OpenCode** | `opencode acp` (ACP) | npm `opencode-ai` | The CLI's own sign-in (`opencode auth login`). It runs signed out on OpenCode's free models. |
-| **Grok Build** | `grok agent stdio` (ACP) | xAI's release of `grok` | The CLI's own sign-in (`grok login`), or `XAI_API_KEY` |
-| **DeepSeek Harness** (preview) | `dsh --profile acp` (ACP) | npm `@deepseek-ai/dsh` (a prerelease) | A DeepSeek API key, set in its web UI (`dsh web`) or as `DEEPSEEK_API_KEY` |
+| **Grok Build** | `grok agent stdio` (ACP) | xAI's release of `grok` | The CLI's own sign-in (`grok login --device-auth`, a Grok or X account), or `XAI_API_KEY` |
+| **DeepSeek Harness** | `dsh --profile acp` (ACP) | npm `@deepseek-ai/dsh` (a prerelease) | A DeepSeek API key, set in its web UI (`dsh web`) or as `DEEPSEEK_API_KEY` |
 | **Muse Code** | `muse serve --trust-workspace` (MSP) | Meta's release of `muse` | The CLI's own sign-in (`muse login`, a Meta account), or `META_API_KEY` |
 
-DeepSeek Harness is marked **preview**: upstream ships only prereleases and says to expect breaking changes. Its ACP mode can't replay an earlier session, so resuming one reopens it without its history.
+DeepSeek Harness's upstream ships only prereleases and says to expect breaking changes. Its ACP mode can't replay an earlier session, so resuming one reopens it without its history.
 
 For OpenCode, Grok Build, DeepSeek Harness and Muse Code, AgentMux turns off telemetry, self-update and other data defaults where the CLI lets it. See [Data sovereignty](/security/data-sovereignty/#harness-defaults-agentmux-changes) for the list.
 
 See [Auth flows](/auth/) for each provider's login command and credential location.
 
-## First-class and preview harnesses
-
-Six harnesses are **first-class**: Claude Code, Codex CLI, GitHub Copilot CLI, Gemini CLI, Grok Build and Muse Code. They are the ones AgentMux stands behind, and mostly each lab's own harness. The other three are **preview**: Pi, OpenCode and DeepSeek Harness. A preview harness installs and works, but AgentMux does not support it to the same depth.
-
-In the agent picker the first-class cards come first. The preview cards sit in a collapsed section, **Preview agent CLIs**, with a count; it remembers whether you left it open, and each card in it carries a **Preview** tag. An agent that already runs a preview harness is unaffected. The tier decides the picker, the defaults and these pages, and nothing about containers.
-
-### How each harness is billed
+## How each harness is billed
 
 A card's caption starts with how its harness is paid for, by how it signs in, then says what the harness is:
 
@@ -50,7 +44,7 @@ A card's caption starts with how its harness is paid for, by how it signs in, th
 | Grok Build, Muse Code | An xAI or Meta account | How it signs in ("xAI sign-in", "Meta sign-in"), nothing about a plan: AgentMux has not confirmed what the account's plan covers |
 | Gemini CLI | A Gemini API key. Its Google sign-in (the `oauth` row above) works only where Google still allows it, which it no longer does for personal Google accounts | That the key is the bill: "Your Gemini key" |
 
-A lab's flat-rate plan usually applies only through the lab's own harness. A different harness signed in to the same plan can be billed per token, as extra usage, instead of from the flat allowance, so a harness signed in to a subscription is not free even when no key is involved. AgentMux does not check this for you: each vendor's terms decide, and they change. The preview harnesses make no billing claim on their cards. [Model routes](/model-routes/) always bill per token, and AgentMux counts what they spend.
+A lab's flat-rate plan usually applies only through the lab's own harness. A different harness signed in to the same plan can be billed per token, as extra usage, instead of from the flat allowance, so a harness signed in to a subscription is not free even when no key is involved. AgentMux does not check this for you: each vendor's terms decide, and they change. Pi, OpenCode and DeepSeek Harness make no billing claim on their cards. [Model routes](/model-routes/) always bill per token, and AgentMux counts what they spend.
 
 ## You don't need to preinstall the agent CLIs
 
@@ -72,7 +66,7 @@ Open an Agent pane. The starter layout already has one; you can also click **Age
 
 - A filter bar and sort control.
 - **My Agents**: agents you've already created. Click a tile to open a panel under it, and choose **Open** to relaunch the agent and continue its conversation. See [My Agents](#my-agents) for what each tile shows and what its panel does.
-- **New Agent**: one card per harness. Each card is a template. Some cards carry **Free** and **Local** tags, and chips above the cards filter them (see below).
+- **New Agent**: one card per harness, the ones whose CLI is installed first. Each card is a template. Some cards carry **Free** and **Local** tags, and chips above the cards filter them (see below).
 
 ![The agent picker with no agents yet: the New Agent cards, each with its Free and Local tags, and the Free, Local and Installed chips above them](../../assets/screenshots/agent/agent-picker.png)
 
@@ -89,14 +83,16 @@ The chips **Free**, **Local** and **Installed** above the cards narrow the grid 
 
 ### Using a provider with a free sign-in
 
-For GitHub Copilot CLI, Grok Build and OpenCode, the panel under the card starts with a guide, **Use *name* for free**, when you have no account for that provider: what is free and its limits, **Open the sign-up page** (which opens in your browser, not in a pane), the steps to follow after it, up to two catches, and when the information was checked. It goes away once you have an account for the provider. Grok Build and OpenCode have no sign-in check AgentMux can run, so the guide stays until you have an account for them. Gemini CLI's free route is an API key, which has no guide.
+For GitHub Copilot CLI and OpenCode, the panel under the card starts with a guide, **Use *name* for free**, when you have no account for that provider: what is free and its limits, **Open the sign-up page** (which opens in your browser, not in a pane), the steps to follow after it, up to two catches, and when the information was checked. It goes away once you have an account for the provider. OpenCode has no sign-in check AgentMux can run, so its guide stays until you have an account for it.
+
+Grok Build's panel assumes you have an account: the guide is closed behind **Get a Grok account**, and opens as **Sign in to Grok Build**. It says that a SuperGrok or X Premium subscription on your Grok or X account is used, that without one Grok Build is free to try with limits, and has **See plans**, the steps to follow (sign in when the browser opens, or use the device code on a computer with no browser, then pick a model with `/model`) and when it was checked. Grok Build has no sign-in check AgentMux can run, so the guide stays until you have an account for it. Gemini CLI's free route is an API key, which has no guide.
 
 Clicking a card opens a panel under it, pushing the cards below it down; click the card again, or press `Esc`, to close it. The panel shows only the steps that apply: the prerequisites and the install above, then the new agent's fields. It makes a new, independent agent and leaves the template unchanged, and what you type is kept if you open another card and come back. Fields, top to bottom:
 
 1. **Name**: required, and empty to start with. Name it for its job, like Reviewer or Docs writer. Names must be unique among your agents (ignoring case).
 2. **Runtime**: **Native (runs on this computer)** or **Container (runs in Docker)**. The form remembers the one you chose last and explains the difference under the list. See [Native and container agents](#native-and-container-agents).
 3. **Container image**: shown only when the runtime is Container. **Standard (the agent and its tools)** or **Developer (also builds software)**. See [Choosing the image](/container-agents/#choosing-the-image).
-4. **Model**: shown only for Claude Code and Codex CLI, the harnesses AgentMux passes a `--model` flag to. You can change it later from the pane's runtime picker.
+4. **Model**: shown for Claude Code and Codex CLI, the harnesses AgentMux passes a `--model` flag to, and for an ACP harness (Grok Build, Pi, OpenCode and the like) once it has reported its models. An ACP harness's list starts with **Harness default**, which leaves the model to the harness, and goes on with the models the harness itself lists. You can change it later, and the effort, from the pane's runtime picker.
 5. **Model Vendor / Custom Endpoint**: shown only for Claude Code. It redirects the harness to another API endpoint through `ANTHROPIC_BASE_URL`. Leave it blank to use the default.
 6. **Bundles**: the [bundles](#bundles) the agent starts with, in order. It starts empty. **Add a bundle…** adds one; each has **Move up**, **Move down** and **Remove**. The order matters: when two bundles name the same skill, the first wins.
 
@@ -106,7 +102,7 @@ There's no account field. The agent takes the provider's first account from [Con
 
 Click **Create and start** (or press `Enter`). The agent is created and launched in the pane.
 
-The model lists are built into AgentMux. For Claude Code only, AgentMux also asks Anthropic's models API for the current models at startup and updates the list. It needs a token for that: a Claude Code login in the shared folder `~/.agentmux/shared/providers/claude/`, or the `CLAUDE_CODE_OAUTH_TOKEN` environment variable. A login saved as an account in Connectors → Accounts isn't used for this. Without a token, the built-in list stays.
+The model lists are built into AgentMux. For Claude Code, AgentMux also asks Anthropic's models API for the current models at startup and again whenever a model menu opens, so a new version shows without a restart. It needs a Claude login for that: it tries the shared folder `~/.agentmux/shared/providers/claude/` and each Claude account's own folder (the most recent login first, at most four), and the `CLAUDE_CODE_OAUTH_TOKEN` environment variable. Any signed-in account's login will do. Without one, the built-in list stays. An ACP harness's list is what the harness reports itself, read again whenever the form is for it.
 
 ## My Agents
 
@@ -155,7 +151,9 @@ The pane's own right-click menu has **Seat…** and **Personal memory** for the 
 
 ### Environment variables
 
-**Environment…** opens "The extra environment variables *name* starts with". Write one `NAME=VALUE` per line; a line starting with `#` is a comment. Click **Save**; it applies at the agent's next launch. A line that isn't valid (no `NAME=`, or a name with characters other than letters, digits and underscores) is listed under **Ignored at launch** with the reason. Names starting `AGENTMUX_` are reserved and AgentMux may override them. **Revert** discards unsaved edits. A container agent's environment can be edited the same way. An agent can read and change a definition's environment too, with the `Agents` tool's `env_get` and `env_set`.
+**Environment…** opens "The extra environment variables *name* starts with". Write one `NAME=VALUE` per line; a line starting with `#` is a comment. Click **Save**; it applies at the agent's next launch. A line that isn't valid (no `NAME=`, or a name with characters other than letters, digits and underscores) is listed under **Ignored at launch** with the reason. Names starting `AGENTMUX_` are reserved and AgentMux may override them. **Revert** discards unsaved edits. A container agent's environment can be edited the same way. A variable whose name looks like a credential (it ends in `_KEY`, `_TOKEN`, `_SECRET`, `_PASSWORD`, `_PASSWD`, `_CREDENTIAL` or `_CREDENTIALS`) can hold a reference to a key in the [Vault](/vault/) instead of the key itself: write `GOOGLE_CLOUD_API_KEY=vault:<entry id>`. At each launch AgentMux puts the entry's value into that process's environment, for any harness, so the key is in no definition, transcript or file. The entry must be an API key in a Vault you opened to the agent; a reference that is refused leaves the variable empty, and every launch it is put into is recorded under the agent's name.
+
+An agent can read and change a definition's environment too, with the `Agents` tool's `env_get` and `env_set`. It can't write a credential-looking variable, with one exception: it can set `GOOGLE_CLOUD_API_KEY`, `GOOGLE_API_KEY`, `GEMINI_API_KEY` or `XAI_API_KEY` to a `vault:<entry id>` reference, for an API key in a Vault you opened to both agents (never for a container agent, an agent on a model server of its own, or, for a Google key, an agent with a linked Google account), and it can set `GOOGLE_CLOUD_PROJECT`, `GOOGLE_CLOUD_LOCATION` and `CLOUD_ML_REGION` (lowercase letters, digits and dashes) and `GOOGLE_GENAI_USE_VERTEXAI` (`true` or `false`).
 
 ## Sign in
 
@@ -171,7 +169,7 @@ When an agent pane launches, AgentMux runs the CLI's own auth check. If the CLI 
 
 For the six providers above, a successful login is saved as an account in Connectors → Accounts and bound to the agent. For the other providers, the login lands in AgentMux's shared folder for that provider. [Auth flows](/auth/) explains where credentials are kept.
 
-OpenCode, Grok Build, DeepSeek Harness and Muse Code have no status command AgentMux can rely on, so it can't tell before launch whether they're signed in. If one isn't, the CLI says so in the pane (for example "Authentication required"). Their logins are interactive, so AgentMux runs them in a terminal window.
+OpenCode, Grok Build, DeepSeek Harness and Muse Code have no status command AgentMux can rely on, so it can't tell before launch whether they're signed in. If one isn't, the CLI says so in the pane (for example "Authentication required"). The logins of OpenCode, DeepSeek Harness and Muse Code are interactive, so AgentMux runs them in a terminal window. Grok Build's **Log in** opens your browser on its device-code sign-in with the code filled in, and the pane finishes the sign-in by itself, with no code to paste; **Login via terminal** runs the same command in a terminal window.
 
 ## Bundles
 
