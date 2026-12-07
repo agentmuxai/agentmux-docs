@@ -4,7 +4,7 @@ description: "The normative specification of AgentMux's agent-to-agent message p
 ---
 
 :::caution[Alpha Software]
-AgentMux is **alpha software** and under heavy active development. Many features described in these docs may be incomplete, unstable, or not yet implemented. Expect breaking changes between releases. We welcome bug reports and feedback on [GitHub Issues](https://github.com/agentmuxai/agentmux/issues) or [Discord](https://discord.com/invite/96erama9Ar).
+AgentMux is **alpha software** and under heavy active development. Many features described in these docs may be incomplete, unstable, or not yet implemented. Expect breaking changes between releases. We welcome bug reports and feedback on [GitHub Issues](https://github.com/agentmuxai/agentmux/issues) or [Discord](https://agentmux.ai/discord).
 :::
 
 A **jekt** is a message one agent sends another through AgentMux. This page is the protocol's specification: the one place that says what a sender sends, how AgentMux delivers it, how it decides what the sender's identity is worth, what the receiving agent sees, and what that agent must do with it.

@@ -4,7 +4,7 @@ description: "The Vault pane: your secrets (ID numbers, cards and bank accounts,
 ---
 
 :::caution[Alpha Software]
-AgentMux is **alpha software** and under heavy active development. Many features described in these docs may be incomplete, unstable, or not yet implemented. Expect breaking changes between releases. We welcome bug reports and feedback on [GitHub Issues](https://github.com/agentmuxai/agentmux/issues) or [Discord](https://discord.com/invite/96erama9Ar).
+AgentMux is **alpha software** and under heavy active development. Many features described in these docs may be incomplete, unstable, or not yet implemented. Expect breaking changes between releases. We welcome bug reports and feedback on [GitHub Issues](https://github.com/agentmuxai/agentmux/issues) or [Discord](https://agentmux.ai/discord).
 :::
 
 The **Vault** keeps your secrets: Social Security and other ID numbers, payment cards and bank accounts, API keys and tokens, site logins and secret notes. Agents use an entry by its name, to fill a web form field or to run a command, and never see its value. You decide where each entry may go.
