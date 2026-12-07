@@ -106,7 +106,7 @@ The families `app:*`, `term:*`, `window:*`, `widget:*`, `blockheader:*`, `teleme
 
 | Key | Type | Default | Allowed values | Platform | Description |
 |---|---|---|---|---|---|
-| `pane:colors` | object | `{}` | — | All | Color per widget type, keyed by view ("term", "agent", "browser", ...): a palette color name ("azure", "amber", ...) replaces that widget's built-in color, null gives it none; a number 0-360 is an older hue, read as the palette color nearest it. A pane's own Pane Color pick and an agent's color still win. Remove a key to return to the built-in color. |
+| `pane:colors` | object | `{}` | — | All | Color per widget type, keyed by view ("term", "agent", "browser", ...): a palette color name ("azure", "amber", ...) replaces that widget's built-in color, null gives it none; a number 0-360 is read as the palette color nearest that hue. A pane's own Color pick and an agent's color still win. Remove a key to return to the built-in color. |
 | `blockheader:showblockids` | boolean | `false` | — | All | Show each pane's internal block ID in its header (a debugging aid). |
 | `tab:confirmclose` | boolean | `false` | — | All | Ask before closing a tab. Off by default: a tab closes at once. |
 | `mouse:sidebuttons` | boolean | `true` | — | All | The mouse side buttons (Back / Forward) re-select the previous / next pane you selected, across tabs. Off leaves them to the page. |

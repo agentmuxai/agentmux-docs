@@ -318,7 +318,7 @@ The focused pane border color is resolved at render time from the block's own me
 ```
 Priority 1 (highest): the pane's own pick
   └── block.meta["frame:color"]   (a palette slot; the older "frame:hue" number is read as the nearest slot)
-      set by the pane header's "Pane Color" picker
+      set by the pane header's "Color" picker
 
 Priority 2: the agent's identity color
   └── block.meta["frame:activebordercolor"]   (seeded once when the agent launches)
