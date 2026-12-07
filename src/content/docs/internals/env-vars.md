@@ -426,6 +426,44 @@ Overlay browser panes (Linux, and Windows with `AGENTMUX_PANE_BACKEND=views`) st
 
 ---
 
+### AGENTMUX_GPU_TIER
+
+| Attribute | Value |
+|-----------|-------|
+| **Who sets it** | You, before AgentMux starts, to force a tier; otherwise the CEF host sets it for its own child processes |
+| **Who reads it** | The CEF host (`crates/cef/src/app/gpu.rs`), in the main process and in every Chromium child process |
+| **Example** | `hw-gl` |
+
+Linux only. The tier AgentMux draws with: `hw-vulkan`, `hw-gl` or `software`. Unset, the host probes the hardware once at startup, in this order: a hardware Vulkan device, then a DRM render node with working hardware OpenGL, then software. It publishes the result in this variable so its child processes read it back instead of probing again. Any other value is ignored and the probe runs. A virtual GPU that cannot scan out under Wayland (VMware's SVGA3D) starts in `software` on a Wayland session; `AGENTMUX_GPU_TIER=hw-gl` forces the hardware path. `AGENTMUX_ANGLE` takes priority over the tier. See [GPU](/installation/#gpu).
+
+---
+
+### AGENTMUX_ANGLE
+
+| Attribute | Value |
+|-----------|-------|
+| **Who sets it** | You, before AgentMux starts |
+| **Who reads it** | The CEF host (`crates/cef/src/app/mod.rs`), once at startup |
+| **Example** | `gl` |
+
+The ANGLE backend Chromium draws with (passed as its `use-angle` switch), for example `gl` or `vulkan`. When set, it takes priority over the GPU tier check. Unset or empty, AgentMux chooses from the tier on Linux and leaves Chromium's default elsewhere. See [GPU](/installation/#gpu).
+
+---
+
+### AGENTMUX_GPU_RETRY
+
+| Attribute | Value |
+|-----------|-------|
+| **Who sets it** | You, before AgentMux starts |
+| **Who reads it** | The launcher (`crates/launcher/src/gpu_safe_mode.rs`), once per start |
+| **Example** | `1` |
+
+Any value except empty or `0` makes this start ignore the launcher's memory of a graphics setup that crashed the window, and try the GPU again. The memory itself stays until it expires or the setup changes. See [GPU](/installation/#gpu).
+
+---
+
+---
+
 ## Group 4 — IPC Variables
 
 These variables wire together the launcher, host, and srv processes.
@@ -740,6 +778,9 @@ Use `AGENTMUX_CONFIG_DIR` in new code.
 | `AGENTMUX_DEV` | Runtime | user (pre-launch) | No |
 | `AGENTMUX_PANE_BACKEND` | Runtime (Windows) | user (pre-launch) | No |
 | `AGENTMUX_PANE_CLIP` | Runtime | user (pre-launch) | No |
+| `AGENTMUX_GPU_TIER` | Runtime (Linux) | user (pre-launch) or CEF host | No |
+| `AGENTMUX_ANGLE` | Runtime | user (pre-launch) | No |
+| `AGENTMUX_GPU_RETRY` | Runtime | user (pre-launch) | No |
 | `AGENTMUX_LOCAL_URL` | IPC | srv (after bind) | Yes |
 | `AGENTMUX_AUTH_KEY` | IPC | launcher | Yes (on `PANE_ENV_KEEP`; stripped from srv's own environment) |
 | `AGENTMUX_BACKEND_WS` | IPC | launcher → host | No |

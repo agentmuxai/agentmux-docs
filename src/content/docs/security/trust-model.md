@@ -127,7 +127,7 @@ What this is for: agents run as your OS user with a shell, so these checks stop 
 
 ## Sensitive operations
 
-Some operations are too sweeping for one agent's say-so. An agent asks for them through the `Sensitive` tool, or through the tool that does the thing: `App` `upgrade`, `Widget` `install`, a `Desktop` grant, or an `App` `disk` cleanup. These operations run this way (table below): closing AgentMux, an AgentMux upgrade, a widget or job-template install or approval, control of a desktop app, using a Vault entry or allowing one for good, trusting a new key for an agent, pairing a device, letting agents browse again after a pause, answering an app's or page's prompt for an agent, and clearing idle agents' build folders. When your own message in a turn asks an agent to upgrade AgentMux, `App` `upgrade` doesn't need the request; you still confirm in AgentMux's own dialog.
+Some operations are too sweeping for one agent's say-so. An agent asks for them through the `Sensitive` tool, or through the tool that does the thing: `App` `upgrade`, `Widget` `install`, a `Desktop` grant, or an `App` `disk` cleanup. These operations run this way (table below): closing AgentMux, an AgentMux upgrade, a widget or job-template install or approval, control of a desktop app, using a Vault entry or allowing one for good, trusting a new key for an agent, pairing a device, letting agents browse again after a pause, answering an app's or page's prompt for an agent, and clearing idle agents' build folders. When your own message in a turn asks an agent to upgrade AgentMux, `App` `upgrade` doesn't need the request: the download starts, and AgentMux restarts once every agent has finished its turn, without a second confirmation.
 
 The request goes to the **super agent**, the one agent whose [seat](/first-agent/#seats) is **Super agent**. It can check the facts first, then approves or denies. If it approves, a banner appears in the agent panes: "*agent* asked: *what will happen*. Approved by *name*. Starts in 12 s." It has two buttons worded for the operation:
 
@@ -135,6 +135,7 @@ The request goes to the **super agent**, the one agent whose [seat](/first-agent
 |---|---|---|---|
 | Close AgentMux | **Keep open** | **Close now** | 2 minutes |
 | Upgrade AgentMux | **Don't upgrade** | **Upgrade now** | 2 minutes |
+| Roll AgentMux back to an earlier version | **Don't roll back** | **Roll back now** | 2 minutes |
 | Install a widget | **Don't install** | **Install now** | 30 seconds |
 | Let an agent control the desktop | **Don't allow** | **Allow now** | 30 seconds |
 | Use a Vault entry, or allow one for good | **Don't allow** | **Allow now** | 30 seconds |

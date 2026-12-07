@@ -75,12 +75,17 @@ function typeOf(def) {
     return t.filter(Boolean).join(" or ") || "any";
 }
 
+/** Values the schema still accepts when settings are read but that now show as the default: not choices, so not listed. */
+const CURRENT_VALUES = {
+    "window:theme": (v) => v.startsWith("omarchy-"),
+};
+
 function allowedOf(def, key) {
     if (def.oneOf) {
         const words = def.oneOf.find((o) => o.enum)?.enum;
         return words ? `${words.map(code).join(", ")}, or an object (see the description)` : "—";
     }
-    if (def.enum) return def.enum.map((v) => code(JSON.stringify(v))).join(", ");
+    if (def.enum) return (CURRENT_VALUES[key] ? def.enum.filter(CURRENT_VALUES[key]) : def.enum).map((v) => code(JSON.stringify(v))).join(", ");
     const lo = def.minimum, hi = def.maximum;
     if (lo !== undefined && hi !== undefined) return `${lo} to ${hi}`;
     if (lo !== undefined) return `${lo} or more`;
