@@ -113,16 +113,23 @@ AgentMux also writes each file through to the `db_agent_native_memory` mirror on
 
 ## Dreams
 
-**Dreams** is the record of the passes that tidy what agents remember. Its header reads "Compact shortens what the agent is working with now. Dream tidies what it remembers. Prune clears old saved conversation to free space." The section is read-only: it applies, rejects and starts nothing, and only the AgentMux window reads it.
+**Dreams** is the record of the passes that tidy what agents remember, and where you turn them on. Its header reads "Compact shortens what the agent is working with now. Dream tidies what it remembers. Prune clears old saved conversation to free space."
+
+A dream reads one agent's own memory notes once, asks a model to tidy them (merge duplicates, drop stale notes) and proposes the changes. It never changes a note by itself: you apply or reject what it proposes.
+
+At the top of the section:
+
+- **Dreams** is the switch. It starts **off**: "Off. Nothing is sent to a model, and a dream you ask for waits until you turn this on." Turned on, it reads "On. A queued dream reads the agent's notes once, on the agent's own account and plan quota." It is the `dreams:enabled` setting; `dreams:model` (default `claude-sonnet-5-5`) is the model a pass runs on, and `dreams:maxtokens` (default 120000) is the most tokens one pass reads. A pass counts its prompt at the measured rate of memory text and leaves out the notes that do not fit; its row says which.
+- **Dream now**: choose an agent under **Agent to dream** and press the button to queue a dream of that agent's memory. "Queued. It starts within a minute." appears when Dreams are on, and "Queued. It waits until Dreams are turned on." when they are off. An agent has one dream queued or running at a time.
 
 Each pass is a row, newest first, with:
 
 - when it ran, and whose memory it tidied: an agent, or **Global Memory**;
-- what started it: **After a compaction**, **While idle**, **Memory built up**, **Nightly** or **Started by you**;
+- what started it: **Started by you** for a pass queued with **Dream now** (the row can also read **After a compaction**, **While idle**, **Memory built up** or **Nightly**);
 - its state: **Queued**, **Running**, **Ready for review**, **Applied**, **Rejected**, **Reverted**, **Held** or **Failed**. A held pass says why: "Held: you were typing", "Held: the account is out of quota", "Held: another pass is running" or "Held: the memory changed";
 - what it cost: the tokens in and out, and the price, or "plan quota" when the agent's plan paid for it.
 
-Click a row to open what the pass proposes for each file: **Add**, **Merge**, **Rewrite** or **Remove**, with the file's name, how many characters it changes, "Merged from" the files it combined, the reason, and a diff of the text. A flag marks a change that needs a look. A pass that proposed nothing says "This dream proposed no changes." A long list ends with **Load more**, and an empty one says "No dreams yet. A pass that tidies an agent's memory is listed here, newest first."
+Click a row to open what the pass proposes for each file: **Add**, **Merge**, **Rewrite** or **Remove**, with the file's name, how many characters it changes, "Merged from" the files it combined, the reason, and a diff of the text. A flag marks a change that needs a look. A dream that is **Ready for review** has **Apply** and **Reject** under its changes; an **Applied** one has **Revert**. Apply writes the proposed changes to the agent's memory files. If a file is no longer as the dream found it, nothing is changed and the notice names the files ("Nothing was changed. These files are not as the dream found them: ..."). A pass that proposed nothing says "This dream proposed no changes." A long list ends with **Load more**, and an empty one says "No dreams yet. A pass that tidies an agent's memory is listed here, newest first."
 
 ## Skills
 

@@ -265,7 +265,7 @@ Browser profiles, the standing powers you give agents on sites and **Pause all a
 | `keybindings` | array | `[]` | Your own keyboard shortcuts, applied over the defaults. See [Keybindings](/keybindings/#your-own-shortcuts). |
 | `app:showoverlayblocknums` | boolean | `true` | Show numbered overlays for the jump-to-pane shortcuts |
 | `tab:confirmclose` | boolean | `false` | Ask before closing a window tab. Off: a tab closes at once. |
-| `pane:colors` | object | `{}` | Color per widget type, keyed by view (`"term"`, `"agent"`, `"browser"`, …): a palette color name (such as `"teal"` or `"violet"`; the 14 are listed under [Pane and tab colors](/pane-types/#pane-and-tab-colors)) replaces that widget's built-in color, `null` gives it none. A pane's own **Pane Color** and an agent's color still win. Remove a key to return to the built-in color. Set it in Settings ▸ Appearance ▸ **Widget colors**. |
+| `pane:colors` | object | `{}` | Color per widget type, keyed by view (`"term"`, `"agent"`, `"browser"`, …): a palette color name (such as `"teal"` or `"violet"`; the 14 are listed under [Pane and tab colors](/pane-types/#pane-and-tab-colors)) replaces that widget's built-in color, `null` gives it none. A pane's own **Color** and an agent's color still win. Remove a key to return to the built-in color. Set it in Settings ▸ Appearance ▸ **Widget colors**. |
 | `splash:disabled` | boolean | `false` | Don't show the startup splash screen. Applies at the next launch. For a single run, `AGENTMUX_SPLASH=0` or `AGENTMUX_NO_SPLASH=1` does the same. |
 | `app:showtray` | boolean | `true` | Show the AgentMux icon in the system tray (menu bar on macOS). Applies at the next launch. See [System tray](/installation/#system-tray). |
 | `app:runinbackground` | boolean | `false` | Keep AgentMux running in the tray after its last window closes, instead of quitting. Also shows the tray icon. Applies at the next launch. |
@@ -559,6 +559,18 @@ AgentMux clears Rust build caches inside agent working folders (`~/.agentmux/age
 | `buildcache:stale_days` | number | `3` | Days without a build after which a clone loses its `target` folder, when a task completes or the disk runs low. `0`: never. |
 | `buildcache:warn_free_gb` | number | `20` | Warn when the free space is under this many GB... |
 | `buildcache:warn_free_pct` | number | `10` | ...or under this percentage of the disk. |
+
+## History and Memory Settings
+
+| Setting | Type | Default | Description |
+|---------|------|---------|-------------|
+| `dreams:enabled` | boolean | `false` | Let [Dreams](/memory/#dreams) run: a queued dream reads one agent's memory notes and asks a model to tidy them. Off: nothing is sent to a model and queued dreams wait. A dream only proposes; nothing changes until you apply it in the Memory pane. The switch at the top of Memory ▸ Dreams sets it |
+| `dreams:model` | string | `"claude-sonnet-5-5"` | The model a Dreams pass runs on, on the sign-in of the agent whose memory it reads |
+| `dreams:maxtokens` | integer | `120000` | The most tokens one Dreams pass reads. Notes that do not fit are left out of the pass, and its entry in the Memory pane says which |
+| `history:compactmigrate` | boolean | `false` | Rewrite each agent's saved conversation into its compact form in the background. See [History](/history/#maintenance-switches) |
+| `history:compactmigratedryrun` | boolean | `false` | Run that rewrite as a check only: nothing is written, counts are logged |
+| `history:sessionfilereport` | boolean | `false` | Write a table of the Claude session files no segment log names, with why each can or cannot be removed. Removes nothing |
+| `history:sessionfilesweep` | boolean | `false` | Remove the files of an agent's ended Claude sessions once the history AgentMux keeps is proved to hold what they hold |
 
 ## Old Version Settings
 

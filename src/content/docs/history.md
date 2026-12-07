@@ -54,6 +54,15 @@ If the shared history store is found damaged, AgentMux tells you once. The next 
 
 **Retention** on that view says what is kept: agent history is kept forever and AgentMux deletes none of it on its own. Claude Code keeps its own session files, and AgentMux sets that cleanup to 36,500 days unless your Claude config already sets another value. Conversations archived by **New conversation** and inactive panes' archived transcripts are never pruned. The record of messages between agents is written to disk and kept (see [Audit](/audit/#events)).
 
+### Maintenance switches
+
+Four settings in `settings.json` (see [Settings](/settings/#history-and-memory-settings)) change how the stored history is kept. All four are off by default, and none of them runs unless you turn it on:
+
+- `history:compactmigrate` rewrites each agent's saved conversation into its compact form in the background, one file at a time. It removes the streaming fragments and keeps every other line byte for byte, and it never edits the old file in place.
+- `history:compactmigratedryrun` does the same as a check only: it reads every agent's saved conversation, plans and verifies the result, writes nothing and logs counts. It runs without `history:compactmigrate`.
+- `history:sessionfilereport` writes a table beside the history store that lists the Claude session files no segment log names, with each one's size and age and whether it can be removed, and why. It removes nothing and changes nothing.
+- `history:sessionfilesweep` removes the files of an agent's ended Claude sessions (the agent moved to another session, or its newest session went unused for `agent:rawsessionidledays`) once the history AgentMux keeps is proved to hold what they hold.
+
 ## See also
 
 - [Audit](/audit/): the pane these sections are in, and its **Events** section

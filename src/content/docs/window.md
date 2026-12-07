@@ -168,7 +168,7 @@ The panel opens from the computer's name. At the top: the name, and, when the wi
 
 Below that, on the computer that runs AgentMux, the local endpoints (IPC, backend, WebSocket, DevTools).
 
-![The host panel: OS, IP, PID and data folder; LAN discovery switched off with Pair a device; MuxBus Cloud with Sign in; and the IPC, backend, WS and DevTools endpoints](../../assets/screenshots/chrome/chrome-status-host.png)
+![The host panel: OS, IP, PID and data folder; LAN discovery switched off with Pair a device; MuxBus Cloud with Sign in; and the IPC, backend and WS endpoints](../../assets/screenshots/chrome/chrome-status-host.png)
 
 ### Instance panel
 

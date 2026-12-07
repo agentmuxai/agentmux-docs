@@ -255,7 +255,7 @@ The instance panel that opens from the version also tells you about this install
 | Row | What it says |
 |---|---|
 | **Build** | The build's own label, only when it says more than the version (a local build) |
-| **Installed as** | How AgentMux was installed: Windows, installer; Windows, portable; Windows, Microsoft Store; macOS app; Linux, AppImage; Linux, portable; or Linux, package manager |
+| **Installed as** | How AgentMux was installed: Windows, installer; Windows, portable; Windows, Microsoft Store; macOS app; Linux, AppImage; Linux, portable; or Linux, package manager. A [Headless](/headless-server/) server shows its kind as it is written, in lower case: `headless-user` (made by the install command, in your own folders), `headless-service` (the Windows service), `container` or `headless-other` (a package, or a build that is not in the install command's folder) |
 | **Updates** | What the last update check found: "Up to date", "v*x.y.z* is available", "A local build; latest release v*x.y.z*", "Not checked yet" or "Unknown". For a Microsoft Store install it says what the Store itself answered, such as "The Microsoft Store has no newer version" |
 | **Last check** | When that check answered, in UTC; left out for a Microsoft Store install, whose line says when it asked |
 | **Update checks** | **Automatic**, or **Only when asked** (`update:auto`) |

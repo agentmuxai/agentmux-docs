@@ -39,6 +39,7 @@ const REWORDED = {
     "agents:always_available": "Closing an agent's pane does not stop the agent: it keeps running and can still be messaged, until the idle and cap limits stop it. Off by false, \"false\", \"off\", \"no\", \"0\" or 0.",
     "voice:engine": "Speech-to-text engine. 'groq' (the default, and what an absent key means) sends captured audio to the hosted Groq Whisper backend; 'whisper-local' uses a local whisper.cpp binary; 'webspeech' uses the browser API, which only development builds support.",
     "window:theme": "UI color theme: one of the 24 Omarchy palettes, shown in the order Omarchy lists them. The first, omarchy-anduril-bluechip, is the default, and any other value shows as the default. The look (flat, monospace, sharp corners) is Omarchy's in every palette.",
+    "pane:colors": "Color per widget type, keyed by view (\"term\", \"agent\", \"browser\", ...): a palette color name (\"azure\", \"amber\", ...) replaces that widget's built-in color, null gives it none; a number 0-360 is read as the palette color nearest that hue. A pane's own Color pick and an agent's color still win. Remove a key to return to the built-in color.",
     "launcher:recent": "The widget keys opened last, newest first (at most 12): the Shortcuts pane shows these tiles first. Kept by the app; empty until a widget is opened.",
     "supervisor:enabled": "The Swarm Supervisor's master switch. While off, nothing is judged or continued, a pane can't be set to Steady or Drive, and a mode set earlier is not read.",
 };
@@ -75,12 +76,17 @@ function typeOf(def) {
     return t.filter(Boolean).join(" or ") || "any";
 }
 
+/** Values the schema still accepts when settings are read but that now show as the default: not choices, so not listed. */
+const CURRENT_VALUES = {
+    "window:theme": (v) => v.startsWith("omarchy-"),
+};
+
 function allowedOf(def, key) {
     if (def.oneOf) {
         const words = def.oneOf.find((o) => o.enum)?.enum;
         return words ? `${words.map(code).join(", ")}, or an object (see the description)` : "—";
     }
-    if (def.enum) return def.enum.map((v) => code(JSON.stringify(v))).join(", ");
+    if (def.enum) return (CURRENT_VALUES[key] ? def.enum.filter(CURRENT_VALUES[key]) : def.enum).map((v) => code(JSON.stringify(v))).join(", ");
     const lo = def.minimum, hi = def.maximum;
     if (lo !== undefined && hi !== undefined) return `${lo} to ${hi}`;
     if (lo !== undefined) return `${lo} or more`;
