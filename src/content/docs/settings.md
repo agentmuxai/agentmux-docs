@@ -26,14 +26,14 @@ Type in **Search settings…** at the top of the pane to find a setting on any t
 
 ![Searching Settings for "font": Font size and Font family, from the Terminal tab](../../assets/screenshots/settings/settings-search.png)
 
+Settings rows are compact. A text field shows its heading as its ghost text, inside the box; once the field has a value, hover it or put the cursor in it to see the heading again. A longer explanation of a setting opens at once when you hover its row or while a control in it has focus, and on a touch screen when you tap the small **i** mark at the end of the row. An explanation held open keeps its own links clickable. A switch or a drop-down keeps its heading beside it. An error stays under the field, never only in a hover.
+
 The AgentMux logo menu also has submenus for the two things you change most, for the window you open it in:
 
-- **Theme** ▸ Pick a dark theme (`Default`, `Midnight`, `High Contrast`, `Monokai`, `Nord`, `Dracula`, `Catppuccin`, `Tokyo Night`, `Gruvbox`) or a light one (`Light`, `Catppuccin Latte`, `Solarized Light`, `Gruvbox Light`). It changes only this window, and is saved with the window, not in `settings.json`.
+- **Theme** ▸ Pick one of the 24 Omarchy themes, from **Anduril Bluechip**, the default and the first on the list, to **White**. It changes only this window, and is saved with the window, not in `settings.json`. See [Window appearance](/window-appearance/#theme).
 - **Opacity** ▸ This window's translucency, from 100% down to 35% in 5% steps. It is the same value as the window's slider in the status bar's Instance Panel.
 
 Settings ▸ Appearance holds the defaults for windows that have no theme or opacity of their own (`window:theme`, `window:opacity`). See [Window appearance](/window-appearance/).
-
-Under `Midnight` specifically, the agent pane background is pure black; other panes use the theme's deep-navy `--main-bg-color`.
 
 ## The Settings tabs
 
@@ -85,7 +85,7 @@ Pane block ids in headers (a debugging aid), the view a new tab or pane opens wi
 
 ### Terminal
 
-The default shell, font size and family, the terminal colour theme, scrollback, copy on select, Shift+Enter, keeping SSH sessions alive and installing AgentMux's helper on new SSH hosts, bracketed paste, transparency, scroll speed, the CPU/memory badge, predictive echo, and the agent pane watchdog limits. See [Terminal Settings](#terminal-settings) for the matching `settings.json` keys.
+The default shell, font size and family, the terminal colour theme, scrollback, copy on select, Shift+Enter, **Option as Meta (macOS)**, keeping SSH sessions alive, falling back to tmux and where tmux is, installing AgentMux's helper on new SSH hosts, bracketed paste, transparency, scroll speed, the CPU/memory badge, predictive echo, and the agent pane watchdog limits. See [Terminal Settings](#terminal-settings) for the matching `settings.json` keys.
 
 ![Settings, Terminal tab](../../assets/screenshots/settings/settings-terminal.png)
 
@@ -131,7 +131,7 @@ Voice input: the microphone button on agent and terminal panes, the transcriptio
 
 ### Paired devices
 
-Devices paired with this computer over your local network, each of which you can revoke; whether they can watch this computer's terminals; MuxBus sign-in; cloud presence, and whether to publish this computer to your devices; whether to share what your agents are working on; and whether the status bar shows MuxBus Cloud. See [What a paired device can see](/lan-discovery/#what-a-paired-device-can-see).
+Devices paired with this computer over your local network, each of which you can revoke; whether they can watch this computer's terminals; MuxBus sign-in; cloud presence, and whether to publish this computer to your devices; whether to share what your agents are working on; whether a program on this computer may send an agent a message without a token (**Let a local program send messages without a token**); and whether the status bar shows MuxBus Cloud. See [What a paired device can see](/lan-discovery/#what-a-paired-device-can-see).
 
 **Pinned senders** lists the keys and installs AgentMux has pinned to the names of agents that speak to it from elsewhere: the first key seen for a name on your network, and the first of your installs seen speaking for a name through your cloud account. A message from anything else for a pinned name still arrives, but it fails verification: it is marked sensitive and the receiving agent is told to stop and ask you. Beside each pin it shows what failed (a different key or install, how many times, when). **Accept the new one** pins that key or install instead, for when the agent really was recreated or moved; **Forget** drops the pin, so the next key or install shown is pinned. Both take two presses, only this window can change a pin without a vouch (below), and each change is logged in `logs/pin-changes.log`.
 
@@ -165,7 +165,7 @@ The [Swarm](/subagent-watcher/) Supervisor's switch and its settings. **Supervis
 
 ### Kanban
 
-**Kanban stages**: the columns of a board (choose the **Board** first): how many there are (2 to 8), what each is called, its colour and which of the built-in columns it shows. See [Stages](/kanban/#stages). **Close a task when its PR merges** (`kanban:closeonmerge`) accepts a task in review by itself when its pull request merges; turn it off to accept each one yourself. **Review limit** (`kanban:reviewlimit`): past this many tasks, the stage that shows Review turns amber in its header; `0` is no limit and nothing is blocked.
+**Section heading size** (`kanban:headingsize`, 18 pixels by default, 12 to 32): how large a section's name is when the Kanban pane shows one list of sections, as a narrow pane does; the board's other views keep their own size. **Kanban stages**: the columns of a board (choose the **Board** first): how many there are (2 to 8), what each is called, its colour and which of the built-in columns it shows. See [Stages](/kanban/#stages). **Close a task when its PR merges** (`kanban:closeonmerge`) accepts a task in review by itself when its pull request merges; turn it off to accept each one yourself. **Review limit** (`kanban:reviewlimit`): past this many tasks, the stage that shows Review turns amber in its header; `0` is no limit and nothing is blocked.
 
 ### Advanced
 
@@ -201,8 +201,11 @@ A key you don't set uses the default shown below. "Unset" in the Default column 
 | `term:disablewebgl` | boolean | `false` | Draw terminals without WebGL, using the DOM renderer. Read when a terminal starts, so restart open terminals (or AgentMux) after changing it. |
 | `term:allowbracketedpaste` | boolean | `true` | Let programs tell pasted text from typed text |
 | `term:shiftenternewline` | boolean | `false` | Shift+Enter sends a newline instead of running the line |
+| `term:macoptionismeta` | boolean | `false` | On macOS, the Option key sends Meta in a terminal, for word moves (`Option+B`, `Option+F`) in tmux, the shell's line editor and Emacs. Keys that need Option to type a character, such as accents, then no longer type it. See [Mouse, clipboard and the Option key](/pane-types/#mouse-clipboard-and-the-option-key). |
 | `term:showstatsbadge` | boolean | `true` | The live CPU and memory badge in the top-right corner of terminal panes. See [CPU and memory badge](/pane-types/#cpu-and-memory-badge). |
-| `term:durable` | boolean | unset | Whether SSH terminals keep their shell on the host, in AgentMux's helper, so they survive a dropped link. Unset: durable, asking before installing the helper on a host without it, and a plain terminal there if it isn't installed. `true`: always durable (needs the helper). `false`: never. A host can override it in Connectors ▸ Remotes. See [SSH terminals that survive a dropped link](/connectors/#ssh-terminals-that-survive-a-dropped-link). |
+| `term:durable` | boolean | unset | Whether SSH terminals keep their shell on the host, in AgentMux's helper, so they survive a dropped link. Unset: durable, asking before installing the helper on a host without it, and tmux (see `term:tmuxfallback`), else a plain terminal, there if it isn't installed. `true`: always durable (the helper, else tmux). `false`: never. A host can override it in Connectors ▸ Remotes. See [SSH terminals that survive a dropped link](/connectors/#ssh-terminals-that-survive-a-dropped-link). |
+| `term:tmuxfallback` | boolean | `true` | When AgentMux's helper can't be used on an SSH host but the host has tmux 2.1 or newer, keep the session in tmux instead of ending it when the link drops. Off when `false`. Nothing is installed on the host and your own tmux configuration is not used. A host can override it in Connectors ▸ Remotes. See [SSH sessions that survive a dropped link](/pane-types/#ssh-sessions-that-survive-a-dropped-link). |
+| `tmux:path` | string | unset | Where tmux is, when a connection's login shell doesn't find it: a program name or a full path (`/opt/homebrew/bin/tmux`). Unset: AgentMux asks the login shell, then tries `/opt/homebrew/bin`, `/usr/local/bin` and `/usr/bin`. A host can set its own in Connectors ▸ Remotes. |
 | `term:predictiveecho` | boolean | `true` | Show typed characters locally before PTY echo confirms them. Disable for strict server-echo-only behavior. |
 | `term:predictiveecho:thresholdms` | number | `0` | Only predict when rolling p50 round-trip ≥ this value (ms). `0` = always predict once armed. |
 | `term:agentmaxruntimehours` | number | `0` | Max runtime for an agent pane in hours (`0` = unlimited) |
@@ -236,7 +239,7 @@ Browser profiles, the standing powers you give agents on sites and **Pause all a
 
 | Setting | Type | Default | Description |
 |---------|------|---------|-------------|
-| `window:theme` | string | `"default"` | Default UI color theme, for windows without one of their own (the AgentMux logo menu's **Theme** sets one window's). One of `default`, `midnight`, `high-contrast`, `monokai`, `nord`, `dracula`, `catppuccin`, `tokyo-night`, `gruvbox`, or the light themes `light`, `catppuccin-latte`, `solarized-light`, `gruvbox-light`. |
+| `window:theme` | string | `"omarchy-anduril-bluechip"` | Default UI color theme, for windows without one of their own (the AgentMux logo menu's **Theme** sets one window's). One of the 24 Omarchy themes, named `omarchy-` and the theme's name in lower case with dashes (`omarchy-tokyo-night`); see [Window appearance](/window-appearance/#theme) for the list. Any other value shows as the default. |
 | `window:transparent` | boolean | `false` | Make windows see-through by default (Settings: **Window transparency**). A window's own opacity, set from the AgentMux logo menu, applies whether or not this is on. |
 | `window:blur` | boolean | `false` | Shown in Settings as **Background blur**. It makes windows see-through by default, like `window:transparent`; AgentMux doesn't currently draw a blur behind the window itself. |
 | `window:opacity` | number | `0.8` | Default opacity for windows without their own, used only while `window:transparent` or `window:blur` is on. Settings allows 0.35–1. A window's own opacity is saved with the window. See [Window appearance](/window-appearance/). |
@@ -317,6 +320,7 @@ Browser profiles, the standing powers you give agents on sites and **Pause all a
 | `markdown:streamtailinplace` | boolean | `true` | While a message streams, update its last, still-open block (a code block, paragraph, list item or table cell) in place instead of rebuilding it on every update. |
 | `kanban:reminders` | boolean | `false` | Remind an idle agent of the tasks waiting in its Kanban backlog: after two minutes idle, one short note naming them, once each time it goes idle (Settings ▸ Advanced ▸ **Remind idle agents of their backlog**, or the Kanban's toolbar). |
 | `kanban:closeonmerge` | boolean | `true` | A task in Review is accepted when its pull request merges. `false` stops that; merges are still recorded for the Merged and Released columns. |
+| `kanban:headingsize` | integer | `18` | The size, in pixels, of a section's heading when the Kanban pane shows one list of sections (12 to 32). |
 | `kanban:reviewlimit` | integer | `0` | How many tasks the board may hold in Review before its header says so. Nothing is blocked. `0`: no limit. |
 
 ## Messaging and fleet settings
@@ -450,8 +454,9 @@ These drive the local Sysinfo pane. Nothing is sent off your computer. See [Syst
 
 | Setting | Type | Default | Description |
 |---------|------|---------|-------------|
-| `network:lan_discovery` | boolean | `false` | Advertise this instance + browse for peer AgentMux instances via mDNS. Off by default — on Windows, flipping it on triggers the firewall prompt for UDP 5353. See [LAN discovery](/lan-discovery/) for the toggle in the HostPopover (preferred over editing this file directly, since the UI flips the daemon live without a restart). |
+| `network:lan_discovery` | boolean | `false` | Advertise this instance + browse for peer AgentMux instances via mDNS. Off by default. On Windows, turning it on shows the firewall setup in the status bar's host panel (the **Set up** button). See [LAN discovery](/lan-discovery/) for the toggle in the HostPopover (preferred over editing this file directly, since the UI flips the daemon live without a restart). |
 | `network:remote_ops` | boolean | `true` | Carry out typed requests from agents on other proven machines on your network (moving accounts, reading a version or health, starting and stopping agents). `false` refuses every one. |
+| `jekt:tokenless_sends` | boolean | `true` | Let a program on this computer send an agent a message without a token (`agentmux jekt send` with no `--token-file`), as a shell script or a tmux helper does. AgentMux labels the message unproven, at the info tier, and never starts a stopped agent for it. `false` refuses those sends; a send carrying an agent's own token still works. Settings ▸ Paired devices has the switch. |
 
 ## Paired Devices and Cloud Settings
 

@@ -87,7 +87,6 @@ AgentMux stores the secret's name or ARN and, for a JSON secret, the path of one
 |---|---|---|
 | MuxBus Cloud sign-in (access, refresh and ID tokens) | OS secret store; email and expiry in `shared/store.db`. On Windows the tokens are split into chunks across several Credential Manager entries, because one entry holds at most 2,560 bytes (`crates/srv-core/src/backend/storage/muxbus.rs`) | OS secret store |
 | Per-agent MuxBus machine credentials (client id, client secret, cached access token) | `shared/store.db`, table `db_agent_credentials` | **Plaintext** |
-| Passwords saved for HTTP Basic auth in browser panes | OS secret store, one entry per identity and site (`crates/srv-core/src/identity/browser_credential_store.rs`) | OS secret store |
 | Browser-pane cookies and site storage | `cef-cache/` | Chromium is started with `--password-store=basic` (and, on macOS, `--use-mock-keychain`) so it never touches the OS keychain; by the code's own description the cookie store then has only obfuscation-level encryption. Treat it as plaintext. |
 | Agents' signing keys: HMAC key, LAN and WAN Ed25519 private keys | `objects.db` (HMAC, LAN, and WAN keys minted before `wan.db` existed) and `wan.db` (WAN). They are in no file of the agent's working directory | **Plaintext** |
 | The install's WAN instance private key, which certifies its agents' WAN keys | `wan.db` | **Plaintext** |
@@ -110,6 +109,8 @@ The [Vault](/vault/) holds the secrets you keep for agents to use: ID numbers, c
 
 An agent can add an entry or change one, through the Vault tool, `Browser` `capture` or `Terminal` `run` with `capture`, with a reason: each such change is a line in the entry's history, the value it replaced is kept for 7 days, and the Vault shows you what agents changed so you can undo it (see [Changes by agents](/vault/#changes-by-agents)). Each agent is held to a pace of 30 changes an hour. Only you delete an entry, reveal or copy a value, or export, and no route returns a value to an agent. A value reaches a web page or a command only after you allow it for that site, or for that agent's commands. Reveal and Copy confirm it's you each time: with Windows Hello on Windows, and with Touch ID or your Mac's password on macOS. On Linux they are off for now.
 
+The sign-ins a browser pane saves, from a page's sign-in form or an HTTP sign-in prompt, are Login entries of the Vault too, kept for the browser profile that saved them.
+
 The Vault is kept off agents' screens. An agent's `UI` `screenshot` blacks out the Vault, and its `UI` `window` capture of an AgentMux window blacks out the Vault, the Audit, Memory and your own profile's browser panes, from rectangles that only AgentMux's own window can report. If the window can't report them, or its layout changes while the frame is taken, the capture is refused.
 
 The same limits as the rest of this page apply: a process running as your user can read the OS secret store and the database, and so open the Vault.
@@ -128,7 +129,7 @@ At each agent launch (`inject_identity_env` in `crates/srv-core/src/identity/res
 4. Credentials go into the process environment, never onto the command line. Container agents receive them through the Docker API, not `docker exec -e`.
 5. The log records account ids, providers and the number of variables injected, not the values.
 
-AgentMux adds its own variables to every agent process as well: `AGENTMUX_AUTH_KEY` (full control of the local AgentMux server; a container agent gets a narrower per-agent token in it instead) and `AGENTMUX_AGENT_TOKEN`. Your MuxBus Cloud login is not passed to agents: `MUXBUS_TOKEN` and the variable that names the sign-in service's domain are removed from every agent's environment. See the [trust model](/security/trust-model/#the-auth-key-is-in-every-pane).
+AgentMux adds its own variables to every agent process as well: `AGENTMUX_AUTH_KEY` (in a host agent's processes, the agent's own credential, which names the agent and is refused on the app's own socket and on routes that act for you; a container agent gets a narrower per-agent token in it instead; a terminal you type in holds the instance key, which has full control of the local AgentMux server) and `AGENTMUX_AGENT_TOKEN`. Your MuxBus Cloud login is not passed to agents: `MUXBUS_TOKEN` and the variable that names the sign-in service's domain are removed from every agent's environment. See the [trust model](/security/trust-model/#the-auth-key-and-an-agents-credential).
 
 It also sets `GH_CONFIG_DIR` in every Native agent process (not in container agents), and in commands run on an agent's behalf, to a per-agent directory under AgentMux's config directory that holds no `gh` login; a login made there is removed at the next spawn (`crates/srv-core/src/backend/gh_guard.rs`). A plain `gh` command in an agent therefore can't act as the `gh` login you made on the machine. A GitHub token from the agent's own account (`GH_TOKEN`) still works.
 
@@ -157,7 +158,7 @@ These follow from running agents as you. If you need stronger isolation, use OS-
 - `crates/srv-core/src/backend/gh_guard.rs` — `GH_CONFIG_DIR` in agent processes
 - `crates/srv-core/src/backend/storage/identities.rs` — `SecretRef`
 - `crates/srv-core/src/identity/resolver/secret.rs` (`resolve_secret`), `crates/srv-core/src/identity/resolver/inject.rs`, `crates/srv-core/src/identity/resolver/provider.rs` — resolution and injection
-- `crates/srv-core/src/identity/secret_store.rs`, `crates/srv-core/src/identity/browser_credential_store.rs`, `crates/srv-core/src/backend/storage/muxbus.rs` — OS secret store use
+- `crates/srv-core/src/identity/secret_store.rs`, `crates/srv-core/src/backend/storage/muxbus.rs` — OS secret store use
 - `crates/srv-core/src/backend/storage/agent_credentials.rs` — per-agent MuxBus machine credentials
 - `crates/srv-core/src/backend/vault/` — the Vault: its key, sealing, export and import
 - `crates/srv-core/src/backend/agent_config.rs` (`inject_jekt_signing_keys_into_mcp_json`, `write_mcp_json_respecting_user_servers`) — the agent's `.mcp.json`

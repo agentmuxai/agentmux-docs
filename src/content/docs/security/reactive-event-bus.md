@@ -21,6 +21,8 @@ POST /agentmux/reactive/inject      X-AuthKey: <instance auth key>
 
 `source_agent` comes from the agent's `AGENTMUX_AGENT_ID`. The tool does not set a tier or a priority, so a `Message` `send` jekt starts at `TIER=coord` and `PRIORITY=normal`.
 
+A program on this computer that is not an agent, such as a shell script or a tmux helper, sends with `agentmux jekt send --to <agent> --message <text>` (or `--file`) through the running instance's per-user local endpoint: a named pipe on Windows, a Unix socket at mode `0600` in the instance's runtime folder elsewhere, so only the same OS user reaches it. The command needs no instance key and reads no `AGENTMUX_*` variable. Before it sends a token it checks that it is talking to this instance's own server. With an agent's own token (`--token-file` or `--token-fd`; a token on the command line is refused) the message carries that agent's identity and its `TRUST` is worked out as for any delivery. Without one it arrives as unproven: `TRUST=self-declared`, `TIER=info`, sender `?local-program`, never sensitive, and it never starts a stopped agent. Unproven sends are limited to 10 a minute and 100 an hour from the computer and 3 a minute to one agent, and `jekt:tokenless_sends` set to `false` refuses them all, which leaves a send with an agent's token working. `agentmux jekt inbox` with a token reads the agent's waiting messages (`--peek` leaves them unread).
+
 Other senders reach the same delivery code: the cron scheduler, the Slack/Discord/Telegram/WhatsApp bridges, the WebSocket `bus:inject` message, and the `/api/bus/inject` route. Any process holding the instance auth key can call `/agentmux/reactive/inject` directly and put any name in `source_agent`. What the receiver can say about that name is decided by signature checks, described below, not by the request body.
 
 ## Delivery order
@@ -70,7 +72,7 @@ All routes live on the local AgentMux server (`agentmux-srv`). See [Network expo
 
 The auth checks are `auth_middleware` and `lan_or_full_auth_middleware` in `crates/srv/src/server/auth.rs`.
 
-**The full auth key** is the per-launch key every terminal pane and agent process receives as `AGENTMUX_AUTH_KEY`. Holding it is equivalent to being the AgentMux UI. See the [trust model](/security/trust-model/).
+**The full auth key** is the per-launch key every terminal pane you type in receives as `AGENTMUX_AUTH_KEY`. Holding it is equivalent to being the AgentMux UI. A host agent's processes hold a credential of the agent's own in that variable instead, which these routes accept as the agent. See the [trust model](/security/trust-model/).
 
 **The `lan_key`** is a second per-launch key (two random UUIDs). An instance with LAN discovery on broadcasts it in cleartext in its mDNS record and in replies to UDP discovery probes, so **anyone on the local network can obtain it**. It opens only the LAN-peer routes above. With it, a device on your LAN can:
 
@@ -150,7 +152,7 @@ WAN signatures are checked only between installs signed in to the **same** MuxBu
 | `new` | Any other install on your account | Counts as a verified sender: `ESCALATE=none` |
 | `revoked` | The relay holds a revocation for the install, signed with that install's own instance key (checked when the install is first seen, and again from time to time). AgentMux has no control yet to file one | Forced sensitive, `ESCALATE=required` |
 
-Creating an install and publishing keys for it takes your MuxBus account login. Agents do not receive that login in their environment (see the [trust model](/security/trust-model/#the-auth-key-is-in-every-pane)), so a `new` install is treated like any other verified sender (`crates/srv-core/src/backend/reactive/handler.rs`, `inject_message_inner`). The login is still stored on disk, though: a process running as your OS user can read it, or copy an install's `wan.db`, and sign as an install until it is revoked. That is a compromise of your machine, which nothing here defends against.
+Creating an install and publishing keys for it takes your MuxBus account login. Agents do not receive that login in their environment (see the [trust model](/security/trust-model/#the-auth-key-and-an-agents-credential)), so a `new` install is treated like any other verified sender (`crates/srv-core/src/backend/reactive/handler.rs`, `inject_message_inner`). The login is still stored on disk, though: a process running as your OS user can read it, or copy an install's `wan.db`, and sign as an install until it is revoked. That is a compromise of your machine, which nothing here defends against.
 
 ## Durable hold
 

@@ -22,7 +22,7 @@ AgentMux runs on Windows, macOS, and Linux. This page is the canonical answer to
 | Native window drag (title-bar + floater header) | ✅ ships | ✅ ships | ✅ ships (patched libcef.so) |
 | Floating-pane tear-off / redock | ✅ ships | ✅ ships | ✅ ships (Wayland desktop) |
 | Per-window opacity | ✅ ships (`WS_EX_LAYERED` alpha) | ✅ ships (`NSWindow` alpha) | ✅ ships (`_NET_WM_WINDOW_OPACITY` on X11/XWayland; the page fades itself on native Wayland) |
-| Native splash screen | ✅ ships | ✅ ships | ✅ ships (X11 window, centered under XWayland too; Wayland fallback when there is no X display) |
+| Native splash screen | ✅ ships | ✅ ships | ✅ ships (X11 window, centered under XWayland too; Wayland fallback when there is no X display; none on Hyprland unless `AGENTMUX_SPLASH=on`) |
 | Crashpad reports | ✅ `<data-dir>/cef-cache/Crashpad/` | ✅ same path | ✅ same path |
 | Sidecar minidumps | ✅ crash monitor → `%LOCALAPPDATA%\CrashDumps\agentmuxsrv\<instance>\` | ❌ uses macOS crash reporter (`~/Library/Logs/DiagnosticReports/`) | ❌ uses systemd-coredump or apport |
 | Portable distribution | ✅ `.7z` (`task package`) | ✅ DMG, notarized | ✅ AppImage (`task package:linux`); also `.deb`, `.rpm` and `.tar.xz` |
@@ -68,10 +68,12 @@ The architecture is designed cross-platform from the start:
 
 ### Linux
 
-- Ships as an **AppImage** (`task package:linux`) — one self-contained file, no installer. System requirements: glibc 2.34+ and FUSE (for the compressed SquashFS mount; pre-installed on most desktop distros — see [Installation → Linux](/installation/#linux) for the `--appimage-extract` fallback if FUSE is absent).
+- Ships as an **AppImage** (`task package:linux`) — one self-contained file, no installer. System requirements: glibc 2.35 or newer and FUSE (for the compressed SquashFS mount; pre-installed on most desktop distros — see [Installation → Linux](/installation/#linux) for the `--appimage-extract` fallback if FUSE is absent).
 - **Launch flow:** `AppRun` → `linux-apprun.sh` → `agentmux-launcher` (the AppImage entry point). The launcher supervises the sidecar and host as a process group. On first launch the AppImage extracts itself to `~/.local/share/agentmux/extracted/<version>/` for faster subsequent starts.
 - **Single-instance IPC:** Unix domain socket at `$XDG_RUNTIME_DIR/agentmux/<hash>.sock` (fallback: `/tmp/agentmux-<uid>/<hash>.sock`). The full reducer + saga coordinator runs on Linux — same feature set as Windows.
-- **Display server:** native Wayland when the session sets `WAYLAND_DISPLAY`; otherwise Chromium's X11 default. Set `AGENTMUX_OZONE_PLATFORM=wayland` or `x11` to pin a backend.
+- **Display server:** native Wayland when the session sets `WAYLAND_DISPLAY`; otherwise Chromium's X11 default. Set `AGENTMUX_OZONE_PLATFORM=wayland` or `x11` to pin a backend. An X server that does not answer (a dead Xwayland) is left out, so the window starts on Wayland alone.
+- **Graphics:** a graphics setup that crashes the window starts without acceleration, remembered until the setup or AgentMux changes (`AGENTMUX_GPU_RETRY=1` tries it once). See [Installation → GPU](/installation/#gpu).
+- **Portable install:** the `.tar.xz`, or the install script, adds an app-launcher entry and icons; `agentmux --uninstall` removes them (see [Installation → Portable](/installation/#portable-tarxz)).
 - **Window drag:** requires the patched `libcef.so` bundled in all release AppImages (`CefWindow::BeginWindowDrag()` dispatches `xdg_toplevel.move` / `_NET_WM_MOVERESIZE`).
 - **Wayland app\_id:** `agentmux`. Desktop file: `agentmux.desktop` (auto-registered by the AppImage on first launch).
 - **WRR:** Windows-only by design — no Linux equivalent is planned (Wayland exposes no portable per-window event API); the launcher runs without drift detection, with the orphan reconciler as the safety net.

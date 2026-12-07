@@ -7,7 +7,7 @@ description: "A read-only task manager: what AgentMux itself costs in memory, wh
 AgentMux is **alpha software** and under heavy active development. Many features described in these docs may be incomplete, unstable, or not yet implemented. Expect breaking changes between releases. We welcome bug reports and feedback on [GitHub Issues](https://github.com/agentmuxai/agentmux/issues) or [Discord](https://agentmux.ai/discord).
 :::
 
-**Tower** is a read-only task manager pane (`frontend/app/view/tower/`). It answers three questions: how much memory AgentMux itself is using, and on what; what is each agent or pane running, and what is it costing in CPU and memory; and what is using this machine, and whose is it. It never ends or changes a process, never shows command lines, and needs no administrator rights.
+**Tower** is a read-only task manager pane (`frontend/app/view/tower/`). It answers four questions: how much memory AgentMux itself is using, and on what; what is each agent or pane running, and what is it costing in CPU and memory; what is using this machine, and whose is it; and how many model tokens the tasks used. It never ends or changes a process, never shows command lines, and needs no administrator rights.
 
 ![Tower on Agents: AgentMux's own processes as a tree (launcher, main process, renderers, GPU, the backend) with each one's CPU, memory and process id, and everything else grouped as one row](../../assets/screenshots/widgets/widget-tower-small.png)
 
@@ -20,7 +20,7 @@ AgentMux is **alpha software** and under heavy active development. Many features
 ## The toolbar
 
 - **Machine:** **This computer**, your SSH and WSL remotes, and AgentMux computers you've paired. **Pair another AgentMux computer…** takes a pairing link (`agentmux://pair?…`); **Forget this computer** removes a paired one.
-- **Tower view:** **Memory** (AgentMux's own memory), **Agents** (each agent and what it runs), **Processes** (every process on the machine) or **Panes** (each window, tab and pane with what it costs). Tower opens on **Memory**. **Memory** and **Panes** show this computer's AgentMux only.
+- **Tower view:** **Memory** (AgentMux's own memory), **Agents** (each agent and what it runs), **Processes** (every process on the machine) **Panes** (each window, tab and pane with what it costs) or **Tokens** (where the tokens went, by task). Tower opens on **Memory**. **Memory**, **Panes** and **Tokens** show this computer's AgentMux only.
 
 ## Memory
 
@@ -58,6 +58,18 @@ Every process on the machine that AgentMux can read, in one list:
 - Click a column header to sort by it.
 - Every process has a type, with an icon and a colour from your theme: **Agents & AI**, **AgentMux**, **Shells & commands**, **Builds & tools**, **Runtimes & servers**, **Browsers & web views**, **Containers & VMs**, **Editors & IDEs**, **Apps** and **System**. A breakdown of the machine by type, with a chip for each, filters the list.
 - On a busy machine the list shows the busiest and largest processes, and says so. Processes owned by other users are counted but can't be measured without administrator rights, which Tower never asks for.
+
+## Tokens
+
+**Tokens** adds up what the tasks on a [Kanban](/kanban/) board cost in model tokens. The counts are AgentMux's own, kept for each task as agents work on it; Tower shows token counts only, never a price, a prompt or a message. It rereads every minute.
+
+- **Board** picks **All boards** or one board by name. **Range** picks **7 days**, **30 days** (the default) or **All**.
+- The headline gives the median and the 90th percentile of tokens per merged task ("{n} merged tasks: median {x} tokens, 90th percentile {y}"), because an average hides the few heavy tasks. A line gives the cache hit share.
+- **By kind of task** gives the median and 90th percentile for each kind of merged task.
+- **Heaviest stages** lists the stages that took the most tokens with their share, in the board's own stage names. **Heaviest tasks** lists the tasks that took the most.
+- Below them: the tasks cancelled or failed with the tokens they used, which are not in the merged figure, and how many tasks have no tokens counted yet. When the board holds more tasks than the roll-up reads, a line says the oldest are left out.
+
+A single task's own breakdown is in its [Kanban drawer](/kanban/#tokens).
 
 ## Other machines
 

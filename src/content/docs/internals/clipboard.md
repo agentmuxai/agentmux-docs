@@ -45,6 +45,8 @@ The terminal pane ([`termwrap.ts`](https://github.com/agentmuxai/agentmux/blob/m
 2. **`attachCustomKeyEventHandler`** — intercept `Ctrl+Shift+C` and write the selection to clipboard. Return `false` to stop xterm from also routing the keystroke as terminal input.
 3. **`onContextMenu` on the container** — show Copy / Copy All via `ContextMenuModel.showContextMenu`.
 
+A program in the terminal can also write the clipboard, with OSC 52 (`ESC ] 52 ; c ; <base64 text> BEL`), which is how tmux's copy mode reaches it. [`term-osc52.ts`](https://github.com/agentmuxai/agentmux/blob/main/frontend/app/view/term/term-osc52.ts) parses it and `termwrap.ts` registers it (xterm.js leaves OSC 52 unhandled). The terminal writes and nothing more: a query (`?`) is never answered, so no program reads what the person copied elsewhere; a sequence is obeyed only as it arrives live, not when the pane replays saved output; only the pane the person is typing in, in a window that has the keyboard, may write; and text over 1 MiB of base64 (about 768 KiB) is dropped. The text goes through the same wrapper as every other copy.
+
 Selection within xterm is managed by xterm.js itself, not by the browser — `xterm.css` sets `user-select: none` on the canvas. Use `terminal.getSelection()` to read it; never `window.getSelection()` on a terminal pane.
 
 ## Adding clipboard to a new pane

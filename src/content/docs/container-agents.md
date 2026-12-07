@@ -52,6 +52,8 @@ For the image of the AgentMux version you run (Standard or Developer), AgentMux 
 
 A container agent runs each turn as a process in its container, so between turns it has none: it is idle, not stopped. After AgentMux restarts or upgrades, a container agent that was up comes back up. A turn that ends cleanly is reported as completed, so a leader isn't told "stopped: its process exited" about a worker that has only finished its turn. An agent that was stopped and then takes a message and runs a turn is wanted running again, and its pane stops showing the Stopped banner.
 
+A container agent handles one turn at a time, and a command it left running in the background keeps the turn's process alive after its answer is done. A message that arrives meanwhile waits for that command for 20 seconds. Then AgentMux ends the command the way a stop ends it, tells the agent that the command was ended, and runs the message. The finished turn still counts as completed, not interrupted. A Native agent doesn't have this limit: it takes the message at its next step.
+
 The first turn of a container agent can take minutes: the image is downloaded, the container started and the agent CLI installed. The pane shows a **Preparing…** line above the message box while that happens, with the phase ("Downloading the agent image… 42%", "Starting the container…", then "Installing Claude Code …"). It isn't a turn: it has no timer, and what you type isn't queued behind it. The transcript keeps a **Container ready (12 s)** row, then "Ready: send a message to start" when nothing is on its way; a pane keeps one such pair per quiet stretch, not one per reopen. A failed start says **Couldn't start the container** with the reason. A download that gets no data for 60 seconds, or is still not finished after 10 minutes, ends with a message saying so ("the download of *image* stopped (no data for 60 s)", "was still not finished after 10 minutes") and what to check. Send your message again to retry.
 
 A new container agent sends its starter prompt by itself once you sign in.
@@ -60,7 +62,7 @@ A new container agent sends its starter prompt by itself once you sign in.
 
 A container keeps the image it was made from, so after you upgrade AgentMux it can run an older one. When it does, and the agent is idle, AgentMux removes the container and starts the next one from the current image, and the pane says "Updated the container to the <version> image". Your workspace and Personal Memory are kept. Tools you installed inside the container are installed again.
 
-If a turn is running, or you want it now, the pane shows "This container uses the <version> image" with an **Update container** button (the same as `Agents` `update_container`). It refuses while a turn is running. It does nothing for an agent pinned to a version or running its own image, and says so.
+If a turn is running, or you want it now, the pane shows "This container uses the <version> image" with an **Update container** button. The button refuses while a turn is running and says so. It does nothing for an agent pinned to a version or running its own image, and says so. `Agents` `update_container` does the same without the refusal: during a turn it is queued (the answer says `status` is `queued`), and the container is removed when the turn ends, before the next queued message starts, so that message starts from the current image.
 
 ## CPU and memory limits
 
@@ -150,7 +152,7 @@ The developer image has the AWS CLI v2. For an agent that at least one grant is 
 
 A container agent keeps its account menu, so you can switch its account like a Native agent's, and the account chip shows even before an account is linked. An agent that hits its usage limit moves to another signed-in account of its provider unless you cleared **Fail over to this account** on it; `agent:accountfailover` turns the moving off.
 
-Claude Code in a container signs in with the account bound to the agent. The container holds its own copy of that account's sign-in, never the account's file: AgentMux stages the copy when the container starts (on a Mac, from that account's entry in the Keychain, and only that one). A token refresh made in one container reaches the account and the other containers' copies of it at once, and a copy the account has moved on from is replaced. If the account has no sign-in to copy, the agent stops before the image download with a message saying to sign in under Connectors → Accounts, or to bind an account that uses an API key.
+Claude Code in a container signs in with the account bound to the agent. The container holds its own copy of that account's sign-in, never the account's file: AgentMux stages the copy when the container starts (on a Mac, from that account's entry in the Keychain, and only that one). A token refresh made in one container reaches the account and the other containers' copies of it at once, and a copy the account has moved on from is replaced. If the account has no sign-in to copy, the agent stops before the image download with a message saying to sign in under Connectors → Accounts, or to bind an account that uses an API key. An agent on a [model route](/model-routes/) is billed to the route's key and needs no Claude sign-in of its own, so it starts without one.
 
 ## What a container agent can do
 

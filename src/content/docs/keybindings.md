@@ -88,6 +88,9 @@ The keys zoom the focused pane. `Ctrl`+scroll (`⌘`+scroll on macOS) zooms the 
 | Clear | ⌘K | Ctrl+Shift+L |
 | Copy | — | Ctrl+Shift+C |
 | Paste | — | Ctrl+Shift+V |
+| Open the pane menu (a plain right-click goes to the program) | ⇧ + right-click | Shift + right-click |
+
+`Shift`+right-click is for a terminal whose program has asked for mouse reports (tmux with `mouse on`, vim). A plain right-click then goes to the program; without such a program a right-click opens the pane menu as usual. On macOS, **Settings ▸ Terminal ▸ Option as Meta (macOS)** makes `Option` send Meta, for `Option+B` and `Option+F` word moves in tmux, the shell and Emacs. See [Mouse, clipboard and the Option key](/pane-types/#mouse-clipboard-and-the-option-key).
 
 ## Documents
 
@@ -192,7 +195,7 @@ In the message box at the bottom of an Agent pane (`frontend/app/view/agent/comp
 | `Shift + Enter` | New line |
 | `Esc` | Clear the draft. With an empty box, send any queued messages right away, or, if nothing is queued, interrupt the agent's running turn. |
 | `Cmd + Z` (macOS), `Ctrl + Z` (Windows / Linux) | Bring back a draft cleared with `Esc` |
-| `↑` / `↓` | Step through messages you sent before. On an empty box, `↑` first pulls back the most recently queued message. |
+| `↑` / `↓` | Step through messages you sent before. On an empty box, `↑` first takes back the most recently queued message, whether it is still held in the pane or already waiting for the agent's running turn to end. What you typed meanwhile stays below it. A message that has already reached the agent can't be taken back. |
 | `Ctrl + R` | Search the messages sent to this agent (a pane with an agent of its own): type to filter, `Enter` to use one, `Shift + Del` to forget one, `Esc` to close |
 | `Tab` or `→` | Accept the suggested next prompt (empty box only) |
 | `↑` / `↓`, `Tab`, `Enter`, `Esc` | In the `/` command list: move, fill in, run, dismiss |
@@ -250,6 +253,8 @@ Pane resizing is mouse-driven, and `Shift` switches a gesture to its other varia
 |--------|--------|
 | Drag a pane border | **Move a single border.** Only the two panes flanking the dragged border change size; everything else stays put. |
 | `Shift` + drag a pane border | **Resize the whole row or column.** The border under the cursor tracks it exactly. The panes on each side of it grow or shrink in proportion to their size. |
+
+While you drag, the panes follow the border. A pane that costs little to lay out follows it on every frame. An agent pane, whose conversation is costly to lay out, catches up in steps, about twice a second or when you pause, and lays out once at its final size when you let go.
 
 Panes have a 128 px minimum size while you drag. When a group resize runs out of room on one side, panes stop at the minimum and the drag caps at whatever space was actually available (`frontend/layout/lib/layoutResize.ts`, `computeGroupResizeSizes`).
 

@@ -38,6 +38,7 @@ const REWORDED = {
     "agent:turnscopedtail": "Agent panes keep only the turn in flight (plus anything still running) always mounted; older messages are virtualized. When false, the last 50 messages stay mounted. Takes effect when a pane is next opened.",
     "agents:always_available": "Closing an agent's pane does not stop the agent: it keeps running and can still be messaged, until the idle and cap limits stop it. Off by false, \"false\", \"off\", \"no\", \"0\" or 0.",
     "voice:engine": "Speech-to-text engine. 'groq' (the default, and what an absent key means) sends captured audio to the hosted Groq Whisper backend; 'whisper-local' uses a local whisper.cpp binary; 'webspeech' uses the browser API, which only development builds support.",
+    "window:theme": "UI color theme: one of the 24 Omarchy palettes, shown in the order Omarchy lists them. The first, omarchy-anduril-bluechip, is the default, and any other value shows as the default. The look (flat, monospace, sharp corners) is Omarchy's in every palette.",
     "launcher:recent": "The widget keys opened last, newest first (at most 12): the Shortcuts pane shows these tiles first. Kept by the app; empty until a widget is opened.",
     "supervisor:enabled": "The Swarm Supervisor's master switch. While off, nothing is judged or continued, a pane can't be set to Steady or Drive, and a mode set earlier is not read.",
 };

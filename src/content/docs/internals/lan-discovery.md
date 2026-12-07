@@ -16,6 +16,7 @@ Two modules own everything LAN-facing:
 | Item | File | Role |
 |---|---|---|
 | `LanListenerSupervisor` | `crates/srv-core/src/backend/lan/listeners.rs` | Binds and drops the LAN-facing listeners, and decides whether mDNS may advertise |
+| `FirewallGate` | `crates/srv-core/src/backend/lan/firewall_gate.rs` | Windows only: the IPv4 addresses the firewall covers. The firewall watcher in `crates/srv-core/src/backend/lan/firewall.rs` writes it; the listener supervisor reads it |
 | `LAN_PORT_RANGE` | `crates/srv-core/src/backend/lan/ports.rs` | `29700..=29799`: the startup listeners take the next two free ports of this range (the OS chooses only when fewer than two are free), and the listeners are always loopback-only |
 | `SERVICE_TYPE` | `crates/srv-core/src/backend/lan/discovery.rs` | `_agentmux._tcp.local.`, the mDNS service advertised and browsed |
 | `LanInstance` | `crates/srv-core/src/backend/lan/discovery.rs` | One peer: `instance_id`, `hostname`, `version`, `address`, `port`, `auth_key` (the peer's `lan_key`), `agents`, `install_id` (the install's WAN instance id as the peer advertises it, an identifier and never proof), `first_seen`, `last_seen`, `other_ttl_secs` |
@@ -30,9 +31,11 @@ The mDNS implementation is the [`mdns-sd`](https://crates.io/crates/mdns-sd) cra
 The server binds its web and ws ports on `127.0.0.1` at startup, whatever the setting says (`bind_listeners_and_network` in `crates/srv/src/bootstrap/network.rs`). LAN reachability is added by `LanListenerSupervisor`, which binds the **same two ports** again on each non-loopback interface address (and a third port of the range for the mobile viewer, see [Network exposure](/security/network-exposure/)):
 
 - `lan_bind_addresses()` returns every IPv4 address and every IPv6 address except link-local (`fe80::/10`), from all interfaces;
+- on Windows a `FirewallGate` filters that list. The firewall watcher reads the rules while the LAN setting is on, before any listener exists, and publishes the IPv4 addresses of the adapters whose rules cover the web and ws ports (`covered_addresses`); the supervisor binds only those, and no IPv6 address, because the snapshot is IPv4 only. The gate fails closed: until the first verdict, after the setting turns off or on again, and whenever a managed policy or an unreadable rule keeps coverage from being proven, it binds nothing. Elsewhere there is no gate and every address is bound;
+- while the verdict is `needs-setup`, the watcher keeps the last proven set (written to disk, so it survives an upgrade, and seeded from the Private and Domain adapters when none was recorded) for up to 24 hours, provided the addresses are still on a non-Public adapter. A `blocked`, `managed` or unknown verdict gets no fallback;
 - each address gets both ports or neither; a failed bind is logged and skipped;
 - the listeners serve the LAN router, not the loopback one: only the routes a LAN peer calls (each behind the LAN key or the auth key, and a remote operation also needs a valid signature), plus `/health` and the WhatsApp webhook. Nothing that requires the full auth key is served off the machine;
-- a sweep every 20 seconds (`RECONCILE_INTERVAL_SECS`) re-reads the interface list, so a DHCP renewal, Wi-Fi/Ethernet switch or VPN change is picked up without a toggle.
+- a sweep every 20 seconds (`RECONCILE_INTERVAL_SECS`) re-reads the interface list, so a DHCP renewal, Wi-Fi/Ethernet switch or VPN change is picked up without a toggle. On Windows a new firewall verdict triggers a sweep at once.
 
 The startup listeners are deliberately never a wildcard `0.0.0.0` bind. On Linux a wildcard socket on the port makes the per-address binds fail with `EADDRINUSE`, and on Windows and macOS it leaves two sockets on one port.
 
@@ -91,7 +94,7 @@ pub fn apply(&self, enabled: bool) {
 
 The controller also answers the two lookups the reactive bus needs:
 
-- `find_agent(agent_id)` asks every peer's `GET /agentmux/reactive/agent?id=<agent_id>` concurrently and takes the first 2xx. Positive and negative answers are cached for 60 seconds.
+- `find_agent(agent_id)` asks every peer's `GET /agentmux/reactive/agent?id=<agent_id>` concurrently and takes the first 2xx. A found agent, and a miss in which every peer answered 404, are cached for 60 seconds. A peer that gave no answer in time, or an error, has said nothing about the agent: a fan-out left that way with no agent found is asked once more at once when the failure was fast (not a timeout), and its miss is cached for 3 seconds, doubling with each miss in a row up to the 60 seconds, so a slow peer does not send the next minute of messages to the cloud relay.
 - `find_agent_lan_pubkey(agent_id)` makes the same query for a sender's LAN public key, used to verify LAN signatures. It is rate-limited to 10 peer fan-outs per second; a rate-limited lookup is reported as `RateLimited`, and a name that is a former agent id as `Renamed`; the verifier treats both as a failed signature, not as "no key". See [Jekt protocol](/internals/jekt-protocol/#52-lan-ed25519).
 
 The peer list also serves one live instance per agent. `crates/srv/src/bootstrap/network.rs` hands the controller to `agent_admission::set_lan_discovery` (`crates/srv-core/src/backend/agent_admission.rs`), and `agent_admission::lan_holders(uid)` asks every peer's `GET /agentmux/agent/holding?uid=<uid>` concurrently, with the peer's `lan_key` and a 1.5-second timeout. It runs before an agent starts and every 30 seconds while it runs (every sixth 5-second lease renewal). Answers from this host are ignored, unreachable peers and peers without the route are skipped, and `peer_wins` decides between two hosts running the same agent: the earlier start wins, and starts within 10 seconds of each other go to the lower hostname. See [one live instance per agent](/security/trust-model/#one-live-instance-per-agent).
@@ -163,6 +166,7 @@ Turning LAN discovery on exposes the LAN routes on the network, broadcasts a key
 
 - `crates/srv-core/src/backend/lan/discovery.rs` — daemon, controller, UDP responder, lookups, tests
 - `crates/srv-core/src/backend/lan/listeners.rs` — LAN listener supervisor
+- `crates/srv-core/src/backend/lan/firewall.rs`, `crates/srv-core/src/backend/lan/firewall_gate.rs` — the Windows Firewall reading, its verdict, and the listener gate
 - `crates/srv/src/bootstrap/mod.rs`, `crates/srv/src/main.rs` — boot wiring
 - `crates/srv/src/server/websocket.rs` (`setconfig` handler) — live toggle
 - `crates/srv/src/server/routes.rs` — the `/api/lan-instances` route and the `lan_key` routes (`lan_forward_routes`)

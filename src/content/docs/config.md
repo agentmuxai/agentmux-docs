@@ -22,7 +22,7 @@ A build's channel is `stable` by default for Installed and downloaded Portable b
 ```jsonc
 {
   // Default theme for windows without their own (the AgentMux logo menu sets one window's)
-  "window:theme": "default",
+  "window:theme": "omarchy-anduril-bluechip",
 
   // Make windows see-through by default
   "window:transparent": false,

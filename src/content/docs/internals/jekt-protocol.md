@@ -50,9 +50,11 @@ Everything a recipient relies on is computed by the receiving instance. Nothing 
 | Entry | Who uses it | Notes |
 |---|---|---|
 | `Message` tool, action `send` | agents | The normal path. The tool runs in the agent's own `agentmux-mcp` process, signs the request and posts it with the agent's identity token. It cannot set a tier or a priority. |
+| `Message` tool, actions `inbox` and `peek` | agents that pull their messages | Read the messages held for the agent, with their real markers (Section 4.10). Nothing is sent. |
+| `agentmux jekt send`, `agentmux jekt inbox` | scripts and agents on this computer | Through a per-user local endpoint, with or without an agent's token (Section 4.11). |
 | `Message` tool, action `broadcast` | agents | One ordinary jekt per target, each with its own message id. There is no broadcast marker. |
 | `Message` tool, actions `bulletin`, `read_bulletin`, `quota_mode` | agents | Not jekts: a short post read at an agent's next turn (Section 4.8). |
-| `POST /agentmux/reactive/inject` | the tool above, other instances, scripts | The full request (Section 3.2). Authenticated with the instance auth key or the LAN key ([who may call](/security/reactive-event-bus/#who-may-call-the-bus)). |
+| `POST /agentmux/reactive/inject` | the tool above, other instances, scripts | The full request (Section 3.2). Authenticated with the instance auth key or the LAN key ([who may call](/security/reactive-event-bus/#who-may-call-the-bus)). A request from inside an agent's process tree must carry that agent's token: the full key alone is refused there. |
 | `POST /agentmux/reactive/inject-files` | the tool, when files are attached | Section 4.6. |
 | WebSocket `bus:inject`, `POST /api/bus/inject` | local callers | Delivered on this instance only, as `host`. The three bus send routes (`/api/bus/send`, `/api/bus/inject`, `/api/bus/broadcast`) act for an agent, so a request must carry that agent's token and name that agent as the sender; a request with the instance key alone is refused. |
 | Scheduler (`Schedule`) | AgentMux | Sender `cron`. Never held. A fire this instance's scheduler delivers for a job whose definition has an identified writer is proven (Section 6.4). |
@@ -125,6 +127,7 @@ A jekt for a known agent of this instance that can't take it now is stored and d
 | `idle` | A **routine** message reaches a Claude session that has been quiet for 55 minutes (`jekt:cold_hold_minutes`; `0` turns this off), so starting a turn on a cold context would cost more than the message says | When the agent is next active |
 | `quota` | Quota mode is tight (Section 4.8), the message is **routine**, and the agent has no turn in flight, so the message would start one | When the agent next writes output, a turn is in flight, or the mode is off |
 
+- **No start for an unproven message.** A message from a local program with no token (Section 4.11) never starts a stopped agent: it is held and delivered when the agent next runs.
 - **Who fills the hold.** A request authenticated with the instance auth key, arriving as `host`, not from the scheduler. For an agent that is signed out or out of quota, also a LAN message whose signature verified and a WAN message from an approved install of the same account, which keep their original tier and proof, with their files. A LAN or WAN message for an agent that is simply not running is not held here; it goes on to the routing tiers. An unverified message for an agent that can't work is refused, not kept, with a `refused_reason` and a `retry_when` the sender can read.
 - **Routine** means a sender proven on this machine, an ordinary tier, no files, and nothing the receiver's rules treat as sensitive. A message with `urgent: true` is delivered at once and drops its held copy. A message that names a task waiting on the agent (`#12`), or follows a task the sender filed for it in the last 15 minutes, is never held for being idle or by quota mode.
 - **Limits.** Up to 24 hours, at most 64 per agent and 1,000 per instance (past that: `hold full`).
@@ -184,6 +187,23 @@ A bulletin is a short post for the agents of one AgentMux, read at their next tu
 - At most 10 jekts per second per instance, all senders together; past that, `rate limit exceeded`.
 - When MuxBus Cloud delivers a jekt more than 2 minutes after it was sent, the body starts with `(sent HH:MM, delivered HH:MM) `.
 
+### 4.10 Pulling messages: inbox and peek
+
+An agent that is not reading a typed conversation, such as one that lives in a terminal multiplexer, pulls its messages instead. `Message` `inbox`, or `agentmux jekt inbox` with the agent's token, returns the messages held for that agent (Section 4.4), oldest first, each as the marker block a delivery would have carried: the same `FROM`, `TRUST`, `TIER`, `ESCALATE`, `MSGID` and `SIG`, decided by the same rules. `Message` `peek` and `agentmux jekt inbox --peek` return the same messages and mark nothing.
+
+- **Reading marks them read.** Once the reader has the answer, the messages are marked read: they are not returned again and are not delivered into a conversation. A lost answer leaves them unread, and a retry returns the same ones. A read message is kept until its 24 hours are up.
+- **`ESCALATE=required` is never released.** Its marker comes back with a fixed line in place of the body and any file list, with the status `waiting for the person`. It is not marked read, and only the person can release it.
+- **Only the agent's own.** The token names the agent; there is no way to read another agent's inbox. An empty inbox says so.
+
+### 4.11 Messages from a local program
+
+`agentmux jekt send --to <agent>` with `--message <text>` or `--file <file>` sends a message from a script or a tool on this computer, and `agentmux jekt inbox` reads an agent's waiting messages (Section 4.10). The command reaches the running instance through a per-user local endpoint that only the same operating-system user can open. It finds the instance from its data folder (`--channel`, `--home`), uses no instance key, gets no other MuxAPI access, and takes no identity from `AGENTMUX_*` variables: it says so when one is set. A message is at most 10,000 bytes, and a call exits 0 when it is sent or read, 1 when it is refused, 2 for a bad call and 3 when AgentMux does not answer.
+
+- **With a token.** `--token-file` (a file holding the agent's own token) or `--token-fd` (a descriptor or pipe handle that carries it) sends as that agent, and the message is judged as any message from it. A token on the command line is refused, because every process on the computer can read it. A token that this AgentMux did not issue is refused, never quietly treated as no token.
+- **Without a token** the message is **unproven**: `TRUST=self-declared`, `TIER=info`, sender `?local-program`, and the line above the body reads "From: a local program (unproven)". Nothing in its text can make it sensitive, it cannot claim a sender, a transcript request is refused, and it goes only to an agent of this instance: it is never forwarded. It is delivered to a running agent like any host message, and **it never starts or wakes a stopped agent**: it waits for the agent's next turn.
+- **A limit** applies to unproven sends from this computer: 10 a minute and 100 an hour in all, and 3 a minute to one agent. A refused send says when the limit clears and queues nothing. A send with a token is never counted.
+- **A setting** turns unproven sends off. `jekt:tokenless_sends` is on by default; **Let a local program send messages without a token** in Settings > Devices sets it. Off, such a send is refused and says so; a send with an agent's token still works.
+
 ## 5. Signatures
 
 The sending agent's `agentmux-mcp` signs every `Message` request with each key it holds: the host HMAC, the LAN and the cross-channel signatures. The WAN signature is made by the sending **instance** when it hands the jekt to MuxBus Cloud. The receiving instance checks only the signature that fits the delivery tier.
@@ -205,7 +225,7 @@ The sending agent's `agentmux-mcp` signs every `Message` request with each key i
 | Window | 300 seconds either way |
 | Checked | on every request to the inject route, on every tier, whenever this instance holds a key for the claimed sender |
 
-A request that carries the sending agent's own identity token, whose UID owns the claimed sender name, counts as host-verified without an HMAC.
+A request that carries the sending agent's own identity token, whose UID owns the claimed sender name, counts as host-verified without an HMAC. A token is honoured only from the process tree of the agent it was issued to: the same token from a process outside it, or inside another agent's tree, is refused.
 
 ### 5.2 LAN: Ed25519
 
@@ -274,7 +294,7 @@ The first matching row wins:
 | `network-claimed` | any other `lan` or `wan` jekt: nothing was checked |
 | `host-verified` | `host` or `channel`, and the host check verified; or a fire of this instance's own scheduler for a job whose definition has an identified writer (Section 6.4) |
 | `unverified` | `host` or `channel`, and the host check failed |
-| `self-declared` | `host` or `channel`, and there was nothing to check against (bridges, a name with no key here, a message that only names itself `cron`, a scheduler fire for a job with no identified writer) |
+| `self-declared` | `host` or `channel`, and there was nothing to check against (bridges, a name with no key here, a message that only names itself `cron`, a scheduler fire for a job with no identified writer, a message from a local program with no token) |
 
 `SIG=verified`, `SIG=expired` or `SIG=invalid` reports the muxreview signature separately: `expired` is a genuine signature under the trusted key that failed only the age rules in Section 5.5, `invalid` is any other failure. A WAN jekt from muxreview still reads `TRUST=network-claimed`.
 
@@ -335,7 +355,7 @@ Reply: mcp__agentmux__Message (action "send", to "<from>"), not a built-in SendM
 - The first line is machine-readable: space-separated `KEY=value` pairs in the order shown. A value never contains a space, `=`, `[` or `]`.
 - Optional fields appear only when they apply: `HELD_FOR` on a held replay, `JOB` and `FOR` on a proven scheduler fire (`JOB` is the first 8 characters of the job's id, `~`, and its name, cleaned like any free text and cut to 64 characters; `FOR` is cut to 40), `INSTANCE` and `INSTANCE_STATUS` with `TRUST=wan-verified`, `SIG` when a muxreview signature was carried, `ESCALATE` when `TIER=sensitive`, `FILES` when files were sent, `REPLY=none` when the sender asked for no answer (Section 4.7).
 - `TS` is the delivery time, except on a held replay, where it is the original send time.
-- When the claimed sender is not a valid agent id, `FROM` is `?` followed by the escaped value, and the reply line reads `Reply: not available — the sender is not an agent id`.
+- When the claimed sender is not a valid agent id, `FROM` is `?` followed by the escaped value, and the reply line reads `Reply: not available — the sender is not an agent id`. A message from a local program with no token has `FROM=?local-program`, and its second line reads `From: a local program (unproven)`.
 
 ### 7.2 Escaping and sanitizing
 
@@ -399,6 +419,7 @@ Not normative. These are known differences between the protocol as built and wha
 - `crates/common/src/jekt_sign.rs` and `crates/common/src/jekt_sign/`: signature material and keys
 - `crates/srv-core/src/muxbus/wan_verify.rs`, `crates/srv-core/src/muxbus/relay.rs`: WAN signing
 - `crates/common/src/jekt_files.rs`, `crates/srv/src/server/jekt_files.rs`: files
+- `crates/srv/src/server/jekt_endpoint.rs`, `crates/srv/src/server/jekt_inbox.rs`, `crates/srv/src/agentmux_cli/jekt.rs`: the local endpoint, the inbox and the `agentmux jekt` command
 - `crates/srv/src/server/jekt_held.rs`, `crates/srv/src/server/jekt_hold.rs`, `crates/srv/src/server/jekt_cold.rs`, `crates/srv-core/src/backend/storage/jekt_held.rs`: the hold
 - `crates/srv-core/src/backend/ack_policy.rs`: refused replies; `crates/srv-core/src/backend/bulletin.rs`, `crates/srv/src/server/bulletin_handlers.rs`, `crates/srv-core/src/backend/quota_mode.rs`: bulletins and quota mode
 - `crates/mcp/src/tools/fleet.rs`, `crates/mcp/src/identity.rs`, `crates/mcp/src/tool_helpers.rs`: the `Message` tool, signing, results

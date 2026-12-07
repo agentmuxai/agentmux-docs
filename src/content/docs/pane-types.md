@@ -81,7 +81,26 @@ Features:
 
 Open a terminal: `⌘N` / `` Ctrl+Shift+` `` or click the **Terminal** icon in the top bar.
 
-The shell-integration scripts deployed to `~/.agentmux/shell/` set the env vars and define helpers; see [Multi-instance & dev mode](/multi-instance/#whats-shared) for the `muxlog` helper.
+The shell-integration scripts deployed to `~/.agentmux/shell/` set the env vars and define helpers; see [Multi-instance & dev mode](/multi-instance/#whats-shared) for the `muxlog` helper. If the scripts can't be deployed (a folder that can't be created, a full disk), the shell still starts, without the integration, and the pane stays open.
+
+A pane started with no locale set gets a UTF-8 character set, so a program such as tmux draws non-ASCII text instead of underscores. The shell of an SSH or durable pane is told `COLORTERM=truecolor`, so tmux there keeps 24-bit colour.
+
+### Mouse, clipboard and the Option key
+
+- **Right-click.** While a program in the terminal has asked for mouse reports (tmux with `mouse on`, vim), a right-click goes to that program, which may open its own menu. `Shift`+right-click opens the pane menu (Copy, Paste, Split and the rest) instead. With no program asking for the mouse, a right-click opens the pane menu as usual.
+- **Copy from a program.** A program in the terminal can put text on your clipboard with the OSC 52 escape sequence, so tmux's copy mode and vim reach it, locally and over SSH. It is write only: no program can read what you copied, a request to read is never answered, and text over about 768 KB is dropped. It works only from the pane you are typing in, in a window that has the keyboard, and only for output as it arrives, not for a pane's saved output shown again when it reopens.
+- **Option as Meta (macOS).** **Settings ▸ Terminal ▸ Option as Meta (macOS)** (`term:macoptionismeta`, off by default) makes the Option key send Meta, for word moves (`Option+B`, `Option+F`) in tmux, the shell's line editor and Emacs. While it is on, keys that need Option to type a character, such as accents, no longer type it.
+
+### SSH sessions that survive a dropped link
+
+An SSH terminal is **durable** when its shell keeps running on the host, so a dropped link, sleep or a restart reconnects instead of ending it (**Settings ▸ Terminal ▸ Keep SSH sessions alive**; see [SSH terminals that survive a dropped link](/connectors/#ssh-terminals-that-survive-a-dropped-link)). AgentMux's helper holds the session when it can be used on the host. When it can't, and the host has **tmux** 2.1 or newer, the session is kept in tmux instead (**Fall back to tmux**, on by default; `term:tmuxfallback`).
+
+- A pane kept in tmux shows a **tmux** chip first in its header, with a hover note that says why, and prints a one-line note in the pane when it starts.
+- The session lives in a tmux server of its own on the host, started with no configuration file, so your `.tmux.conf`, plugins and status bar are not loaded into it. Nothing is installed on the host.
+- After a dropped link or a restart the pane reattaches to the same session, and tmux repaints the screen. Output that went by while the link was down is in tmux's own history, not in AgentMux's scrollback. When the host can't be reached yet, the pane says it is waiting for the host to answer before it reattaches.
+- Closing the pane ends the session; quitting AgentMux leaves it running.
+- **Where tmux is** (`tmux:path`) names the program when the connection's login shell doesn't find tmux. Left empty, AgentMux asks the login shell, then looks in `/opt/homebrew/bin`, `/usr/local/bin` and `/usr/bin`. **Connectors ▸ Remotes** can set both **Use tmux when the helper can't be used** and **Where tmux is on this host** per host. It also shows **Durable sessions here** (the helper, tmux with its version, or a plain terminal) and the host's sessions list includes tmux sessions.
+- A Windows host has no tmux fallback.
 
 ### Default shell
 
@@ -398,7 +417,7 @@ Activity is tracked per-pane and aggregated across panes, so the indicator refle
 
 ### Rendering performance
 
-The agent message list is **virtualized**: only the rows in view, 5 rows of overscan on each side, and the trailing 50 rows (the streaming buffer) are mounted in the DOM, regardless of session length. A 2000-message session doesn't mean a 2000-element layout tree.
+The agent message list is **virtualized**: only the rows in view, 3 rows (or 300 px, whichever reaches further) of overscan on each side, and the trailing 50 rows (the streaming buffer) are mounted in the DOM, regardless of session length. A 2000-message session doesn't mean a 2000-element layout tree.
 
 The virtualization is **hybrid** — the trailing 50 rows (the streaming buffer) are always mounted in normal flex flow, never recycled. Older rows are virtualized by custom code: each row sits at an absolute position computed by the pane's layout slice from measured heights (per-row `ResizeObserver` measurement), and only the rows in view plus a small overscan are mounted. This split eliminates measurement lag during token streams, which would otherwise cause visible jitter as text grew.
 
@@ -436,7 +455,7 @@ Each agent pane keeps its working scrollback scoped to the agent's **current ses
 
 ### Send-now queue
 
-The composer has a **send-now** mode for messages you want delivered the moment the agent's next tool call completes — useful for mid-turn corrections without interrupting the current operation. Type your message and use the send-now action to queue it; it holds at the tool-call boundary and fires the instant the tool returns. Press `↑` to recall the last queued message.
+The composer has a **send-now** mode for messages you want delivered the moment the agent's next tool call completes — useful for mid-turn corrections without interrupting the current operation. Type your message and use the send-now action to queue it; it holds at the tool-call boundary and fires the instant the tool returns. Press `↑` in an empty message box to take the last queued message back, whether it is still held in the pane or waiting for the agent's running turn to end; a message that has reached the agent can't be taken back.
 
 ### AskUserQuestion
 
@@ -452,7 +471,7 @@ After each completed turn, if the composer is still empty, AgentMux may show a d
 
 ### Composer strip
 
-Mode, Model, and Effort (Claude panes only) render as pill-shaped **drop-up** controls in the composer strip — click one to open a small popup above it rather than a native dropdown; changes apply on the agent's next turn. The **Shell** button toggles the resizable details drawer described below.
+Mode, Model, and Effort (Claude panes, and ACP harness panes such as Grok Build, Pi and OpenCode, whose Model and Effort lists come from the models the harness reports) render as pill-shaped **drop-up** controls in the composer strip — click one to open a small popup above it rather than a native dropdown; changes apply on the agent's next turn. The **Shell** button toggles the resizable details drawer described below.
 
 The **Model** popup lists the harness's own models under **Your plan**. When AgentMux offers model routes for the agent's harness, it adds a group for each route, noted "billed to your key in the Vault" (or "key missing" when the route has no key), with each model's context size, price and what it can do; a row that can't be picked is greyed with its reason. Picking a route's model switches the agent in place, keeping its conversation. The change is kept only after the agent's first turn on the new model works: if that place refuses the turn, the agent goes back to where it was and the pane says the change was refused and undone. A **Back to *model*** row returns the agent to where it was before its last change. See [Model routes](/model-routes/) for the models, the key and the daily spend caps. A model too small for the conversation shows "Compact, then switch", and a model that can't read images is refused when the conversation holds some.
 
@@ -656,9 +675,9 @@ Right-click a pane's header for its menu: **Paste** (in a pane that takes typed 
 
 To get a header-sized chip instead, `Shift`+click **Minimize** or choose **Minimize to Header** in the pane menu: the pane shrinks to a chip the size of its header, stacked over its neighbour in a row. To get a merged tab back as its own pane, drag its pill out onto a pane's body; there is no undo for the merge itself. Minimized panes count as hidden, so a row of them costs little.
 
-The header's buttons, from left to right, are **Minimize** (when the tab has more than one pane), **Maximize** and **Close**. A pane that is alone in its tab has no **Maximize**, since it already fills the tab. Maximize is an outline window. Restore, on a maximized or a minimized pane, is a tiled layout: a frame with the pane's own tile filled in. Close is an X that turns red while you hover it. A maximized pane can be minimized directly. A click on the pill of a minimized pane's tab expands it; dragging pills between minimized panes doesn't.
+The header's buttons, from left to right, are **Minimize** (when the tab has more than one pane), **Maximize** and **Close**. A pane that is alone in its tab has no **Maximize**, since it already fills the tab. Maximize is an outline window. Restore, on a maximized or a minimized pane, is a tiled layout: a frame with the pane's own tile filled in. Both are drawn with hard corners. Close is an X that turns red while you hover it, and so do the text **Close** and **Dismiss** buttons in banners and panels. A maximized pane can be minimized directly. A click on the pill of a minimized pane's tab expands it; dragging pills between minimized panes doesn't.
 
-From the click on **Close** until the pane is gone, the pane is dimmed and ignores clicks, and its header reads **Closing…** (**Closing 3 tabs…** when the pane holds three tabs). A pane with nothing to ask you, such as an editor or a terminal, closes without waiting on the backend.
+**Minimize** and **Maximize** answer the same way: the pane dims in the click's own frame and the layout changes a moment later. From the click on **Close** until the pane is gone, the pane is dimmed and ignores clicks, and its header reads **Closing…** (**Closing 3 tabs…** when the pane holds three tabs). A pane with nothing to ask you, such as an editor or a terminal, closes without waiting on the backend.
 
 ![The Agent pane maximized to fill its tab](../../assets/screenshots/chrome/chrome-pane-maximized.png)
 
@@ -734,7 +753,7 @@ Drag a tab below the tab bar to move it into a **new window** of its own, in a n
 | Ctrl+click (Cmd+click on macOS) on a link, a widget, a palette entry or a file | Opens the pane that click opens as a floating window, instead of in the current tab |
 | Drag the floating title bar | Move the floating window freely across monitors |
 | Drag near a target window (slow to ≤400 px/s) | Dock indicator appears after 300 ms at that speed; release to dock |
-| Maximize button in floater title bar | Expands the floater to the monitor work area; click again to restore |
+| Maximize button in floater title bar | Expands the floater to the monitor work area; click again to restore. **Restore** is the same hard-cornered glyph as a docked pane's. A restored floating window has square corners, as a maximized one does (on Windows 11 too, which would round them otherwise). |
 | Tack button (thumbtack, "Always on top"), next to Maximize — **Windows only** | Keeps the floater above every AgentMux window. The button lights up in the theme colour while on. It applies only while AgentMux is the active app, so switching to another app lets that app cover it, and two tacked floaters behave normally toward each other. The tack survives a reload of the pane and is dropped when the pane is redocked (`frontend/app/block/floating-ontop.tsx`). |
 | Close button in floater title bar | Closes the pane (same as closing a docked pane) |
 

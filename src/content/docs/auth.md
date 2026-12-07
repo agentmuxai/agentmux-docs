@@ -21,7 +21,7 @@ The per-provider values come from `frontend/app/view/agent/providers/catalog.ts`
 | GitHub Copilot CLI | `oauth` | `copilot auth login` | `COPILOT_HOME` |
 | Pi | `cli-managed` | `pi-acp --terminal-login` | `PI_CODING_AGENT_DIR` |
 | OpenCode | `cli-managed` | `opencode auth login` | `XDG_DATA_HOME` |
-| Grok Build | `cli-managed` | `grok login` | `GROK_HOME` |
+| Grok Build | `cli-managed` | `grok login --device-auth` | `GROK_HOME` |
 | DeepSeek Harness | `cli-managed` | `dsh web` (set the key on its Models page) | `DSH_HOME` |
 | Muse Code | `cli-managed` | `muse login` | `XDG_CONFIG_HOME` |
 
@@ -31,7 +31,7 @@ AgentMux checks whether a CLI is signed in by running its own status command (fo
 
 ## OAuth providers
 
-Six providers use a login of their own: Claude Code, Codex CLI, Gemini CLI, GitHub Copilot CLI, Grok Build (`grok login`, with a SuperGrok or X Premium+ account) and Muse Code (`muse login`, with a Meta account).
+Six providers use a login of their own: Claude Code, Codex CLI, Gemini CLI, GitHub Copilot CLI, Grok Build (`grok login --device-auth`, with a Grok or X account; a SuperGrok or X Premium subscription on it is used) and Muse Code (`muse login`, with a Meta account).
 
 All six are account-backed: an agent using one of them must have an account bound for that provider (see [Connectors → Accounts](/connectors/#accounts)), or AgentMux refuses to start the CLI (`provider_class` in `crates/srv-core/src/identity/resolver/provider.rs`, enforced in `inject_identity_env` in `crates/srv-core/src/identity/resolver/inject.rs`).
 
@@ -96,9 +96,9 @@ See [Identity & Accounts](/identity/#persistence) for how an agent's link to an 
 
 ## Connectors: Accounts
 
-The **Accounts** section of [Connectors](/connectors/) (**Connectors → Accounts**) manages accounts. It shows a tile per service: **AgentMux**, **GitHub**, **Google**, **AWS**, **OpenAI**, **Anthropic**, **xAI**, **Slack** and **Custom** (`frontend/app/view/accounts/accounts-catalog.ts`, `SERVICE_CATALOG`). Clicking **AgentMux** opens its own sign-in panel for AgentMux Cloud. If that sign-in stops working (its refresh was refused, or the cloud moved to a new sign-in service), the panel and the host popover in the status bar show your email with a **Sign in again** button, and AgentMux stops reconnecting with the old sign-in until you do (`frontend/app/view/accounts/AgentMuxConnectPanel.tsx`, `frontend/app/statusbar/HostPopover.tsx`). **xAI** is text only: Grok Build signs in inside the agent, so there is nothing to connect from here. Clicking any other tile offers **Connect with OAuth**, **Add API key / token**, or both:
+The **Accounts** section of [Connectors](/connectors/) (**Connectors → Accounts**) manages accounts. It shows a tile per service: **AgentMux**, **GitHub**, **Google**, **AWS**, **OpenAI**, **Anthropic**, **xAI**, **Slack** and **Custom** (`frontend/app/view/accounts/accounts-catalog.ts`, `SERVICE_CATALOG`). Clicking **AgentMux** opens its own sign-in panel for AgentMux Cloud. If that sign-in stops working (its refresh was refused, or the cloud moved to a new sign-in service), the panel and the host popover in the status bar show your email with a **Sign in again** button, and AgentMux stops reconnecting with the old sign-in until you do (`frontend/app/view/accounts/AgentMuxConnectPanel.tsx`, `frontend/app/statusbar/HostPopover.tsx`). Clicking any other tile offers **Connect with OAuth**, **Add API key / token**, or both:
 
-- **Anthropic → Connect with OAuth** runs the Claude Code login inside AgentMux, and **OpenAI → Connect with OAuth** runs Codex's own login with a ChatGPT account.
+- **Anthropic → Connect with OAuth** runs the Claude Code login inside AgentMux, and **OpenAI → Connect with OAuth** runs Codex's own login with a ChatGPT account. **xAI → Connect with OAuth** runs Grok Build's own login (`grok login --device-auth`) with a Grok or X account: AgentMux opens the sign-in page in your browser with the device code already on its address, the sign-in finishes by itself, and there is no code to paste. The tile has no key to add: set `XAI_API_KEY` on the agent instead. The new-agent panel offers the same one-click sign-in, and **Login via terminal** runs the same command in a terminal window.
 - **GitHub → Connect** uses AgentMux's own GitHub App through AgentMux Cloud, so it needs an AgentMux Cloud sign-in: without one the tile says **Sign in to AgentMux Cloud to connect GitHub** and offers the sign-in. If you save an OAuth app of your own for GitHub (its client ID), Connect uses GitHub's device flow with it, and needs no sign-in. **Google** and **Slack** use a PKCE browser login with an OAuth app of your own: paste its client ID and client secret (`frontend/app/view/accounts/oauth-catalog.ts`). A connected GitHub account reads "Connected as @login" in its details and asks to reconnect if you revoke it on GitHub. A Google account can give agents Gmail, Calendar and Drive, service by service: see [Connectors → Google](/connectors/#google-calendar-drive-and-gmail).
 - **AWS** and **Custom** offer only **Add API key / token**.
 - **Add API key / token** opens the Add Account form. A key you paste is kept as an `api-key` entry in the [Vault](/vault/), and the account holds only the entry's id. **Validate & Save** checks the key against the service first; this is available for GitHub, OpenAI and Anthropic keys. **Save without validating** skips the check.

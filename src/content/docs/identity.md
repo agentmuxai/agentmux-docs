@@ -29,7 +29,7 @@ An **Account** is a single credential pointer — one provider, one kind, one se
 
 ## OAuth credentials as Accounts
 
-OAuth logins are Accounts, not a separate concept. Each Claude / Codex / Copilot OAuth login lives in its own auth-config directory, referenced by the Account's `SecretRef` (`oauth_config_dir` backend — see [Identity & credential storage](/security/identity-credential-storage/)). Two Accounts for the same provider hold genuinely distinct OAuth sessions (work vs. personal, etc.), each with a **status** field (`valid` / `expired` / `invalid` / `needs_reauth` / `unknown` / `checking`) surfaced in [Connectors → Accounts](/connectors/#accounts) so credential health is visible without launching an agent.
+OAuth logins are Accounts, not a separate concept. Each Claude / Codex / Copilot OAuth login lives in its own auth-config directory, referenced by the Account's `SecretRef` (`oauth_config_dir` backend — see [Identity & credential storage](/security/identity-credential-storage/)). Two Accounts for the same provider hold genuinely distinct OAuth sessions (work vs. personal, with different emails or organisations), each with a **status** field (`valid` / `expired` / `invalid` / `needs_reauth` / `unknown` / `checking`) surfaced in [Connectors → Accounts](/connectors/#accounts) so credential health is visible without launching an agent.
 
 The OAuth invariant: a successful OAuth flow **always** lands bound to an Account — the CLI's own `OAuthConfigDir` belongs to that Account directly, so there's no intermediate grouping object to provision (log in → Account → bind to an agent).
 
@@ -53,7 +53,7 @@ A new agent takes its provider's first account, and signing in from the agent pa
 
 If the agent is idle, it moves at once: its pane restarts on the new account and resumes the session. If a turn is running, the switch waits for the turn to end, and the chip shows `current → new` meanwhile. Choosing the account the agent is already on cancels a queued switch. A notice says what happened ("Switching to *name* after this turn").
 
-Several accounts can share a provider and an email, for example two Claude logins. They are numbered in the menu, the cards and the pane: `user@example.com ·2`. The number stays with the account for its life, so deleting `·1` leaves `·2` as it is.
+An account is shown by its email, in the menu, the cards and the pane. There is one login per email for each provider: signing in again to an account doesn't add a second login, and duplicate logins of one account merge into the one that works, and their agents move to it after their turn. An email in two organisations of a provider (a personal and a Team sign-in) is two accounts with separate quotas, never merged: each shows its organisation after the email, `user@example.com (Acme Team)`.
 
 The same switch is available to agents through the `Identity` tool (see [MuxAPI → Identity](/internals/muxapi/#identity)). Its `accounts` action with `scope: machine` lists every signed-in account on this computer with a stable id (the same on every computer for one provider account), its quota (`ok`, `limited` or `signed_out`) and the agents on it. `switch` takes that id, an email when only one account of it has quota, or `any with quota`, and `agent: all limited` moves every limited agent at once. A container agent's strip has the same menu.
 

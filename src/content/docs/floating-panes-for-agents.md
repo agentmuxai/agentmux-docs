@@ -41,6 +41,7 @@ When an agent is stopped, the floating panes it opened dock into its own tab. No
 ## Browsers
 
 - **Agent browsers float** (Settings, Agents, Browser windows; off by default) makes every browser an agent opens float when the agent says nothing about where it goes. An agent that passes `floating: false` or a `split` keeps its choice, and past 4 floating panes the next browser opens docked.
+- **A tab behind another.** A `Browser` `open` that names no placement (no `floating`, no `split`) opens floating when the agent's own tab is behind another tab in the window, even with **Agent browsers float** off: a browser docked in a tab nobody is looking at takes no clicks. The browser has the floating defaults, and the answer says why it floated. The agent passes `split` or `floating: false` to dock it in its own tab anyway.
 - **Handing a page to you.** `Browser` `handoff` leaves the pane where it is. With `floating: true` the agent floats it first, so the step you are asked to do (a sign-in, a CAPTCHA) is in a window in front of you. The page reloads when it floats, so an agent that wants this asks before it fills anything in. The answer says when the pane could not float (it is not the agent's, it has 4 floating panes, it is a popup window, it is already waiting on you).
 
 ## Background browser sessions

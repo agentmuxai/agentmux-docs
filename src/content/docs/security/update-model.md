@@ -34,14 +34,15 @@ Start-at-login is a separate, opt-in setting in the app. On Windows it creates a
 
 | File | Signed? |
 |---|---|
-| Windows installer and portable `.7z` | **No.** Neither the installer nor the executables are Authenticode-signed, so Windows SmartScreen may warn. |
+| Windows installer and portable `.7z` | **Yes.** The program files in both are signed with AgentMux Corp's certificate. |
 | Windows MSIX on GitHub Releases | **No**, so Windows won't install it directly. The Microsoft Store signs the copy it distributes. |
 | macOS DMG | **Yes**, with a Developer ID certificate and the hardened runtime. Notarization is attempted on every build. If Apple doesn't accept it, the build logs a warning and still ships a signed but un-notarized DMG. |
 | Linux AppImage, `.deb`, `.rpm`, `.tar.xz` | **No.** No GPG signatures on the files. |
+| AgentMux Headless package | **Yes** on Windows (the `.zip`'s programs, with the same certificate) and on macOS (Developer ID, notarized). A Windows service installs or updates only from a package whose programs are signed by AgentMux Corp. |
 
 ## Signed releases
 
-The installers above are not signed on Windows and Linux, but the releases are. Each release from v0.60.4 publishes a signed manifest next to its files: `AgentMux-<version>-manifest.json` lists every file's name, size and SHA-256, `AgentMux-<version>-envelope.json` binds it to that release, and `AgentMux-<version>-envelope.json.sig` signs the envelope.
+The Linux files above are not signed, but the releases are. Each release from v0.60.4 publishes a signed manifest next to its files: `AgentMux-<version>-manifest.json` lists every file's name, size and SHA-256, `AgentMux-<version>-envelope.json` binds it to that release, and `AgentMux-<version>-envelope.json.sig` signs the envelope.
 
 - **AgentMux checks it before it downloads.** The app has the matching public key built in. It downloads an update only if the manifest verifies against that key and agrees with the file. The `.deb` and `.rpm` install helper makes the same check before it installs.
 - **It refuses with a message.** A release that wasn't signed ("vX.Y.Z wasn't signed, so AgentMux won't download it itself. Get it from the release page."), a signature that doesn't match ("The signature on vX.Y.Z doesn't match, so AgentMux won't download it. Don't install it; tell the AgentMux team."), a manifest that doesn't list the file for your install ("vX.Y.Z has no file for this kind of install."), and a manifest it couldn't fetch.

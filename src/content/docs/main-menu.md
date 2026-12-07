@@ -18,7 +18,7 @@ Click the AgentMux logo at the start of the tab bar (at the far right of the tit
 |------|---------|--------------|
 | **New Tab** | `Ctrl+Shift+T` / `⌘T` | Adds a new tab to the current window. |
 | **New Window** | `Ctrl+Shift+N` / `⇧⌘N` | Opens another AgentMux window in the open [workspace](/workspaces/), with its own tabs and the starting panes. It starts with this window's theme and opacity. |
-| **Theme** | — | Submenu listing the available color themes. It changes only this window, and the choice is saved with the window. Settings ▸ Appearance sets the default for windows without their own. See [Window appearance](/window-appearance/). |
+| **Theme** | — | Submenu listing the 24 color themes, in the order the Omarchy project lists them; the first, **Anduril Bluechip**, is the default. It changes only this window, and the choice is saved with the window. Settings ▸ Appearance sets the default for windows without their own. See [Window appearance](/window-appearance/). |
 | **Opacity** | — | Submenu of preset levels (35% – 100%). It changes only this window, on Windows, macOS and Linux. It is the same value as this window's slider in the status bar's Instance Panel, so each follows the other. See [Window appearance](/window-appearance/). |
 | **Workspaces** | — | Submenu: **New Workspace…**, **Open Workspace** › (every workspace, the open one checked), **Import…**, **Export…**, **Rename workspace…** and **Delete workspace…**. A workspace is the set of windows you work in, saved as you go; opening another one closes this one first. **Export…** writes it to a `*.agentmux-workspace.json` file; **Import…** opens one, or a `*.agentmux-layout.json` file as a new workspace. See [Workspaces](/workspaces/). |
 | **Command Palette** | `Ctrl+Shift+P` / `⇧⌘P` | Opens the command palette (see below). |
@@ -33,7 +33,7 @@ Settings, Connectors, Memory and Toolchain aren't in this menu. Open them from t
 
 The Theme and Opacity submenus check-mark this window's current value, so you can see at a glance what you're on. A submenu opens when you hover its row.
 
-![The Theme submenu: the dark themes, then the light ones, with the current theme checked](../../assets/screenshots/chrome/chrome-logo-theme.png)
+![The Theme submenu: the list of themes, with the current theme checked](../../assets/screenshots/chrome/chrome-logo-theme.png)
 
 ![The AgentMux logo menu with its Workspaces submenu open: New Workspace…, Open Workspace, Import…, Export…, Rename workspace… and Delete workspace…](../../assets/screenshots/chrome/chrome-logo-workspaces.png)
 

@@ -15,7 +15,7 @@ LAN discovery is **off by default** and can be switched on and off live from the
 
 While LAN discovery is on, your instance:
 
-- **opens its API to the network.** The AgentMux server binds its two ports on every non-loopback address of the machine (IPv4, and IPv6 except link-local), in addition to loopback. These listeners serve the full server API, protected by the instance's keys;
+- **opens its API to the network.** The AgentMux server binds its two ports on every non-loopback address of the machine (IPv4, and IPv6 except link-local), in addition to loopback. On Windows it binds only on the IPv4 addresses of networks that Windows Firewall is proven to let other computers reach (see [Windows Firewall](#windows-firewall)). These listeners serve the full server API, protected by the instance's keys;
 - **advertises itself** as mDNS service `_agentmux._tcp.local.`. The record carries the hostname, the AgentMux version, an instance id (`v` plus the version), the server's port and IP addresses, and the instance's **`lan_key`**;
 - **answers discovery probes** on UDP port 47891 from private and link-local addresses, replying with the same details and the same `lan_key`;
 - **browses for peers** and keeps the peer list up to date in the network pill;
@@ -78,7 +78,7 @@ The computer's own rows (operating system, IP address, process id, data folder a
 
 ## The network pill
 
-The hostname in the status bar is the network pill: its glyph shows where LAN discovery stands, and its popover lists the peers. A filled ◆ means peers were found, and its tooltip reads "*n* on LAN". An empty ◇ means one of:
+The hostname in the status bar is the network pill: its glyph shows where LAN discovery stands, and its popover lists the peers. A filled ◆ means peers were found, and its tooltip reads "*n* on LAN". An empty ◇ means one of the following:
 
 | Tooltip | Meaning |
 |---|---|
@@ -86,7 +86,12 @@ The hostname in the status bar is the network pill: its glyph shows where LAN di
 | LAN discovery on, no peers found | Nothing else is out there yet |
 | LAN discovery failed | The discovery service could not start; the reason follows |
 | Other machines can't see this one | This computer hears peers but is not announced on any address, often because another program holds the mDNS port (UDP 5353). AgentMux retries on its own; turning LAN off and on retries at once |
-| Windows Firewall, or the network, blocks incoming connections | On Windows: a Block rule or "Block all incoming connections", no rule that lets other devices in (see [Windows Firewall](#windows-firewall)), a network marked Public, or a firewall your administrator manages. Peers may still show, but they can't reach this computer |
+| LAN: Windows Firewall is blocking incoming connections to AgentMux, through a Block rule or the "Block all incoming connections" setting. Other devices can't reach this one | On Windows: a Block rule matches AgentMux, or the network's profile blocks all incoming connections |
+| Not on the LAN: Windows Firewall setup is needed so other devices can reach this AgentMux. Open this menu and choose Set up | On Windows: no rule lets other devices in. The host panel's **Set up** fixes it (see [Windows Firewall](#windows-firewall)) |
+| LAN: Windows treats this network as Public, which blocks incoming connections. Mark it Private to use LAN | On Windows: the network is classed Public |
+| LAN: your administrator manages the firewall for this device, so AgentMux cannot open it | On Windows: a policy decides the firewall's rules |
+
+When peers were heard and one of the last four applies, the tooltip leads with the count and reads as one sentence, for example "2 peers heard, but Windows Firewall is blocking incoming connections to AgentMux…", and the glyph is the filled ◆: this computer hears the peers, but the firewall keeps them from reaching it.
 
 With discovery on, each AgentMux found on your network is a row in the popover. Click a row to expand it:
 
@@ -151,12 +156,18 @@ A message sent to an agent on another machine on your network arrives as `DELIVE
 
 ## Windows Firewall
 
-The first time you turn LAN discovery on, **Windows Firewall asks** whether to allow AgentMux on the network, because it opens network-facing sockets.
+On Windows, AgentMux reads the firewall's rules while LAN discovery is on, and the host panel says what they mean for this computer (the lines in [What the popover says about this computer](#what-the-popover-says-about-this-computer)). Reading changes nothing.
 
-- Allow it on **Private** networks, and make sure your home or office network is classed as Private in Windows.
+**Where the listeners bind.** The LAN listeners bind only on the IPv4 addresses of networks that the firewall is proven to cover: a Private or Domain network with an allow rule for AgentMux's ports and no Block rule. They bind nowhere until the first reading, on a Public network, or when a policy or an unreadable rule keeps the cover from being proven, and on Windows there is no IPv6 listener. Once the firewall changes (after **Set up**, say), the listeners bind at once. While the setup is outstanding after an upgrade, AgentMux keeps the addresses that were proven last (on a computer with none recorded, those of its Private and Domain networks) for up to 24 hours, so a LAN that worked keeps working; the notice stays until you run **Set up**.
+
+**Set up.** When the verdict is that setup is needed, or that a Block rule is in the way, the host panel, and **Settings ▸ Paired devices**, show the line and a **Set up** button. Only your click starts it. AgentMux says "AgentMux will ask Windows for permission to accept connections from other devices on your private network", then asks Windows once for administrator permission. It adds two inbound rules, **AgentMux LAN (TCP)** for ports 29700 to 29799 and **AgentMux LAN (UDP)** for ports 5353, 29700 and 47891, for Private and Domain networks and the local subnet only, and removes the Block rules that a cancelled Windows prompt left for AgentMux. The rules name ports, not the program, so an update or a new install at another path needs no new prompt. When it ends, the line next to the button says how it went: "LAN is on: Windows now lets other devices reach this AgentMux." when it worked, or what stopped it (you declined Windows' prompt, your administrator manages the firewall, or Windows did not answer within about six minutes: "If a permission prompt is still open, answer it; the LAN status will update when it does."). A "no" is final until you click again. A Public network and a firewall your administrator manages are not changed by **Set up**: mark the network Private, or ask your administrator.
+
+**The installer.** The Windows installer has an **Allow LAN access (asks for administrator permission)** task, unticked by default, that does the same setup at install time; uninstalling removes the two rules.
+
+- Allow AgentMux on **Private** networks, and make sure your home or office network is classed as Private in Windows.
 - Don't allow it on **Public** networks unless you want the LAN listeners reachable from coffee-shop and conference Wi-Fi.
 
-If you block it, peers can't reach your instance. The host popover shows the error in the LAN section if discovery fails to start. To change your answer later: turn the toggle off, edit the rule in Windows Defender Firewall (`Allow an app through firewall`), then turn the toggle back on.
+If Windows Firewall asks whether to allow AgentMux anyway, answer for Private networks only. To change an answer later, edit the rule in Windows Defender Firewall (`Allow an app through firewall`), or run **Set up** again.
 
 ## Why it's off by default
 
@@ -172,7 +183,7 @@ While it's on, anyone on your broadcast domain learns:
 
 The broadcast carries no conversation content, files, or credentials other than the `lan_key`.
 
-mDNS and the UDP probe replies stay on your local network, but the LAN listeners bind every non-loopback address, including globally routable IPv6 addresses and VPN adapters. On a network you don't trust (public Wi-Fi, a conference network, a shared office VLAN), leave LAN discovery off.
+mDNS and the UDP probe replies stay on your local network, but the LAN listeners bind every non-loopback address, including globally routable IPv6 addresses and VPN adapters (on Windows, only IPv4 addresses that the firewall covers). On a network you don't trust (public Wi-Fi, a conference network, a shared office VLAN), leave LAN discovery off.
 
 ## Multiple instances on the same machine
 

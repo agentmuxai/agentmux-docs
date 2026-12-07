@@ -50,7 +50,8 @@ What AgentMux doesn't change:
 | Call | Destination | What is sent | When |
 |---|---|---|---|
 | AgentMux update check and download | `github.com` (the releases page and API, then the release file and its signed manifest) | An ordinary HTTPS request for the latest release | A minute after start and about every six hours, with the download in the background; switch off with `update:auto` and `update:autodownload`. See [Update model](/security/update-model/) |
-| Claude model list | `https://api.anthropic.com/v1/models` | Your Claude login token | At each launch, if a Claude login is found in `~/.agentmux/shared/providers/claude/` or in `CLAUDE_CODE_OAUTH_TOKEN` (`crates/srv-core/src/backend/model_catalog.rs`) |
+| Claude model list | `https://api.anthropic.com/v1/models` | A Claude login token | At each launch and whenever a model menu opens, with the login of any signed-in Claude account (in `~/.agentmux/shared/providers/claude/` or an account's own folder; at most four are tried) or `CLAUDE_CODE_OAUTH_TOKEN` (`crates/srv-core/src/backend/model_catalog.rs`) |
+| DeepSeek account balance | `https://api.deepseek.com/user/balance` | The DeepSeek API key from the Vault entry labelled **DeepSeek API key**, in one request header | About every five minutes, only while an agent runs on the DeepSeek Harness and the Vault holds that entry (`crates/srv-core/src/backend/dsh_balance.rs`) |
 | Background model calls | Anthropic, through the Claude agent's own CLI | Excerpts of that agent's conversation | See [Background model calls](#background-model-calls) |
 | Link favicons | `https://www.google.com/s2/favicons?domain=<host>` | The hostname of each result | Whenever an agent's web-search or web-fetch results are shown |
 | Markdown images | The image's own server | An ordinary image request | Whenever rendered Markdown contains an image URL |

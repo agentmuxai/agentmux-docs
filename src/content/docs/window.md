@@ -22,7 +22,7 @@ From left to right:
 - **Widget bar:** one icon per pinned widget; click one to open it. Widgets that aren't pinned are under **more** at the end of the bar. Right-click a pinned icon to unpin it.
 - **Window buttons:** minimize, maximize and close.
 
-The main window reopens where you left it, and maximized if it was, after a quit, a crash or an upgrade, on Windows, macOS and Linux. A window saved on a display that has since been unplugged isn't placed there. On Linux under native Wayland only the size and the maximized state come back, because the compositor decides where windows go.
+The main window reopens where you left it, and maximized if it was, after a quit, a crash or an upgrade, on Windows, macOS and Linux. On macOS the other windows of the workspace reopen where they were too. A window saved on a display that has since been unplugged isn't placed there. On Linux under native Wayland only the size and the maximized state come back, because the compositor decides where windows go.
 
 ### The widget bar's More list
 
@@ -60,7 +60,7 @@ The mouse's Back and Forward side buttons re-select the panes you had selected b
 
 **Zoom.** `Ctrl`+scroll over a pane zooms that pane; over the title bar, the status bar or a pane header it zooms the interface itself, which starts again at 100% when AgentMux restarts. `Ctrl+Shift`+scroll zooms every pane in the window. See [Keybindings](/keybindings/#find--zoom) and [Zoom system](/internals/zoom/). An agent can read and set the same zooms with the `Zoom` tool; every change it makes shows a notice with **Undo** (see [MuxAPI](/internals/muxapi/)).
 
-**Pinned panes.** Pin a pane to keep it on screen, in the same place, in every tab of its window: click the thumbtack in the pane's header, choose **Pin to window** in the pane's menu, or press `Ctrl+Shift+J` (`Cmd+Shift+J` on macOS). A pinned pane moves into a band along an edge of the window, and the panes of each tab make room beside it; the band holds up to 3 pinned panes and takes at most half the window. A pinned pane is one pane, so switching tabs does not reload it. **Unpin from window** (the same menu and shortcut) puts it back as an ordinary pane of the tab that is showing. An agent pins and unpins with the `Pane` tool's `pin` and `unpin` actions.
+**Pinned panes.** Pin a pane to keep it on screen, in the same place, in every tab of its window: click the thumbtack in the pane's header, choose **Pin to window** in the pane's menu, or press `Ctrl+Shift+J` (`Cmd+Shift+J` on macOS). A pinned pane moves into a band along an edge of the window, and the panes of each tab make room beside it; the band holds up to 3 pinned panes and takes at most half the window. A pinned pane is one pane, so switching tabs does not reload it. **Unpin from window** (the same menu and shortcut) leaves it as an ordinary pane in the tab it is in. While it is pinned, it is opaque over the other tabs. An agent pins and unpins with the `Pane` tool's `pin` and `unpin` actions.
 
 ## Status bar
 
@@ -89,6 +89,8 @@ From left to right:
 On AgentMux Web, a hosted workspace that is about to stop shows **Stops in** and the time left at the right of the bar. Click it to see why it stops, and choose **Keep running** or **Stop now**.
 
 Hover an item for a short description. Each panel closes with `Esc` or a click outside it. A panel taller than the room in the window scrolls inside itself.
+
+**A narrow window.** The bar takes as little room as it can, and gives up as little as it must, in this order: long figures get short forms (memory in whole units such as `11G/32G`, no **R** and **W** letters, no **GFX** label); then items that only show now and then are hidden; then the bar goes onto up to three rows, the items on the left and the group on the right sharing the same rows (the right group sits on the last row of the left items when it fits there); and only a bar still too tall hides items, the least needed first. A separator never ends or starts a row. While something waits on you, **Waiting on you** is never hidden.
 
 AgentMux watches MuxBus and the model API of each provider your agents use: the **Anthropic API** (Claude), the **OpenAI API** (Codex) and the **Google AI API** (Gemini). Codex and Gemini join once one of their turns has reported. If an agent's CLI is pointed at a proxy or gateway, that address is watched as a service of its own, named with its host. On Windows, a change of network (a Wi-Fi switch, a VPN) is checked at once. Messages you type to an agent while its model API is out are held and sent when it answers; the agent's row in the [Swarm](/subagent-watcher/) says how many are held.
 
@@ -135,19 +137,42 @@ Tokens sent and received since the time shown, by service. **Reset counter** sta
 
 ![The Token Usage panel before any turn has completed, with Reset counter](../../assets/screenshots/chrome/chrome-status-tokens.png)
 
+### Graphics
+
+**GPU** and **GFX** open the same panel, titled **Graphics**. Its first line says how this window is drawn: "Drawn by the GPU", "Software rendering: no GPU is in use" or "GPU disabled: WebGL is unavailable". Under it, each graphics adapter with its kind (**Integrated**, **Discrete** or **Software**), its use, and its memory in two parts: **Dedicated**, the memory on the graphics card itself (for a built-in GPU, a small slice set aside for it), and **Shared**, the computer's own memory that the GPU may use. Hover either for what it means.
+
+**Processes using the GPU** lists the processes that use it, in three columns:
+
+| Column | Meaning |
+|---|---|
+| **Process** | The program. AgentMux's own processes are named as in [Tower](/tower/), and clicking one opens them there |
+| **GPU time** | The share of the last few seconds (the interval shown at the bottom) that the GPU spent working for this process. A process can hold memory and still show 0% |
+| **GPU memory** | The video memory the process holds, drawing or not, on the card plus in the computer's memory (hover for the split). It stays held while the process is idle, so it is not a measure of work |
+
+Further processes are counted in one row ("3 other processes"). A system that does not say which process uses the GPU shows only the adapter's figures, and a computer with no GPU counters, or an operating system whose figures AgentMux does not read yet, says so. At the bottom the panel says how often the figures are read ("Every 2 s", longer when a read was slow) and **UI busy**, the share of the last second this window's page spent drawing slow frames (the same figure that turns **GFX** red; it shows only while this window is in front).
+
 ### History size
 
 The figure in the status bar is the **Conversation history**: the compacted conversation history AgentMux keeps on this computer, the same for every agent. Click it to see its size and the **Largest pane histories**. The CLI's own session files, archived sessions and the jekt audit trail are listed too, under **Not in the total**, with the free space inside the history file as **Reclaimable free space** when there is some, so nothing is hidden. AgentMux keeps history forever, so the total only grows. The panel says when it was measured. **Measure again** measures anew, and **Open Storage** opens the [Audit](/audit/) pane on its **Storage** section, where the free space can be given back.
 
 ### Host
 
-This computer: its OS, address, the backend's process id, and the version's data folder (click the path to open it in your file manager). Below that: the [LAN discovery](/lan-discovery/) switch and **Pair a device**, [MuxBus Cloud](/auth/) sign-in, and the local endpoints (IPC, backend, WebSocket, DevTools).
+The panel opens from the computer's name. At the top: the name, and, when the window runs on this computer, its OS, address, the backend's process id and the version's data folder (click the path to open it in your file manager). Then the network part, which is the same on every page, the [AgentMux Headless](/headless-server/) page in a browser included:
+
+- **This computer** and **LAN**: the computer's name, and one line that says where it stands on the local network, such as "On and listening" or "Off: other computers can't find this one".
+- The [LAN discovery](/lan-discovery/) switch, with its warnings and the peers it found. On Windows a firewall warning has a **Set up** button.
+- **Pair a device** (on the computer that runs AgentMux).
+- **Publish to my devices**: whether this computer tells your signed-in devices it is online when they are not on this network (`cloud:publishpresence`).
+- [MuxBus Cloud](/auth/) sign-in.
+- **All network settings**, which opens the Devices settings.
+
+Below that, on the computer that runs AgentMux, the local endpoints (IPC, backend, WebSocket, DevTools).
 
 ![The host panel: OS, IP, PID and data folder; LAN discovery switched off with Pair a device; MuxBus Cloud with Sign in; and the IPC, backend, WS and DevTools endpoints](../../assets/screenshots/chrome/chrome-status-host.png)
 
 ### Instance panel
 
-This AgentMux instance: its version, channel, commit, CEF version, runtime and build time (each with a copy button), the windows of the open [workspace](/workspaces/), its floating panes, and maintenance (whether this version is up to date, with **Check for update**). **Open another window** opens a new window in the workspace.
+This AgentMux instance: its version, channel, commit, CEF version, runtime and build time (each with a copy button), how AgentMux was installed, what the last update check found, the update settings and the data folder, with **Copy details** to copy all of it for a bug report (see [The version panel](/installation/#the-version-panel)), the windows of the open [workspace](/workspaces/), its floating panes, and maintenance (whether this version is up to date, with **Check for update**). **Open another window** opens a new window in the workspace.
 
 The window list is headed by the workspace's name and how many windows it has ("Default Workspace — 3 windows"); double-click the heading, or press `F2` on it, to rename the workspace. Below it is one list of the workspace's windows, open and closed together:
 
@@ -162,7 +187,7 @@ The **Maintenance** part of the panel shows whether a newer release is out. Agen
 
 After **Download** the row shows the progress ("Downloading v*x*… 40%", then "Unpacking"). AgentMux checks the file against the release's signed manifest before it keeps it, and refuses a file that doesn't match. Then the row reads "v*x* is ready" with **Show folder** or **Show installer** (**Show file** for an AppImage) and **Upgrade & restart**. The first only reveals the file in your file manager and never runs it; **Upgrade & restart** is what installs it. A failed download says why, with **Try again** and **Release page**.
 
-**Upgrade & restart** doesn't interrupt an agent. The row reads "Waiting for 3 agents to finish…" and keeps waiting for as long as it takes, reading the count again each time; an agent whose process has ended doesn't count. It lists what the restart would also stop, such as commands agents left running. **Restart now** skips the wait, and **Cancel** stops the upgrade. When the agents are done, the launcher asks you in a dialog: "Restarting: answer the AgentMux dialog (No cancels)". Your agents resume after the restart, and an agent whose turn was cut off is told to carry on. The cut-off turn ends with "This turn was cut off mid-tool, so it didn't finish." instead of an error.
+**Upgrade & restart** doesn't interrupt an agent. The row reads "Waiting for 3 agents to finish…" and keeps waiting for as long as it takes, reading the count again each time; an agent whose process has ended doesn't count. The exception is an agent on an ACP harness such as the DeepSeek Harness, whose turn cannot be asked to pause: the row says "Waiting for *name*, an ACP harness that can't be asked to pause. Its turn is cancelled in *n* s unless it ends first.", and after 2 minutes the restart cancels that turn. A harness that has not ended it 30 seconds later is stopped as **Stop** stops it, and your next message to the agent picks the session up again. It lists what the restart would also stop, such as commands agents left running. **Restart now** skips the wait, and **Cancel** stops the upgrade. When the agents are done, the launcher asks you in a dialog: "Restarting: answer the AgentMux dialog (No cancels)". Your agents resume after the restart, and an agent whose turn was cut off is told to carry on. The cut-off turn ends with "This turn was cut off mid-tool, so it didn't finish." instead of an error.
 
 A `.deb` or `.rpm` upgrade asks for your password in your desktop's own prompt. If the new version can't be kept running, AgentMux offers, for 7 days after the upgrade, to go back to the version before it; that asks for your password too.
 
