@@ -52,7 +52,7 @@ See [Run as a Windows service](#run-as-a-windows-service) for what the service i
 | `agentmux start` | Starts the server in the background and waits until it answers. It works without `setup`: with nothing kept, it uses port 7380 and keeps secrets in owner-only files. |
 | `agentmux stop` | Asks the server to shut down. `--force` ends it at once if it has not left after 30 seconds. |
 | `agentmux restart` | Stops it, then starts it. |
-| `agentmux status` | Says whether the server is running, its version, address, data folder, whether the login service is installed, how many browsers are signed in and how the recent sign-ins were confirmed. |
+| `agentmux status` | Says whether the server is running, its version, address, data folder, whether the login service is installed, how many browsers are signed in and how the recent sign-ins were confirmed. It also says who can reach this computer: whether other AgentMux computers on the local network can find it, whether it is reachable through the relay, and whether it is listed among your devices. |
 | `agentmux open` | Signs a browser in (see [Sign a browser in](#sign-a-browser-in)). |
 | `agentmux logout` | Signs every browser out. |
 | `agentmux logs` | Shows the server's log. |
@@ -105,9 +105,10 @@ agentmux update [--check] [--yes] [--now] [--version <x.y.z>] [--rollback]
 - **The web port** the browser opens (default 7380; the next port is used too).
 - **Where secrets live**: `file` (owner-only files, for a machine with no keychain; the default) or `keychain` (this machine's keychain, as the desktop app uses).
 - **Whether to start AgentMux at every login**, as a user service (see [Start at login](#start-at-login)).
+- **Whether other AgentMux computers on your local network can find this one** (see [Local network](#local-network)). The default is no.
 - **Whether to sign a browser in now.**
 
-It runs the same checks as `doctor` first, and stops if one fails. Give each choice as a flag to skip its question: `--port`, `--secret-store file|keychain`, `--service` or `--no-service`, `--public-origin`. `--no-start` does not start the server and `--no-open` does not offer to sign a browser in. With no terminal (a script), `setup` asks nothing and needs `--yes` to take the current choices; for example:
+It runs the same checks as `doctor` first, and stops if one fails. Give each choice as a flag to skip its question: `--port`, `--secret-store file|keychain`, `--service` or `--no-service`, `--lan` or `--no-lan`, `--public-origin`. `--no-start` does not start the server and `--no-open` does not offer to sign a browser in. With no terminal (a script), `setup` asks nothing and needs `--yes` to take the current choices; for example:
 
 ```bash
 agentmux setup --yes --port 7380 --secret-store file --service --no-open
@@ -116,6 +117,14 @@ agentmux setup --yes --port 7380 --secret-store file --service --no-open
 A rerun changes only what it is told to. The choices are kept in the channel's folder, in `agentmux-server.json`, and the server reads them at each start. `--public-origin` is for a browser that reaches the server on another address, such as the end of an SSH tunnel; it must be `http://127.0.0.1:<port>`.
 
 Models sign in where their command-line tools do: run the tool (for example `claude`) once in a terminal pane of the server.
+
+## Local network
+
+By default a Headless server keeps to its own machine. To let other AgentMux computers on your local network find it, answer yes when `agentmux setup` asks, or run `agentmux setup --lan` (`--no-lan` turns it off again). This turns on the same setting as the desktop app's **LAN discovery** switch, `network:lan_discovery` in the channel's `settings.json`, and is described on [LAN discovery](/lan-discovery/). Other computers still need your approval to pair, and your firewall must let them in: `setup` does not change it. `agentmux status` says whether the setting is on, in a line that starts `local network:`.
+
+**On macOS** the setting alone is not enough. AgentMux Headless runs as a background program, and macOS's Local Network privacy keeps it from announcing itself on your network until you allow it. macOS shows no prompt for this. Open **System Settings > Privacy & Security > Local Network** and switch on the entry for AgentMux Headless, then run `agentmux restart`. Until the signed Headless builds ship, the switch may need turning on again after an update.
+
+To check that it worked, open AgentMux on another computer on the same network with LAN discovery on: this Mac is listed in its network popover (see [The network pill](/lan-discovery/#the-network-pill)). `agentmux status` reads the setting, not what macOS allows, so it says `local network: yes` even while macOS is blocking the announcement.
 
 ## Start at login
 
@@ -196,6 +205,17 @@ A signed-in browser stays signed in until it has had no request for 12 hours, an
 - **version**: the running server is not the installed version; `agentmux restart` runs the installed one.
 - **service**: whether a login service (on Windows, the per-user Scheduled Task) is installed and runs this install of the command.
 - **windows service** (Windows): when a [Windows service](#run-as-a-windows-service) is installed, its state, its account, the program it runs, its version and the time of its last start. It warns when the service is stopped, runs as another account, or is an older version than this install (`agentmux service update` puts this one in).
+
+## Troubleshooting
+
+### Other computers can't find my Headless server on a Mac
+
+The server works in your browser, but the AgentMux on another computer never lists this Mac, even with LAN discovery on at both ends.
+
+1. Run `agentmux status` on the Mac. The line `local network:` should say `yes`. If it says `no`, run `agentmux setup --lan`.
+2. Open **System Settings > Privacy & Security > Local Network** and check that the entry for AgentMux Headless is on. macOS does not ask: a program that was never allowed is simply kept off the network. Switch it on and run `agentmux restart`.
+3. After an update, look at the switch again: until the signed Headless builds ship, an update can turn it off.
+4. Check that your firewall lets other computers in (see [LAN discovery](/lan-discovery/)), and that both computers are on the same network.
 
 ## Where things are
 
