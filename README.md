@@ -1,6 +1,6 @@
 # AgentMux docs
 
-The documentation site for [AgentMux](https://github.com/agentmuxai/agentmux) — a desktop terminal multiplexer for AI coding agents.
+The documentation site for [AgentMux](https://github.com/agentmuxai/agentmux) — a software factory for people and agents.
 
 **Live:** https://docs.agentmux.ai
 
