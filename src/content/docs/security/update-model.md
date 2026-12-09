@@ -134,16 +134,19 @@ The Toolchain pane also asks the npm registry for each npm CLI's latest version,
 
 ### Harnesses that aren't on npm
 
-Two harnesses aren't on npm: Grok Build and Muse Code. AgentMux installs each one itself, into the same `~/.agentmux/shared/cli/<provider>/<pinned version>` folder, and never runs a vendor's installer script. Each is downloaded as the pinned release file straight from the vendor's address, checked against a SHA-256 built into AgentMux, and unpacked; a file that doesn't match is not installed.
+Three harnesses aren't on npm: Grok Build, Muse Code and Hermes Agent. AgentMux installs each one itself, into the same `~/.agentmux/shared/cli/<provider>/<pinned version>` folder, and never runs a vendor's installer script. Grok Build and Muse Code are downloaded as the pinned release file straight from the vendor's address, checked against a SHA-256 built into AgentMux, and unpacked; a file that doesn't match is not installed.
+
+Hermes Agent is a Python program. AgentMux downloads a pinned `uv` (checked against a SHA-256 built into AgentMux), which fetches a private Python and installs the wheels of a lock file built into AgentMux, each checked against its hash, with no source builds; a file that doesn't match is not installed.
 
 | Provider | Published as | Pinned version |
 |---|---|---|
 | Grok Build | xAI's release of `grok` | 1.0.92 |
 | Muse Code | Meta's release of `muse` | 1.4.14-R7309.1 |
+| Hermes Agent | PyPI `hermes-agent`, with its hash-locked dependencies | 0.19.0 |
 
 AgentMux runs its own copy at the pinned version, never one you installed yourself, unless you switch on **Use the CLI on my PATH** for that CLI in the Toolchain pane.
 
-It turns off self-update where the CLI allows it, so the pinned version doesn't change under a running agent: Grok Build gets `GROK_DISABLE_AUTOUPDATER=1` and Muse Code `MUSE_NO_AUTO_UPDATE=1`.
+It turns off self-update where the CLI allows it, so the pinned version doesn't change under a running agent: Grok Build gets `GROK_DISABLE_AUTOUPDATER=1` and Muse Code `MUSE_NO_AUTO_UPDATE=1`. Hermes Agent runs with `HERMES_DISABLE_LAZY_INSTALLS=1`, so it installs nothing while it runs.
 
 On Windows, AgentMux runs Muse Code's native binary rather than its launcher, which would otherwise update itself.
 

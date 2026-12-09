@@ -27,6 +27,7 @@ AgentMux supports these harnesses (the CLI tools that run agents):
 - Grok Build
 - DeepSeek Harness
 - Muse Code
+- Hermes Agent
 
 The agent picker has a template for each. You see each tool call and file edit as it happens.
 
@@ -41,7 +42,7 @@ Agents can also operate the environment itself through AgentMux's own tools: ope
 - **Panes**: the units of the workspace. The widget bar opens them: Agent, Swarm, Memory, Connectors, Files, Browser, Settings and Help, and under **more**, Kanban, Terminal, Editor, Messengers, Sysinfo, Drone, Vault, Toolchain, Tower, Audit and Atlas. See [Pane Types](/pane-types/).
 - **Self-contained CLIs**: AgentMux installs every agent CLI itself, at the version it was tested with, when you pick it. You don't run `npm install -g` or a vendor's installer first.
   - The npm-based CLIs need Node.js and npm, which AgentMux can install for you.
-  - Grok Build and Muse Code aren't on npm, and AgentMux downloads and checks them itself.
+  - Grok Build, Muse Code and Hermes Agent aren't on npm, and AgentMux downloads and checks them itself.
   - See [First Agent Setup](/first-agent/#you-dont-need-to-preinstall-the-agent-clis).
 - **Accounts**: provider logins and API keys, managed in [Connectors → Accounts](/connectors/#accounts). A new agent takes the provider's first account; you change it later from the account chip in the agent's composer strip.
   - Claude Code, Codex CLI, Gemini CLI, GitHub Copilot CLI, Grok Build and Muse Code agents need a bound account.

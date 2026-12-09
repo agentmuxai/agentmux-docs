@@ -179,6 +179,7 @@ The launcher, the CEF host and the server talk over local IPC (`crates/launcher/
 | `github.com`, `api.github.com` | Update checks (in the background by default, or when you choose **Check for update** or an agent asks through the `App` tool) and release downloads |
 | `github.com` release downloads | Installing jq or ripgrep from the tool catalog |
 | `x.ai` (Grok Build), `lookaside.facebook.com` (Muse Code) | Made by AgentMux when you install one of these harnesses |
+| `github.com` (the pinned `uv` and the Python it fetches), `pypi.org` and `files.pythonhosted.org` (the wheels) | Made by AgentMux when you install Hermes Agent |
 | `www.google.com/s2/favicons` | Showing an agent's web-search or web-fetch results |
 | `agentmux.ai` | Opening a browser pane with no URL (its default Home page) |
 | Your default search engine (Google) | Typing in a browser pane's address bar: each edit is sent for suggestions before Enter, unless **Search suggestions while typing** (`browser:searchsuggestions`) is off; text that isn't a URL is searched on Enter |

@@ -22,6 +22,7 @@ AgentMux does not call AI provider APIs directly. Instead, it manages a provider
 | Grok Build | `grok` | — (the pinned release, downloaded by AgentMux) | `acp` | ACP |
 | DeepSeek Harness | `dsh` | `@deepseek-ai/dsh` | `acp` | ACP |
 | Muse Code | `muse` | — (the pinned release, downloaded by AgentMux) | `msp` | MSP: JSON-RPC 2.0 over stdio (`muse serve`), with its own translator |
+| Hermes Agent | `hermes` | — (PyPI `hermes-agent`, installed by AgentMux with a pinned `uv` from a hash-locked file) | `acp` | ACP (`hermes acp`) |
 
 The **controller type** determines the spawn strategy:
 
@@ -58,7 +59,7 @@ Before spawning, AgentMux resolves the CLI binary path via the `ResolveCliComman
 1. **Your own copy**, only for a provider you switched on **Use the CLI on my PATH** for in the Toolchain pane (`cli:usepath`): the CLI on `PATH`, else in the folder its own installer uses by default (a running AgentMux keeps the `PATH` it started with).
    - AgentMux uses it as it is.
 2. **AgentMux-managed install**, for every provider: `~/.agentmux/shared/cli/<provider>/<pinned version>/`, shared by every AgentMux version and channel on the machine.
-   - AgentMux installs it there at the pinned version the first time it's needed (`npm install` for the npm packages; a checksum-checked download for Grok Build and Muse Code), so agents run a known, tested version regardless of what the user has globally installed.
+   - AgentMux installs it there at the pinned version the first time it's needed (`npm install` for the npm packages; a checksum-checked download for Grok Build and Muse Code; a pinned `uv` installing a hash-locked wheel into a private Python for Hermes Agent), so agents run a known, tested version regardless of what the user has globally installed.
    - AgentMux never runs a vendor's installer script.
    - A copy on `PATH` is never used unless the setting above is on, so it can't make a missing install read as found.
 
