@@ -159,6 +159,10 @@ The operator's direction (2026-11-05): AgentMux is in alpha, so the docs describ
 - **The rare exception:** a page that cannot be used without one fact about the past. Say it in one line on that page. A page keeps a denied term with a line in `scripts/doc-references.deny`: `allow: <term> @ <path> => <reason>`. The reason and the path are required, and the path must end the page's path.
 - **The tripwire:** `scripts/doc-references.deny` fails a PR whose page contains one of the unambiguous markers (`Warden`, `Armory`, `armory.json`, `formerly`, `used to be`, `was renamed`, `renamed from`, `Earlier names`). An entry is a plain term (substring) or a regular expression written `/pattern/flags => say instead`, matched per line (for example a PR number or a `since 0.x` version). It is a pattern check, not prose analysis; "previously", "no longer" and "older" are left to review.
 
+## A page describes the release that will be deployed with it
+
+A deploy builds `main` as it is, and a release deploys at its own time, so a page change goes to `main` only when the code it describes is in the release that deploys next (the release's cut, not agentmux `main`). A change for a later release waits as a PR with the `hold` label (which also stops the approved-PR reminders) and is merged after the deploy of the release before it has finished (`gh-agent run list -R agentmuxai/agentmux-docs --workflow deploy.yml`). The PR names the release it waits for.
+
 ## Weekly drift pass (Mondays)
 
 The docs describe the app as it is today. Each Monday one agent compares them with the week's changes to agentmux `main` and fixes the drift in one PR. The comparison is the same one every time, so any agent can run it.
