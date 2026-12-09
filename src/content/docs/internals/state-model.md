@@ -50,7 +50,11 @@ The shape of `LayoutTreeState` (`frontend/layout/lib/types.ts`):
 
 **Write path:** all mutations flow through `treeReducer()` (`frontend/layout/lib/layoutModel.ts`), which calls one of the pure tree functions in `layoutTree.ts`, then calls `this.localTreeStateAtom._set({ ...this.treeState })` (`frontend/layout/lib/layoutModel.ts`).
 
-**Persistence:** the frontend never writes the layout row. `treeReducer()` applies a tree edit to the local tree at once and also queues it as a layout *intent* (`frontend/layout/lib/layoutModel.ts`). The intent goes to srv, whose reducer applies the same edit to its own copy of the tree and stores the result. The frontend then shows what srv stored. See [§5.3](#53-how-layoutstate-is-persisted) for the steps and [§6](#6-one-writer-for-layoutstate) for who writes each field.
+**Persistence:** the frontend never writes the layout row. `treeReducer()` applies a tree edit to the local tree at once and also queues it as a layout *intent* (`frontend/layout/lib/layoutModel.ts`).
+
+The intent goes to srv, whose reducer applies the same edit to its own copy of the tree and stores the result. The frontend then shows what srv stored.
+
+See [§5.3](#53-how-layoutstate-is-persisted) for the steps and [§6](#6-one-writer-for-layoutstate) for who writes each field.
 
 ### 1.3 focusedNodeId and the Focus Stack
 
@@ -104,7 +108,7 @@ User click / keyboard nav
 
 `validateFocusedNode` (`layoutFocus.ts`) runs inside `updateTree()` on every leaf-order recompute. It has two jobs:
 
-1. **Bootstrap** (`layoutFocus.ts`): if neither `treeState.focusedNodeId` nor `focusedNodeIdStack` has a value (fresh tab, never persisted focus), auto-focus the first leaf (`defaultFocusLeaf`, `layoutFocus.ts`: the first pane in `leafOrder` that isn't an agent picker, else `leafOrder[0]`). This is the fix shipped as part of the 2026-06-12 border fix (`docs/specs/pane-highlight-fix-plan.md`).
+1. **Bootstrap** (`layoutFocus.ts`): if neither `treeState.focusedNodeId` nor `focusedNodeIdStack` has a value (fresh tab, never persisted focus), auto-focus the first leaf (`defaultFocusLeaf`, `layoutFocus.ts`: the first pane in `leafOrder` that isn't an agent picker, else `leafOrder[0]`).
 
 2. **Reconcile** (`layoutFocus.ts`): if `treeState.focusedNodeId` diverges from `focusedNodeId` (e.g. a node was deleted), prune stale IDs from the stack and promote the next viable entry.
 
@@ -219,7 +223,18 @@ Models the per-agent-pane message list. Separate from agent-pane-state per the "
 | `sessionStartedAt` | `number \| null` | Wall-clock of last `SessionStart` |
 | `nodeIdSet` | `Set<string>` | Authoritative dedup index; kept in lockstep with `nodes` |
 
-**Key commands:** `SessionStart`, `SessionEnd`, `HistoryLoaded`, `HistoryRestored`, `StreamFlush` (bulk append + in-place update), `ToolChunkAppend`, `ShellChunkAppend`, `StreamTruncate` (with 5 s grace window — `TRUNCATE_GRACE_MS`), `UserClear`, `ScrubOrphanedInProgress`.
+**Key commands:**
+
+- `SessionStart`
+- `SessionEnd`
+- `HistoryLoaded`
+- `HistoryRestored`
+- `StreamFlush` (bulk append + in-place update)
+- `ToolChunkAppend`
+- `ShellChunkAppend`
+- `StreamTruncate` (with 5 s grace window — `TRUNCATE_GRACE_MS`)
+- `UserClear`
+- `ScrubOrphanedInProgress`
 
 This reducer does **not** model streaming state, token counts, or focus.
 
@@ -236,7 +251,13 @@ Models the multi-tab Browser pane.
 | `recentlyClosed` | Bounded stack (max 10) for Ctrl+Shift+T re-open |
 | `closed` | Terminal flag set by `Disposed`; all subsequent commands are no-ops |
 
-Per-tab (`BrowserTab`): `id`, `url`, `title`, `faviconUrl`, `loading`, `error`, `canGoBack`, `canGoForward`, `titleOverridden`, `faviconOverridden`, `isPreview`, `backendCreated`.
+Per-tab (`BrowserTab`) fields:
+
+- `id`, `url`, `title`, `faviconUrl`
+- `loading`, `error`
+- `canGoBack`, `canGoForward`
+- `titleOverridden`, `faviconOverridden`
+- `isPreview`, `backendCreated`
 
 **Echo-loop guard:** backend-driven commands carry `source: "backend"`, suppressing the `navigate` event emission that would re-trigger a CEF navigation in an infinite loop.
 
@@ -392,7 +413,7 @@ export function isUsableFocusRingColor(color: string | null | undefined): boolea
 
 ### 4.5 Tab Color System
 
-Tabs get no color at creation; a user picks one from the shared 14-color palette (`PALETTE` in `frontend/app/theme/palette.ts`, read from `schema/color-palette.json`): 12 hues, then Black and White, the same colors panes, agents, widgets and browser profiles use:
+Tabs get no color at creation. A user picks one from the shared 14-color palette (`PALETTE` in `frontend/app/theme/palette.ts`, read from `schema/color-palette.json`): 12 hues, then Black and White, the same colors panes, agents, widgets and browser profiles use:
 
 | Name | Hex |
 |---|---|
@@ -469,12 +490,27 @@ export function getLayoutStateAtomFromTab(tabAccessor: () => Tab): () => LayoutS
 
 It has no setter: the row changes only through srv. A layout edit travels the other way, as a *layout intent* (`frontend/layout/lib/layoutIntents.ts`, `docs/specs/SPEC_STRONG_REDUCER_AUTHORITY_LAYOUT_2026_06_30.md` §4):
 
-1. **Apply it here, queue an intent.** `treeReducer()` applies the action to the local tree at once, as a prediction of srv's result, and pushes the matching intent onto the model's `layoutOutbox` (`frontend/layout/lib/layoutModel.ts`). `intentForAction` maps each tree action to one intent: `move`, `swap`, `resize`, `insert`, `insertatindex`, `delete`, `replace`, `splithorizontal`, `splitvertical`, `minimize`, `restore` or `clear`. `FocusNode` and `MagnifyNodeToggle` become a `view` intent, which changes no tree (`frontend/layout/lib/layoutIntentActions.ts`).
-2. **Send in order.** `flushLayoutOutbox` sends the outbox one item at a time (`frontend/layout/lib/layoutIntents.ts`). Each intent goes as `LayoutApplyIntentCommand` (`layout.applyIntent`), with the focused and magnified node as they are when it leaves. A failed send is tried up to three times, and a resend of the same action id is a no-op on srv (`layoutIntents.ts`). Pane-tab commands (activate, close or move a tab in a pane) go through the same queue with `queueLayoutCommand` (`layoutIntents.ts`, called by `sendStackCommand`, `frontend/layout/lib/layoutPersistence.ts`).
-3. **srv applies and stores it.** `apply_layout_intent` (`crates/srv/src/server/service/layout_intents.rs`) dispatches `Command::LayoutApplyIntent` while it holds the reducer lock. The reducer arm (`crates/srv-core/src/reducer/layout/intent.rs`) applies the intent to a copy of the tab's tree, normalizes it, takes the focused and magnified node from the request, and emits `LayoutTreeReplaced`, `FocusedNodeChanged` and `MagnifiedNodeChanged` for what changed. `apply_layout_intent` writes those events to SQLite before it lets go of the lock, so rows are written in the order intents are applied. A failed write puts the tab back as the row has it (`crates/srv/src/server/service/layout_intents.rs`). A refused intent changes nothing and answers `applied: false`.
-4. **Show what srv stored.** When the model is quiet (nothing queued or sending, no drag or resize preview) and the row includes every intent it sent (`layoutVersionFloor`), `reconcileWithStoredLayout` compares the stored tree with the local one. If they differ, srv refused an edit or computed it differently, and the stored tree replaces the local one. Focus stays the frontend's while its pane exists (`layoutIntents.ts`).
+1. **Apply it here, queue an intent.** `treeReducer()` applies the action to the local tree at once, as a prediction of srv's result, and pushes the matching intent onto the model's `layoutOutbox` (`frontend/layout/lib/layoutModel.ts`).
+   - `intentForAction` maps each tree action to one intent: `move`, `swap`, `resize`, `insert`, `insertatindex`, `delete`, `replace`, `splithorizontal`, `splitvertical`, `minimize`, `restore` or `clear`.
+   - `FocusNode` and `MagnifyNodeToggle` become a `view` intent, which changes no tree (`frontend/layout/lib/layoutIntentActions.ts`).
+2. **Send in order.** `flushLayoutOutbox` sends the outbox one item at a time (`frontend/layout/lib/layoutIntents.ts`).
+   - Each intent goes as `LayoutApplyIntentCommand` (`layout.applyIntent`), with the focused and magnified node as they are when it leaves.
+   - A failed send is tried up to three times, and a resend of the same action id is a no-op on srv (`layoutIntents.ts`).
+   - Pane-tab commands (activate, close or move a tab in a pane) go through the same queue with `queueLayoutCommand` (`layoutIntents.ts`, called by `sendStackCommand`, `frontend/layout/lib/layoutPersistence.ts`).
+3. **srv applies and stores it.** `apply_layout_intent` (`crates/srv/src/server/service/layout_intents.rs`) dispatches `Command::LayoutApplyIntent` while it holds the reducer lock.
+   - The reducer arm (`crates/srv-core/src/reducer/layout/intent.rs`) applies the intent to a copy of the tab's tree, normalizes it, and takes the focused and magnified node from the request. It emits `LayoutTreeReplaced`, `FocusedNodeChanged` and `MagnifiedNodeChanged` for what changed.
+   - `apply_layout_intent` writes those events to SQLite before it lets go of the lock, so rows are written in the order intents are applied.
+   - A failed write puts the tab back as the row has it (`crates/srv/src/server/service/layout_intents.rs`).
+   - A refused intent changes nothing and answers `applied: false`.
+4. **Show what srv stored.** When the model is quiet (nothing queued or sending, no drag or resize preview) and the row includes every intent it sent (`layoutVersionFloor`), `reconcileWithStoredLayout` compares the stored tree with the local one.
+   - If they differ, srv refused an edit or computed it differently, and the stored tree replaces the local one.
+   - Focus stays the frontend's while its pane exists (`layoutIntents.ts`).
 
-Edits srv makes on its own, such as placing a new block, a tear-off or a redock, go the other way round. srv applies them to its own tree first, then queues them in the row's `pendingbackendactions` for the window to mirror (`place_block`, `crates/srv/src/server/service/layout_intents.rs`). The window applies them locally and sends nothing back (`processPendingBackendActions`, `frontend/layout/lib/layoutPersistence.ts`). The queue keeps the latest 32 actions, and an action older than 10 minutes is dropped; a window that missed one shows srv's stored tree anyway (`crates/srv-core/src/persist_subscriber/layout_queue.rs`).
+Edits srv makes on its own, such as placing a new block, a tear-off or a redock, go the other way round.
+
+srv applies them to its own tree first, then queues them in the row's `pendingbackendactions` for the window to mirror (`place_block`, `crates/srv/src/server/service/layout_intents.rs`). The window applies them locally and sends nothing back (`processPendingBackendActions`, `frontend/layout/lib/layoutPersistence.ts`).
+
+The queue keeps the latest 32 actions, and an action older than 10 minutes is dropped; a window that missed one shows srv's stored tree anyway (`crates/srv-core/src/persist_subscriber/layout_queue.rs`).
 
 The window never writes the layout row back: srv refuses a whole-row `UpdateObject` of a layout row (`crates/srv/src/server/service/object_helpers.rs`).
 
@@ -537,8 +573,12 @@ Each event is applied twice on the normal path: once right after dispatch, by th
 
 ### 6.2 Consistency
 
-- **Version races:** there is one writer. The frontend ignores an update older than the value it holds (`mos.ts`), and compares its tree with the stored one only once the row's version includes every intent it sent (`layoutVersionFloor`, `layoutIntents.ts`).
-- **Two tree implementations:** the frontend predicts each edit with its own tree functions, and srv computes it with its Rust port. When they disagree, srv's tree wins at the next quiet moment (§5.3, step 4), and the console logs "the local layout differs from srv's stored one" (`layoutIntents.ts`).
+- **Version races:** there is one writer.
+  - The frontend ignores an update older than the value it holds (`mos.ts`).
+  - It compares its tree with the stored one only once the row's version includes every intent it sent (`layoutVersionFloor`, `layoutIntents.ts`).
+- **Two tree implementations:** the frontend predicts each edit with its own tree functions, and srv computes it with its Rust port.
+  - When they disagree, srv's tree wins at the next quiet moment (§5.3, step 4).
+  - The console then logs "the local layout differs from srv's stored one" (`layoutIntents.ts`).
 
 ---
 

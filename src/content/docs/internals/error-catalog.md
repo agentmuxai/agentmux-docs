@@ -77,7 +77,15 @@ RPC handlers serialize this into the existing `Result<T, String>` boundary today
 },
 ```
 
-[`<ErrorBanner error={...} />`](https://github.com/agentmuxai/agentmux/blob/main/frontend/app/errors/ErrorBanner.tsx) is the canonical render: title + message + retry hint + a small `Show details` disclosure for the raw backend message + the `AMX-` code in monospace (so users can paste it into bug reports). The translator is memoized via `createMemo` so re-renders don't re-translate.
+[`<ErrorBanner error={...} />`](https://github.com/agentmuxai/agentmux/blob/main/frontend/app/errors/ErrorBanner.tsx) is the canonical render. It shows:
+
+- the title;
+- the message;
+- a retry hint;
+- a small `Show details` disclosure for the raw backend message;
+- the `AMX-` code in monospace (so users can paste it into bug reports).
+
+The translator is memoized via `createMemo` so re-renders don't re-translate.
 
 ## Code categories
 

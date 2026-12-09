@@ -36,6 +36,7 @@ agentmux-launcher  (J0 Job Object owner)
 ```
 
 Source files cited throughout:
+
 - `shell.rs` = `crates/srv-core/src/backend/blockcontroller/shell/lifecycle.rs`
 - `data_paths.rs` = `crates/common/src/data_paths.rs`
 - `runtime_mode.rs` = `crates/common/src/runtime_mode.rs`
@@ -68,10 +69,10 @@ focused-border colour, pane title, and jekt auto-registration.
 
 Global settings `cmd_env["AGENTMUX_AGENT_ID"]` and the srv process env are deliberately not consulted.
 
-**Strip logic** (`shell.rs`): if none of the above sources provides
-a value, `AGENTMUX_AGENT_ID` and the `WAVEMUX_AGENT_ID` are _actively removed_ from the
-PTY child's environment so a parent AgentMux pane's identity does not bleed into
-a new plain terminal pane.
+**Strip logic** (`shell.rs`): if none of the above sources provides a value,
+`AGENTMUX_AGENT_ID` and the `WAVEMUX_AGENT_ID` are _actively removed_ from the
+PTY child's environment.
+A parent AgentMux pane's identity therefore does not bleed into a new plain terminal pane.
 
 **PITFALL — jekt pseudo-agent:** `AGENTMUX_AGENT_ID='Terminal'` is the
 string that a plain (non-agent) pane would show if the strip logic were
@@ -90,7 +91,11 @@ emits `{}` rather than nothing, which clears the pane's displayed identity.
 
 ### The pane allow-list (`PANE_ENV_KEEP`)
 
-An `AGENTMUX_*` variable reaches a pane only if it is on the allow-list `PANE_ENV_KEEP` in `crates/srv-core/src/backend/pane_env.rs`. Everything else that srv holds (the instance's data, config and cache folders, the channel, the runtime mode) is removed from the pane's environment, so a build started from a pane can't adopt the launching instance's identity. The list is an allow-list on purpose: a variable added later is kept out until someone adds it with a reason.
+An `AGENTMUX_*` variable reaches a pane only if it is on the allow-list `PANE_ENV_KEEP` in `crates/srv-core/src/backend/pane_env.rs`.
+
+Everything else that srv holds (the instance's data, config and cache folders, the channel, the runtime mode) is removed from the pane's environment. A build started from a pane therefore can't adopt the launching instance's identity.
+
+The list is an allow-list on purpose: a variable added later is kept out until someone adds it with a reason.
 
 | Group | Variables |
 |-------|-----------|
@@ -103,7 +108,15 @@ An `AGENTMUX_*` variable reaches a pane only if it is on the allow-list `PANE_EN
 
 An agent's shell never asks a person for a credential, so these five are set in it, whatever the shell carried: `GIT_TERMINAL_PROMPT=0`, `GIT_ASKPASS=false`, `SSH_ASKPASS=false`, `SSH_ASKPASS_REQUIRE=never` and `GCM_INTERACTIVE=never`. A `git` or `ssh` that needs a password ends with its own failure and opens no window. The terminals you type in keep their prompts, and an agent's own SSH tool sets its askpass for that one command, so its prompts still reach you through AgentMux's approval window.
 
-An agent's turn gets more variables than a plain pane, which srv sets when it starts the turn: `AGENTMUX_AGENT_UID`, `AGENTMUX_AGENT_TOKEN` (the agent's own token, honoured only from the process tree of the agent it was issued to), the former names and slugs after a rename, the git author and committer identity, and the GitHub-broker switches. `crates/srv-core/src/backend/agent_env_scope.rs` lists each with the reason it reaches a container agent or doesn't. The MCP server entry in an agent's `.mcp.json` (`crates/srv-core/src/backend/mcp_json_identity.rs`) also carries the signing keys for jekts (`AGENTMUX_JEKT_KEY` and the LAN and WAN keys). Treat those as secrets and never log them.
+An agent's turn gets more variables than a plain pane, which srv sets when it starts the turn:
+
+- `AGENTMUX_AGENT_UID`
+- `AGENTMUX_AGENT_TOKEN` (the agent's own token, honoured only from the process tree of the agent it was issued to)
+- the former names and slugs after a rename
+- the git author and committer identity
+- the GitHub-broker switches
+
+`crates/srv-core/src/backend/agent_env_scope.rs` lists each with the reason it reaches a container agent or doesn't. The MCP server entry in an agent's `.mcp.json` (`crates/srv-core/src/backend/mcp_json_identity.rs`) also carries the signing keys for jekts (`AGENTMUX_JEKT_KEY` and the LAN and WAN keys). Treat those as secrets and never log them.
 
 ---
 
@@ -285,6 +298,7 @@ installed build. See [Which home `task dev` uses](/multi-instance/#which-home-ta
 | **Example** | `dev:main`, `installed`, `portable` |
 
 Detection priority (launcher):
+
 1. `AGENTMUX_RUNTIME_MODE` env override (CI / testing)
 2. `agentmux-portable.marker` file next to launcher binary
 3. Exe path contains `dist/cef-dev/`, `target/debug/`, or `target/release/`
@@ -354,10 +368,14 @@ sanitized value is empty, mode falls through to `Installed`.
 | **Example** | `1`, `0` |
 
 `1`, `true` or `on` lets this srv clear idle agents' build folders; `0`,
-`false` or `off` never does. Unset: only an srv started by its launcher on
+`false` or `off` never does.
+
+Unset: only an srv started by its launcher on
 the real home cleans (the installed release, or a local package), and only
 one at a time per computer. A `task dev` build, a headless srv, a binary run
-from a source tree and an instance with a home of its own don't. An instance
+from a source tree and an instance with a home of its own don't.
+
+An instance
 with a home of its own never cleans, even with `1`. The settings that tune the
 cleanup are in [Build Cache Settings](/settings/#build-cache-settings).
 
@@ -410,7 +428,9 @@ so incremental compilation detects the change.
 | **Who reads it** | The CEF host (`crates/cef/src/pane_backend.rs`), once at startup, for the whole process |
 | **Example** | `views` |
 
-Windows only. `views` makes the browser panes overlay panes, like those on macOS and Linux, so a page stays inside its pane's border while the window is resized. Anything else, or unset, keeps the default: child-window panes. A browser pane in a floating window is a child window either way. macOS and Linux always use overlay panes and ignore it. See [Browser pane type on Windows](/pane-types/#windows-pane-type).
+Windows only. `views` makes the browser panes overlay panes, like those on macOS and Linux, so a page stays inside its pane's border while the window is resized.
+
+Anything else, or unset, keeps the default: child-window panes. A browser pane in a floating window is a child window either way. macOS and Linux always use overlay panes and ignore it. See [Browser pane type on Windows](/pane-types/#windows-pane-type).
 
 ---
 
@@ -434,7 +454,11 @@ Overlay browser panes (Linux, and Windows with `AGENTMUX_PANE_BACKEND=views`) st
 | **Who reads it** | The CEF host (`crates/cef/src/app/gpu.rs`), in the main process and in every Chromium child process |
 | **Example** | `hw-gl` |
 
-Linux only. The tier AgentMux draws with: `hw-vulkan`, `hw-gl` or `software`. Unset, the host probes the hardware once at startup, in this order: a hardware Vulkan device, then a DRM render node with working hardware OpenGL, then software. It publishes the result in this variable so its child processes read it back instead of probing again. Any other value is ignored and the probe runs. A virtual GPU that cannot scan out under Wayland (VMware's SVGA3D) starts in `software` on a Wayland session; `AGENTMUX_GPU_TIER=hw-gl` forces the hardware path. `AGENTMUX_ANGLE` takes priority over the tier. See [GPU](/installation/#gpu).
+Linux only. The tier AgentMux draws with: `hw-vulkan`, `hw-gl` or `software`.
+
+Unset, the host probes the hardware once at startup, in this order: a hardware Vulkan device, then a DRM render node with working hardware OpenGL, then software. It publishes the result in this variable so its child processes read it back instead of probing again. Any other value is ignored and the probe runs.
+
+A virtual GPU that cannot scan out under Wayland (VMware's SVGA3D) starts in `software` on a Wayland session; `AGENTMUX_GPU_TIER=hw-gl` forces the hardware path. `AGENTMUX_ANGLE` takes priority over the tier. See [GPU](/installation/#gpu).
 
 ---
 
@@ -500,9 +524,20 @@ and Claude's bash output does not stream to the drone/log pane.
 
 **SECURITY:** Do not log this value. It authenticates all WebSocket connections to the srv instance for the lifetime of that srv process.
 
-**Agents** don't get this value either. A host agent's processes, and a terminal pane an agent opens, carry the agent's own credential in the same variable (it starts with `amxh_`): it names the agent, so a request on it is attributed to that agent whatever header it carries, and it is refused on the WebSocket, on the app's own routes, on the generic object gateway and on every route that acts for the person. A terminal you type in keeps the instance key.
+**Agents** don't get this value either. A host agent's processes, and a terminal pane an agent opens, carry the agent's own credential in the same variable (it starts with `amxh_`).
 
-**Container agents** get their own as well. Their `docker exec` environment carries a per-pane token starting `amxc_` in the same variable, which srv accepts on every route except the ones that run commands on the host, read host files or belong to the app itself (`crates/srv-core/src/backend/route_audience.rs`; the `amxc_` prefix is `TOKEN_PREFIX` in `crates/srv-core/src/backend/container/credential.rs`). See [Trust model](/security/trust-model/#container-agents).
+That credential names the agent, so a request on it is attributed to that agent whatever header it carries. It is refused on:
+
+- the WebSocket;
+- the app's own routes;
+- the generic object gateway;
+- every route that acts for the person.
+
+A terminal you type in keeps the instance key.
+
+**Container agents** get their own as well. Their `docker exec` environment carries a per-pane token starting `amxc_` in the same variable.
+
+srv accepts it on every route except the ones that run commands on the host, read host files or belong to the app itself (`crates/srv-core/src/backend/route_audience.rs`; the `amxc_` prefix is `TOKEN_PREFIX` in `crates/srv-core/src/backend/container/credential.rs`). See [Trust model](/security/trust-model/#container-agents).
 
 ---
 

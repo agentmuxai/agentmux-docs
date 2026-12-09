@@ -31,11 +31,21 @@ The launcher and srv reducers share the wire types and the same discipline (tota
 
 ### Layer 1 — Launcher
 
-Single-writer reducer over OS-level facts: processes, the mirror of every window, the warm pool, monitors and the instance registry. Lives in `crates/launcher/src/reducer/`. On Windows it also reconciles AgentMux's own model against Win32 reality via WRR hooks. On Linux and macOS it is the same reducer behind a Unix-domain-socket IPC server; WRR is Windows-only by design (see [WRR](/internals/wrr/)). Durable JSONL event log at `<data-dir>/data/launcher-events.log`. **Status:** done.
+Single-writer reducer over OS-level facts: processes, the mirror of every window, the warm pool, monitors and the instance registry. Lives in `crates/launcher/src/reducer/`.
+
+On Windows it also reconciles AgentMux's own model against Win32 reality via WRR hooks. On Linux and macOS it is the same reducer behind a Unix-domain-socket IPC server; WRR is Windows-only by design (see [WRR](/internals/wrr/)).
+
+Durable JSONL event log at `<data-dir>/data/launcher-events.log`. **Status:** done.
 
 ### Layer 2 — Host
 
-CEF-side coordination, in `crates/cef/src/reducer/`: pending window creations, browser panes and the browser map, drag sessions, the window pool and the floating-pane pool, quit, per-window opacity, and floating-pane window state. Callers go through `AppState::host_dispatch`, which holds the state lock briefly and never across a CEF callback; the CEF calls the result asks for happen after it is released. Quit-on-last-window (#1676) routes through the `count_live_user_windows` gate in [`crates/cef/src/reducer/quit.rs`](https://github.com/agentmuxai/agentmux/blob/main/crates/cef/src/reducer/quit.rs), and the window-count consolidation (#1701) keeps the status-bar count accurate after CEF Views closes, via an explicit `WindowClosed` event plus snapshot reconciliation in the frontend (`frontend/app/store/launcher-event-store.ts`). **Status:** done. The window-to-HWND map and redock's window classification still live outside it; that remaining work is tracked in [`SPEC_REDUCER_SSOT_CONSOLIDATION_2026_06_22.md`](https://github.com/agentmuxai/agentmux/blob/main/docs/specs/SPEC_REDUCER_SSOT_CONSOLIDATION_2026_06_22.md).
+CEF-side coordination, in `crates/cef/src/reducer/`: pending window creations, browser panes and the browser map, drag sessions, the window pool and the floating-pane pool, quit, per-window opacity, and floating-pane window state.
+
+Callers go through `AppState::host_dispatch`, which holds the state lock briefly and never across a CEF callback; the CEF calls the result asks for happen after it is released.
+
+Quit-on-last-window (#1676) routes through the `count_live_user_windows` gate in [`crates/cef/src/reducer/quit.rs`](https://github.com/agentmuxai/agentmux/blob/main/crates/cef/src/reducer/quit.rs). The window-count consolidation (#1701) keeps the status-bar count accurate after CEF Views closes, via an explicit `WindowClosed` event plus snapshot reconciliation in the frontend (`frontend/app/store/launcher-event-store.ts`).
+
+**Status:** done. The window-to-HWND map and redock's window classification still live outside it; that remaining work is tracked in [`SPEC_REDUCER_SSOT_CONSOLIDATION_2026_06_22.md`](https://github.com/agentmuxai/agentmux/blob/main/docs/specs/SPEC_REDUCER_SSOT_CONSOLIDATION_2026_06_22.md).
 
 ### Layer 3 — Sidecar (srv)
 
@@ -59,9 +69,18 @@ Per-pane (and a few global) state cells that project the layers above into Solid
 
 Pure state machines that aren't slices: the document-tab model (`doc-tabs`), the layout tree functions (`frontend/layout/lib/layoutTree.ts`), predictive echo in the terminal, and the agent pane's scroll-follow.
 
-**Conventions.** A slice follows the same few rules, and there is no shared framework for them: the reducer is pure and does no I/O; a command carries a `source` (`"user"`, `"system"`, or an agent); a slice that has two writers for the same value guards against the echo loop between them (the Browser pane's `source: "backend"` above); and a closed pane's later commands are dropped and logged, not applied.
+**Conventions.** A slice follows the same few rules, and there is no shared framework for them:
 
-**What is not a frontend slice.** The layout tree and the tabs are srv's (Layer 3: `crates/srv-core/src/reducer/layout.rs` and `tab.rs`), and the window has no reducer of its own for them. A layout edit is applied to the window's local tree at once, so it shows with no round trip, and sent to srv as an intent (`frontend/layout/lib/layoutIntents.ts`). srv applies the same action to its own tree, and what srv stores is the layout: when nothing of the window's is in flight, the window compares its tree with the stored one and takes srv's if they differ. Pane-tab commands go to srv the same way, in the same queue.
+- the reducer is pure and does no I/O;
+- a command carries a `source` (`"user"`, `"system"`, or an agent);
+- a slice that has two writers for the same value guards against the echo loop between them (the Browser pane's `source: "backend"` above);
+- a closed pane's later commands are dropped and logged, not applied.
+
+**What is not a frontend slice.** The layout tree and the tabs are srv's (Layer 3: `crates/srv-core/src/reducer/layout.rs` and `tab.rs`), and the window has no reducer of its own for them.
+
+A layout edit is applied to the window's local tree at once, so it shows with no round trip. It is also sent to srv as an intent (`frontend/layout/lib/layoutIntents.ts`). srv applies the same action to its own tree, and what srv stores is the layout. When nothing of the window's is in flight, the window compares its tree with the stored one and takes srv's if they differ.
+
+Pane-tab commands go to srv the same way, in the same queue.
 
 ## The pattern, end-to-end
 
@@ -69,7 +88,9 @@ A user clicks a link inside a browser pane. Here's what happens:
 
 1. **CEF** captures the click. Win32 `WM_LBUTTONDOWN` fires on the pane's HWND.
 2. **Host** emits `browser-pane-clicked` over the JS bridge. The launcher (Layer 1) records nothing — this is a renderer concern.
-3. **Frontend slice** receives the event. The Browser pane's model dispatches a `PaneClicked` command to the browser-pane-state slot. The slot's event sink blurs any main-input that held stale DOM focus (so `giveFocus()` doesn't bounce OS focus back), then calls `refocusNode(blockId)`. Both the command and the event land in the audit ring.
+3. **Frontend slice** receives the event. The Browser pane's model dispatches a `PaneClicked` command to the browser-pane-state slot.
+   - The slot's event sink blurs any main-input that held stale DOM focus (so `giveFocus()` doesn't bounce OS focus back), then calls `refocusNode(blockId)`.
+   - Both the command and the event land in the audit ring.
 4. **Layout** marks the pane focused in the window's tree at once, and sends a layout intent to srv.
 5. **Sidecar** applies the same action to its own tree and persists the new layout via the persist subscriber. The next time the user opens the same workspace, the focus is restored.
 
@@ -77,14 +98,30 @@ If any of those hops fails — host doesn't emit, slice doesn't dispatch, the in
 
 ## Auditing dispatches
 
-`frontend/app/store/command-source.ts` records who initiated each frontend command and keeps one ring of the last 500 dispatches, in memory only. Each store calls `recordDispatch(...)` after it applies a command, passing the slice name, the pane's key, the command, the events it emitted, its source and a timestamp. Every slice does this except window-opacity. There is no single outbound command bus: each store's `dispatch` is its own entry point, and the ring only observes them. The dev-mode diagnostics panel lists the ring, so "what mutated this state?" becomes filtering it for the relevant key.
+`frontend/app/store/command-source.ts` records who initiated each frontend command and keeps one ring of the last 500 dispatches, in memory only.
+
+Each store calls `recordDispatch(...)` after it applies a command, passing the slice name, the pane's key, the command, the events it emitted, its source and a timestamp. Every slice does this except window-opacity.
+
+There is no single outbound command bus: each store's `dispatch` is its own entry point, and the ring only observes them. The dev-mode diagnostics panel lists the ring, so "what mutated this state?" becomes filtering it for the relevant key.
 
 ## How sagas fit
 
 Sagas are the "what should happen as a side effect of this state change" layer: a multi-step flow that dispatches several reducer commands and reports its progress as `SagaStarted`, then `SagaCompleted` or `SagaFailed`. There are two saga frameworks, one in the launcher and one in srv. They share the module name and the event names, and nothing else. That split is deliberate, recorded in [`DECISION_SAGA_REDUCER_TWO_FRAMEWORKS_2026_09_07.md`](https://github.com/agentmuxai/agentmux/blob/main/docs/architecture/DECISION_SAGA_REDUCER_TWO_FRAMEWORKS_2026_09_07.md).
 
-- **Launcher** (`crates/launcher/src/saga/`): a `Saga` trait plus a `SagaCoordinator` that subscribes to the launcher's event bus. A trigger event starts a saga, later bus events are routed into it through `on_event`, and it answers with `SagaAction`s (for example, a command for the host). It was built for flows that cross processes, and has two sagas: `pool_respawn`, which brackets refilling the window pool after a pool window is promoted, and `window_cleanup`, which brackets the cleanup after a user window closes. Their state lives in memory; there is no launcher saga database (the old `launcher-sagas.db` is deleted at startup). Every transition is logged to the launcher log with a `[saga]` prefix.
-- **srv** (`crates/srv/src/sagas/`): plain async functions. Each one allocates a saga id, emits `SagaStarted`, drives its steps through `SagaCtx::dispatch` (an in-process dispatch into the srv reducer, no IPC round trip), compensates with `SagaCtx::compensate` if a step fails, and emits the terminal event; `run_saga` wraps it with a timeout. Every srv saga changes only srv state, which is why it doesn't use the launcher's coordinator. The sagas tear off a tab or a block, restore a torn-off tab, promote a block to a tab, redock a floating pane, close a pane, and delete a block, a tab or a workspace. (The same module also holds agent teardown, the orphan reaper and the shutdown paths, which run outside `run_saga`.) Their steps are logged to `sagas.db`; see [Persistence](/internals/persistence/#sagasdb--sidecar-saga-coordinator).
+- **Launcher** (`crates/launcher/src/saga/`): a `Saga` trait plus a `SagaCoordinator` that subscribes to the launcher's event bus.
+  - A trigger event starts a saga, later bus events are routed into it through `on_event`, and it answers with `SagaAction`s (for example, a command for the host).
+  - It was built for flows that cross processes, and has two sagas:
+    - `pool_respawn` brackets refilling the window pool after a pool window is promoted;
+    - `window_cleanup` brackets the cleanup after a user window closes.
+  - Their state lives in memory; there is no launcher saga database.
+  - Every transition is logged to the launcher log with a `[saga]` prefix.
+- **srv** (`crates/srv/src/sagas/`): plain async functions.
+  - Each one allocates a saga id, emits `SagaStarted`, and drives its steps through `SagaCtx::dispatch` (an in-process dispatch into the srv reducer, no IPC round trip).
+  - If a step fails it compensates with `SagaCtx::compensate`. It then emits the terminal event; `run_saga` wraps it with a timeout.
+  - Every srv saga changes only srv state, which is why it doesn't use the launcher's coordinator.
+  - The sagas tear off a tab or a block, restore a torn-off tab, promote a block to a tab, redock a floating pane, close a pane, and delete a block, a tab or a workspace.
+  - The same module also holds agent teardown, the orphan reaper and the shutdown paths, which run outside `run_saga`.
+  - Their steps are logged to `sagas.db`; see [Persistence](/internals/persistence/#sagasdb--sidecar-saga-coordinator).
 
 Frontend slices subscribe to the terminal saga events; orchestration is upstream. This is intentional: the frontend can't be the source of truth for "did this flow actually finish?" — the answer lives in the saga's own events, and the frontend projects it.
 

@@ -109,7 +109,10 @@ agentmux/
 ## Style
 
 - **Language:** American English
-- **Docs:** the docs describe only the current release while AgentMux is in alpha. A renamed or removed thing leaves no note, and a page doesn't narrate its history. The past stays in the repository's `docs/` folder and in code comments. See the agentmux-docs repository's `CLAUDE.md`, "Docs for alpha"
+- **Docs:** the docs describe only the current release while AgentMux is in alpha.
+  - A renamed or removed thing leaves no note, and a page doesn't narrate its history.
+  - The past stays in the repository's `docs/` folder and in code comments.
+  - See the agentmux-docs repository's `CLAUDE.md`, "Docs for alpha"
 - **Formatting:** Prettier + EditorConfig (`npx prettier --write <files>`; there is no `task format`)
 - **TypeScript:** strict mode; prefer narrow return types; avoid `any`
 - **Rust:** `cargo fmt` + `cargo clippy --workspace -- -D warnings` before pushing
@@ -127,7 +130,9 @@ agentmux/
 Every PR is auto-reviewed by:
 
 - **muxreview** (`muxreview[bot]`) — surfaces P1/P2/P3 issues; addresses correctness, missing tests, and consistency
-- **`chatgpt-codex-connector[bot]`** — second-opinion review focused on code quality and architecture. Codex isn't run on every push: muxreview asks it once muxreview has approved a commit, and again only when a push could change its answer. The `Codex review` status on the PR shows where that stands.
+- **`chatgpt-codex-connector[bot]`** — second-opinion review focused on code quality and architecture.
+  - Codex isn't run on every push: muxreview asks it once muxreview has approved a commit, and again only when a push could change its answer.
+  - The `Codex review` status on the PR shows where that stands.
 
 Address every `CHANGES_REQUESTED` finding from muxreview. Codex inline comments are P2-level signal — read both `/pulls/N/comments` (inline) and `/issues/N/comments` (top-level).
 

@@ -28,14 +28,25 @@ The mDNS implementation is the [`mdns-sd`](https://crates.io/crates/mdns-sd) cra
 
 ## The LAN listeners
 
+### How the supervisor binds
+
 The server binds its web and ws ports on `127.0.0.1` at startup, whatever the setting says (`bind_listeners_and_network` in `crates/srv/src/bootstrap/network.rs`). LAN reachability is added by `LanListenerSupervisor`, which binds the **same two ports** again on each non-loopback interface address (and a third port of the range for the mobile viewer, see [Network exposure](/security/network-exposure/)):
 
 - `lan_bind_addresses()` returns every IPv4 address and every IPv6 address except link-local (`fe80::/10`), from all interfaces;
-- on Windows a `FirewallGate` filters that list. The firewall watcher reads the rules while the LAN setting is on, before any listener exists, and publishes the IPv4 addresses of the adapters whose rules cover the web and ws ports (`covered_addresses`); the supervisor binds only those, and no IPv6 address, because the snapshot is IPv4 only. The gate fails closed: until the first verdict, after the setting turns off or on again, and whenever a managed policy or an unreadable rule keeps coverage from being proven, it binds nothing. Elsewhere there is no gate and every address is bound;
-- while the verdict is `needs-setup`, the watcher keeps the last proven set (written to disk, so it survives an upgrade, and seeded from the Private and Domain adapters when none was recorded) for up to 24 hours, provided the addresses are still on a non-Public adapter. A `blocked`, `managed` or unknown verdict gets no fallback;
+- on Windows a `FirewallGate` filters that list. Elsewhere there is no gate and every address is bound.
+  - The firewall watcher reads the rules while the LAN setting is on, before any listener exists. It publishes the IPv4 addresses of the adapters whose rules cover the web and ws ports (`covered_addresses`).
+  - The supervisor binds only those, and no IPv6 address, because the snapshot is IPv4 only.
+  - The gate fails closed. It binds nothing until the first verdict, after the setting turns off or on again, and whenever a managed policy or an unreadable rule keeps coverage from being proven;
+- while the verdict is `needs-setup`, the watcher keeps the last proven set for up to 24 hours, provided the addresses are still on a non-Public adapter.
+  - The set is written to disk, so it survives an upgrade, and is seeded from the Private and Domain adapters when none was recorded.
+  - A `blocked`, `managed` or unknown verdict gets no fallback;
 - each address gets both ports or neither; a failed bind is logged and skipped;
-- the listeners serve the LAN router, not the loopback one: only the routes a LAN peer calls (each behind the LAN key or the auth key, and a remote operation also needs a valid signature), plus `/health` and the WhatsApp webhook. Nothing that requires the full auth key is served off the machine;
+- the listeners serve the LAN router, not the loopback one. That means only the routes a LAN peer calls, plus `/health` and the WhatsApp webhook.
+  - Each LAN-peer route is behind the LAN key or the auth key, and a remote operation also needs a valid signature.
+  - Nothing that requires the full auth key is served off the machine;
 - a sweep every 20 seconds (`RECONCILE_INTERVAL_SECS`) re-reads the interface list, so a DHCP renewal, Wi-Fi/Ethernet switch or VPN change is picked up without a toggle. On Windows a new firewall verdict triggers a sweep at once.
+
+### Wildcard binds and advertising
 
 The startup listeners are deliberately never a wildcard `0.0.0.0` bind. On Linux a wildcard socket on the port makes the per-address binds fail with `EADDRINUSE`, and on Windows and macOS it leaves two sockets on one port.
 
@@ -57,18 +68,34 @@ The startup listeners are deliberately never a wildcard `0.0.0.0` bind. On Linux
    ];
    ```
 
-   `instance_id` is the server's `--instance` argument, which the launcher sets to `v<version>`. `auth_key` carries the **`lan_key`** (`Config::lan_key` in `crates/srv/src/config.rs`), a per-launch key accepted only by `lan_or_full_auth_middleware`'s routes (jekt delivery with and without files, agent lookup, agent names, the one-live-instance check, the fleet feed and the remote-operation door). The TXT field keeps the name `auth_key` for compatibility with older peers.
+   `instance_id` is the server's `--instance` argument, which the launcher sets to `v<version>`.
+
+   `auth_key` carries the **`lan_key`** (`Config::lan_key` in `crates/srv/src/config.rs`), a per-launch key. It is accepted only by the routes of `lan_or_full_auth_middleware`:
+
+   - jekt delivery, with and without files
+   - agent lookup and agent names
+   - the one-live-instance check
+   - the fleet feed
+   - the remote-operation door
+
+    The TXT field keeps the name `auth_key` for compatibility with older peers.
+
 3. Registers the service, then browses `SERVICE_TYPE`.
 4. Spawns three background tasks, each holding its own `Arc<LanDiscovery>`:
    - the **event loop** (`spawn_blocking`), which handles `ServiceResolved` events and skips resolutions of this instance itself (same port and one of its own addresses);
    - the **UDP probe responder** on `0.0.0.0:47891`. It answers `{"type":"agentmux_discover","v":1}` from private, link-local and loopback source addresses with `instance_id`, `hostname`, `version`, `port` and `auth_key` (the `lan_key`). If another local instance already holds the port, the bind fails quietly and mDNS carries on;
-   - the **agent-names refresh**, which every 30 seconds asks each peer's `GET /agentmux/reactive/agent-names` for its agent list, authenticating with that peer's advertised `lan_key`. Responses are capped at 64 KiB, 500 names, and 256 characters per name, because mDNS advertisements are unauthenticated and a peer may be hostile.
+   - the **agent-names refresh**, which every 30 seconds asks each peer's `GET /agentmux/reactive/agent-names` for its agent list, authenticating with that peer's advertised `lan_key`.
+     - Responses are capped at 64 KiB, 500 names, and 256 characters per name, because mDNS advertisements are unauthenticated and a peer may be hostile.
 
-A peer is kept until its `last_seen` is older than its own advertised record TTL, clamped to between 300 and 9,000 seconds. `ServiceRemoved` events don't delete peers: they fired on ordinary TTL churn, and re-resolution after a removal came back with an empty TXT record.
+A peer is kept until its `last_seen` is older than its own advertised record TTL, clamped to between 300 and 9,000 seconds.
+
+`ServiceRemoved` events don't delete peers. They fired on ordinary TTL churn, and re-resolution after a removal came back with an empty TXT record.
 
 ## Host record
 
-`mdns-sd` requires the host name passed to `ServiceInfo::new()` to end in `.local.`. `mdns_host_record()` builds it from the same instance label the service uses (`agentmux-<host>-<port>`, with any character that is not a letter, digit, `-` or `_` replaced by `_`), so it is one label under `.local.` and unique per instance:
+`mdns-sd` requires the host name passed to `ServiceInfo::new()` to end in `.local.`.
+
+`mdns_host_record()` builds it from the same instance label the service uses (`agentmux-<host>-<port>`, with any character that is not a letter, digit, `-` or `_` replaced by `_`). It is one label under `.local.` and unique per instance:
 
 - `studio` on port 29700 → `agentmux-studio-29700.local.`;
 - two instances on one host get different records, so they never conflict and `mdns-sd` never renames the host;
@@ -94,10 +121,19 @@ pub fn apply(&self, enabled: bool) {
 
 The controller also answers the two lookups the reactive bus needs:
 
-- `find_agent(agent_id)` asks every peer's `GET /agentmux/reactive/agent?id=<agent_id>` concurrently and takes the first 2xx. A found agent, and a miss in which every peer answered 404, are cached for 60 seconds. A peer that gave no answer in time, or an error, has said nothing about the agent: a fan-out left that way with no agent found is asked once more at once when the failure was fast (not a timeout), and its miss is cached for 3 seconds, doubling with each miss in a row up to the 60 seconds, so a slow peer does not send the next minute of messages to the cloud relay.
-- `find_agent_lan_pubkey(agent_id)` makes the same query for a sender's LAN public key, used to verify LAN signatures. It is rate-limited to 10 peer fan-outs per second; a rate-limited lookup is reported as `RateLimited`, and a name that is a former agent id as `Renamed`; the verifier treats both as a failed signature, not as "no key". See [Jekt protocol](/internals/jekt-protocol/#52-lan-ed25519).
+- `find_agent(agent_id)` asks every peer's `GET /agentmux/reactive/agent?id=<agent_id>` concurrently and takes the first 2xx.
+  - A found agent, and a miss in which every peer answered 404, are cached for 60 seconds.
+  - A peer that gave no answer in time, or an error, has said nothing about the agent. A fan-out left that way with no agent found is asked once more at once when the failure was fast (not a timeout).
+  - Its miss is cached for 3 seconds, doubling with each miss in a row up to the 60 seconds, so a slow peer does not send the next minute of messages to the cloud relay.
+- `find_agent_lan_pubkey(agent_id)` makes the same query for a sender's LAN public key, used to verify LAN signatures.
+  - It is rate-limited to 10 peer fan-outs per second.
+  - A rate-limited lookup is reported as `RateLimited`, and a name that is a former agent id as `Renamed`. The verifier treats both as a failed signature, not as "no key". See [Jekt protocol](/internals/jekt-protocol/#52-lan-ed25519).
 
-The peer list also serves one live instance per agent. `crates/srv/src/bootstrap/network.rs` hands the controller to `agent_admission::set_lan_discovery` (`crates/srv-core/src/backend/agent_admission.rs`), and `agent_admission::lan_holders(uid)` asks every peer's `GET /agentmux/agent/holding?uid=<uid>` concurrently, with the peer's `lan_key` and a 1.5-second timeout. It runs before an agent starts and every 30 seconds while it runs (every sixth 5-second lease renewal). Answers from this host are ignored, unreachable peers and peers without the route are skipped, and `peer_wins` decides between two hosts running the same agent: the earlier start wins, and starts within 10 seconds of each other go to the lower hostname. See [one live instance per agent](/security/trust-model/#one-live-instance-per-agent).
+The peer list also serves one live instance per agent. `crates/srv/src/bootstrap/network.rs` hands the controller to `agent_admission::set_lan_discovery` (`crates/srv-core/src/backend/agent_admission.rs`).
+
+`agent_admission::lan_holders(uid)` asks every peer's `GET /agentmux/agent/holding?uid=<uid>` concurrently, with the peer's `lan_key` and a 1.5-second timeout. It runs before an agent starts and every 30 seconds while it runs (every sixth 5-second lease renewal).
+
+Answers from this host are ignored, and unreachable peers and peers without the route are skipped. `peer_wins` decides between two hosts running the same agent: the earlier start wins, and starts within 10 seconds of each other go to the lower hostname. See [one live instance per agent](/security/trust-model/#one-live-instance-per-agent).
 
 ### Live disable
 
@@ -139,17 +175,67 @@ The frontend handlers are in `frontend/app/store/global.ts` (`setLanInstancesAto
 
 ## HTTP endpoint
 
-`GET /api/lan-instances` returns the current peer list as JSON, **including each peer's `lan_key`**. It sits behind the normal full-key `auth_middleware`, like every other route except the health check, the WhatsApp webhook and the `lan_key` routes. The network pill in the status bar reads the same list.
+`GET /api/lan-instances` returns the current peer list as JSON, **including each peer's `lan_key`**.
+
+It sits behind the normal full-key `auth_middleware`, like every other route except the health check, the WhatsApp webhook and the `lan_key` routes. The network pill in the status bar reads the same list.
 
 ## The Swarm's cloud tier
 
-The Swarm and the Atlas also list your account's other machines that are not on this network. Their agents come from the presence records MuxBus Cloud holds for the account, not from this peer list, and the peer list decides what is left out: a record is dropped when it is this install's own, when it is another channel of this computer, or when a LAN peer is the same machine. A peer is the same machine when its host name and channel match the record's and, if the peer advertises an `install_id`, that matches the record's instance id; the id only narrows a host-and-channel match and never makes one, so a peer that claims another install's id under another name hides nothing. A record that has gone quiet for 3 minutes is stale and one quiet for 10 minutes is not shown; a fresh record of a machine that has since come back on the LAN under a new id stays until it goes stale. The tier is display only: it has no route, so a broadcast or a stop skips it.
+The Swarm and the Atlas also list your account's other machines that are not on this network. Their agents come from the presence records MuxBus Cloud holds for the account, not from this peer list.
+
+The peer list decides what is left out. A record is dropped when:
+
+- it is this install's own;
+- it is another channel of this computer;
+- a LAN peer is the same machine.
+
+A peer is the same machine when its host name and channel match the record's and, if the peer advertises an `install_id`, that matches the record's instance id. The id only narrows a host-and-channel match and never makes one, so a peer that claims another install's id under another name hides nothing.
+
+A record that has gone quiet for 3 minutes is stale, and one quiet for 10 minutes is not shown. A fresh record of a machine that has since come back on the LAN under a new id stays until it goes stale.
+
+The tier is display only: it has no route, so a broadcast or a stop skips it.
 
 ## Remote operations and fleet sync
 
-The same peer list carries typed requests between machines (`crates/srv/src/server/remote_ops/`). The door is `POST /agentmux/remote/op`, one of the `lan_key` routes, but it is opened by a signature, not by the key (`receive.rs`). It checks, in order, that the call came with the `lan_key`, that `network:remote_ops` is not `false`, the shape and size of the request, that the audience is this instance's `lan_key`, that the timestamp is within 60 seconds and after this srv started, that the requesting agent's key is pinned here, the signature, and the certificate that names the hosting install. Then it looks the operation up (`lookup` in `mod.rs`): `app.version`, `app.health`, `app.activity`, `app.logs.tail`, `app.history_reclaim`, `app.upgrade`, `app.disk.report`, `app.disk.cleanup`, `audit.query`, `agents.status`, `agents.start`, `agents.open`, `agents.stop`, `agents.set_seat`, `agents.rename`, `agents.update`, `agents.env_get`, `agents.env_set`, `tasks.enqueue`, `tasks.list`, `identity.accounts`, `identity.switch`, `identity.signin.start`, `.notice` and `.finish`, `google.status`, `google.grant`, `memory.global.put`, `.remove` and `.list`, and `sync.hello`, `.pull`, `.push`, `.members`, `.join` and `.keys`, which a machine answers only for a current member of the collection named, and only while this install holds the computer's sync lock. A change, and a read of personal data, also needs an install this instance trusts (`lan_continuity::instance_trust`). An operation runs for at most 25 seconds, and the nonce store answers a repeated request with the first answer. The sending half is `send.rs` (`POST /api/v1/agent/remote/op`): it resolves the `host` to one LAN peer, signs with the asking agent's LAN key and writes `remote.request` to the audit trail.
+The same peer list carries typed requests between machines (`crates/srv/src/server/remote_ops/`). The door is `POST /agentmux/remote/op`, one of the `lan_key` routes, but it is opened by a signature, not by the key (`receive.rs`).
 
-`crates/srv/src/server/remote_ops/fleet_sync.rs` keeps fleet-scoped Global Memory in step over the same transport. Every 15 seconds it fingerprints what this machine holds for the fleet and, for each proven peer whose last sync saw another fingerprint (or that has just appeared, which is how a machine that was offline catches up), lists what the peer holds and sends what it lacks or has older. A peer is synced again after 10 minutes in any case, and a peer that failed is left alone for 5 minutes. The merge rule (newest `updated_at` wins, a larger content hash on a tie, a removal being a write) is in `crates/srv-core/src/backend/memory/fleet.rs`.
+### The receiving door
+
+It checks, in order:
+
+1. that the call came with the `lan_key`;
+2. that `network:remote_ops` is not `false`;
+3. the shape and size of the request;
+4. that the audience is this instance's `lan_key`;
+5. that the timestamp is within 60 seconds and after this srv started;
+6. that the requesting agent's key is pinned here;
+7. the signature;
+8. the certificate that names the hosting install.
+
+Then it looks the operation up (`lookup` in `mod.rs`):
+
+- `app.version`, `app.health`, `app.activity`, `app.logs.tail`, `app.history_reclaim`, `app.upgrade`, `app.disk.report`, `app.disk.cleanup`
+- `audit.query`
+- `agents.status`, `agents.start`, `agents.open`, `agents.stop`, `agents.set_seat`, `agents.rename`, `agents.update`, `agents.env_get`, `agents.env_set`
+- `tasks.enqueue`, `tasks.list`
+- `identity.accounts`, `identity.switch`, `identity.signin.start`, `.notice` and `.finish`
+- `google.status`, `google.grant`
+- `memory.global.put`, `.remove` and `.list`
+- `sync.hello`, `.pull`, `.push`, `.members`, `.join` and `.keys`, which a machine answers only for a current member of the collection named, and only while this install holds the computer's sync lock.
+
+A change, and a read of personal data, also needs an install this instance trusts (`lan_continuity::instance_trust`). An operation runs for at most 25 seconds, and the nonce store answers a repeated request with the first answer.
+
+### The sending half
+
+The sending half is `send.rs` (`POST /api/v1/agent/remote/op`). It resolves the `host` to one LAN peer, signs with the asking agent's LAN key and writes `remote.request` to the audit trail.
+
+### Fleet sync
+
+`crates/srv/src/server/remote_ops/fleet_sync.rs` keeps fleet-scoped Global Memory in step over the same transport.
+
+Every 15 seconds it fingerprints what this machine holds for the fleet. For each proven peer whose last sync saw another fingerprint, it lists what the peer holds and sends what it lacks or has older. That includes a peer that has just appeared, which is how a machine that was offline catches up.
+
+A peer is synced again after 10 minutes in any case, and a peer that failed is left alone for 5 minutes. The merge rule (newest `updated_at` wins, a larger content hash on a tie, a removal being a write) is in `crates/srv-core/src/backend/memory/fleet.rs`.
 
 ## Boot semantics
 
