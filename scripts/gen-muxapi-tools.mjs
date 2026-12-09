@@ -60,6 +60,25 @@ function typeOf(p) {
     return `\`${p.type ?? "value"}\``;
 }
 
+/** A paragraph over about 60 words, cut between sentences into paragraphs of about 50 words or fewer (a sentence is never cut). */
+function shorten(p) {
+    const words = (x) => (x.match(/\S+/g) ?? []).length;
+    if (words(p) <= 60) return p;
+    const sentences = p.split(/(?<=[.!?])\s+(?=[A-Z`"(])/);
+    const out = [];
+    let cur = "";
+    for (const s of sentences) {
+        if (cur && words(cur) + words(s) > 50) {
+            out.push(cur);
+            cur = s;
+        } else {
+            cur = cur ? `${cur} ${s}` : s;
+        }
+    }
+    if (cur) out.push(cur);
+    return out.join("\n\n");
+}
+
 /** The description with a paragraph break before each `action:` it describes, so a long one reads as a list. */
 function paragraphs(t) {
     const actions = t.inputSchema?.properties?.action?.enum ?? [];
@@ -69,6 +88,7 @@ function paragraphs(t) {
         .split("\n\n")
         .map((p) => safe(p.trim()).replace(/^([a-z_]+(?:, [a-z_]+)*(?: and [a-z_]+)?): /, (_, names) => `${names.split(/, | and /).map((n) => `\`${n}\``).join(", ")}: `))
         .filter(Boolean)
+        .map(shorten)
         .join("\n\n");
 }
 
