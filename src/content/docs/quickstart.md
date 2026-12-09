@@ -39,17 +39,42 @@ Your windows, with their tabs and panes, are your **Default Workspace**. AgentMu
 
 ## 3. Create your first agent
 
-In the Agent pane, under **New Agent**, click a harness card, for example **Claude**. Each card is a harness, the CLI that runs the agent. A **Free** tag means the harness has a way to use it at no cost, and a **Local** tag that it can use a model on your computer; hover a tag for the details, and use the **Free**, **Local** and **Installed** chips above the cards to narrow the list. A panel opens under the card with the steps below; it shows only the ones that apply.
+### Pick a harness
 
-1. **Install the CLI.** If the harness's CLI isn't installed yet, its card shows **Click to install**, and the panel starts with the install. Click **Install now**. It needs an internet connection, and Node.js and npm (Claude Code also needs Git). If they're missing, the panel lists them first with an install option; click **Check again** once they're installed.
-2. **Fill in the new agent's fields.** Give it a **Name**, for example Reviewer. For **Runtime**, choose **Native (runs on this computer)**; the Claude template preselects the container runtime when Docker is running. Leave **Bundles** empty for now. There's no account field: the agent takes your first Claude account, or signs in when it starts if you have none. Click **Create and start**.
-3. **Sign in.** Claude Code only starts with an account bound to the agent. Without one, the pane shows **Not signed in** or **No account linked**. Click **Log in** and finish the login in your browser. For Claude Code, paste the authorization code back into the pane if it asks for one. AgentMux saves the login as an account in [Connectors → Accounts](/connectors/#accounts) and binds it to the agent. See [Auth flows](/auth/).
+In the Agent pane, under **New Agent**, click a harness card, for example **Claude**. Each card is a harness, the CLI that runs the agent.
 
-The agent then starts in the pane. Type a message and press `Enter` to send it; `Shift + Enter` adds a new line. You'll see the agent's reply stream in, each tool call as it runs, and diffs of the files it edits. Press `Esc` in an empty message box to interrupt a running turn. Start a message with `!` to run a shell command in the agent's working directory instead. Type `/quit` (or `/exit`) to end the agent and close its tab; the conversation is kept.
+A **Free** tag means the harness has a way to use it at no cost, and a **Local** tag that it can use a model on your computer. Hover a tag for the details. Use the **Free**, **Local** and **Installed** chips above the cards to narrow the list.
+
+A panel opens under the card with the steps below; it shows only the ones that apply.
+
+### Follow the steps
+
+1. **Install the CLI.** If the harness's CLI isn't installed yet, its card shows **Click to install**, and the panel starts with the install. Click **Install now**.
+   - It needs an internet connection, and Node.js and npm (Claude Code also needs Git).
+   - If they're missing, the panel lists them first with an install option; click **Check again** once they're installed.
+2. **Fill in the new agent's fields.** Give it a **Name**, for example Reviewer.
+   - For **Runtime**, choose **Native (runs on this computer)**; the Claude template preselects the container runtime when Docker is running.
+   - Leave **Bundles** empty for now.
+   - There's no account field: the agent takes your first Claude account, or signs in when it starts if you have none.
+   - Click **Create and start**.
+3. **Sign in.** Claude Code only starts with an account bound to the agent. Without one, the pane shows **Not signed in** or **No account linked**.
+   - Click **Log in** and finish the login in your browser.
+   - For Claude Code, paste the authorization code back into the pane if it asks for one.
+   - AgentMux saves the login as an account in [Connectors → Accounts](/connectors/#accounts) and binds it to the agent. See [Auth flows](/auth/).
+
+### Talk to the agent
+
+The agent then starts in the pane. Type a message and press `Enter` to send it; `Shift + Enter` adds a new line.
+
+You'll see the agent's reply stream in, each tool call as it runs, and diffs of the files it edits.
+
+- Press `Esc` in an empty message box to interrupt a running turn.
+- Start a message with `!` to run a shell command in the agent's working directory instead.
+- Type `/quit` (or `/exit`) to end the agent and close its tab; the conversation is kept.
 
 ![A finished turn: the test run, the agent's summary, and the turn's time, tokens and cost](../../assets/screenshots/agent/agent-conversation.png)
 
-To start without paying, use Gemini CLI with a Google AI Studio API key, or open the card of GitHub Copilot CLI, Grok Build or OpenCode: a **Use *name* for free** guide links its sign-up page and lists the next steps (see [Using a provider with a free sign-in](/first-agent/#using-a-provider-with-a-free-sign-in)).
+To start without paying, use Gemini CLI with a Google AI Studio API key. Or open the card of GitHub Copilot CLI, Grok Build or OpenCode: a **Use *name* for free** guide links its sign-up page and lists the next steps (see [Using a provider with a free sign-in](/first-agent/#using-a-provider-with-a-free-sign-in)).
 
 See [First Agent Setup](/first-agent/) for the details of every step.
 
@@ -66,13 +91,17 @@ macOS keys are in brackets.
 
 A split opens a Shortcuts pane beside the one that has focus: a grid of tiles for every pane type, the ones you used last first. Pick Terminal, Agent or any other tile and the new pane takes its place (see [Splitting](/pane-types/#splitting)).
 
-To start a second agent, click **Agent** in the widget bar (or run **Open Agent** from the command palette). The new Agent pane shows the picker again: create another agent, or pick one from **My Agents**. Agent names must be unique, so give a second agent from the same template a new name.
+To start a second agent, click **Agent** in the widget bar (or run **Open Agent** from the command palette). The new Agent pane shows the picker again: create another agent, or pick one from **My Agents**.
+
+Agent names must be unique, so give a second agent from the same template a new name.
 
 Each agent is independent. Agents don't share context unless they message each other (see [Interagent Comms](/internals/interagent-comms/)).
 
 ## 5. Add instructions with a bundle (optional)
 
-A bundle is a reusable set of instructions and skills. Create one from **Memory → Bundles → + New Bundle** (click **Memory** in the widget bar). Enter a **Name**, add **Instructions**, then click **Save**. A bundle works with any agent, whatever harness it runs. Add it under **Bundles** when you create an agent, or later from **Bundles…** in the agent's **My Agents** panel. See [Bundles](/bundles/).
+A bundle is a reusable set of instructions and skills. Create one from **Memory → Bundles → + New Bundle** (click **Memory** in the widget bar). Enter a **Name**, add **Instructions**, then click **Save**.
+
+A bundle works with any agent, whatever harness it runs. Add it under **Bundles** when you create an agent, or later from **Bundles…** in the agent's **My Agents** panel. See [Bundles](/bundles/).
 
 ![Memory → Bundles: New Bundle and Import Bundle, then every bundle: the Global Memory entries (marked GLOBAL), your own bundles, and the blank vanilla-CLI bundle](../../assets/screenshots/memory/memory-bundles.png)
 

@@ -44,21 +44,54 @@ A card's caption starts with how its harness is paid for, by how it signs in, th
 | Grok Build, Muse Code | An xAI or Meta account | How it signs in ("xAI sign-in", "Meta sign-in"), nothing about a plan: AgentMux has not confirmed what the account's plan covers |
 | Gemini CLI | A Gemini API key. Its Google sign-in (the `oauth` row above) works only where Google still allows it, which it no longer does for personal Google accounts | That the key is the bill: "Your Gemini key" |
 
-A lab's flat-rate plan usually applies only through the lab's own harness. A different harness signed in to the same plan can be billed per token, as extra usage, instead of from the flat allowance, so a harness signed in to a subscription is not free even when no key is involved. AgentMux does not check this for you: each vendor's terms decide, and they change. Pi, OpenCode and DeepSeek Harness make no billing claim on their cards. [Model routes](/model-routes/) always bill per token, and AgentMux counts what they spend.
+A lab's flat-rate plan usually applies only through the lab's own harness. A different harness signed in to the same plan can be billed per token, as extra usage, instead of from the flat allowance. So a harness signed in to a subscription is not free even when no key is involved.
+
+AgentMux does not check this for you: each vendor's terms decide, and they change. Pi, OpenCode and DeepSeek Harness make no billing claim on their cards.
+
+[Model routes](/model-routes/) always bill per token, and AgentMux counts what they spend.
 
 ## You don't need to preinstall the agent CLIs
 
-AgentMux manages its own agent CLIs and installs every one of them itself, at the version it was tested with, into `~/.agentmux/shared/cli/<provider>/<version>/`. The npm-based CLIs come from `npm install <package>@<version>` (never a global install). AgentMux uses the public npm registry for it and ignores your own `.npmrc`. Two harnesses aren't on npm. AgentMux downloads the pinned release of Grok Build and Muse Code from the vendor and checks it against a checksum built into AgentMux. It never runs a vendor's installer script. Every AgentMux version and channel on the machine shares that folder, so a CLI is installed again only when an AgentMux update changes its pinned version. AgentMux always uses that copy, never a CLI you installed yourself, and it keeps each agent's login and settings in its own folders rather than in your `~/.claude`, `~/.codex` and similar. To run your own copy of a CLI instead, switch on **Use the CLI on my PATH** for it in the Toolchain pane (the widget bar's **more** → **Toolchain**). AgentMux then runs the copy it finds on your `PATH`, or in the folder the CLI's own installer uses, and never changes it.
+AgentMux manages its own agent CLIs and installs every one of them itself, at the version it was tested with, into `~/.agentmux/shared/cli/<provider>/<version>/`.
+
+The npm-based CLIs come from `npm install <package>@<version>` (never a global install). AgentMux uses the public npm registry for it and ignores your own `.npmrc`.
+
+Two harnesses aren't on npm. AgentMux downloads the pinned release of Grok Build and Muse Code from the vendor and checks it against a checksum built into AgentMux. It never runs a vendor's installer script.
+
+Every AgentMux version and channel on the machine shares that folder, so a CLI is installed again only when an AgentMux update changes its pinned version. AgentMux always uses that copy, never a CLI you installed yourself. It keeps each agent's login and settings in its own folders rather than in your `~/.claude`, `~/.codex` and similar.
+
+To run your own copy of a CLI instead, switch on **Use the CLI on my PATH** for it in the Toolchain pane (the widget bar's **more** → **Toolchain**). AgentMux then runs the copy it finds on your `PATH`, or in the folder the CLI's own installer uses, and never changes it.
 
 This isolates the tools, not what an agent can do: a Native agent still runs on your computer, with your files, your `HOME` and your `PATH`.
 
-When a harness's CLI isn't installed, its card shows **Click to install**, and the panel that opens under the card starts with the install. For an npm-based CLI it shows plain steps (**Check requirements**, **Download packages**, **Set up files**, **Run setup scripts**, **Check &lt;harness&gt; is installed**); the raw npm output sits under **Details**, which opens by itself if the install fails. Click **Install now**; the agent's fields follow when it finishes. If it fails, click **Retry**. The install needs an internet connection. Closing the panel doesn't stop it: the card shows **Installing…**, and a notification says when it has finished. **Cancel install** stops it.
+When a harness's CLI isn't installed, its card shows **Click to install**, and the panel that opens under the card starts with the install.
 
-The Toolchain pane lists each agent CLI with its version, where it runs from and its status. **Install** (or **Update to** the version AgentMux was tested with, when yours is behind) puts AgentMux's copy in place. **Uninstall** removes AgentMux's copy after you confirm, and leaves your own copy and your sign-in alone.
+For an npm-based CLI it shows plain steps (**Check requirements**, **Download packages**, **Set up files**, **Run setup scripts**, **Check &lt;harness&gt; is installed**). The raw npm output sits under **Details**, which opens by itself if the install fails.
+
+Click **Install now**; the agent's fields follow when it finishes. If it fails, click **Retry**. The install needs an internet connection.
+
+Closing the panel doesn't stop it: the card shows **Installing…**, and a notification says when it has finished. **Cancel install** stops it.
+
+The Toolchain pane lists each agent CLI with its version, where it runs from and its status. **Install** (or **Update to** the version AgentMux was tested with, when yours is behind) puts AgentMux's copy in place.
+
+**Uninstall** removes AgentMux's copy after you confirm, and leaves your own copy and your sign-in alone.
 
 ### System prerequisites
 
-The npm-based CLIs need **Node.js** and **npm**. Some need a recent Node.js: Gemini CLI 20 or later, Claude Code 22, Pi 22.19 and DeepSeek Harness 24.9. Claude Code also needs **Git**. If one of these is missing when you pick a harness, AgentMux lists it with an install link, and for Git, Node.js, npm and Python a one-click install. The one-click install uses winget on Windows or Homebrew on macOS (if you have them), or your distribution's package manager on Linux. They show as the first step of the panel under the card; click **Check again** once the tool is installed. A tool installed with one click may show "installed, restart AgentMux to use it" until you restart AgentMux. If the tool is installed somewhere AgentMux can't see on `PATH`, **Continue anyway** moves on. The Toolchain pane (the widget bar's **more** → **Toolchain**, or **Open Toolchain** in the command palette) shows the same information for all tools at any time.
+The npm-based CLIs need **Node.js** and **npm**. Some need a recent Node.js:
+
+- Gemini CLI 20 or later
+- Claude Code 22
+- Pi 22.19
+- DeepSeek Harness 24.9
+
+Claude Code also needs **Git**.
+
+If one of these is missing when you pick a harness, AgentMux lists it with an install link, and for Git, Node.js, npm and Python a one-click install. The one-click install uses winget on Windows or Homebrew on macOS (if you have them), or your distribution's package manager on Linux. They show as the first step of the panel under the card; click **Check again** once the tool is installed.
+
+A tool installed with one click may show "installed, restart AgentMux to use it" until you restart AgentMux. If the tool is installed somewhere AgentMux can't see on `PATH`, **Continue anyway** moves on.
+
+The Toolchain pane (the widget bar's **more** → **Toolchain**, or **Open Toolchain** in the command palette) shows the same information for all tools at any time.
 
 ## Create an agent
 
@@ -72,27 +105,53 @@ Open an Agent pane. The starter layout already has one; you can also click **Age
 
 ### Free and Local tags
 
-A **Free** tag on a card means the harness has a way to use it at no cost: Gemini CLI (with a free AI Studio key), GitHub Copilot CLI, OpenCode and Grok Build. A **Local** tag means the CLI's own documentation describes using a model that runs on this computer, through Ollama or LM Studio for example. Hover a tag for its tooltip:
+A **Free** tag on a card means the harness has a way to use it at no cost: Gemini CLI (with a free AI Studio key), GitHub Copilot CLI, OpenCode and Grok Build.
+
+A **Local** tag means the CLI's own documentation describes using a model that runs on this computer, through Ollama or LM Studio for example. Hover a tag for its tooltip:
 
 - **Free** gives the lead ("Free with a Google sign-in"), the limits the vendor states, up to two catches (for example that free usage may be used to improve models, or that the lineup rotates), and when AgentMux last checked the vendor's page.
 - **Local** says how the CLI points at a local model, any catch, and whether AgentMux has run it against a local model itself ("Works in AgentMux's own test with *model*", or "Documented by the CLI, not tested by AgentMux").
 
 The tags repeat what the vendors' pages say on the day it was read, and free offers change fast. A claim not checked for 30 days says "checked *N* days ago, may have changed". After 90 days the Free tag turns grey and says "Not re-checked since *date*".
 
-The chips **Free**, **Local** and **Installed** above the cards narrow the grid to the cards that have that tag, or whose CLI is installed. Select more than one to keep only the cards that pass all of them. A chip's count is how many cards you would see with it selected, and a line says "*N* of *M* shown" when a filter is on. The filters aren't remembered between visits, and they wait while a card's panel is open. **Clear filters** appears when none match.
+The chips **Free**, **Local** and **Installed** above the cards narrow the grid to the cards that have that tag, or whose CLI is installed. Select more than one to keep only the cards that pass all of them.
+
+A chip's count is how many cards you would see with it selected, and a line says "*N* of *M* shown" when a filter is on. The filters aren't remembered between visits, and they wait while a card's panel is open. **Clear filters** appears when none match.
 
 ### Using a provider with a free sign-in
 
-For GitHub Copilot CLI and OpenCode, the panel under the card starts with a guide, **Use *name* for free**, when you have no account for that provider: what is free and its limits, **Open the sign-up page** (which opens in your browser, not in a pane), the steps to follow after it, up to two catches, and when the information was checked. It goes away once you have an account for the provider. OpenCode has no sign-in check AgentMux can run, so its guide stays until you have an account for it.
+For GitHub Copilot CLI and OpenCode, the panel under the card starts with a guide, **Use *name* for free**, when you have no account for that provider. The guide gives:
 
-Grok Build's panel assumes you have an account: the guide is closed behind **Get a Grok account**, and opens as **Sign in to Grok Build**. It says that a SuperGrok or X Premium subscription on your Grok or X account is used, that without one Grok Build is free to try with limits, and has **See plans**, the steps to follow (sign in when the browser opens, or use the device code on a computer with no browser, then pick a model with `/model`) and when it was checked. Grok Build has no sign-in check AgentMux can run, so the guide stays until you have an account for it. Gemini CLI's free route is an API key, which has no guide.
+- what is free and its limits
+- **Open the sign-up page** (which opens in your browser, not in a pane)
+- the steps to follow after it
+- up to two catches
+- when the information was checked
 
-Clicking a card opens a panel under it, pushing the cards below it down; click the card again, or press `Esc`, to close it. The panel shows only the steps that apply: the prerequisites and the install above, then the new agent's fields. It makes a new, independent agent and leaves the template unchanged, and what you type is kept if you open another card and come back. Fields, top to bottom:
+It goes away once you have an account for the provider. OpenCode has no sign-in check AgentMux can run, so its guide stays until you have an account for it.
 
-1. **Name**: required, and empty to start with. Name it for its job, like Reviewer or Docs writer. Names must be unique among your agents (ignoring case).
+Grok Build's panel assumes you have an account: the guide is closed behind **Get a Grok account**, and opens as **Sign in to Grok Build**. It says:
+
+- that a SuperGrok or X Premium subscription on your Grok or X account is used
+- that without one Grok Build is free to try with limits
+
+It also has **See plans**, the steps to follow and when it was checked. The steps are to sign in when the browser opens, or use the device code on a computer with no browser, then pick a model with `/model`.
+
+Grok Build has no sign-in check AgentMux can run, so the guide stays until you have an account for it. Gemini CLI's free route is an API key, which has no guide.
+
+Clicking a card opens a panel under it, pushing the cards below it down; click the card again, or press `Esc`, to close it.
+
+The panel shows only the steps that apply: the prerequisites and the install above, then the new agent's fields. It makes a new, independent agent and leaves the template unchanged, and what you type is kept if you open another card and come back.
+
+Fields, top to bottom:
+
+1. **Name**: required, and empty to start with. Name it for its job, like Reviewer or Docs writer.
+   - Names must be unique among your agents (ignoring case).
 2. **Runtime**: **Native (runs on this computer)** or **Container (runs in Docker)**. The form remembers the one you chose last and explains the difference under the list. See [Native and container agents](#native-and-container-agents).
 3. **Container image**: shown only when the runtime is Container. **Standard (the agent and its tools)** or **Developer (also builds software)**. See [Choosing the image](/container-agents/#choosing-the-image).
-4. **Model**: shown for Claude Code and Codex CLI, the harnesses AgentMux passes a `--model` flag to, and for an ACP harness (Grok Build, Pi, OpenCode and the like) once it has reported its models. An ACP harness's list starts with **Harness default**, which leaves the model to the harness, and goes on with the models the harness itself lists. You can change it later, and the effort, from the pane's runtime picker.
+4. **Model**: shown for Claude Code and Codex CLI, the harnesses AgentMux passes a `--model` flag to, and for an ACP harness (Grok Build, Pi, OpenCode and the like) once it has reported its models.
+   - An ACP harness's list starts with **Harness default**, which leaves the model to the harness, and goes on with the models the harness itself lists.
+   - You can change it later, and the effort, from the pane's runtime picker.
 5. **Model Vendor / Custom Endpoint**: shown only for Claude Code. It redirects the harness to another API endpoint through `ANTHROPIC_BASE_URL`. Leave it blank to use the default.
 6. **Bundles**: the [bundles](#bundles) the agent starts with, in order. It starts empty. **Add a bundle…** adds one; each has **Move up**, **Move down** and **Remove**. The order matters: when two bundles name the same skill, the first wins.
 
@@ -102,7 +161,11 @@ There's no account field. The agent takes the provider's first account from [Con
 
 Click **Create and start** (or press `Enter`). The agent is created and launched in the pane.
 
-The model lists are built into AgentMux. For Claude Code, AgentMux also asks Anthropic's models API for the current models at startup and again whenever a model menu opens, so a new version shows without a restart. It needs a Claude login for that: it tries the shared folder `~/.agentmux/shared/providers/claude/` and each Claude account's own folder (the most recent login first, at most four), and the `CLAUDE_CODE_OAUTH_TOKEN` environment variable. Any signed-in account's login will do. Without one, the built-in list stays. An ACP harness's list is what the harness reports itself, read again whenever the form is for it.
+The model lists are built into AgentMux. For Claude Code, AgentMux also asks Anthropic's models API for the current models at startup and again whenever a model menu opens, so a new version shows without a restart.
+
+It needs a Claude login for that: it tries the shared folder `~/.agentmux/shared/providers/claude/` and each Claude account's own folder (the most recent login first, at most four), and the `CLAUDE_CODE_OAUTH_TOKEN` environment variable. Any signed-in account's login will do. Without one, the built-in list stays.
+
+An ACP harness's list is what the harness reports itself, read again whenever the form is for it.
 
 ## My Agents
 
@@ -119,17 +182,35 @@ The model lists are built into AgentMux. For Claude Code, AgentMux also asks Ant
 **Click a tile** to open a panel under it; click the tile again, press `Esc` or use the panel's close button to close it. The panel holds the agent's choices and its other actions together. A click outside it does not close it.
 
 - **Open** opens the agent in this pane. It is the only choice for an agent that is not open anywhere.
-- If the agent is already open in another pane, the panel says where ("*Name* is already open in another pane.") and offers **Switch to existing** and **Fork…**. When the agent is idle it also offers **Open here**, which moves the agent into this pane with its session kept and closes the pane that had it.
+- If the agent is already open in another pane, the panel says where ("*Name* is already open in another pane.") and offers **Switch to existing** and **Fork…**.
+  - When the agent is idle it also offers **Open here**, which moves the agent into this pane with its session kept and closes the pane that had it.
 - If it is running with no pane, the panel says "*Name* is running with no pane." and offers **Open it**, which attaches this pane to the running agent, and **Fork…**.
 - **Fork…** suggests a name for the copy ("Name for new session:"); click **Start** to open a fork of the conversation as a new agent.
 
-When you open an agent from **My Agents**, the Swarm's **Open** or the agent picker, it starts with a short update of at most three lines: what it did since your last message to it, what is in flight and what it is waiting on. This takes one turn of the agent, and it is skipped if the agent is in the middle of a turn. Restoring a layout, switching tabs or a background resume do not ask for it.
+When you open an agent from **My Agents**, the Swarm's **Open** or the agent picker, it starts with a short update of at most three lines:
 
-An agent has one pane. Opening an agent that already has one, running or not, takes you to that pane in whichever tab it is, instead of opening a second. A layout you import or restore never adds a second pane for an agent either. If an older layout left an agent in two panes, AgentMux keeps the pane that runs it (else the one it launched last) and closes the others at startup; a closed pane says where the agent is and has **Go there** and **Move here**. An agent that opens another agent without naming a tab opens it in its own tab.
+- what it did since your last message to it
+- what is in flight
+- what it is waiting on
+
+This takes one turn of the agent, and it is skipped if the agent is in the middle of a turn. Restoring a layout, switching tabs or a background resume do not ask for it.
+
+An agent has one pane. Opening an agent that already has one, running or not, takes you to that pane in whichever tab it is, instead of opening a second. A layout you import or restore never adds a second pane for an agent either.
+
+If an older layout left an agent in two panes, AgentMux keeps the pane that runs it (else the one it launched last) and closes the others at startup. A closed pane says where the agent is and has **Go there** and **Move here**.
+
+An agent that opens another agent without naming a tab opens it in its own tab.
 
 The filter bar narrows the list, and **Sort** orders it: **Recently used** (the default), **Name (A–Z)** or **Type**.
 
-The **status bar** shows a robot icon with how many agents are running, and icons with counts for what waits on you: questions and permissions, Browser panes, Vault requests and Kanban tasks. An agent counts as running in every state except stopped and error, so one that is out of quota or signed out still counts. Each icon is hidden while its count is zero. While anything waits, a click opens **Waiting on you**; with nothing waiting it opens the [Swarm](/subagent-watcher/). See [The window](/window/).
+The **status bar** shows a robot icon with how many agents are running, and icons with counts for what waits on you:
+
+- questions and permissions
+- Browser panes
+- Vault requests
+- Kanban tasks
+
+An agent counts as running in every state except stopped and error, so one that is out of quota or signed out still counts. Each icon is hidden while its count is zero. While anything waits, a click opens **Waiting on you**; with nothing waiting it opens the [Swarm](/subagent-watcher/). See [The window](/window/).
 
 ### The tile panel
 
@@ -151,13 +232,25 @@ The pane's own right-click menu has **Seat…** and **Personal memory** for the 
 
 ### Environment variables
 
-**Environment…** opens "The extra environment variables *name* starts with". Write one `NAME=VALUE` per line; a line starting with `#` is a comment. Click **Save**; it applies at the agent's next launch. A line that isn't valid (no `NAME=`, or a name with characters other than letters, digits and underscores) is listed under **Ignored at launch** with the reason. Names starting `AGENTMUX_` are reserved and AgentMux may override them. **Revert** discards unsaved edits. A container agent's environment can be edited the same way. A variable whose name looks like a credential (it ends in `_KEY`, `_TOKEN`, `_SECRET`, `_PASSWORD`, `_PASSWD`, `_CREDENTIAL` or `_CREDENTIALS`) can hold a reference to a key in the [Vault](/vault/) instead of the key itself: write `GOOGLE_CLOUD_API_KEY=vault:<entry id>`. At each launch AgentMux puts the entry's value into that process's environment, for any harness, so the key is in no definition, transcript or file. The entry must be an API key in a Vault you opened to the agent; a reference that is refused leaves the variable empty, and every launch it is put into is recorded under the agent's name.
+**Environment…** opens "The extra environment variables *name* starts with". Write one `NAME=VALUE` per line; a line starting with `#` is a comment. Click **Save**; it applies at the agent's next launch.
 
-An agent can read and change a definition's environment too, with the `Agents` tool's `env_get` and `env_set`. It can't write a credential-looking variable, with one exception: it can set `GOOGLE_CLOUD_API_KEY`, `GOOGLE_API_KEY`, `GEMINI_API_KEY` or `XAI_API_KEY` to a `vault:<entry id>` reference, for an API key in a Vault you opened to both agents (never for a container agent, an agent on a model server of its own, or, for a Google key, an agent with a linked Google account), and it can set `GOOGLE_CLOUD_PROJECT`, `GOOGLE_CLOUD_LOCATION` and `CLOUD_ML_REGION` (lowercase letters, digits and dashes) and `GOOGLE_GENAI_USE_VERTEXAI` (`true` or `false`).
+A line that isn't valid (no `NAME=`, or a name with characters other than letters, digits and underscores) is listed under **Ignored at launch** with the reason. Names starting `AGENTMUX_` are reserved and AgentMux may override them. **Revert** discards unsaved edits. A container agent's environment can be edited the same way.
+
+A variable whose name looks like a credential can hold a reference to a key in the [Vault](/vault/) instead of the key itself: write `GOOGLE_CLOUD_API_KEY=vault:<entry id>`. A name looks like a credential when it ends in `_KEY`, `_TOKEN`, `_SECRET`, `_PASSWORD`, `_PASSWD`, `_CREDENTIAL` or `_CREDENTIALS`.
+
+At each launch AgentMux puts the entry's value into that process's environment, for any harness, so the key is in no definition, transcript or file. The entry must be an API key in a Vault you opened to the agent. A reference that is refused leaves the variable empty, and every launch it is put into is recorded under the agent's name.
+
+An agent can read and change a definition's environment too, with the `Agents` tool's `env_get` and `env_set`. It can't write a credential-looking variable, with one exception: it can set `GOOGLE_CLOUD_API_KEY`, `GOOGLE_API_KEY`, `GEMINI_API_KEY` or `XAI_API_KEY` to a `vault:<entry id>` reference, for an API key in a Vault you opened to both agents.
+
+That is never allowed for a container agent, an agent on a model server of its own, or, for a Google key, an agent with a linked Google account.
+
+It can also set `GOOGLE_CLOUD_PROJECT`, `GOOGLE_CLOUD_LOCATION` and `CLOUD_ML_REGION` (lowercase letters, digits and dashes) and `GOOGLE_GENAI_USE_VERTEXAI` (`true` or `false`).
 
 ### Importing an agent from another computer
 
-An agent archive (an `.abf` file that the `Agents` tool's `export` writes) brings an agent into My Agents from another computer. An agent runs `Agents` `import` with the file, and AgentMux reads it without trusting it: every part is checked against the archive's manifest first. The agent arrives **stopped**: nothing starts it until someone does, and its Personal Memory has an `arrival-note.md` that says where it came from. Like creating an agent, the import asks you first.
+An agent archive (an `.abf` file that the `Agents` tool's `export` writes) brings an agent into My Agents from another computer. An agent runs `Agents` `import` with the file, and AgentMux reads it without trusting it: every part is checked against the archive's manifest first.
+
+The agent arrives **stopped**: nothing starts it until someone does, and its Personal Memory has an `arrival-note.md` that says where it came from. Like creating an agent, the import asks you first.
 
 The archive is signed by the computer that wrote it, but the key that proves the signature is inside the archive. So a signature that checks out only says the file was signed by the key it names. AgentMux words where the archive is from by what this computer already knows:
 
@@ -178,7 +271,9 @@ Claude Code, Codex CLI, Gemini CLI, GitHub Copilot CLI, Grok Build and Muse Code
 
 When an agent pane launches, AgentMux runs the CLI's own auth check. If the CLI isn't signed in, the pane shows **Not signed in**. If the provider needs an account and none is bound, it shows **No account linked**. Both rows have these actions:
 
-- **Log in**: runs the provider's own login command. AgentMux opens the login link in your browser and shows it in the pane, with a box to paste an authorization code into if the CLI asks for one. If the CLI prints no link, a terminal window opens for the login instead.
+- **Log in**: runs the provider's own login command.
+  - AgentMux opens the login link in your browser and shows it in the pane, with a box to paste an authorization code into if the CLI asks for one.
+  - If the CLI prints no link, a terminal window opens for the login instead.
 - **Login via terminal**: runs the login in a terminal window straight away.
 - **Connectors → Accounts**: opens the Connectors pane on its Accounts section. If you already have signed-in accounts for this provider, this action is replaced by **Use &lt;account&gt;** (one account) or **Use account…** (several), which attaches an existing account to this agent.
 
@@ -186,7 +281,11 @@ When an agent pane launches, AgentMux runs the CLI's own auth check. If the CLI 
 
 For the six providers above, a successful login is saved as an account in Connectors → Accounts and bound to the agent. For the other providers, the login lands in AgentMux's shared folder for that provider. [Auth flows](/auth/) explains where credentials are kept.
 
-OpenCode, Grok Build, DeepSeek Harness and Muse Code have no status command AgentMux can rely on, so it can't tell before launch whether they're signed in. If one isn't, the CLI says so in the pane (for example "Authentication required"). The logins of OpenCode, DeepSeek Harness and Muse Code are interactive, so AgentMux runs them in a terminal window. Grok Build's **Log in** opens your browser on its device-code sign-in with the code filled in, and the pane finishes the sign-in by itself, with no code to paste; **Login via terminal** runs the same command in a terminal window.
+OpenCode, Grok Build, DeepSeek Harness and Muse Code have no status command AgentMux can rely on, so it can't tell before launch whether they're signed in. If one isn't, the CLI says so in the pane (for example "Authentication required").
+
+The logins of OpenCode, DeepSeek Harness and Muse Code are interactive, so AgentMux runs them in a terminal window.
+
+Grok Build's **Log in** opens your browser on its device-code sign-in with the code filled in. The pane finishes the sign-in by itself, with no code to paste; **Login via terminal** runs the same command in a terminal window.
 
 ## Bundles
 
@@ -203,7 +302,19 @@ A **bundle** is a reusable set of instructions and tools that you give to agents
 
 Click **Save**. After saving, a bundle's detail view also links **skills** from the catalog in Memory, or adds skills private to the bundle.
 
-An agent's MCP servers come from [Connectors](/connectors/#mcp-servers), not from a bundle. AgentMux writes an agent's MCP servers, plus its own `agentmux` server, to `.mcp.json` in the agent's working directory, the file Claude Code reads. If you launch an agent in your own project and it already has a `.mcp.json`, AgentMux merges its servers into that file instead of replacing it. Your own entries and other top-level keys are kept, and on a name clash AgentMux's entry wins. On each launch AgentMux replaces only the entries it wrote itself, so a server you unbind disappears from the file. A `.mcp.json` that isn't valid JSON is left untouched. Harnesses that run over ACP, and Muse Code over MSP, get the same servers from AgentMux when their session starts, so they don't need to read the file. The file holds the agent's message-signing key, so on Linux and macOS it's written readable only by your user account (mode 0600). Consider adding it to your project's `.gitignore` (`crates/srv-core/src/backend/agent_config.rs`, `write_mcp_json_respecting_user_servers`). The startup file AgentMux writes for an agent (`CLAUDE.md`, `AGENTS.md` and the like, or `AGENTMUX_MEMORY.md` in the agent's `.claude` folder) is kept out of your commits: each time AgentMux writes one in a git repository it adds the file to that repository's own `.git/info/exclude`, which is never committed or pushed. A file your project already tracks stays tracked.
+An agent's MCP servers come from [Connectors](/connectors/#mcp-servers), not from a bundle. AgentMux writes an agent's MCP servers, plus its own `agentmux` server, to `.mcp.json` in the agent's working directory, the file Claude Code reads.
+
+If you launch an agent in your own project and it already has a `.mcp.json`, AgentMux merges its servers into that file instead of replacing it:
+
+- Your own entries and other top-level keys are kept, and on a name clash AgentMux's entry wins.
+- On each launch AgentMux replaces only the entries it wrote itself, so a server you unbind disappears from the file.
+- A `.mcp.json` that isn't valid JSON is left untouched.
+
+Harnesses that run over ACP, and Muse Code over MSP, get the same servers from AgentMux when their session starts, so they don't need to read the file.
+
+The file holds the agent's message-signing key, so on Linux and macOS it's written readable only by your user account (mode 0600). Consider adding it to your project's `.gitignore` (`crates/srv-core/src/backend/agent_config.rs`, `write_mcp_json_respecting_user_servers`).
+
+The startup file AgentMux writes for an agent (`CLAUDE.md`, `AGENTS.md` and the like, or `AGENTMUX_MEMORY.md` in the agent's `.claude` folder) is kept out of your commits. Each time AgentMux writes one in a git repository it adds the file to that repository's own `.git/info/exclude`, which is never committed or pushed. A file your project already tracks stays tracked.
 
 A bundle works with any agent: the agent's own provider decides which harness it launches with, and an agent's provider is fixed once it's created (fork the agent to run it on another). A bundle's instructions go into the agent's startup file after Global Memory. See [Bundles](/bundles/) for the full configuration surface.
 
@@ -229,11 +340,30 @@ The pane header shows the agent as a tab, with its name and its provider's logo.
 
 ### Ending an agent
 
-Type `/shutdown` (also `/quit` or `/exit`) in the message box to shut the agent down gracefully. AgentMux releases the agent's work claims, stops the shells it started and closes its tab. The conversation is kept: pick the agent in **My Agents** to resume it. A relaunched agent continues its most recent conversation, and the conversation belongs to the agent, not to the pane that hosts it. For a fresh one, use **Start a new session** on the agent's card, which archives the current one.
+Type `/shutdown` (also `/quit` or `/exit`) in the message box to shut the agent down gracefully. AgentMux releases the agent's work claims, stops the shells it started and closes its tab.
 
-Closing an agent pane, with its close button or a shortcut, does **not** end its agent (see [Agents keep running without a pane](#agents-keep-running-without-a-pane)). **Shut down** is what ends one, and it is the same act wherever you find it: `/shutdown` in its message box, **Shut down** in its tile panel in **My Agents** (which also reaches an agent with no pane) or in the right-click menu of its pane, **Stop** in the [Swarm](/subagent-watcher/#selection-controls) selection controls, or the `Stop` tool. See [Closing and shutting down](/closing-and-shutting-down/). With [`agents:always_available`](/settings/#agent-settings) turned off, closing the pane ends its agents as `/shutdown` does: the pane stays on screen with a "Shutting down…" log of what it stops (the turn, the agent and each process), then closes, and if something can't be stopped it stays open with **Try again** and **Keep open** (`frontend/app/view/agent/shutdown/`). Terminal, editor and browser panes close at once.
+The conversation is kept: pick the agent in **My Agents** to resume it. A relaunched agent continues its most recent conversation, and the conversation belongs to the agent, not to the pane that hosts it. For a fresh one, use **Start a new session** on the agent's card, which archives the current one.
 
-An agent can also end itself, through AgentMux's `Stop` tool (action `self`). It's meant for when you ask it to quit. If your own message started the current turn and the agent quotes it, the agent shuts down without delay. Otherwise the pane shows a banner saying who asked to shut the agent down, and why, with a countdown ("Closing in 15 s") and a **Keep running** button. A chime plays when the banner appears and again with 5 seconds left. When another agent stops this agent with `Stop` `agents` (or `Agents` `stop`), the banner counts down from 30 seconds instead. Click **Keep running** to cancel the shutdown (`crates/srv/src/sagas/pending_shutdown.rs`). **Close now** (**Stop now** when the agent is being stopped, not closed) skips the rest of the countdown. When one `Stop` `agents` call names several agents, they share one 30-second window. Each banner then reads "*Name* asked to close *Agent* and 4 others", and **Keep running** on one agent's banner keeps only that agent while the others still close; **Close now** closes all of them.
+Closing an agent pane, with its close button or a shortcut, does **not** end its agent (see [Agents keep running without a pane](#agents-keep-running-without-a-pane)).
+
+**Shut down** is what ends one, and it is the same act wherever you find it:
+
+- `/shutdown` in its message box
+- **Shut down** in its tile panel in **My Agents** (which also reaches an agent with no pane) or in the right-click menu of its pane
+- **Stop** in the [Swarm](/subagent-watcher/#selection-controls) selection controls
+- the `Stop` tool
+
+See [Closing and shutting down](/closing-and-shutting-down/).
+
+With [`agents:always_available`](/settings/#agent-settings) turned off, closing the pane ends its agents as `/shutdown` does. The pane stays on screen with a "Shutting down…" log of what it stops (the turn, the agent and each process), then closes. If something can't be stopped it stays open with **Try again** and **Keep open** (`frontend/app/view/agent/shutdown/`). Terminal, editor and browser panes close at once.
+
+An agent can also end itself, through AgentMux's `Stop` tool (action `self`). It's meant for when you ask it to quit.
+
+If your own message started the current turn and the agent quotes it, the agent shuts down without delay. Otherwise the pane shows a banner saying who asked to shut the agent down, and why, with a countdown ("Closing in 15 s") and a **Keep running** button. A chime plays when the banner appears and again with 5 seconds left.
+
+When another agent stops this agent with `Stop` `agents` (or `Agents` `stop`), the banner counts down from 30 seconds instead. Click **Keep running** to cancel the shutdown (`crates/srv/src/sagas/pending_shutdown.rs`). **Close now** (**Stop now** when the agent is being stopped, not closed) skips the rest of the countdown.
+
+When one `Stop` `agents` call names several agents, they share one 30-second window. Each banner then reads "*Name* asked to close *Agent* and 4 others". **Keep running** on one agent's banner keeps only that agent while the others still close; **Close now** closes all of them.
 
 ### Running a shell command
 
@@ -244,26 +374,48 @@ Start a message with `!` to run it as a shell command in the agent's working dir
 !ls -la dist/
 ```
 
-The pane's Shell drawer opens below the message box, and the command's output appears there when it finishes. The **Shell** button in the status strip above the message box also shows and hides the drawer. Commands time out after 5 minutes. They run with `sh -c`; on Windows that is Git for Windows' `sh`, which AgentMux finds even when Git Bash isn't on your `PATH` (set `AGENTMUX_BASH` to the path of a `bash` or `sh` to use a different one). A message with files attached is sent to the agent, not run (`crates/srv-core/src/backend/posix_shell.rs`).
+The pane's Shell drawer opens below the message box, and the command's output appears there when it finishes. The **Shell** button in the status strip above the message box also shows and hides the drawer.
+
+Commands time out after 5 minutes. They run with `sh -c`. On Windows that is Git for Windows' `sh`, which AgentMux finds even when Git Bash isn't on your `PATH` (set `AGENTMUX_BASH` to the path of a `bash` or `sh` to use a different one).
+
+A message with files attached is sent to the agent, not run (`crates/srv-core/src/backend/posix_shell.rs`).
 
 ### When the agent asks you a question
 
-Some agents can stop and ask you a question. The panel ("The agent is asking") appears above the message box, with **Cancel**, **Accept Recommended** and **Submit answer**. If you don't answer, it picks the recommended answers after 30 seconds (the `agent:askquestiontimeoutms` setting). Hovering over the panel or pressing a key in it pauses the countdown for 15 seconds, after which it starts again from the full timeout. For Claude Code, if the agent produces no output within 4 seconds of your answer, AgentMux re-sends the answer as a follow-up message.
+Some agents can stop and ask you a question. The panel ("The agent is asking") appears above the message box, with **Cancel**, **Accept Recommended** and **Submit answer**. If you don't answer, it picks the recommended answers after 30 seconds (the `agent:askquestiontimeoutms` setting).
+
+Hovering over the panel or pressing a key in it pauses the countdown for 15 seconds, after which it starts again from the full timeout. For Claude Code, if the agent produces no output within 4 seconds of your answer, AgentMux re-sends the answer as a follow-up message.
 
 ![The agent is asking: a question with three options, the recommended one first, an Other box, and Cancel, Accept Recommended and Submit answer](../../assets/screenshots/agent/agent-question.png)
 
 ## Agents keep running without a pane
 
-An agent is not tied to its pane. Closing the pane, closing its tab, or removing its workspace **parks** the agent: the pane goes away, and the agent keeps running with its conversation recorded as before. Open it again from **My Agents** and you see the conversation, whether the agent is idle or in the middle of a turn, and it carries on from there. If the agent is already shown in another pane, tab or window, opening it focuses that pane instead of making a second one.
+An agent is not tied to its pane. Closing the pane, closing its tab, or removing its workspace **parks** the agent: the pane goes away, and the agent keeps running with its conversation recorded as before.
+
+Open it again from **My Agents** and you see the conversation, whether the agent is idle or in the middle of a turn, and it carries on from there. If the agent is already shown in another pane, tab or window, opening it focuses that pane instead of making a second one.
+
+### Starting and stopping
 
 - **Shut down (or Stop) is the only way to stop an agent.** Closing a pane never does. A stopped agent keeps its conversation and its session, so starting it again resumes where it left off.
-- **A message or a Job starts a stopped agent.** A message from you, from another agent on this computer or from the Kanban starts it and is delivered once it is up, and so does a Job or cron entry that names it. The sender is told the agent is being started and the message will be delivered as soon as it is up (held for up to 24 hours if the start fails), so it doesn't send it again. A message from another computer on your network doesn't start it: it is held until the agent next starts.
-- **An agent with no pane stops itself after 60 minutes idle.** Idle means no turn, no message and no pane for that long. It stays addressable: the next message starts it and resumes its session. An agent that is waiting for your answer, holds a claimed Kanban task or a held message, or holds the build slot is never stopped this way, and neither is one shown in a pane. Change the time with `agents:idle_stop_minutes` (`0` never stops one).
-- **At most 24 agents run at once**. Starting one more stops the agent that has been idle longest with no pane to make room. If none can be stopped, the start is refused and a message to it stays held. Change the limit with `agents:max_running` (`0` for no limit). On Windows a start is also refused, or the longest-idle agent stopped, when memory commitment is over 85% of the limit (`agents:commit_limit_pct`, `0` to turn the check off).
+- **A message or a Job starts a stopped agent.** A message from you, from another agent on this computer or from the Kanban starts it and is delivered once it is up, and so does a Job or cron entry that names it.
+  - The sender is told the agent is being started and the message will be delivered as soon as it is up (held for up to 24 hours if the start fails), so it doesn't send it again.
+  - A message from another computer on your network doesn't start it: it is held until the agent next starts.
+- **An agent with no pane stops itself after 60 minutes idle.** Idle means no turn, no message and no pane for that long.
+  - It stays addressable: the next message starts it and resumes its session.
+  - An agent that is waiting for your answer, holds a claimed Kanban task or a held message, or holds the build slot is never stopped this way, and neither is one shown in a pane.
+  - Change the time with `agents:idle_stop_minutes` (`0` never stops one).
+- **At most 24 agents run at once**. Starting one more stops the agent that has been idle longest with no pane to make room.
+  - If none can be stopped, the start is refused and a message to it stays held.
+  - Change the limit with `agents:max_running` (`0` for no limit).
+  - On Windows a start is also refused, or the longest-idle agent stopped, when memory commitment is over 85% of the limit (`agents:commit_limit_pct`, `0` to turn the check off).
 - **A stopped agent shows a banner** above its message box, "This agent is stopped. Its conversation is kept; Start runs it again from where it left off.", with a **Start** button.
 - **Swarm lists every agent**, not only the ones with a pane: agents that aren't running appear under **Stopped agents**, each with **Start** (runs it with no pane) and **Open** (starts it in a pane). See [Swarm](/subagent-watcher/#stopped-agents).
 
-Agents with no pane that were running when AgentMux stopped come back when it starts again, a few seconds apart, most recently active first, whatever their last turn was: an agent the idle sweep was keeping running (one holding a claimed Kanban task, say) isn't dropped for having been quiet. One you stopped, and one signed out or out of quota, stay stopped until a message or **Start**.
+### When AgentMux restarts
+
+Agents with no pane that were running when AgentMux stopped come back when it starts again, a few seconds apart, most recently active first, whatever their last turn was. An agent the idle sweep was keeping running (one holding a claimed Kanban task, say) isn't dropped for having been quiet.
+
+One you stopped, and one signed out or out of quota, stay stopped until a message or **Start**.
 
 To go back to closing a pane stopping its agent, set `agents:always_available` to `false` in [settings](/settings/#agent-settings).
 
@@ -285,16 +437,24 @@ AgentMux classifies each failure (`crates/srv-core/src/agents/failure.rs`) and s
 
 Rows with an explanation or captured CLI output also have **Details**, and every row has a dismiss button.
 
-A failure row follows what is true now, so it does not stay on screen after its cause is gone. A completed turn clears any failure row. A sign-in row also clears when AgentMux sees that the agent can work again, and a usage-limit row also when the limit's reset time has passed. Only those two rows offer account buttons; a rate limit never does. When the automatic retries for a rate limit, an overload or a network error are used up, the row becomes one muted line, the failure's title and how long ago it happened, with "no longer retrying", **Retry** and **×**. See [What the agent pane shows](/agent-pane-messages/#failure-rows).
+A failure row follows what is true now, so it does not stay on screen after its cause is gone. A completed turn clears any failure row. A sign-in row also clears when AgentMux sees that the agent can work again, and a usage-limit row also when the limit's reset time has passed.
 
-When a login's sign-in expires or is refused, AgentMux does not leave its agents stopped on it. Once their turn is over, it moves them to another valid login of the same account, else to another signed-in account of the same provider that has quota, never one marked off with **Fail over to this account** in its right-click menu. `agent:accountfailover` set to `false` turns the moves off. An agent whose turn stopped on the expired login is told that its last step may not have finished and to check `git status` and its pull request before it carries on. You get one notification that a login needs signing in again, and the [Swarm](/subagent-watcher/) shows a row for that login with **Sign in again**, which opens **Connectors → Accounts**.
+Only those two rows offer account buttons; a rate limit never does. When the automatic retries for a rate limit, an overload or a network error are used up, the row becomes one muted line. It shows the failure's title and how long ago it happened, with "no longer retrying", **Retry** and **×**. See [What the agent pane shows](/agent-pane-messages/#failure-rows).
+
+When a login's sign-in expires or is refused, AgentMux does not leave its agents stopped on it. Once their turn is over, it moves them to another valid login of the same account, else to another signed-in account of the same provider that has quota. It never picks one marked off with **Fail over to this account** in its right-click menu. `agent:accountfailover` set to `false` turns the moves off.
+
+An agent whose turn stopped on the expired login is told that its last step may not have finished and to check `git status` and its pull request before it carries on.
+
+You get one notification that a login needs signing in again, and the [Swarm](/subagent-watcher/) shows a row for that login with **Sign in again**, which opens **Connectors → Accounts**.
 
 <a id="host-and-container-agents"></a>
 ## Native and container agents
 
 **Native agents** run the CLI directly on your computer, with access to your files, environment and credentials.
 
-**Container agents** run each turn inside a Docker container that sees only the agent's workspace and its Personal Memory. Only Claude Code has a container runtime today; every other harness is Native-only. The container option needs a container runtime running: Docker, or Podman through its Docker-compatible socket. If it's greyed out as "Docker not detected", start Docker Desktop or your runtime; the panel notices within a few seconds. [Container agents](/container-agents/#making-a-container-agent) lists the runtimes AgentMux looks for.
+**Container agents** run each turn inside a Docker container that sees only the agent's workspace and its Personal Memory. Only Claude Code has a container runtime today; every other harness is Native-only.
+
+The container option needs a container runtime running: Docker, or Podman through its Docker-compatible socket. If it's greyed out as "Docker not detected", start Docker Desktop or your runtime; the panel notices within a few seconds. [Container agents](/container-agents/#making-a-container-agent) lists the runtimes AgentMux looks for.
 
 The Claude template suggests the container runtime, so when Docker is running, its new-agent panel preselects it. Choose **Native (runs on this computer)** if you want a Native agent. For a container agent the panel also asks for a **Container image**: **Standard**, or **Developer**, which adds a build toolchain.
 
@@ -304,7 +464,9 @@ The first turn of a container agent can take minutes: the pane shows a **Prepari
 
 ## Skills
 
-Skills are reusable procedures an agent follows when they are relevant; only a skill's name and description are in its context until it uses one. AgentMux comes with one, `disk-cleanup`, and you add the rest in [Memory → Skills](/memory/#skills) (**+ New skill**). A skill reaches the agents it is bound to and the agents its reach covers: every agent, or only agents created from then on, which is where a new skill starts. The **Agents and skills** grid there shows how each agent gets each skill, and lets you bind, unbind or opt one agent out. There are two kinds:
+Skills are reusable procedures an agent follows when they are relevant; only a skill's name and description are in its context until it uses one. AgentMux comes with one, `disk-cleanup`, and you add the rest in [Memory → Skills](/memory/#skills) (**+ New skill**).
+
+A skill reaches the agents it is bound to and the agents its reach covers: every agent, or only agents created from then on, which is where a new skill starts. The **Agents and skills** grid there shows how each agent gets each skill, and lets you bind, unbind or opt one agent out. There are two kinds:
 
 | Kind | Description |
 |------|-------------|
@@ -328,7 +490,9 @@ An agent's **seat** says where it sits in your team: what kind of agent it is, w
 | **Reports to** | The agent's **lead**: another agent on this computer, or the operator (you). An agent can't be its own lead, and following the leads up must end at you. |
 | **Area** | Optional, one line of up to 120 characters: what the agent owns, such as "user docs, changelog". |
 
-Seats are labels, with one exception: the **Super agent** seat decides which agent reviews sensitive operations. Setting or changing a seat never renames an agent and never moves its memory or keys, and nothing else is allowed or refused because of a seat: the Kanban doesn't refuse a task outside an agent's area, and a lead gets no say over its reports. AgentMux doesn't add the seat to the agent's startup instructions either; agents read seats with the `Agents` tool (see [Where seats show](#where-seats-show)).
+Seats are labels, with one exception: the **Super agent** seat decides which agent reviews sensitive operations.
+
+Setting or changing a seat never renames an agent and never moves its memory or keys. Nothing else is allowed or refused because of a seat: the Kanban doesn't refuse a task outside an agent's area, and a lead gets no say over its reports. AgentMux doesn't add the seat to the agent's startup instructions either; agents read seats with the `Agents` tool (see [Where seats show](#where-seats-show)).
 
 ### Setting a seat
 
@@ -355,24 +519,50 @@ To seat several agents at once, click **Import roster…** at the bottom of the 
 
 `role` is one of `leader`, `worker`, `specialist`, `platform_tester` and `analyst`. A `lead` of `null` or `"operator"` means you. A list of objects, each naming its agent in an `agent` field, works too.
 
-Click **Preview**. Each agent, and each lead, is matched by uid or by exact name. **Will set** lists the seat each agent will get. **Not resolved (left alone)** lists the lines that don't match exactly one agent, or that aren't valid, each with the reason; nothing is guessed. **Apply** (**Apply 3 seats** for the example) sets the resolved seats, leads before their reports, and shows how each one went (`frontend/app/view/agent/seat-roster.ts`).
+Click **Preview**. Each agent, and each lead, is matched by uid or by exact name.
+
+- **Will set** lists the seat each agent will get.
+- **Not resolved (left alone)** lists the lines that don't match exactly one agent, or that aren't valid, each with the reason; nothing is guessed.
+
+**Apply** (**Apply 3 seats** for the example) sets the resolved seats, leads before their reports, and shows how each one went (`frontend/app/view/agent/seat-roster.ts`).
 
 ### Where seats show
 
 - **My Agents**: a role badge next to the agent's name ("Worker" for the Docs writer above), and a line under its account: "reports to Planner · user docs, changelog".
 - **The pane header**: hovering over an agent's tab shows its seat in the tooltip: "Leader · product — reports to the operator — roadmap, specs".
-- **[Swarm](/subagent-watcher/)**: the role badge after each agent's name. Once an agent there has a seat, a **Group by** control appears above the list, with **None** and **Lead**. With **Lead**, the agents that report to you are listed under **The operator**, each followed by its own reports, one step in. Agents whose lead has no pane open are grouped under that lead's name, agents with no seat under **No seat**, and agents of other AgentMux instances that report no seat under **Other instances**. A LAN computer's agents that report a seat are grouped by their lead like the rest, within their own machine and channel. Each Swarm pane remembers its choice (`frontend/app/view/swarm/swarm-seat-groups.ts`).
-- **[Kanban](/kanban/)**: hovering over a card's owner shows the owner's seat. Once an agent has a seat, the toolbar has a **Reports to** filter: anyone, the operator, or one lead. It keeps the tasks whose owner (the agent holding the task, or else the one it waits for) reports to that lead. The lead's own tasks aren't included (`frontend/app/view/kanban/kanban-seats.tsx`).
-- **Agents can set seats too.** The `Agents` tool's `set_seat` sets or clears the seats of agents on this computer in one call, checked together and written all or none, and recorded under the caller's name. A seat's lead can be given as `Name@host` for an agent on another computer on your LAN (`Reviewer@laptop`): the name has to be in the LAN list, and `Agents` `list` and the Swarm show it that way. A lead on another computer set this way is kept when you edit the seat's other fields in the UI.
-- **MuxAPI**: in the `Agents` tool's `list`, each entry in `host.agents` has a `seat`: `{role, qualifier, lead: {id, name}, area}`, or `null` when it has none. A `lead` of `null` means the agent reports to you. Agents on LAN peers have theirs in the `lan` entry's `agent_seats`. This is how a leader finds out who reports to it. See [MuxAPI → Agents](/internals/muxapi/#agents).
+- **[Swarm](/subagent-watcher/)**: the role badge after each agent's name. Once an agent there has a seat, a **Group by** control appears above the list, with **None** and **Lead**.
+  - With **Lead**, the agents that report to you are listed under **The operator**, each followed by its own reports, one step in.
+  - Agents whose lead has no pane open are grouped under that lead's name, agents with no seat under **No seat**, and agents of other AgentMux instances that report no seat under **Other instances**.
+  - A LAN computer's agents that report a seat are grouped by their lead like the rest, within their own machine and channel.
+  - Each Swarm pane remembers its choice (`frontend/app/view/swarm/swarm-seat-groups.ts`).
+- **[Kanban](/kanban/)**: hovering over a card's owner shows the owner's seat. Once an agent has a seat, the toolbar has a **Reports to** filter: anyone, the operator, or one lead.
+  - It keeps the tasks whose owner (the agent holding the task, or else the one it waits for) reports to that lead.
+  - The lead's own tasks aren't included (`frontend/app/view/kanban/kanban-seats.tsx`).
+- **Agents can set seats too.** The `Agents` tool's `set_seat` sets or clears the seats of agents on this computer in one call, checked together and written all or none, and recorded under the caller's name.
+  - A seat's lead can be given as `Name@host` for an agent on another computer on your LAN (`Reviewer@laptop`): the name has to be in the LAN list, and `Agents` `list` and the Swarm show it that way.
+  - A lead on another computer set this way is kept when you edit the seat's other fields in the UI.
+- **MuxAPI**: in the `Agents` tool's `list`, each entry in `host.agents` has a `seat`: `{role, qualifier, lead: {id, name}, area}`, or `null` when it has none.
+  - A `lead` of `null` means the agent reports to you.
+  - Agents on LAN peers have theirs in the `lan` entry's `agent_seats`.
+  - This is how a leader finds out who reports to it. See [MuxAPI → Agents](/internals/muxapi/#agents).
 
 ### Spawned workers
 
-An agent can open a worker, a new agent it coaches, with the `Agents` tool's `spawn`. A leader's workers open together in a tab of their own, named `<Leader> team`, in the leader's workspace. The tab is made the first time and reused after, so a leader that lives in your main tab doesn't fill it with workers. A parked leader's workers open in the tab the leader was parked from (or where its workers already are), not in the tab you are looking at. If the team tab can't be made, the workers open in the leader's tab as before. A worker with no seat of its own is shown with one anyway: **Worker · spawned**, reporting to the agent that spawned it. That seat is worked out each time it's read and never stored (`crates/srv-core/src/backend/agent_seat.rs`, `effective_seat`). The worker's seat editor marks it "From spawn"; save a seat there to give the worker one of its own, which then wins. Clearing it brings the spawned seat back.
+An agent can open a worker, a new agent it coaches, with the `Agents` tool's `spawn`. A leader's workers open together in a tab of their own, named `<Leader> team`, in the leader's workspace. The tab is made the first time and reused after, so a leader that lives in your main tab doesn't fill it with workers.
+
+A parked leader's workers open in the tab the leader was parked from (or where its workers already are), not in the tab you are looking at. If the team tab can't be made, the workers open in the leader's tab.
+
+A worker with no seat of its own is shown with one anyway: **Worker · spawned**, reporting to the agent that spawned it. That seat is worked out each time it's read and never stored (`crates/srv-core/src/backend/agent_seat.rs`, `effective_seat`).
+
+The worker's seat editor marks it "From spawn"; save a seat there to give the worker one of its own, which then wins. Clearing it brings the spawned seat back.
 
 ### Agents on other computers
 
-Each computer keeps the seats of its own agents, so set an agent's seat on the computer it runs on. A lead is usually an agent on the same computer; an agent on another computer on your LAN can be a lead too, set as `Name@host` with `Agents` `set_seat`. Agents on other computers on your LAN show the seat that computer reports: [Swarm](/subagent-watcher/#agents-on-other-instances) shows their role badge and groups them by their lead. Agents you reach only through MuxBus Cloud show no seat.
+Each computer keeps the seats of its own agents, so set an agent's seat on the computer it runs on.
+
+A lead is usually an agent on the same computer; an agent on another computer on your LAN can be a lead too, set as `Name@host` with `Agents` `set_seat`.
+
+Agents on other computers on your LAN show the seat that computer reports: [Swarm](/subagent-watcher/#agents-on-other-instances) shows their role badge and groups them by their lead. Agents you reach only through MuxBus Cloud show no seat.
 
 ## Next Steps
 
