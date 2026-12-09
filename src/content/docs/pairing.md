@@ -28,10 +28,10 @@ A computer that is signed in to your AgentMux account needs no pairing: your acc
 
 ### The steps
 
-1. **Ask.** In the network panel, **Pair a computer** lists the computers found on the network (the button shows how many, and takes the accent colour while one is waiting). Press **Pair** beside the one you want.
+1. **Ask.** In the network panel, **Pair a computer** lists the computers found on the network (the button is always in the accent colour, and says how many are waiting while there are any). Press **Pair** beside the one you want.
 2. **Accept.** On that computer the panel shows "*name* (claimed) on *host* wants to pair", with **Pair** and **Ignore**. The name is only what that computer says about itself. Nothing happens there until its person presses **Pair**.
 3. **Check the code.** The asking computer shows a six-digit code in large digits. The other computer asks its person to type it. If you prefer to compare, choose **Show it here instead**: both screens then show the code and ask "Is this the code shown on *name*?"
-4. **Say whose it is.** Each person answers "Is *name* your own computer, or another person's?" on their own screen (see the next section).
+4. **Say whose it is.** Each person answers "Is *name* your own computer, or another person's?" on their own screen (see the next section). When both computers are signed in to the same account, **My own computer** is highlighted with the line "Recommended: both computers are signed in to the same account." It is only a suggestion: you still answer, and the lower of the two answers is the one kept.
 5. **Done.** Both screens say "Paired with *name*". Each computer lists it under **Paired computers**, in the panel and in Settings ▸ Paired devices.
 
 Only a person can pair. An agent cannot start, answer or complete a pairing, and MuxAPI has no action for it.
