@@ -25,11 +25,17 @@ This page is for IT teams, network admins and security reviewers who need to kno
 
 `agentmux-mcp`, the MCP server each agent runs, talks to its agent over stdio and opens no listener.
 
-**With LAN discovery off, nothing listens on a network address of this computer, apart from the Linux container gateway.** Every other TCP listener binds `127.0.0.1`, and the pipes and sockets are local by construction. The container gateway is the address of Docker's own `agentmux-agents` bridge, reachable only from the containers on that bridge, and it accepts only a container agent's token. Loopback is shared by every account on the machine, though: other OS users can reach the loopback listeners too. That matters most for the [remote-debugging port](#chromium-remote-debugging-port), when it is on.
+**With LAN discovery off, nothing listens on a network address of this computer, apart from the Linux container gateway.** Every other TCP listener binds `127.0.0.1`, and the pipes and sockets are local by construction.
+
+The container gateway is the address of Docker's own `agentmux-agents` bridge, reachable only from the containers on that bridge, and it accepts only a container agent's token.
+
+Loopback is shared by every account on the machine, though: other OS users can reach the loopback listeners too. That matters most for the [remote-debugging port](#chromium-remote-debugging-port), when it is on.
 
 ## The AgentMux server
 
-`agentmux-srv` binds two ports on `127.0.0.1`, taken from the range 29700 to 29799 (the next two free ones, so several instances on one machine each get their own; if fewer than two are free, the OS chooses), and serves the same API on both. The range is fixed so a firewall rule can name it. The bind address is fixed in code (`STARTUP_BIND_ADDR` in `crates/srv-core/src/backend/lan/listeners.rs`); no setting changes it.
+`agentmux-srv` binds two ports on `127.0.0.1`, taken from the range 29700 to 29799 (the next two free ones, so several instances on one machine each get their own; if fewer than two are free, the OS chooses). It serves the same API on both.
+
+The range is fixed so a firewall rule can name it. The bind address is fixed in code (`STARTUP_BIND_ADDR` in `crates/srv-core/src/backend/lan/listeners.rs`); no setting changes it.
 
 Authentication (`auth_middleware` in `crates/srv/src/server/auth.rs`):
 
@@ -38,21 +44,39 @@ Authentication (`auth_middleware` in `crates/srv/src/server/auth.rs`):
 - Unauthenticated: `GET /` returns `{"status":"ok","version":"<version>"}`. `/webhook/whatsapp` is the receiver for the WhatsApp bridge; it checks Meta's verify token and `X-Hub-Signature-256` HMAC instead of the auth key, and returns 503 until that bridge is set up.
 - Every response, including unauthenticated ones, carries an `x-agentmux-srv-version` header.
 
-CORS reflects only the origins `http://127.0.0.1[:port]` and `http://localhost[:port]`. A web page from any other origin can't read responses. A page still can't call any authenticated route without the key. `/ws` also refuses a WebSocket upgrade whose `Origin` header is anything other than those two (`ws_origin_guard` in `crates/srv/src/server/routes.rs`); a client that sends no `Origin`, such as the launcher or `agentmux-mcp`, is allowed. Every key and token a caller presents is compared in constant time (`crates/common/src/secret_eq.rs`).
+CORS reflects only the origins `http://127.0.0.1[:port]` and `http://localhost[:port]`. A web page from any other origin can't read responses. A page still can't call any authenticated route without the key.
 
-Every terminal pane you type in receives the auth key as `AGENTMUX_AUTH_KEY`, and a Native agent's processes receive a credential of the agent's own in the same variable. See the [trust model](/security/trust-model/#the-auth-key-and-an-agents-credential) for what that means. [Container agents](/security/trust-model/#container-agents) get a narrower per-agent token in the same variable instead.
+`/ws` also refuses a WebSocket upgrade whose `Origin` header is anything other than those two (`ws_origin_guard` in `crates/srv/src/server/routes.rs`); a client that sends no `Origin`, such as the launcher or `agentmux-mcp`, is allowed.
+
+Every key and token a caller presents is compared in constant time (`crates/common/src/secret_eq.rs`).
+
+Every terminal pane you type in receives the auth key as `AGENTMUX_AUTH_KEY`, and a Native agent's processes receive a credential of the agent's own in the same variable. See the [trust model](/security/trust-model/#the-auth-key-and-an-agents-credential) for what that means.
+
+[Container agents](/security/trust-model/#container-agents) get a narrower per-agent token in the same variable instead.
 
 ## LAN listeners
 
-When you turn on LAN discovery, `LanListenerSupervisor` binds the server's two ports again on **every non-loopback interface address**: all IPv4 addresses, and all IPv6 addresses except link-local. That includes VPN and virtual adapters. On Windows it binds only the IPv4 addresses of networks that Windows Firewall is proven to let other computers reach, and no IPv6 address; see [LAN discovery](/lan-discovery/#windows-firewall). It re-checks the interface list every 20 seconds, and removes the listeners when you turn LAN discovery off.
+When you turn on LAN discovery, `LanListenerSupervisor` binds the server's two ports again on **every non-loopback interface address**: all IPv4 addresses, and all IPv6 addresses except link-local. That includes VPN and virtual adapters.
+
+On Windows it binds only the IPv4 addresses of networks that Windows Firewall is proven to let other computers reach, and no IPv6 address; see [LAN discovery](/lan-discovery/#windows-firewall).
+
+It re-checks the interface list every 20 seconds, and removes the listeners when you turn LAN discovery off.
 
 These listeners serve **only the routes LAN peers need** (`build_routers_with` in `crates/srv/src/server/routes.rs`, the `lan` router), with no filtering by source address. From any network that can reach one of those addresses:
 
 - anyone can call `GET /` and `/health` (the version) and the WhatsApp webhook;
-- anyone holding the `lan_key` can call a short list of routes: send a jekt (with files), look up one agent, list agent names and states, ask whether an agent UID is running here, and post a signed [remote operation](/lan-discovery/#remote-operations) (see [what the `lan_key` unlocks](/security/reactive-event-bus/#who-may-call-the-bus)). The remote-operation route does nothing for the `lan_key` alone: it carries out a request only when it is signed by an agent key this machine has pinned;
+- anyone holding the `lan_key` can call a short list of routes:
+  - send a jekt (with files);
+  - look up one agent;
+  - list agent names and states;
+  - ask whether an agent UID is running here;
+  - post a signed [remote operation](/lan-discovery/#remote-operations) (see [what the `lan_key` unlocks](/security/reactive-event-bus/#who-may-call-the-bus)).
+  - The remote-operation route does nothing for the `lan_key` alone: it carries out a request only when it is signed by an agent key this machine has pinned;
 - nothing else. Every other route, `/ws` included, returns 404 on a LAN listener, even with the full auth key, and the LAN listeners never serve the frontend.
 
-The mobile-pairing QR code in the host popover (**Pair a device**) holds a one-time code and the fingerprint of this computer's certificate, not the auth key. The code works once, for two minutes, and a paired device can watch this computer's agents read-only, so show it only to your own devices. See [Pairing the mobile app](/lan-discovery/#pairing-the-mobile-app).
+The mobile-pairing QR code in the host popover (**Pair a device**) holds a one-time code and the fingerprint of this computer's certificate, not the auth key.
+
+The code works once, for two minutes, and a paired device can watch this computer's agents read-only, so show it only to your own devices. See [Pairing the mobile app](/lan-discovery/#pairing-the-mobile-app).
 
 The `lan_key` is sent in cleartext to anyone on the local network (next section). Turn LAN discovery on only on networks you trust, and restrict the listeners with your host firewall to the peers or subnet you expect.
 
@@ -82,7 +106,9 @@ A device that fakes an mDNS advertisement can make the server send these request
 
 ## Dev proxy
 
-`agentmux-srv` always starts a reverse proxy on `127.0.0.1:8090` (`crates/srv-core/src/backend/dev_proxy.rs`). It routes a request whose `Host` is `<key>.localhost` to a dev server an agent registered with the `RegisterDevServer` tool (a port inside that agent's container). Unregistered hosts get 404. It has no authentication: any local process, including other users' processes, can reach a registered dev server through it. If port 8090 is taken, the proxy logs a warning and doesn't start.
+`agentmux-srv` always starts a reverse proxy on `127.0.0.1:8090` (`crates/srv-core/src/backend/dev_proxy.rs`). It routes a request whose `Host` is `<key>.localhost` to a dev server an agent registered with the `RegisterDevServer` tool (a port inside that agent's container).
+
+Unregistered hosts get 404. It has no authentication: any local process, including other users' processes, can reach a registered dev server through it. If port 8090 is taken, the proxy logs a warning and doesn't start.
 
 ## Host IPC server
 
@@ -94,7 +120,10 @@ The CEF host (`agentmux-cef`) runs an HTTP server on an ephemeral `127.0.0.1` po
 
 ## Chromium remote-debugging port
 
-Chromium's remote-debugging (DevTools Protocol) server is **off in release builds** (`crates/cef/src/cdp_port.rs`). AgentMux doesn't need it: its own browser automation (the `/agentmux/browser/*` routes, which back the `Browser` agent tool and the `UI` tool's `screenshot`, `click` and `query` actions) drives the DevTools Protocol inside the process (`crates/cef/src/browser_api/cdp.rs`), and **Inspect Element** opens Chromium's built-in DevTools window.
+Chromium's remote-debugging (DevTools Protocol) server is **off in release builds** (`crates/cef/src/cdp_port.rs`). AgentMux doesn't need it:
+
+- its own browser automation (the `/agentmux/browser/*` routes, which back the `Browser` agent tool and the `UI` tool's `screenshot`, `click` and `query` actions) drives the DevTools Protocol inside the process (`crates/cef/src/browser_api/cdp.rs`);
+- **Inspect Element** opens Chromium's built-in DevTools window.
 
 The `AGENTMUX_CDP_PORT` environment variable, read when AgentMux starts, turns it on or off:
 
@@ -107,22 +136,34 @@ The `AGENTMUX_CDP_PORT` environment variable, read when AgentMux starts, turns i
 
 When the preferred port is taken, it uses an OS-assigned free port. The port actually used is written to `authkey.dev` in the data directory.
 
-When the server is on, AgentMux doesn't set `--remote-debugging-address`, so Chromium binds it to loopback, its default. The server has **no authentication**. AgentMux starts Chromium with `--remote-allow-origins` set to `http://127.0.0.1:<port>` and `http://localhost:<port>` only (`crates/cef/src/app/mod.rs`, `remote_allow_origins`), so a web page from any other origin can't open a DevTools WebSocket. A client that sends no `Origin` header, which any local program can do, is not stopped by that check.
+When the server is on, AgentMux doesn't set `--remote-debugging-address`, so Chromium binds it to loopback, its default. The server has **no authentication**.
+
+AgentMux starts Chromium with `--remote-allow-origins` set to `http://127.0.0.1:<port>` and `http://localhost:<port>` only (`crates/cef/src/app/mod.rs`, `remote_allow_origins`), so a web page from any other origin can't open a DevTools WebSocket. A client that sends no `Origin` header, which any local program can do, is not stopped by that check.
 
 What this means in practice, while the server is on:
 
 - Any process on the machine that can open a loopback TCP connection can attach to AgentMux's windows, run script in them and read what they display. **On a multi-user machine, that includes processes of other OS users.**
 - The AgentMux UI holds the server auth key, so attaching to it gives full control of AgentMux: running commands as you, reading files, driving agents.
 
-Mitigations: leave the server off unless you need it; don't set `AGENTMUX_CDP_PORT` on a shared machine. Dev builds run it by default, so set `AGENTMUX_CDP_PORT=0` there if other people use the machine. If you do turn it on on a shared host, block other accounts from the port with a per-user firewall rule if your OS supports one (on Linux, an `iptables` `owner` match on the loopback interface), and read the port from `authkey.dev`, since it can change.
+Mitigations:
+
+- Leave the server off unless you need it; don't set `AGENTMUX_CDP_PORT` on a shared machine.
+- Dev builds run it by default, so set `AGENTMUX_CDP_PORT=0` there if other people use the machine.
+- If you do turn it on on a shared host, block other accounts from the port with a per-user firewall rule if your OS supports one (on Linux, an `iptables` `owner` match on the loopback interface), and read the port from `authkey.dev`, since it can change.
 
 ## Local IPC
 
 The launcher, the CEF host and the server talk over local IPC (`crates/launcher/src/ipc/server.rs`, `crates/srv/src/srv_ipc/server.rs`). None of these channels uses a token; the first message a client sends declares what it is.
 
-- **Unix:** the launcher's socket lives in a directory AgentMux creates with mode `0700`, owned by you. It refuses to use the directory if it is a symlink, isn't a directory, or is owned by another user. Other OS users can't connect; any process running as you can.
-- **Windows:** the named pipes are created without an explicit security descriptor, so Windows' default named-pipe security applies. Microsoft documents that default as full control for LocalSystem, administrators and the creator, and read access for Everyone and anonymous. Remote clients are rejected.
-- **Windows crash monitor:** a helper process receives crash reports over a Unix-domain socket, one for each srv process, in a folder of your own profile (`%LOCALAPPDATA%\CrashDumps\agentmuxsrv\<instance>\`, which Windows scopes to your account), and writes minidumps to the same folder. It keeps the newest 3 dumps and deletes any older than a week. A dump can hold secrets that were in flight, so it is never written to a folder every local user can read.
+- **Unix:** the launcher's socket lives in a directory AgentMux creates with mode `0700`, owned by you.
+  - It refuses to use the directory if it is a symlink, isn't a directory, or is owned by another user.
+  - Other OS users can't connect; any process running as you can.
+- **Windows:** the named pipes are created without an explicit security descriptor, so Windows' default named-pipe security applies.
+  - Microsoft documents that default as full control for LocalSystem, administrators and the creator, and read access for Everyone and anonymous.
+  - Remote clients are rejected.
+- **Windows crash monitor:** a helper process receives crash reports over a Unix-domain socket, one for each srv process, in a folder of your own profile (`%LOCALAPPDATA%\CrashDumps\agentmuxsrv\<instance>\`, which Windows scopes to your account), and writes minidumps to the same folder.
+  - It keeps the newest 3 dumps and deletes any older than a week.
+  - A dump can hold secrets that were in flight, so it is never written to a folder every local user can read.
 
 ## What AgentMux connects out to
 
@@ -147,22 +188,34 @@ The launcher, the CEF host and the server talk over local IPC (`crates/launcher/
 
 There is no telemetry endpoint, crash-report upload or license check, and no update check beyond the background one for new AgentMux releases (see [Update model](/security/update-model/)).
 
-The server's own HTTPS requests (models, updates, connected accounts) check a server's certificate against your operating system's trusted certificates, not a list bundled with AgentMux. On Linux the server reads them once, when it starts. When none are found (no `ca-certificates` package, and `SSL_CERT_FILE` or `SSL_CERT_DIR` point at nothing), the server still starts, a warning goes to its log, and those requests fail with a message that says to install the `ca-certificates` package or point `SSL_CERT_FILE` at a bundle, then restart AgentMux. `agentmux doctor` reports the same under **certificates**. The `.deb` and `.rpm` packages require `ca-certificates`.
+The server's own HTTPS requests (models, updates, connected accounts) check a server's certificate against your operating system's trusted certificates, not a list bundled with AgentMux. On Linux the server reads them once, when it starts.
 
-The live connections to MuxBus Cloud, Slack (Socket Mode) and Discord (gateway) go through the HTTP proxy named by `HTTPS_PROXY` (then `ALL_PROXY`) when there is one, and honour `NO_PROXY`. AgentMux sends `CONNECT host:port` and runs TLS end to end with the real host, so the proxy only carries bytes. If a proxy is set and can't be used, the connection fails; it never goes direct. Only `http://` proxy addresses are supported.
+When none are found (no `ca-certificates` package, and `SSL_CERT_FILE` or `SSL_CERT_DIR` point at nothing), the server still starts and a warning goes to its log. Those requests fail with a message that says to install the `ca-certificates` package or point `SSL_CERT_FILE` at a bundle, then restart AgentMux.
+
+`agentmux doctor` reports the same under **certificates**. The `.deb` and `.rpm` packages require `ca-certificates`.
+
+The live connections to MuxBus Cloud, Slack (Socket Mode) and Discord (gateway) go through the HTTP proxy named by `HTTPS_PROXY` (then `ALL_PROXY`) when there is one, and honour `NO_PROXY`. AgentMux sends `CONNECT host:port` and runs TLS end to end with the real host, so the proxy only carries bytes.
+
+If a proxy is set and can't be used, the connection fails; it never goes direct. Only `http://` proxy addresses are supported.
 
 ## Firewall configuration
 
 **Workstation, LAN discovery off:** no inbound rule is needed. Every listener is loopback or local IPC.
 
-**LAN discovery on:** the server's ports come from the fixed range 29700 to 29799, so one rule on that range covers every instance (each takes the next free ports: the web and ws ports and, for paired devices, a viewer port). Windows Firewall prompts for the program the first time you turn LAN discovery on. Peers need:
+**LAN discovery on:** the server's ports come from the fixed range 29700 to 29799, so one rule on that range covers every instance (each takes the next free ports: the web and ws ports and, for paired devices, a viewer port).
+
+Windows Firewall prompts for the program the first time you turn LAN discovery on. Peers need:
 
 - inbound TCP to the instance's ports in 29700 to 29799;
 - inbound UDP 5353 (mDNS) and, for probe-based discovery, UDP 47891.
 
 Restrict these to your LAN subnet or to known peers.
 
-**Outbound:** allow whatever your agents' providers need, plus the destinations above for the features you use. Blocking `muxbus.agentmux.ai` and `muxbus-ws.agentmux.ai` disables MuxBus Cloud. Blocking the npm registry disables in-app CLI installs. Blocking a vendor's download site stops you installing that harness, not AgentMux.
+**Outbound:** allow whatever your agents' providers need, plus the destinations above for the features you use.
+
+- Blocking `muxbus.agentmux.ai` and `muxbus-ws.agentmux.ai` disables MuxBus Cloud.
+- Blocking the npm registry disables in-app CLI installs.
+- Blocking a vendor's download site stops you installing that harness, not AgentMux.
 
 ---
 
