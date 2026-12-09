@@ -6,7 +6,7 @@ title: "Installation"
 AgentMux is **alpha software** and under heavy active development. Many features described in these docs may be incomplete, unstable, or not yet implemented. Expect breaking changes between releases. We welcome bug reports and feedback on [GitHub Issues](https://github.com/agentmuxai/agentmux/issues) or [Discord](https://agentmux.ai/discord).
 :::
 
-AgentMux runs on Windows (x64), macOS (Apple Silicon only) and Linux (x86_64 only). There is no Intel Mac build and no Linux ARM build.
+AgentMux runs on Windows (x64), macOS (Apple Silicon only) and Linux (x86_64 only). There is no Intel Mac build. The desktop app has no Linux ARM build: on Linux ARM, install [AgentMux Headless](/headless-server/#install-on-macos-and-linux) and use it in a browser.
 
 Every release is published on [GitHub Releases](https://github.com/agentmuxai/agentmux/releases), which is the source of truth for downloads.
 
@@ -100,7 +100,7 @@ If Apple doesn't accept the submission, the pipeline still publishes the signed 
 
 Requirements:
 
-- **x86_64.** There is no ARM build.
+- **x86_64.** There is no ARM desktop build; ARM machines run [AgentMux Headless](/headless-server/).
 - **glibc 2.35 or newer.** Release builds are compiled on Ubuntu 22.04 (glibc 2.35). Older distributions such as Ubuntu 20.04 and Debian 11 are not supported.
 - **An X11 or Wayland desktop.** See [Display server](#display-server).
 - **The system's certificates** (the `ca-certificates` package). AgentMux checks https servers against them.
