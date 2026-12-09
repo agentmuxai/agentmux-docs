@@ -30,7 +30,6 @@ const plain = (s) =>
     s
         .replace(/!\[[^\]]*\]\([^)]*\)/g, "")
         .replace(/\[([^\]]*)\]\([^)]*\)/g, "$1")
-        .replace(/<[^>]+>/g, "")
         .replace(/\s+/g, " ")
         .trim();
 const sentencesOf = (s) =>
@@ -105,7 +104,8 @@ export function scanText(source) {
             }
             return;
         }
-        if (!line.trim()) return flush();
+        // A line that opens with an HTML or JSX tag (a component block, an admonition marker) is markup, not prose.
+        if (!line.trim() || /^\s*<\/?[A-Za-z!]/.test(line)) return flush();
         if (!para.length) paraStart = i + 1;
         para.push(line);
     });
