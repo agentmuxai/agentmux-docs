@@ -184,6 +184,7 @@ A bulletin is a short post for the agents of one AgentMux, read at their next tu
 ### 4.9 Limits
 
 - The body is cut to 10,000 bytes after sanitizing, with `[Message truncated]` at the end. MuxBus Cloud refuses a body over 10,240 bytes.
+- A WAN message body is sealed end to end (Section 5.4): up to 10,000 bytes as above, deflated when that is shorter, then padded. A body that doesn't fit MuxBus Cloud's 10,240-byte message size once deflated is refused, with its size, its deflated size and the limit, and nothing is sent.
 - At most 10 jekts per second per instance, all senders together; past that, `rate limit exceeded`.
 - When MuxBus Cloud delivers a jekt more than 2 minutes after it was sent, the body starts with `(sent HH:MM, delivered HH:MM) `.
 
@@ -257,11 +258,14 @@ Version 2 is settled by UID first: a UID that belongs to another agent fails. If
 | | |
 |---|---|
 | Message material | `amx-jekt-wan-v1 0x01 msgid 0x01 source 0x01 source_instance 0x01 source_channel 0x01 target 0x01 ts 0x01 message` |
+| Message material, v2 | `amx-jekt-wan-v2 0x01 msgid 0x01 source 0x01 source_instance 0x01 source_channel 0x01 target 0x01 ts 0x01 priority 0x01 reply 0x01 message`. `priority` is the message's own value (`normal` when none), `reply` is the empty string. A receiver advertises `wan-sig-v2` in its lease; a sender signs v2 for a receiver that advertises it and v1 for any other, and a receiver accepts either. Known answer: seed `[7;32]` (public key `6kpsY+KcUgq+9VB7Ey7F+ZVHdq6+vnuSQh7qaRRG0iw=`), `msg-1`, `camper`, `lkzd5pv4aoh3ldzqnzjd7s6mwg`, `stable`, `agent2`, `1790000100`, priority `urgent`, empty reply, `hello` gives `GZlcOKSufNBEtYEGQMaUdCcdfHKhqIbr8ivLpcs5AK6hg9+y8Xn1a02leJfDAHKYpL2iJU5Vb9A3FYp5gHQpDw==` |
 | Agent key | per agent, made and kept by AgentMux (never given to the agent), certified by the install's instance key over `amx-wan-agent-cert-v1 0x01 instance_id 0x01 agent_id(lowercase) 0x01 channel 0x01 agent_pubkey 0x01 host_hint 0x01 issued_at`, and published to the account's key directory |
 | Instance id | the first 16 bytes of SHA-256 of the instance public key, as 26 Base32 characters |
 | Signer | the sending instance, only for the agent named by the request's identity token, only where the jekt started, and only once the key is published |
 | Window | 2,100 seconds in the past, 300 in the future |
 | Replay | a signature already delivered from that install and agent fails |
+| Restart | a signed message made before this AgentMux process started is refused for the first 1,260 seconds after the start; after that the window rule above applies |
+| Body | sealed end to end to the receiving agent: the text is deflated when that is shorter, framed, padded to a multiple of 256 bytes, and encrypted with AES-256-GCM under a key made for that message; that key is wrapped to the key the receiver's lease offers (X25519, HKDF-SHA256, AES-256-GCM), with the target agent bound into both layers. The receiver advertises `body-seal-v1` in its lease, and a sender seals to a receiver that offers a key and advertises it. The receiving AgentMux opens the body before the marker and signature checks, so they read exactly what the sender wrote. A sealed body that doesn't open on the receiving install is not claimed. |
 
 **Install pin.** A verified signature proves that some install of the account certified the key; it doesn't say which install is meant to speak for an agent name. The first install the account's presence list shows speaking for a name on a channel (stable, dev) is **pinned**. An install that isn't listed, is listed as gone, or can't be looked up pins nothing. A later verified message for the same name and channel from a different install **fails** like any failed WAN check (forced sensitive tier, stop required, `TRUST=unverified`) and the delivered message opens with a line naming the pinned install and the one it came from. This install's own agents are never pinned. Pins are dropped on sign-out or an account switch, and you move them in Settings > Paired devices > Pinned senders.
 
@@ -418,6 +422,7 @@ Not normative. These are known differences between the protocol as built and wha
 - `crates/srv/src/server/reactive.rs`: delivery order and the signature checks
 - `crates/common/src/jekt_sign.rs` and `crates/common/src/jekt_sign/`: signature material and keys
 - `crates/srv-core/src/muxbus/wan_verify.rs`, `crates/srv-core/src/muxbus/relay.rs`: WAN signing
+- `crates/srv/src/server/reactive/replay.rs`: replay memory and the restart window
 - `crates/common/src/jekt_files.rs`, `crates/srv/src/server/jekt_files.rs`: files
 - `crates/srv/src/server/jekt_endpoint.rs`, `crates/srv/src/server/jekt_inbox.rs`, `crates/srv/src/agentmux_cli/jekt.rs`: the local endpoint, the inbox and the `agentmux jekt` command
 - `crates/srv/src/server/jekt_held.rs`, `crates/srv/src/server/jekt_hold.rs`, `crates/srv/src/server/jekt_cold.rs`, `crates/srv-core/src/backend/storage/jekt_held.rs`: the hold
