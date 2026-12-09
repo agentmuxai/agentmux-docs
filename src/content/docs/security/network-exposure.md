@@ -74,9 +74,9 @@ These listeners serve **only the routes LAN peers need** (`build_routers_with` i
   - The remote-operation route does nothing for the `lan_key` alone: it carries out a request only when it is signed by an agent key this machine has pinned;
 - nothing else. Every other route, `/ws` included, returns 404 on a LAN listener, even with the full auth key, and the LAN listeners never serve the frontend.
 
-The mobile-pairing QR code in the host popover (**Pair a device**) holds a one-time code and the fingerprint of this computer's certificate, not the auth key.
+The mobile-pairing QR code in the host popover (**Pair a mobile device**) holds a one-time code and the fingerprint of this computer's certificate, not the auth key.
 
-The code works once, for two minutes, and a paired device can watch this computer's agents read-only, so show it only to your own devices. See [Pairing the mobile app](/lan-discovery/#pairing-the-mobile-app).
+The code works once, for two minutes, and a paired device can watch this computer's agents read-only, so show it only to your own devices. See [Pair a mobile device](/lan-discovery/#pair-a-mobile-device).
 
 The `lan_key` is sent in cleartext to anyone on the local network (next section). Turn LAN discovery on only on networks you trust, and restrict the listeners with your host firewall to the peers or subnet you expect.
 
