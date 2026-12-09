@@ -31,7 +31,7 @@ Every harness runs in the agent pane: AgentMux reads the CLI's structured output
 
 DeepSeek Harness's upstream ships only prereleases and says to expect breaking changes. Its ACP mode can't replay an earlier session, so resuming one reopens it without its history.
 
-For OpenCode, Grok Build, DeepSeek Harness and Muse Code, AgentMux turns off telemetry, self-update and other data defaults where the CLI lets it. See [Data sovereignty](/security/data-sovereignty/#harness-defaults-agentmux-changes) for the list.
+For OpenCode, Grok Build, DeepSeek Harness, Muse Code and Hermes Agent, AgentMux turns off telemetry, self-update and other data defaults where the CLI lets it. See [Data sovereignty](/security/data-sovereignty/#harness-defaults-agentmux-changes) for the list.
 
 See [Auth flows](/auth/) for each provider's login command and credential location.
 
@@ -284,9 +284,9 @@ When an agent pane launches, AgentMux runs the CLI's own auth check. If the CLI 
 
 For the six providers above, a successful login is saved as an account in Connectors → Accounts and bound to the agent. For the other providers, the login lands in AgentMux's shared folder for that provider. [Auth flows](/auth/) explains where credentials are kept.
 
-OpenCode, Grok Build, DeepSeek Harness and Muse Code have no status command AgentMux can rely on, so it can't tell before launch whether they're signed in. If one isn't, the CLI says so in the pane (for example "Authentication required").
+OpenCode, Grok Build, DeepSeek Harness, Muse Code and Hermes Agent have no status command AgentMux can rely on, so it can't tell before launch whether they're signed in. If one isn't, the CLI says so in the pane (for example "Authentication required").
 
-The logins of OpenCode, DeepSeek Harness and Muse Code are interactive, so AgentMux runs them in a terminal window.
+The logins of OpenCode, DeepSeek Harness, Muse Code and Hermes Agent are interactive, so AgentMux runs them in a terminal window.
 
 Grok Build's **Log in** opens your browser on its device-code sign-in with the code filled in. The pane finishes the sign-in by itself, with no code to paste; **Login via terminal** runs the same command in a terminal window.
 
@@ -300,7 +300,7 @@ A **bundle** is a reusable set of instructions and tools that you give to agents
 | **Description** | Optional. |
 | **Suggested for** | Optional: the provider the bundle was made with in mind. A hint only. |
 | **Suggested vendor** | Optional, and shown only when that provider supports more than one vendor. |
-| **Instructions** | Text AgentMux delivers through the provider's startup instructions file, such as `CLAUDE.md`, `AGENTS.md` or `GEMINI.md`. OpenCode, Grok Build, DeepSeek Harness and Muse Code use `AGENTS.md`. Grok Build and Muse Code read project rules only in a trusted folder, so AgentMux trusts the agent's own folder for them. |
+| **Instructions** | Text AgentMux delivers through the provider's startup instructions file, such as `CLAUDE.md`, `AGENTS.md` or `GEMINI.md`. OpenCode, Grok Build, DeepSeek Harness, Muse Code and Hermes Agent use `AGENTS.md`. Grok Build and Muse Code read project rules only in a trusted folder, so AgentMux trusts the agent's own folder for them. |
 | **Per-provider instruction overrides** | Alternative instructions for particular providers. |
 
 Click **Save**. After saving, a bundle's detail view also links **skills** from the catalog in Memory, or adds skills private to the bundle.

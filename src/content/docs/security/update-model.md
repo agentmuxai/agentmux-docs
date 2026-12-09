@@ -162,7 +162,7 @@ AgentMux's default MCP server catalog (git, fetch, sequential-thinking, memory, 
 
 ## Offline and managed deployment
 
-- To run offline, install AgentMux and the agent CLIs you need while connected. The two harnesses that aren't on npm need their vendor's download sites. See [Data sovereignty](/security/data-sovereignty/#offline-and-air-gapped-use).
+- To run offline, install AgentMux and the agent CLIs you need while connected. The three harnesses that aren't on npm need their download sites: the vendors' for Grok Build and Muse Code, and GitHub, PyPI and `files.pythonhosted.org` for Hermes Agent. See [Data sovereignty](/security/data-sovereignty/#offline-and-air-gapped-use).
 - For managed fleets, distribute the installer or packages through your own software-delivery tooling (Intune, Jamf, Ansible and the like). The Windows installer's per-user default fits unprivileged deployment.
 
 ## What we don't promise
