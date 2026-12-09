@@ -27,11 +27,15 @@ tail -F "$LOGS/$(cat "$LOGS/current-host-v$AGENTMUX_VERSION.path")"
 
 Both pointers (`current-host-v<version>.path`, `current-srv-v<version>.path`) sit in the version's `logs/` folder and hold the log's file name. The host also writes a copy holding the absolute path to `channels/<channel>/logs/` (`~/.agentmux/dev/logs/` for dev builds). Both pointers are rewritten on each launch and on every rotation.
 
-The shipped `muxlog` shell helper does this lookup for you and also handles a pointer that holds only a file name. See [Multi-instance & dev mode](/multi-instance/) for the full pointer story.
+The shipped `muxlog` shell helper does this lookup for you and also handles a pointer that holds only a file name.
+
+See [Multi-instance & dev mode](/multi-instance/) for the full pointer story.
 
 ## muxlog — multi-instance log discovery
 
-`muxlog` is shipped in every AgentMux terminal (bash / zsh / pwsh / fish) and does more than tail a file — it **discovers, renders, and follows** AgentMux logs across every running instance on the machine, so debugging never starts with a file hunt.
+`muxlog` is shipped in every AgentMux terminal (bash / zsh / pwsh / fish). It does more than tail a file.
+
+It **discovers, renders, and follows** AgentMux logs across every running instance on the machine, so debugging never starts with a file hunt.
 
 ```bash
 muxlog ls           # what logs exist, newest first, with version + age
@@ -98,13 +102,17 @@ AgentMux logs live in **three** root trees, not one:
 ~/.agentmux/channels/local-*/versions/<v>/.../logs/ portable / per-build instances
 ```
 
-`muxlog` scans every root and ranks by modification time, defaulting to the **most-recently-active** instance — with dev + portables + several versions all up at once, that's almost always the one you mean. **Don't trust a single pointer for this** — run `muxlog ls` first, and pin a specific instance with `-i` when the most-recent one isn't the one you need.
+`muxlog` scans every root and ranks by modification time, defaulting to the **most-recently-active** instance. With dev + portables + several versions all up at once, that's almost always the one you mean.
+
+**Don't trust a single pointer for this.** Run `muxlog ls` first, and pin a specific instance with `-i` when the most-recent one isn't the one you need.
 
 Full reference: [`docs/MUXLOG.md`](https://github.com/agentmuxai/agentmux/blob/main/docs/MUXLOG.md).
 
 ## muxspect — live process/turn-state introspection
 
-`muxlog` is history — logs already written to disk. `muxspect` is its **live** sibling: it answers "what is this instance's agent pane doing **right now**" — controller lifecycle, the OS process tree behind a block, how stale that view is — by reading the same `ProcessBroker` computation the app's own Swarm pane uses. It never invents a second, independent view of process/turn state.
+`muxlog` is history — logs already written to disk. `muxspect` is its **live** sibling.
+
+It answers "what is this instance's agent pane doing **right now**": controller lifecycle, the OS process tree behind a block, and how stale that view is. It reads the same `ProcessBroker` computation the app's own Swarm pane uses, so it never invents a second, independent view of process/turn state.
 
 ```bash
 node ~/.agentmux/shell/muxspect.mjs list
@@ -113,10 +121,16 @@ node ~/.agentmux/shell/muxspect.mjs watch <block_id>
 node ~/.agentmux/shell/muxspect.mjs help
 ```
 
-`muxspect instances [--json]` lists every live AgentMux instance on this machine. `muxspect --channel <name> <command>` runs a read against another instance, named as `instances` shows it, for `list`, `describe`, `watch`, `dock`, `layout`, `browsers` and `verify-sender`; it never runs `dock clear`.
+`muxspect instances [--json]` lists every live AgentMux instance on this machine.
+
+`muxspect --channel <name> <command>` runs a read against another instance, named as `instances` shows it. It works for `list`, `describe`, `watch`, `dock`, `layout`, `browsers` and `verify-sender`, and it never runs `dock clear`.
 
 :::caution[Known gap — call the core directly for now]
-The bare `muxspect` shell function only loads in an *interactive* terminal pane (sourced from the shell rcfile). Tool-spawned shells — the primary intended use, an agent's own tool calls — don't source the rcfile, so `muxspect` is undefined there even though the env vars it needs (`$AGENTMUX_LOCAL_URL`, `$AGENTMUX_AUTH_KEY`) are present. **Until this is fixed**, call the deployed core directly instead of the shell function: `node ~/.agentmux/shell/muxspect.mjs <command>`. The wire protocol and commands are identical either way.
+The bare `muxspect` shell function only loads in an *interactive* terminal pane (sourced from the shell rcfile).
+
+Tool-spawned shells — the primary intended use, an agent's own tool calls — don't source the rcfile. So `muxspect` is undefined there even though the env vars it needs (`$AGENTMUX_LOCAL_URL`, `$AGENTMUX_AUTH_KEY`) are present.
+
+**Until this is fixed**, call the deployed core directly instead of the shell function: `node ~/.agentmux/shell/muxspect.mjs <command>`. The wire protocol and commands are identical either way.
 :::
 
 ### Which page each renderer draws
@@ -127,20 +141,38 @@ node ~/.agentmux/shell/muxspect.mjs browsers --sample 10 --detail # longer, with
 node ~/.agentmux/shell/muxspect.mjs browsers --json
 ```
 
-`browsers` answers "which renderer is busy, and why" on a running instance with no DevTools and no restart. It lists one row per renderer process (and one per browser that has none): the process id, CPU as a percent of one core over the sample, the role (`app-window`, `pool-window`, `browser-pane`), the page, whether Chromium thinks it is visible, the animations running in it, and the other browsers that share the process. A person's page shows its origin only, never a title, path or animation name. A page the browser discarded or the window froze is listed as `asleep` or `frozen` and is not asked; a page that does not answer in 1.5 s says so. It is read-only.
+`browsers` answers "which renderer is busy, and why" on a running instance with no DevTools and no restart. It lists one row per renderer process (and one per browser that has none), with:
+
+- the process id
+- CPU as a percent of one core over the sample
+- the role (`app-window`, `pool-window`, `browser-pane`)
+- the page
+- whether Chromium thinks it is visible
+- the animations running in it
+- the other browsers that share the process
+
+A person's page shows its origin only, never a title, path or animation name. A page the browser discarded or the window froze is listed as `asleep` or `frozen` and is not asked. A page that does not answer in 1.5 s says so.
+
+It is read-only.
 
 ### Diagnosing a stuck Activity Dock entry
 
-`list` / `describe` / `watch` read controller state — they cannot see the Agent pane's **Activity Dock**, an in-renderer, never-persisted `ToolNode` list. A tool call that never received its terminating event (e.g. rejected by the outer CLI harness before it ever ran) can stay stuck at `status: "running"` in the dock indefinitely, invisible to every other `muxspect` command. Two more commands cover exactly this gap:
+`list` / `describe` / `watch` read controller state. They cannot see the Agent pane's **Activity Dock**, an in-renderer, never-persisted `ToolNode` list.
+
+A tool call that never received its terminating event (e.g. rejected by the outer CLI harness before it ever ran) can stay stuck at `status: "running"` in the dock indefinitely. It is invisible to every other `muxspect` command. Two more commands cover exactly this gap:
 
 ```bash
 node ~/.agentmux/shell/muxspect.mjs dock <block_id>
 node ~/.agentmux/shell/muxspect.mjs dock clear <block_id> <node_id>
 ```
 
-`dock` reads a lightweight snapshot the renderer pushes on every `ToolNode` status change (id, tool name, status, age, whether it was a `run_in_background` launch) and flags entries that look stuck (`running`, past a 30s promotion threshold, nothing srv-side backing the block). `dock clear` force-cancels one specific entry live, in whatever renderer currently has that block open — no pane reload needed. This is `muxspect`'s only mutating command; every other command is read-only diagnostics.
+`dock` reads a lightweight snapshot the renderer pushes on every `ToolNode` status change (id, tool name, status, age, whether it was a `run_in_background` launch). It flags entries that look stuck (`running`, past a 30s promotion threshold, nothing srv-side backing the block).
 
-The `STUCK?` heuristic has a blind spot for backgrounded launches: an accepted `run_in_background` call's raw status goes terminal (`success`) almost immediately even while the dock row keeps showing `running` while it awaits a `<task-notification>` (that reclassification is purely client-side). `STUCK?` structurally can't flag these — check the `bg` column by hand: a `bg` row with an old `age` and `status: success` is worth checking in the live UI even though `STUCK?` reads clean.
+`dock clear` force-cancels one specific entry live, in whatever renderer currently has that block open — no pane reload needed. This is `muxspect`'s only mutating command; every other command is read-only diagnostics.
+
+The `STUCK?` heuristic has a blind spot for backgrounded launches. An accepted `run_in_background` call's raw status goes terminal (`success`) almost immediately, even while the dock row keeps showing `running` while it awaits a `<task-notification>` (that reclassification is purely client-side).
+
+`STUCK?` structurally can't flag these. Check the `bg` column by hand: a `bg` row with an old `age` and `status: success` is worth checking in the live UI even though `STUCK?` reads clean.
 
 ### Inspecting the pane layout
 
@@ -151,7 +183,10 @@ node ~/.agentmux/shell/muxspect.mjs layout <tab_id>   # one tab
 
 Prints the persisted layout tree as an indented outline — each node's direction, flex size, block id, and whether it's minimized or magnified — followed by the layout doctor's verdict. Exits non-zero when any tree has invariant violations, so it can gate a script.
 
-Two things to know. It reports what is **persisted**, not what's on screen: minimize geometry is derived fresh on every render and only structural changes are written back, so a tree here can lag what you're looking at. And `[all-minimized]` on a branch is the non-obvious flag — a branch never carries a `minimized` marker of its own; it's *effectively* minimized when every leaf beneath it is, and that derived state is what drives chip geometry.
+Two things to know:
+
+- It reports what is **persisted**, not what's on screen. Minimize geometry is derived fresh on every render and only structural changes are written back, so a tree here can lag what you're looking at.
+- `[all-minimized]` on a branch is the non-obvious flag. A branch never carries a `minimized` marker of its own; it's *effectively* minimized when every leaf beneath it is, and that derived state is what drives chip geometry.
 
 ### Inspecting the work queue
 
@@ -163,7 +198,9 @@ node ~/.agentmux/shell/muxspect.mjs work claimed    # what's being worked, by wh
 
 The [Muxqueue](/internals/muxapi/#the-queue-behind-tasks-leases-and-attempts) backlog: state, current holder, attempts burned against the limit, and the `result` field — the completion trace on a `done` item, the reason on a `failed` or handed-back one.
 
-**The signal to look for is `LEASE EXPIRED`.** A claimed item whose lease has lapsed has nobody working it, but the row still says `claimed` — reaping happens when some agent next calls `Tasks` `claim`, not in a background sweeper. So a queue can look busy while being entirely idle. This flags those rows and totals them, and distinguishes the ones that will be re-offered from the ones whose attempts are spent (those get parked as `failed`, not returned to the pool).
+**The signal to look for is `LEASE EXPIRED`.** A claimed item whose lease has lapsed has nobody working it, but the row still says `claimed`. Reaping happens when some agent next calls `Tasks` `claim`, not in a background sweeper, so a queue can look busy while being entirely idle.
+
+This flags those rows and totals them. It distinguishes the ones that will be re-offered from the ones whose attempts are spent (those get parked as `failed`, not returned to the pool).
 
 Read-only, like everything in `muxspect` except `dock clear`.
 
@@ -180,7 +217,9 @@ node ~/.agentmux/shell/muxspect.mjs verify-sender <agent> # is this agent regist
 
 ### Scope
 
-**Most commands only query the instance you're already inside** — they read `$AGENTMUX_LOCAL_URL`/`$AGENTMUX_AUTH_KEY` from the environment, the same way `agentmux-mcp` reaches every other `/api/v1/*` route. Each instance has its own dynamic port and auth key (the isolation invariants in [Multi-instance & dev mode](/multi-instance/)), and there's no general cross-instance discovery+auth story yet. Planned as Phase 2.
+**Most commands only query the instance you're already inside.** They read `$AGENTMUX_LOCAL_URL`/`$AGENTMUX_AUTH_KEY` from the environment, the same way `agentmux-mcp` reaches every other `/api/v1/*` route.
+
+Each instance has its own dynamic port and auth key (the isolation invariants in [Multi-instance & dev mode](/multi-instance/)). There's no general cross-instance discovery+auth story yet. Planned as Phase 2.
 
 Two deliberate exceptions:
 
@@ -191,7 +230,9 @@ Full reference: [`docs/MUXSPECT.md`](https://github.com/agentmuxai/agentmux/blob
 
 ## Frontend `[fe]` logs go to the host log, not DevTools
 
-Every `console.log/warn/error/debug/info` call in the frontend is monkey-patched at startup by [`frontend/log/log-pipe.ts`](https://github.com/agentmuxai/agentmux/blob/main/frontend/log/log-pipe.ts) and forwarded to the host via the `fe_log_structured` CEF IPC command. They land in the **host log**, tagged `[fe]` with `module=console`:
+Every `console.log/warn/error/debug/info` call in the frontend is monkey-patched at startup by [`frontend/log/log-pipe.ts`](https://github.com/agentmuxai/agentmux/blob/main/frontend/log/log-pipe.ts). It is forwarded to the host via the `fe_log_structured` CEF IPC command.
+
+The calls land in the **host log**, tagged `[fe]` with `module=console`:
 
 ```
 INFO agentmux_lib::commands::backend: [fe] my message module=console
@@ -219,18 +260,26 @@ The page writes timing lines that start with `[perf]` to the host log, through t
 
 ## Inspecting elements and opening DevTools
 
-DevTools is still the right tool for DOM/CSS inspection and network activity — just not for frontend app logs (those are the host log, above). Two ways to reach it, both available only while **Dev mode** is on (Settings ▸ Advanced ▸ Developer, `app:devmode`; off by default in an installed app, on in a `task dev` build) and both routed through the same `toggle_devtools`/`inspect_element_at` CEF IPC commands ([`crates/cef/src/commands/window/meta.rs`](https://github.com/agentmuxai/agentmux/blob/main/crates/cef/src/commands/window/meta.rs)):
+DevTools is still the right tool for DOM/CSS inspection and network activity — just not for frontend app logs (those are the host log, above).
 
-- **Right-click → Inspect Element** — opens DevTools focused on the exact element under the cursor. Works on regular panes (agent, terminal, editor, etc.) everywhere, and on browser panes on **Windows and macOS**; browser-pane right-click delivery isn't implemented on Linux yet (see [Browser pane](/browser-pane/)), so this path isn't available there for embedded browser content specifically — the AgentMux logo-menu / Command Palette toggle below still works on any platform. This is a frontend-owned menu entry, not CEF's built-in one: AgentMux's own unified context menu (`ContextMenuModel.showContextMenu`) renders every right-click surface in the app, and on browser panes CEF's native Chromium context menu (which has its own competing "Inspect") is deliberately suppressed so this one custom menu owns the whole surface — see [`docs/specs/SPEC_BROWSER_PANE_UNIFIED_CONTEXT_MENU_2026_08_15.md`](https://github.com/agentmuxai/agentmux/blob/main/docs/specs/SPEC_BROWSER_PANE_UNIFIED_CONTEXT_MENU_2026_08_15.md) in the app repo.
+There are two ways to reach it. Both are available only while **Dev mode** is on (Settings ▸ Advanced ▸ Developer, `app:devmode`; off by default in an installed app, on in a `task dev` build). Both are routed through the same `toggle_devtools`/`inspect_element_at` CEF IPC commands ([`crates/cef/src/commands/window/meta.rs`](https://github.com/agentmuxai/agentmux/blob/main/crates/cef/src/commands/window/meta.rs)).
+
+- **Right-click → Inspect Element** — opens DevTools focused on the exact element under the cursor.
+  - It works on regular panes (agent, terminal, editor, etc.) everywhere, and on browser panes on **Windows and macOS**.
+  - Browser-pane right-click delivery isn't implemented on Linux yet (see [Browser pane](/browser-pane/)), so this path isn't available there for embedded browser content specifically. The AgentMux logo-menu / Command Palette toggle below still works on any platform.
+  - This is a frontend-owned menu entry, not CEF's built-in one. AgentMux's own unified context menu (`ContextMenuModel.showContextMenu`) renders every right-click surface in the app.
+  - On browser panes, CEF's native Chromium context menu (which has its own competing "Inspect") is deliberately suppressed so this one custom menu owns the whole surface. See [`docs/specs/SPEC_BROWSER_PANE_UNIFIED_CONTEXT_MENU_2026_08_15.md`](https://github.com/agentmuxai/agentmux/blob/main/docs/specs/SPEC_BROWSER_PANE_UNIFIED_CONTEXT_MENU_2026_08_15.md) in the app repo.
 - **Toggle DevTools without a specific element** — AgentMux logo menu → DevTools on Windows/Linux, the native View menu (⌥⌘I) on macOS, or the Command Palette's "Toggle DevTools" command. See [Main Menu](/main-menu/) and [Keybindings](/keybindings/).
 
-Once open, the **Elements**, **Styles**, and **Network** tabs behave like DevTools anywhere — the **Console** tab just won't show `[fe]`-tagged app logs, since those bypass it entirely (previous section).
+Once open, the **Elements**, **Styles**, and **Network** tabs behave like DevTools anywhere. The **Console** tab just won't show `[fe]`-tagged app logs, since those bypass it entirely (previous section).
 
 ### Remote debugging via the Chrome DevTools Protocol (CDP)
 
-Beyond the interactive DevTools window, the host can also expose a raw CDP endpoint — useful for scripted inspection or driving a running instance from a test harness, not just clicking around by hand. It is **on by default only in dev builds**; a release build starts it only when `AGENTMUX_CDP_PORT` is set (a port number, or `1`/`on` for the default port), and `AGENTMUX_CDP_PORT=0` turns it off in a dev build too ([`crates/cef/src/cdp_port.rs`](https://github.com/agentmuxai/agentmux/blob/main/crates/cef/src/cdp_port.rs)). It has no authentication; see [Network exposure](/security/network-exposure/#chromium-remote-debugging-port) before turning it on.
+Beyond the interactive DevTools window, the host can also expose a raw CDP endpoint. It is useful for scripted inspection or driving a running instance from a test harness, not just clicking around by hand.
 
-**Port:** prefers **9223** in a dev build (`AGENTMUX_DEV=1` / `task dev`) or **9222** in a release build; if that port is already taken (e.g. a second instance is already running), it falls back to any free OS-assigned port instead of failing — don't hardcode 9222/9223 blindly when more than one instance might be up ([`crates/cef/src/lib.rs`](https://github.com/agentmuxai/agentmux/blob/main/crates/cef/src/lib.rs)).
+It is **on by default only in dev builds**. A release build starts it only when `AGENTMUX_CDP_PORT` is set (a port number, or `1`/`on` for the default port), and `AGENTMUX_CDP_PORT=0` turns it off in a dev build too ([`crates/cef/src/cdp_port.rs`](https://github.com/agentmuxai/agentmux/blob/main/crates/cef/src/cdp_port.rs)). It has no authentication; see [Network exposure](/security/network-exposure/#chromium-remote-debugging-port) before turning it on.
+
+**Port:** prefers **9223** in a dev build (`AGENTMUX_DEV=1` / `task dev`) or **9222** in a release build. If that port is already taken (e.g. a second instance is already running), it falls back to any free OS-assigned port instead of failing. Don't hardcode 9222/9223 blindly when more than one instance might be up ([`crates/cef/src/lib.rs`](https://github.com/agentmuxai/agentmux/blob/main/crates/cef/src/lib.rs)).
 
 **List targets and connect:**
 
@@ -238,7 +287,9 @@ Beyond the interactive DevTools window, the host can also expose a raw CDP endpo
 curl -s http://127.0.0.1:9223/json/list   # each entry includes webSocketDebuggerUrl
 ```
 
-Open the returned `webSocketDebuggerUrl` (`ws://127.0.0.1:9223/devtools/page/<target_id>`) and speak CDP's JSON-RPC-style protocol directly — or, for interactive use, point a Chromium-based browser at `chrome://inspect` → **Configure…** → add `localhost:9223` (or `9222` for a release build), and the AgentMux renderer appears under **Remote Target**.
+Open the returned `webSocketDebuggerUrl` (`ws://127.0.0.1:9223/devtools/page/<target_id>`) and speak CDP's JSON-RPC-style protocol directly.
+
+For interactive use, point a Chromium-based browser at `chrome://inspect` → **Configure…** → add `localhost:9223` (or `9222` for a release build). The AgentMux renderer appears under **Remote Target**.
 
 For a working scripted reference (target discovery + a plain `WebSocket` JSON-RPC client, no external CDP library), see [`test/e2e/harness.ts`](https://github.com/agentmuxai/agentmux/blob/main/test/e2e/harness.ts) in the app repo.
 
@@ -261,7 +312,9 @@ grep -E "HiddenSinceOpen|HwndWithoutBrowser|WRR-DRIFT|wfr:gate|wfr:runner|pendin
 
 ## Sidecar crash dumps
 
-The sidecar runs as a separate process auto-spawned by the launcher (which owns its lifecycle). On Windows it starts a second copy of itself with `--crash-monitor`, an out-of-process crash monitor ([`crates/srv/src/crash_monitor.rs`](https://github.com/agentmuxai/agentmux/blob/main/crates/srv/src/crash_monitor.rs)). When the sidecar crashes (an access violation, heap corruption, a panic that aborts), the monitor writes a minidump to your own profile folder, one folder per instance:
+The sidecar runs as a separate process auto-spawned by the launcher (which owns its lifecycle).
+
+On Windows it starts a second copy of itself with `--crash-monitor`, an out-of-process crash monitor ([`crates/srv/src/crash_monitor.rs`](https://github.com/agentmuxai/agentmux/blob/main/crates/srv/src/crash_monitor.rs)). When the sidecar crashes (an access violation, heap corruption, a panic that aborts), the monitor writes a minidump to your own profile folder, one folder per instance:
 
 ```
 %LOCALAPPDATA%\CrashDumps\agentmuxsrv\<instance>\agentmuxsrv-<unix-ts>-<pid>.dmp
@@ -269,7 +322,9 @@ The sidecar runs as a separate process auto-spawned by the launcher (which owns 
 
 Each instance keeps its newest 3 dumps, and a dump older than a week is deleted when a srv starts or a dump is written. A dump can hold anything that was in memory, so it stays in your profile and is never put in a folder other users can read.
 
-A `__fastfail` crash (exit code `0xC0000409`, STACK_BUFFER_OVERRUN) bypasses the monitor. Only Windows Error Reporting's LocalDumps catches that, and AgentMux doesn't register it for you: run `scripts/register-crash-dumps.ps1` from the agentmux repo (it asks for elevation) to have WER write dumps of the current `agentmux-srv` binary to `C:\CrashDumps`. WER matches the exact executable name, which includes the version, so run it again after an upgrade.
+A `__fastfail` crash (exit code `0xC0000409`, STACK_BUFFER_OVERRUN) bypasses the monitor. Only Windows Error Reporting's LocalDumps catches that, and AgentMux doesn't register it for you.
+
+Run `scripts/register-crash-dumps.ps1` from the agentmux repo (it asks for elevation) to have WER write dumps of the current `agentmux-srv` binary to `C:\CrashDumps`. WER matches the exact executable name, which includes the version, so run it again after an upgrade.
 
 :::note[Windows-only path]
 The crash monitor is Windows-only. On macOS, the system Crash Reporter writes to `~/Library/Logs/DiagnosticReports/`; on Linux, the path depends on whether `systemd-coredump` or `apport` is installed. See [Platform support](/internals/platform-support/) for the full per-OS table.
@@ -285,7 +340,9 @@ Renderer crashes come up as Crashpad reports. The host log captures the crash ev
 <data-dir>/cef-cache/Crashpad/reports/
 ```
 
-For renderer-storm crashes (the screen flashes, panes blink, eventually CEF gives up): check the dispatch ring **first**, not the Crashpad stack. A reactive dependency leak in a shared utility produces the same symptoms as a real C++ crash but is diagnosed entirely from the ring. Instrument **effect-run count** before you fan out into hosts.
+For renderer-storm crashes (the screen flashes, panes blink, eventually CEF gives up): check the dispatch ring **first**, not the Crashpad stack.
+
+A reactive dependency leak in a shared utility produces the same symptoms as a real C++ crash but is diagnosed entirely from the ring. Instrument **effect-run count** before you fan out into hosts.
 
 ## Shell-integration env block
 
@@ -302,7 +359,9 @@ If a terminal is missing these, the shell-integration scripts at `~/.agentmux/sh
 
 ## Useful greps cheat sheet
 
-Most of these now have a proper `muxlog` recipe (see the [muxlog section](#muxlog--multi-instance-log-discovery) above) — reach for those first. The greps below remain useful for the handful of things without a recipe yet (DnD/tab-drag, saga lifecycle, persist-subscriber lag).
+Most of these now have a proper `muxlog` recipe (see the [muxlog section](#muxlog--multi-instance-log-discovery) above) — reach for those first.
+
+The greps below remain useful for the handful of things without a recipe yet (DnD/tab-drag, saga lifecycle, persist-subscriber lag).
 
 ```bash
 # Frontend only

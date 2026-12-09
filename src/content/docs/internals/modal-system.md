@@ -3,7 +3,11 @@ title: Modal system
 description: How AgentMux renders dialogs — the canonical `<Modal>` primitive with scope axis (window / tab / pane), shared chrome classes, and chained-flow transitions.
 ---
 
-A modal is for a question about a whole window or a whole tab: closing a window, closing a tab with running work, quitting. A confirm, prompt or approval anywhere else is a **panel inside the element that asks** (the pane, popover, row, menu or card the person just acted in), not a modal over the window, tab or pane. Keep the confirm; drop the modal. `frontend/app/modals/window-modal-guard.test.ts` lists the window-scope modals that exist (`window-modal-sites.json`), and a new one fails it.
+A modal is for a question about a whole window or a whole tab: closing a window, closing a tab with running work, quitting.
+
+A confirm, prompt or approval anywhere else is a **panel inside the element that asks** (the pane, popover, row, menu or card the person just acted in). It is not a modal over the window, tab or pane. Keep the confirm; drop the modal.
+
+`frontend/app/modals/window-modal-guard.test.ts` lists the window-scope modals that exist (`window-modal-sites.json`), and a new one fails it.
 
 The reusable inline confirm is `ConfirmPanel` (`frontend/app/element/ui/ConfirmPanel.tsx`): it takes the question as its `title`, the answer's effect as its body, and Cancel and a confirm button (`confirmLabel`, `destructive` for a deletion). It sits in the flow of the row or card that asked, pushing what is below it down, and the confirm shows busy until `onConfirm` settles. Connectors uses it to confirm deleting an account.
 
@@ -61,7 +65,9 @@ Examples in the codebase: `command-palette.tsx`, `messagemodal.tsx`, `userinputm
 
 The modal floats over the tab's content area only — the title bar and tab bar stay interactive. Used when the dialog is tightly coupled to a specific tab (e.g. the bundle import steps).
 
-These modals run through `ModalLayer` (scoped to `"tab"` or `"pane"`), which wraps a tile layout (tab-scope) or a single pane (pane-scope), provides a `TabModalScope` or `PaneModalScope` for the mount point, and dispatches on a request kind. Triggering one:
+These modals run through `ModalLayer` (scoped to `"tab"` or `"pane"`). It wraps a tile layout (tab-scope) or a single pane (pane-scope), provides a `TabModalScope` or `PaneModalScope` for the mount point, and dispatches on a request kind.
+
+Triggering one:
 
 ```tsx
 const modalLayer = useModalLayer();
@@ -171,17 +177,29 @@ This is independent of the compact rule — it applies at every width. A 600px-w
 
 ### Modal stack & compact
 
-Compact behavior is independent of the modal stack. A `window`-scope modal inside a narrow window still gets compact treatment (its mount node — `document.body` — is the narrow window). A `tab`-scope modal in a narrow window gets compact. A `pane`-scope modal in a narrow pane gets compact. The `@container` selector resolves against the nearest containing-query ancestor (`.modal-layer-mount`) regardless of scope.
+Compact behavior is independent of the modal stack:
 
-Design record: `MODAL_COMPACT_VARIANT_ARCHITECTURE_2026_05_26.md` documents the six failure modes the variant addresses (per-body opt-in fragility, flex-shrink traps, content-managed widths, `size="fit"` content-driven sizing, bootstrap timing races, wasted edge padding) and the two-phase migration (Phase 1 = structural CSS + xterm deferral; Phase 2 = JS class-toggle → container queries).
+- A `window`-scope modal inside a narrow window still gets compact treatment (its mount node — `document.body` — is the narrow window).
+- A `tab`-scope modal in a narrow window gets compact.
+- A `pane`-scope modal in a narrow pane gets compact.
+
+The `@container` selector resolves against the nearest containing-query ancestor (`.modal-layer-mount`) regardless of scope.
+
+Design record: `MODAL_COMPACT_VARIANT_ARCHITECTURE_2026_05_26.md` documents:
+
+- the six failure modes the variant addresses (per-body opt-in fragility, flex-shrink traps, content-managed widths, `size="fit"` content-driven sizing, bootstrap timing races, wasted edge padding);
+- the two-phase migration (Phase 1 = structural CSS + xterm deferral; Phase 2 = JS class-toggle → container queries).
 
 ## Modal stack — how nested modals behave
 
 The stack records each open modal's `scope` and lock region. ESC and backdrop click target the "reachable topmost" — the highest-stacked modal that isn't contained by a higher one's lock region.
 
 Concrete behavior:
+
 - A `window` modal opened on top of a `tab` modal covers the whole window; ESC closes the window modal.
-- A `pane` modal opened in pane A and another `pane` modal opened in pane B coexist independently — they don't share a lock region. ESC in pane A closes A's modal; ESC in pane B closes B's. Backdrop click is scoped to the clicked pane's modal.
+- A `pane` modal opened in pane A and another `pane` modal opened in pane B coexist independently — they don't share a lock region.
+  - ESC in pane A closes A's modal; ESC in pane B closes B's.
+  - Backdrop click is scoped to the clicked pane's modal.
 - A `tab` modal opened with a `window` modal already on top: the tab modal stays inert until the window modal closes.
 
 `closeOnBackdropClick={false}` doesn't silently swallow backdrop clicks — it triggers a "nudge" animation on the panel's `[data-modal-dismiss]` control, signaling the user to cancel explicitly.
@@ -229,7 +247,11 @@ For example, the install steps (`frontend/app/element/install/`) keep their own 
 
 ## Browser-pane airspace clip
 
-Native browser-pane HWNDs composite above the HTML renderer, so CSS `z-index` can't stack a modal over a visible pane on its own. `<Modal>` registers its open rect with the backend via `usePaneOverlay`, which subtracts that rect from every pane's Win32 region — the pane's HWND paints transparent where the modal is. The clip is bound to the modal's open/close lifecycle (via `<Show>` so it registers only while visible). Same primitive used by `TokenBreakdownPopover` and `MoreDropdown` for the same reason. Spec: [`SPEC_MODAL_PANE_CLIP_2026_04_24.md`](https://github.com/agentmuxai/agentmux/blob/main/docs/specs/SPEC_MODAL_PANE_CLIP_2026_04_24.md).
+Native browser-pane HWNDs composite above the HTML renderer, so CSS `z-index` can't stack a modal over a visible pane on its own.
+
+`<Modal>` registers its open rect with the backend via `usePaneOverlay`, which subtracts that rect from every pane's Win32 region — the pane's HWND paints transparent where the modal is. The clip is bound to the modal's open/close lifecycle (via `<Show>` so it registers only while visible).
+
+Same primitive used by `TokenBreakdownPopover` and `MoreDropdown` for the same reason. Spec: [`SPEC_MODAL_PANE_CLIP_2026_04_24.md`](https://github.com/agentmuxai/agentmux/blob/main/docs/specs/SPEC_MODAL_PANE_CLIP_2026_04_24.md).
 
 ## When to NOT use this system
 

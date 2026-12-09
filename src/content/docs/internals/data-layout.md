@@ -5,7 +5,17 @@ description: The on-disk layout for AgentMux — per-channel data dirs, per-inst
 
 This page documents the on-disk layout AgentMux uses to isolate state across builds and to make log files discoverable from any context. For the user-facing perspective ("how do I run multiple versions side-by-side?") see [Running multiple instances](/multi-instance/). For every database and file, what it holds and which builds share it, see [Data structure](/internals/data-structure/).
 
-The on-disk layout is keyed by **channel** and, within a channel, by **version**. The channel persists settings across versions — so per-channel config survives upgrades. Agent definitions, accounts, memory and conversations are shared even more broadly: account-wide under `shared/`, by every channel, version and dev build on the computer (see [Account-wide (shared) contents](#account-wide-shared-contents)). The version sub-directory separates each release's own databases (`objects.db`, `filestore.db`, `sagas.db`), browser cache and logs, so two concurrent releases don't share session state or corrupt each other's caches; the shared databases under `shared/` are opened by all of them at once. Across channels (`stable`, `dev-<branch>`, and the per-build `local-<branch>-<hash>-<build-id>` channels) session state, settings and the WAN identity are separate; everything under `shared/` is not. Dev mode adds a further axis — per **clone** — so two checkouts of the same branch don't fight each other on lockfiles, pipes, or data dirs.
+The on-disk layout is keyed by **channel** and, within a channel, by **version**.
+
+The channel persists settings across versions — so per-channel config survives upgrades.
+
+Agent definitions, accounts, memory and conversations are shared even more broadly: account-wide under `shared/`, by every channel, version and dev build on the computer (see [Account-wide (shared) contents](#account-wide-shared-contents)).
+
+The version sub-directory separates each release's own databases (`objects.db`, `filestore.db`, `sagas.db`), browser cache and logs. Two concurrent releases therefore don't share session state or corrupt each other's caches; the shared databases under `shared/` are opened by all of them at once.
+
+Across channels (`stable`, `dev-<branch>`, and the per-build `local-<branch>-<hash>-<build-id>` channels) session state, settings and the WAN identity are separate; everything under `shared/` is not.
+
+Dev mode adds a further axis — per **clone** — so two checkouts of the same branch don't fight each other on lockfiles, pipes, or data dirs.
 
 ## Channels: what they replace
 
@@ -22,13 +32,23 @@ The on-disk layout is keyed by **channel** and, within a channel, by **version**
 
 Dev mode lives outside `channels/` on purpose: branches are short-lived and numerous, so promoting each one to a first-class channel would clutter the namespace. The `<clone-id>` segment makes Dev mode per-clone (so the channel name is `dev-<branch>-<clone-id>`) — see [Per-clone isolation in Dev mode](#per-clone-isolation-in-dev-mode) below.
 
-Each local `task package` build is its own isolated AgentMux instance. The channel string is baked into the binary at compile time (`AGENTMUX_BUILD_CHANNEL_DEFAULT`) as `local-<branch>-<hash>-<build-id>`, so two rebuilds of the *same* branch produce *different* channels — different `<hash>`/`<build-id>` — and therefore different data dirs, CEF caches, and single-instance pipes. Launching a freshly-built binary always runs that build rather than joining a still-running sibling. These per-build channels accumulate on disk; clean up unused `~/.agentmux/channels/local-*` manually when no instance from that build is running. Because agent definitions and auth are account-wide under `shared/` (see [Account-wide (shared) contents](#account-wide-shared-contents)), a fresh per-build data dir still shows every agent, its conversations and memory, and stays logged in — only the pane layout and settings start fresh. A new **release** in the same channel doesn't start fresh at all: on its first start it copies the previous version's databases and browser sign-ins (see [How data reaches a new version](/internals/data-structure/#how-data-reaches-a-new-version)).
+Each local `task package` build is its own isolated AgentMux instance.
+
+The channel string is baked into the binary at compile time (`AGENTMUX_BUILD_CHANNEL_DEFAULT`) as `local-<branch>-<hash>-<build-id>`. Two rebuilds of the *same* branch therefore produce *different* channels — different `<hash>`/`<build-id>` — and so different data dirs, CEF caches, and single-instance pipes. Launching a freshly-built binary always runs that build rather than joining a still-running sibling.
+
+These per-build channels accumulate on disk; clean up unused `~/.agentmux/channels/local-*` manually when no instance from that build is running.
+
+Agent definitions and auth are account-wide under `shared/` (see [Account-wide (shared) contents](#account-wide-shared-contents)). So a fresh per-build data dir still shows every agent, its conversations and memory, and stays logged in — only the pane layout and settings start fresh.
+
+A new **release** in the same channel doesn't start fresh at all: on its first start it copies the previous version's databases and browser sign-ins (see [How data reaches a new version](/internals/data-structure/#how-data-reaches-a-new-version)).
 
 The mode is detected at startup by `agentmux-common`'s runtime-mode probe ([`crates/common/src/runtime_mode.rs`](https://github.com/agentmuxai/agentmux/blob/main/crates/common/src/runtime_mode.rs)). The channel is derived from the mode, with an override:
 
 - `AGENTMUX_CHANNEL=<name>` — pin the channel explicitly. Useful for parallel-channel testing (`AGENTMUX_CHANNEL=beta agentmux.exe`) or for letting a dev build share state with a portable. Has no effect in Dev mode (Dev branches don't traverse `channels/`).
 
-Resolution is centralized in [`agentmux-common::DataPaths`](https://github.com/agentmuxai/agentmux/blob/main/crates/common/src/data_paths.rs). The launcher resolves once at startup and exports `AGENTMUX_DATA_DIR`, `AGENTMUX_CONFIG_DIR`, `AGENTMUX_LOG_DIR`, etc. as env vars; host and sidecar read them from env. All three processes always agree on paths. Host and srv both write their logs to `AGENTMUX_LOG_DIR`, the version's `logs/` folder, and terminals and agents started by AgentMux see the same `AGENTMUX_LOG_DIR` (see [Log discovery via pointer files](#log-discovery-via-pointer-files) below). Only srv started without a launcher falls back to `~/.agentmux/logs/`.
+Resolution is centralized in [`agentmux-common::DataPaths`](https://github.com/agentmuxai/agentmux/blob/main/crates/common/src/data_paths.rs). The launcher resolves once at startup and exports `AGENTMUX_DATA_DIR`, `AGENTMUX_CONFIG_DIR`, `AGENTMUX_LOG_DIR`, etc. as env vars; host and sidecar read them from env. All three processes always agree on paths.
+
+Host and srv both write their logs to `AGENTMUX_LOG_DIR`, the version's `logs/` folder. Terminals and agents started by AgentMux see the same `AGENTMUX_LOG_DIR` (see [Log discovery via pointer files](#log-discovery-via-pointer-files) below). Only srv started without a launcher falls back to `~/.agentmux/logs/`.
 
 ### Per-clone isolation in Dev mode
 
@@ -51,9 +71,15 @@ If you launch a binary that doesn't supply `AGENTMUX_CLONE_ID`, path resolution 
 
 ### Schema safety lock + snapshots
 
-Migrations are **forward-only**. When a newer version first starts on older data, the launcher runs them in one upgrade step before srv opens its stores (see [How data reaches a new version](/internals/data-structure/#how-data-reaches-a-new-version)). When an *older* binary tries to open a store whose schema is **newer** than it knows about, it refuses to open with a `StoreError::SchemaTooNew` and an actionable error message — protecting against downgrade corruption. Each release has its own `objects.db`, so in practice the lock matters most for the machine-wide stores under `shared/` (`store.db`, `identity-store.db`, the transcripts store), which every build opens: a build that raises their schema version locks older builds out. The schema versions per database are listed in [Data structure](/internals/data-structure/#schema-versions-and-migrations).
+Migrations are **forward-only**. When a newer version first starts on older data, the launcher runs them in one upgrade step before srv opens its stores (see [How data reaches a new version](/internals/data-structure/#how-data-reaches-a-new-version)).
 
-Under the launcher, the upgrade step's backup (below) is the copy taken before migrations. When srv prepares its data itself instead (a headless srv, `task dev:standalone`), it also saves a pre-migration snapshot when `objects.db`'s schema is older than the running build's (not after a copy-forward, whose source folder is that copy), inside that version's data folder, and prunes to the last 5 there:
+When an *older* binary tries to open a store whose schema is **newer** than it knows about, it refuses to open with a `StoreError::SchemaTooNew` and an actionable error message — protecting against downgrade corruption.
+
+Each release has its own `objects.db`, so in practice the lock matters most for the machine-wide stores under `shared/` (`store.db`, `identity-store.db`, the transcripts store), which every build opens. A build that raises their schema version locks older builds out. The schema versions per database are listed in [Data structure](/internals/data-structure/#schema-versions-and-migrations).
+
+Under the launcher, the upgrade step's backup (below) is the copy taken before migrations.
+
+When srv prepares its data itself instead (a headless srv, `task dev:standalone`), it also saves a pre-migration snapshot inside that version's data folder, and prunes to the last 5 there. It does so when `objects.db`'s schema is older than the running build's (not after a copy-forward, whose source folder is that copy):
 
 ```
 channels/<channel>/versions/<v>/data/snapshots/<channel>-pre-v<code-version>-<ISO8601>.bak/
@@ -64,7 +90,11 @@ channels/<channel>/versions/<v>/data/snapshots/<channel>-pre-v<code-version>-<IS
 
 (Dev builds: `dev/<branch>/<clone-id>/data/snapshots/`.)
 
-The snapshot is a `VACUUM INTO` copy of each of the per-version SQLite stores (`objects.db`, `sagas.db`, `filestore.db`) — atomic and WAL-consistent regardless of journal state. Snapshot failure is logged but non-fatal (refusing to boot when the backup can't be written would be worse than booting without one; the safety lock still prevents downgrade corruption). Snapshots don't cover the shared stores. Separately, before running migrations, `store.db`, `identity-store.db` and `objects.db` are copied with `VACUUM INTO` to `~/.agentmux/shared/backups/pre-migration-<version>-<time>/`, kept for 30 days (`objects.db` is left out right after a copy-forward).
+The snapshot is a `VACUUM INTO` copy of each of the per-version SQLite stores (`objects.db`, `sagas.db`, `filestore.db`) — atomic and WAL-consistent regardless of journal state.
+
+Snapshot failure is logged but non-fatal (refusing to boot when the backup can't be written would be worse than booting without one; the safety lock still prevents downgrade corruption).
+
+Snapshots don't cover the shared stores. Separately, before running migrations, `store.db`, `identity-store.db` and `objects.db` are copied with `VACUUM INTO` to `~/.agentmux/shared/backups/pre-migration-<version>-<time>/`, kept for 30 days (`objects.db` is left out right after a copy-forward).
 
 To roll back manually if a migration goes wrong, close AgentMux, copy the backup's or the snapshot's `*.db` files back into `channels/<channel>/versions/<v>/data/db/`, and remove any `-wal` and `-shm` files beside them.
 
@@ -91,7 +121,9 @@ Installed and portable release builds split channel contents into **version-scop
 | `updates/<version>/` | An unpacked update, when it can't be placed beside the running install |
 | `agents/` | Created, but agent working folders are not here: they live at `~/.agentmux/agents/<slug>/`, shared by every channel |
 
-Some scripts use `<data-dir>` as a single placeholder; treat it as the version-scoped root `channels/<channel>/versions/<v>/` when the context is runtime state (DB, logs, cache, IPC), and the channel root `channels/<channel>/` when the context is agents or settings. The distinction is resolved automatically by `agentmux-common::DataPaths` and exported as `AGENTMUX_DATA_DIR`, `AGENTMUX_CONFIG_DIR`, `AGENTMUX_LOG_DIR` — you don't need to manage it manually.
+Some scripts use `<data-dir>` as a single placeholder. Treat it as the version-scoped root `channels/<channel>/versions/<v>/` when the context is runtime state (DB, logs, cache, IPC), and the channel root `channels/<channel>/` when the context is agents or settings.
+
+The distinction is resolved automatically by `agentmux-common::DataPaths` and exported as `AGENTMUX_DATA_DIR`, `AGENTMUX_CONFIG_DIR`, `AGENTMUX_LOG_DIR` — you don't need to manage it manually.
 
 See [Persistence](/internals/persistence/) for what each SQLite file holds and which process writes it.
 
@@ -107,7 +139,9 @@ A single tree at `~/.agentmux/`, independent of channel:
 | `~/.agentmux/logs/agentmux-launcher.log` | The launcher's own log; rotates at 50 MB, keeping 3 old files | Launcher |
 | `~/.agentmux/logs/migration-error.log` | The last failed `agentmux-srv migrate` run | srv |
 
-The durable launcher reducer event log (`launcher-events.log`) lives at `channels/<channel>/versions/<v>/data/launcher-events.log` Multiple instances of the **same (channel, version)** running concurrently append to this single file; a different release on the same channel writes to its own version-scoped file.
+The durable launcher reducer event log (`launcher-events.log`) lives at `channels/<channel>/versions/<v>/data/launcher-events.log`.
+
+Multiple instances of the **same (channel, version)** running concurrently append to this single file; a different release on the same channel writes to its own version-scoped file.
 
 ## Log discovery via pointer files
 

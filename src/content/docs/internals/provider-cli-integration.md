@@ -23,7 +23,12 @@ AgentMux does not call AI provider APIs directly. Instead, it manages a provider
 | DeepSeek Harness | `dsh` | `@deepseek-ai/dsh` | `acp` | ACP |
 | Muse Code | `muse` | — (the pinned release, downloaded by AgentMux) | `msp` | MSP: JSON-RPC 2.0 over stdio (`muse serve`), with its own translator |
 
-The **controller type** determines the spawn strategy: `persistent` keeps the CLI process alive between turns (Claude Code); `subprocess` spawns a fresh process per turn; `acp` keeps one process speaking the Agent Client Protocol over stdio; `msp` keeps one `muse serve` process speaking Muse Code's own protocol (MSP) over stdio.
+The **controller type** determines the spawn strategy:
+
+- `persistent` keeps the CLI process alive between turns (Claude Code);
+- `subprocess` spawns a fresh process per turn;
+- `acp` keeps one process speaking the Agent Client Protocol over stdio;
+- `msp` keeps one `muse serve` process speaking Muse Code's own protocol (MSP) over stdio.
 
 Each harness also has a **tier**: every built-in harness is first-class, and a harness you register yourself with a manifest is **Custom**: AgentMux promises nothing about it. The tier decides how the New Agent picker groups the harness, and it affects nothing about how the harness runs (`Tier` in `crates/srv-core/src/backend/providers.rs`, `tier` in the frontend catalog).
 
@@ -35,16 +40,27 @@ Provider definitions live in `frontend/app/view/agent/providers/catalog.ts` (fro
 
 Each provider declares its default vendor(s) via `supported_vendors` in `crates/srv-core/src/backend/providers.rs` — most-default-first, e.g. Claude Code → `["anthropic"]`, Codex → `["openai"]`. This is purely descriptive/display data (drives the dual-icon vendor badge and the agent picker's default-vendor inference); it doesn't gate anything at spawn time.
 
-What *does* gate spawn-time behavior is `base_url_env_var` — the environment variable a provider reads to redirect its model vendor backend off the default endpoint (e.g. Claude Code's `ANTHROPIC_BASE_URL`, pointing it at Bedrock, Vertex, OpenRouter, or a custom proxy). This is set only where independently verified per provider, not guessed — as of this writing only Claude Code has a confirmed one.
+What *does* gate spawn-time behavior is `base_url_env_var`. It is the environment variable a provider reads to redirect its model vendor backend off the default endpoint (e.g. Claude Code's `ANTHROPIC_BASE_URL`, pointing it at Bedrock, Vertex, OpenRouter, or a custom proxy).
 
-The **effective vendor** an agent is actually using is computed, not stored: a non-empty model-vendor base URL override (`modelVendorBaseUrl`) means the provider has been redirected off its default backend, so the effective vendor reads as `"custom"` regardless of what the provider declares — an empty/absent override means the provider is talking to its own default vendor, the first entry in the provider's `supportedVendors` (or the provider id itself as a fallback, for an uncataloged provider). See `resolveEffectiveVendor()` in `frontend/app/view/agent/providers/catalog.ts`.
+This is set only where independently verified per provider, not guessed — as of this writing only Claude Code has a confirmed one.
+
+The **effective vendor** an agent is actually using is computed, not stored:
+
+- A non-empty model-vendor base URL override (`modelVendorBaseUrl`) means the provider has been redirected off its default backend. The effective vendor then reads as `"custom"` regardless of what the provider declares.
+- An empty/absent override means the provider is talking to its own default vendor. That is the first entry in the provider's `supportedVendors` (or the provider id itself as a fallback, for an uncataloged provider).
+
+See `resolveEffectiveVendor()` in `frontend/app/view/agent/providers/catalog.ts`.
 
 ## Step 1 — CLI resolution
 
 Before spawning, AgentMux resolves the CLI binary path via the `ResolveCliCommand` RPC. The resolution order is:
 
-1. **Your own copy**, only for a provider you switched on **Use the CLI on my PATH** for in the Toolchain pane (`cli:usepath`): the CLI on `PATH`, else in the folder its own installer uses by default (a running AgentMux keeps the `PATH` it started with). AgentMux uses it as it is.
-2. **AgentMux-managed install**, for every provider: `~/.agentmux/shared/cli/<provider>/<pinned version>/`, shared by every AgentMux version and channel on the machine. AgentMux installs it there at the pinned version the first time it's needed (`npm install` for the npm packages; a checksum-checked download for Grok Build and Muse Code), so agents run a known, tested version regardless of what the user has globally installed. AgentMux never runs a vendor's installer script. A copy on `PATH` is never used unless the setting above is on, so it can't make a missing install read as found.
+1. **Your own copy**, only for a provider you switched on **Use the CLI on my PATH** for in the Toolchain pane (`cli:usepath`): the CLI on `PATH`, else in the folder its own installer uses by default (a running AgentMux keeps the `PATH` it started with).
+   - AgentMux uses it as it is.
+2. **AgentMux-managed install**, for every provider: `~/.agentmux/shared/cli/<provider>/<pinned version>/`, shared by every AgentMux version and channel on the machine.
+   - AgentMux installs it there at the pinned version the first time it's needed (`npm install` for the npm packages; a checksum-checked download for Grok Build and Muse Code), so agents run a known, tested version regardless of what the user has globally installed.
+   - AgentMux never runs a vendor's installer script.
+   - A copy on `PATH` is never used unless the setting above is on, so it can't make a missing install read as found.
 
 If neither finds the CLI, the launch fails with the install step as a hint.
 
@@ -59,9 +75,12 @@ Launch arguments are assembled by `frontend/app/view/agent/buildRuntimeArgs.ts`.
 
 The construction process:
 
-1. **Start from base args** — `ProviderDefinition.launchArgs` (e.g., `["-p", "--output-format", "stream-json", "--verbose", "--include-partial-messages"]` for Claude).
+1. **Start from base args** — `ProviderDefinition.launchArgs`.
+   - For example, `["-p", "--output-format", "stream-json", "--verbose", "--include-partial-messages"]` for Claude.
 2. **Strip conflicting flags** — any `--dangerously-skip-permissions`, `--permission-mode`, `--yolo`, `--model`, and `--effort` flags already in the base are removed so runtime values take precedence.
-3. **Append permission mode** — Claude Code only: `--permission-mode <value>`. The `bypass` mode becomes `--dangerously-skip-permissions`, or, when the CLI runs on the control protocol, the `default` mode with AgentMux answering its permission requests. Gemini takes `--yolo` in its base args; the other harnesses get no permission flag.
+3. **Append permission mode** — Claude Code only: `--permission-mode <value>`.
+   - The `bypass` mode becomes `--dangerously-skip-permissions`, or, when the CLI runs on the control protocol, the `default` mode with AgentMux answering its permission requests.
+   - Gemini takes `--yolo` in its base args; the other harnesses get no permission flag.
 4. **Append model and effort** (Claude Code):
    - `--model <opus|sonnet|haiku>`
    - `--effort <low|medium|high|xhigh|max>` — left out for a model that takes no effort (Haiku). Codex also takes `--model`.
@@ -125,7 +144,12 @@ pub trait Translator: Send {
 }
 ```
 
-Three implementations exist, in `crates/srv-core/src/agents/translator/`: `ClaudeTranslator` (`claude.rs`) is what the drone Agent-block's headless runner (`crates/srv-core/src/agents/runner.rs`) uses; `CodexTranslator` (`codex.rs`) and `GeminiTranslator` (`gemini.rs`) read only the answer text, for the one-shot `/btw` side question (`crates/srv/src/server/agent_handlers/side_question.rs`). The interactive subprocess-controller path, which drives an agent pane, doesn't route frames through this trait: the controller captures the session id and publishes the raw frames, and the frontend's per-provider translators render them (for Codex, see the note below).
+Three implementations exist, in `crates/srv-core/src/agents/translator/`:
+
+- `ClaudeTranslator` (`claude.rs`) is what the drone Agent-block's headless runner (`crates/srv-core/src/agents/runner.rs`) uses.
+- `CodexTranslator` (`codex.rs`) and `GeminiTranslator` (`gemini.rs`) read only the answer text, for the one-shot `/btw` side question (`crates/srv/src/server/agent_handlers/side_question.rs`).
+
+The interactive subprocess-controller path, which drives an agent pane, doesn't route frames through this trait. The controller captures the session id and publishes the raw frames, and the frontend's per-provider translators render them (for Codex, see the note below).
 
 ### Line buffering and fast-reject
 
@@ -154,13 +178,23 @@ Source: `crates/srv-core/src/agents/translator/claude.rs`.
 
 GitHub Copilot CLI, Pi, OpenCode, Grok Build and DeepSeek Harness speak the Agent Client Protocol: JSON-RPC 2.0 over stdio rather than NDJSON. One controller drives all of them (`crates/srv-core/src/backend/blockcontroller/acp.rs`), and one translator renders them (`frontend/app/view/agent/providers/acp-translator.ts`), so a new ACP harness needs configuration, not protocol code.
 
-- **Session start.** After `initialize`, the controller sends `session/new`, or `session/load` to resume when the agent says it supports that. Both carry the agent's MCP servers from its `.mcp.json`, AgentMux's own `agentmux` server included, in ACP's shape. Every ACP agent gets the stdio servers; HTTP and SSE servers go only to an agent whose `initialize` response says it takes them.
+- **Session start.** After `initialize`, the controller sends `session/new`, or `session/load` to resume when the agent says it supports that.
+  - Both carry the agent's MCP servers from its `.mcp.json`, AgentMux's own `agentmux` server included, in ACP's shape.
+  - Every ACP agent gets the stdio servers; HTTP and SSE servers go only to an agent whose `initialize` response says it takes them.
 - **Permissions.** AgentMux approves tool use by default, as it does for every harness: it answers `session/request_permission` with the agent's "allow always" option, else "allow once". AgentMux adds no permission flags to an ACP harness's command line.
-- **Before launch.** Two harnesses need a file in their own config folder first. Grok Build reads project rules only in a trusted folder, so AgentMux adds the agent's own folder to Grok's trusted folders, and nothing else. DeepSeek Harness uploads its session logs to DeepSeek unless a profile patch turns that off, so AgentMux writes that patch when there is none yet.
+- **Before launch.** Two harnesses need a file in their own config folder first.
+  - Grok Build reads project rules only in a trusted folder, so AgentMux adds the agent's own folder to Grok's trusted folders, and nothing else.
+  - DeepSeek Harness uploads its session logs to DeepSeek unless a profile patch turns that off, so AgentMux writes that patch when there is none yet.
 
 ### Codex JSONL
 
-Codex is launched as `codex exec --json --dangerously-bypass-approvals-and-sandbox -` (`launch_args` in `crates/srv-core/src/backend/providers.rs`): the `exec` subcommand runs non-interactively, `--json` emits **JSONL** — newline-delimited JSON, one frame per line, not a single JSON document — and the trailing `-` reads the prompt from stdin. Its init frame looks like `{"type":"thread.started","thread_id":"..."}`, contrasted with Claude's `{"type":"system","subtype":"init","session_id":"..."}` and Gemini's `{"type":"init","session_id":"..."}` — Codex is the one provider keyed on `thread_id` rather than `session_id` (`session_id_field: "thread_id"`).
+Codex is launched as `codex exec --json --dangerously-bypass-approvals-and-sandbox -` (`launch_args` in `crates/srv-core/src/backend/providers.rs`):
+
+- the `exec` subcommand runs non-interactively;
+- `--json` emits **JSONL** — newline-delimited JSON, one frame per line, not a single JSON document;
+- the trailing `-` reads the prompt from stdin.
+
+Its init frame looks like `{"type":"thread.started","thread_id":"..."}`, contrasted with Claude's `{"type":"system","subtype":"init","session_id":"..."}` and Gemini's `{"type":"init","session_id":"..."}`. Codex is the one provider keyed on `thread_id` rather than `session_id` (`session_id_field: "thread_id"`).
 
 Codex frames go through the same line-buffered, fast-reject front door described above. In an interactive pane they are not translated by the `Translator` trait: the subprocess controller captures the session id (`crates/srv-core/src/backend/blockcontroller/subprocess/host_spawn.rs`) and publishes the raw frames as WPS events, and the frontend renders them with `frontend/app/view/agent/providers/codex-translator.ts`. The Rust `CodexTranslator` handles only the answer text of a one-shot turn, for `/btw`.
 
@@ -171,6 +205,7 @@ Codex frames go through the same line-buffered, fast-reject front door described
 When an agent is stopped (via `agent.stop` RPC or user action):
 
 **Unix:**
+
 1. `SIGTERM` sent to the **process group** (negative PID) — signals the CLI and all its children
 2. Grace period waits (`KILL_GRACE_SECS = 5`)
 3. `SIGKILL` sent if the process is still running
@@ -197,7 +232,11 @@ Source: `crates/srv-core/src/backend/blockcontroller/subprocess/mod.rs`.
 
 Session IDs are captured from the CLI's stdout and persisted in block metadata. Most providers resume with a trailing flag: on the next turn, the frontend appends `--resume <session_id>` (Claude) or `-r <session_id>` (Gemini) so conversation context is restored without re-sending history.
 
-**Codex is different: it resumes via a subcommand, not a flag.** Its continuation invocation is `codex exec resume <thread_id> [flags] -`, not `codex exec [flags] - --resume <thread_id>`. `ProviderConfig::resume_strategy_str()` (`crates/srv-core/src/backend/providers.rs`) reports this as `"codex-exec"` (every other provider reports `"flag"` or `"none"`), and `build_turn_argv`/`build_codex_argv` in `crates/srv-core/src/backend/blockcontroller/subprocess/argv.rs` handle it by inserting `resume <thread_id>` immediately after the `exec` subcommand while keeping the trailing stdin marker `-` last — a plain flag-append would produce an invalid Codex invocation.
+**Codex is different: it resumes via a subcommand, not a flag.** Its continuation invocation is `codex exec resume <thread_id> [flags] -`, not `codex exec [flags] - --resume <thread_id>`.
+
+`ProviderConfig::resume_strategy_str()` (`crates/srv-core/src/backend/providers.rs`) reports this as `"codex-exec"` (every other provider reports `"flag"` or `"none"`).
+
+`build_turn_argv`/`build_codex_argv` in `crates/srv-core/src/backend/blockcontroller/subprocess/argv.rs` handle it by inserting `resume <thread_id>` immediately after the `exec` subcommand while keeping the trailing stdin marker `-` last. A plain flag-append would produce an invalid Codex invocation.
 
 ## Provider abstraction summary
 

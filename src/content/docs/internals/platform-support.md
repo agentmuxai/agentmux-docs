@@ -35,7 +35,10 @@ AgentMux runs on Windows, macOS, and Linux. This page is the canonical answer to
 
 A handful of features are Windows-coupled because they hook directly into Win32:
 
-- **WRR (Window Reality Reconciliation)** — observes windows through `SetWinEventHook` to reconcile against AgentMux's reducer model. Windows-only **by design**: a full macOS/Linux observation layer is not planned — its drift classes are largely Windows-specific defenses, and Wayland exposes no portable per-window event API. The cross-platform safety net is the host's orphan reconciler; the one real gap (crash-orphan detection) is tracked in [#1569](https://github.com/agentmuxai/agentmux/issues/1569), not as a WRR port. `task dev` on macOS/Linux runs without WRR drift detection. See [WRR](/internals/wrr/).
+- **WRR (Window Reality Reconciliation)** — observes windows through `SetWinEventHook` to reconcile against AgentMux's reducer model.
+  - Windows-only **by design**: a full macOS/Linux observation layer is not planned — its drift classes are largely Windows-specific defenses, and Wayland exposes no portable per-window event API.
+  - The cross-platform safety net is the host's orphan reconciler; the one real gap (crash-orphan detection) is tracked in [#1569](https://github.com/agentmuxai/agentmux/issues/1569), not as a WRR port.
+  - `task dev` on macOS/Linux runs without WRR drift detection. See [WRR](/internals/wrr/).
 - **Sidecar crash minidumps** — the sidecar's own crash monitor writes to `%LOCALAPPDATA%\CrashDumps\agentmuxsrv\<instance>\` ([Debugging → Sidecar crash dumps](/internals/debugging/#sidecar-crash-dumps)). On macOS the system Crash Reporter writes to `~/Library/Logs/DiagnosticReports/`; on Linux it depends on whether `systemd-coredump` or `apport` is installed.
 
 Pages and admonitions in these docs that are Windows-specific are flagged with a `:::note[Windows-only]` block at the top of the relevant section. If you don't see a flag, assume it works cross-platform.
@@ -49,7 +52,9 @@ The architecture is designed cross-platform from the start:
 - Persistence ([SQLite + JSONL](/internals/persistence/)) uses the same files and schemas on every OS.
 - Reducer state, sagas, and the frontend slice migration ([reducer stack](/internals/reducer-stack/)) are pure logic with no OS-specific code.
 - [MuxAPI](/internals/muxapi/) — every command in the catalog is OS-independent at the wire level.
-- **Version isolation** — each release version has its own single-instance domain (the launcher's IPC socket/pipe hash includes the build version). Runtime DBs, CEF cache, host logs, and IPC artifacts are version-scoped under `channels/<channel>/versions/<v>/`. Settings are channel-wide under `channels/<channel>/`, and agent definitions are machine-wide under `shared/agents/definitions/`, so upgrading doesn't reset your agents or settings.
+- **Version isolation** — each release version has its own single-instance domain (the launcher's IPC socket/pipe hash includes the build version).
+  - Runtime DBs, CEF cache, host logs, and IPC artifacts are version-scoped under `channels/<channel>/versions/<v>/`.
+  - Settings are channel-wide under `channels/<channel>/`, and agent definitions are machine-wide under `shared/agents/definitions/`, so upgrading doesn't reset your agents or settings.
 
 ## Per-OS notes
 

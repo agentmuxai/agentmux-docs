@@ -28,11 +28,19 @@ Source: `crates/srv-core/src/backend/agent_config.rs` `build_config_files()`, `c
 
 This file is written **once per agent launch**, not once per turn. AgentMux does not call the provider's API directly — it hands the file off to the CLI and steps back.
 
-**Startup payload (separate from the CLAUDE.md file):** On the first turn of a new session (not on `--resume`), AgentMux also sends a structured user-turn message containing runtime identity, assigned accounts, peer agents, date/version, and any custom startup instructions. This is a one-time cost, not repeated. Source: `frontend/app/view/agent/startup/buildStartupPayload.ts`, invoked from `frontend/app/view/agent/agent-view.tsx` (guarded so it's skipped whenever the block already carries a session ID, i.e. on resume).
+**Startup payload (separate from the CLAUDE.md file):** On the first turn of a new session (not on `--resume`), AgentMux also sends a structured user-turn message. It contains runtime identity, assigned accounts, peer agents, date/version, and any custom startup instructions. This is a one-time cost, not repeated.
+
+Source: `frontend/app/view/agent/startup/buildStartupPayload.ts`, invoked from `frontend/app/view/agent/agent-view.tsx` (guarded so it's skipped whenever the block already carries a session ID, i.e. on resume).
 
 ### Layer 2 — The provider CLI injects on every API call
 
-The provider CLI reads its project instructions file from disk — `CLAUDE.md` for Claude Code, `AGENTS.md` for Codex, `GEMINI.md` for Gemini — and includes its contents as the **system prompt** on every HTTP request it makes to the provider's API. From the API's perspective, the system prompt is re-sent on every turn.
+The provider CLI reads its project instructions file from disk and includes its contents as the **system prompt** on every HTTP request it makes to the provider's API. The file is:
+
+- `CLAUDE.md` for Claude Code
+- `AGENTS.md` for Codex
+- `GEMINI.md` for Gemini
+
+From the API's perspective, the system prompt is re-sent on every turn.
 
 This is where prompt caching matters.
 
@@ -93,7 +101,9 @@ On invalidation, turn 1 of the next session pays full `cache_creation_input_toke
 `build_config_files` (`crates/srv-core/src/backend/agent_config.rs`, called from `write_agent_config_files` in `crates/srv/src/server/app_api/agent_open.rs`) substitutes `{{WORKING_DIR}}` along with `{{AGENT}}`, `{{AGENT_SLUG}}`, `{{AGENT_ID}}` and `{{DATE}}`. The directory therefore changes the assembled instructions file only where the agent's soul or agentmd uses `{{WORKING_DIR}}`; an agent that doesn't use it keeps the same file, and the same cached prompt, when its directory changes.
 :::
 
-**Mitigation for cross-instance cache reuse:** the Claude Code provider's launch args include `--exclude-dynamic-system-prompt-sections`, which moves per-machine content (cwd, env info, memory paths, git status) out of the CLI's own dynamically-generated system-prompt sections and into the first user message instead — so the same assembled CLAUDE.md produces the same cached prompt prefix across different machines/instances, rather than each one minting its own cache entry. This only applies to content the CLI itself injects dynamically (separate from the CLAUDE.md-content invalidation triggers above), and is a no-op if an agent's `provider_flags` sets a custom `--system-prompt` (a free-form, user-configurable field), since that flag's own documented behavior only applies to the default system prompt.
+**Mitigation for cross-instance cache reuse:** the Claude Code provider's launch args include `--exclude-dynamic-system-prompt-sections`. It moves per-machine content (cwd, env info, memory paths, git status) out of the CLI's own dynamically-generated system-prompt sections and into the first user message instead. The same assembled CLAUDE.md then produces the same cached prompt prefix across different machines/instances, rather than each one minting its own cache entry.
+
+This only applies to content the CLI itself injects dynamically (separate from the CLAUDE.md-content invalidation triggers above). It is a no-op if an agent's `provider_flags` sets a custom `--system-prompt` (a free-form, user-configurable field), since that flag's own documented behavior only applies to the default system prompt.
 
 ## Conversation history ownership
 
@@ -102,14 +112,22 @@ AgentMux does not re-send conversation history on each turn. History ownership d
 - **`persistent` (Claude Code):** The CLI subprocess stays alive between turns and owns the `messages` array for the session. AgentMux communicates via PTY stdin and reads structured events from stdout — it never reconstructs or replays history.
 - **`subprocess` (Codex, Gemini, others):** A fresh CLI process is spawned per turn. The provider's API holds session state server-side (via a session or thread ID), so history is not re-sent by the client on each turn either — it is referenced by ID.
 
-In both cases the provider holds the session, and AgentMux sends no history with a turn. AgentMux keeps its own record of every conversation (see [Persistence](/internals/persistence/#filestoredb--content-blobs)), and uses it in one case: when a pane shows earlier history but its process starts fresh, because the provider can't resume the session (after an account switch, for example), the first message carries a continuation packet. The packet holds the recent turns from that record, with each tool call and its output shortened, and stays within a budget of 24,000 characters (`crates/srv-core/src/backend/continuity.rs`). That first message is the one place the record's text adds to what the provider reads.
+In both cases the provider holds the session, and AgentMux sends no history with a turn.
 
-Context compaction (summarizing the conversation when the context window fills up) happens inside the CLI. It starts automatically when the CLI decides the window is nearly full, or when you click **Compact** in the agent pane, which sends `/compact`. The CLI decides when auto-compaction happens, but AgentMux sets the point: for a Claude agent it writes Claude Code's `autoCompactWindow` from the `agent:compactat` setting (600,000 tokens by default; `0` leaves Claude Code's own point, its window minus 33,000), and it asks the running CLI where it will compact, so the context meter's countdown follows the real point.
+AgentMux keeps its own record of every conversation (see [Persistence](/internals/persistence/#filestoredb--content-blobs)), and uses it in one case. When a pane shows earlier history but its process starts fresh, because the provider can't resume the session (after an account switch, for example), the first message carries a continuation packet.
+
+The packet holds the recent turns from that record, with each tool call and its output shortened, and stays within a budget of 24,000 characters (`crates/srv-core/src/backend/continuity.rs`). That first message is the one place the record's text adds to what the provider reads.
+
+Context compaction (summarizing the conversation when the context window fills up) happens inside the CLI. It starts automatically when the CLI decides the window is nearly full, or when you click **Compact** in the agent pane, which sends `/compact`.
+
+The CLI decides when auto-compaction happens, but AgentMux sets the point. For a Claude agent it writes Claude Code's `autoCompactWindow` from the `agent:compactat` setting (600,000 tokens by default; `0` leaves Claude Code's own point, its window minus 33,000). It also asks the running CLI where it will compact, so the context meter's countdown follows the real point.
 
 After a compaction the agent pane shows two rows:
 
 - **Context compacted**, with the token count before and after.
-- **Agent given a summary of the conversation**, with a one-line excerpt. Claude Code writes this summary and gives it to the agent; AgentMux only displays it, and sends nothing extra. Click the card to read the full summary. It's a [context delivery](/glossary/#context-delivery), not a message you sent.
+- **Agent given a summary of the conversation**, with a one-line excerpt. Claude Code writes this summary and gives it to the agent; AgentMux only displays it, and sends nothing extra.
+  - Click the card to read the full summary.
+  - It's a [context delivery](/glossary/#context-delivery), not a message you sent.
 
 When the CLI hasn't said where it compacts, the pane estimates it as `contextWindow - 33,000` tokens. Source: `frontend/app/store/agent-pane-state/context-window.ts` — `const COMPACTION_BUFFER = 33_000`.
 

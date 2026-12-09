@@ -144,7 +144,9 @@ the meaningful one because it exercises the edge the fix addresses.
 
 ## How the write path works
 
-`frontend/app/view/term/termwrap.ts` writes PTY output straight to xterm.js (`doTerminalWrite`). xterm.js's own render debouncer is the single frame coalescer: one render per animation frame, with dirty rows merged, so AgentMux runs no frame gate of its own on top. A chunk of 32 bytes or less is a likely echo of a keystroke, so the `term-echo-render` perf mark starts when it arrives and ends in the write callback; that mark is what this benchmark's latency reflects.
+`frontend/app/view/term/termwrap.ts` writes PTY output straight to xterm.js (`doTerminalWrite`). xterm.js's own render debouncer is the single frame coalescer: one render per animation frame, with dirty rows merged. AgentMux therefore runs no frame gate of its own on top.
+
+A chunk of 32 bytes or less is a likely echo of a keystroke, so the `term-echo-render` perf mark starts when it arrives and ends in the write callback. That mark is what this benchmark's latency reflects.
 
 ## Related
 

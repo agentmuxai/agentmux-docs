@@ -35,22 +35,51 @@ The Rust workspace has nine crates (`Cargo.toml`, `[workspace] members`). The th
 
 Each process owns one concern, end-to-end:
 
-- **The launcher** is the resilience and lifecycle layer. It is the only process that survives an unexpected OS-level event (a window minimize, a monitor disconnection, a focus theft). On Windows, its WRR layer reconciles AgentMux's own model against what Win32 actually reports. The host observes Win32 (`SetWinEventHook` and the window procedure) and reports to the launcher. On Linux, the launcher is the AppImage entry point and runs the full reducer + saga coordinator over Unix-domain-socket IPC. WRR is **Windows-only by design** (not a roadmap gap — see [WRR](/internals/wrr/)); on macOS/Linux the cross-platform safety net for orphaned/crashed windows is the host's orphan reconciler.
-- **The host** is the only process with a CEF context. Windows are CEF Views top-level windows: the host calls `browser_view_create` + `window_create_top_level` and lets CEF Views handle resize, snap, and the frameless title bar natively. On Win32 the Views `window_handle()` can come back NULL, so window operations resolve the real `HWND` by enumeration. Browser panes, drag/drop, OS focus, and renderer crashes all live or die in the host. Crashing the host kills the user-facing window; the launcher restarts it.
+- **The launcher** is the resilience and lifecycle layer. It is the only process that survives an unexpected OS-level event (a window minimize, a monitor disconnection, a focus theft).
+  - On Windows, its WRR layer reconciles AgentMux's own model against what Win32 actually reports. The host observes Win32 (`SetWinEventHook` and the window procedure) and reports to the launcher.
+  - On Linux, the launcher is the AppImage entry point and runs the full reducer + saga coordinator over Unix-domain-socket IPC.
+  - WRR is **Windows-only by design** (not a roadmap gap — see [WRR](/internals/wrr/)). On macOS/Linux the cross-platform safety net for orphaned/crashed windows is the host's orphan reconciler.
+- **The host** is the only process with a CEF context.
+  - Windows are CEF Views top-level windows: the host calls `browser_view_create` + `window_create_top_level` and lets CEF Views handle resize, snap, and the frameless title bar natively.
+  - On Win32 the Views `window_handle()` can come back NULL, so window operations resolve the real `HWND` by enumeration.
+  - Browser panes, drag/drop, OS focus, and renderer crashes all live or die in the host. Crashing the host kills the user-facing window; the launcher restarts it.
 - **The sidecar** is the only process that owns durable state. The launcher spawns it (so its lifecycle survives a host crash); closing the host doesn't lose data — when the host comes back, it reads from the sidecar.
 - **The renderer** is intentionally state-poor. It's the projection of what the other processes hold; restarting the renderer (e.g. on hot reload) doesn't lose anything.
 
-This split is what makes multi-instance work cleanly: each instance has its own host, sidecar, dynamic backend port, process-isolation container (Job Object on Windows / process group on Linux + macOS), and process tree. What instances share on disk depends on whether they're the same release: two portables of the same (channel, version) share the version-scoped runtime dir (SQLite, CEF cache, host logs) as well as the channel-wide agents/settings; two portables of different versions on the same channel share only the channel-wide agents/settings; two portables on different channels share nothing channel-scoped at all. Every instance also touches account-wide state (sidecar log, dictionaries, launcher config). See [Multi-instance & dev mode → What's per-instance vs per-version vs per-channel](/multi-instance/#whats-per-instance-vs-per-version-vs-per-channel) for the full matrix.
+This split is what makes multi-instance work cleanly: each instance has its own host, sidecar, dynamic backend port, process-isolation container (Job Object on Windows / process group on Linux + macOS), and process tree.
+
+What instances share on disk depends on whether they're the same release:
+
+- two portables of the same (channel, version) share the version-scoped runtime dir (SQLite, CEF cache, host logs) as well as the channel-wide agents/settings;
+- two portables of different versions on the same channel share only the channel-wide agents/settings;
+- two portables on different channels share nothing channel-scoped at all.
+
+Every instance also touches account-wide state (sidecar log, dictionaries, launcher config). See [Multi-instance & dev mode → What's per-instance vs per-version vs per-channel](/multi-instance/#whats-per-instance-vs-per-version-vs-per-channel) for the full matrix.
 
 ## The warm window pool
 
-New windows and tear-off floating panes don't pay full CEF startup cost on demand. At app start the host spawns a hidden, pre-warmed **pool** of CEF windows — `window-pool-*` browsers back new tabs/windows, `floating-pool-*` browsers back floating panes (`init_pool` in `crates/cef/src/commands/window_pool.rs`, `init_pane_pool` in `crates/cef/src/commands/pane_pool.rs`). Opening a new window or tearing off a pane **promotes** a pooled browser: the host repositions and shows it, so the operation is near-instant rather than a cold spawn. Pool windows are kept hidden (not merely off-screen-but-visible) to avoid a Windows blank-window bug. Pool browsers don't count as user windows — they're excluded by type from the live-window count that keeps the instance alive (see below).
+New windows and tear-off floating panes don't pay full CEF startup cost on demand. At app start the host spawns a hidden, pre-warmed **pool** of CEF windows:
+
+- `window-pool-*` browsers back new tabs/windows (`init_pool` in `crates/cef/src/commands/window_pool.rs`);
+- `floating-pool-*` browsers back floating panes (`init_pane_pool` in `crates/cef/src/commands/pane_pool.rs`).
+
+Opening a new window or tearing off a pane **promotes** a pooled browser: the host repositions and shows it, so the operation is near-instant rather than a cold spawn. Pool windows are kept hidden (not merely off-screen-but-visible) to avoid a Windows blank-window bug.
+
+Pool browsers don't count as user windows — they're excluded by type from the live-window count that keeps the instance alive (see below).
 
 ## Window lifecycle
 
-Closing the **last** user window quits the instance cleanly. `count_live_user_windows()` counts only top-level, non-pool browsers ([`crates/cef/src/reducer/quit.rs`](https://github.com/agentmuxai/agentmux/blob/main/crates/cef/src/reducer/quit.rs)); when it reaches zero the host closes the pool browsers, calls `quit_message_loop` → `exit(0)`, and the launcher's Job Object (`crates/launcher/src/job_object.rs`, kill on close) reaps the rest of the process tree — no orphaned trees, no spurious relaunch.
+Closing the **last** user window quits the instance cleanly. `count_live_user_windows()` counts only top-level, non-pool browsers ([`crates/cef/src/reducer/quit.rs`](https://github.com/agentmuxai/agentmux/blob/main/crates/cef/src/reducer/quit.rs)).
 
-Two CEF Views quirks shape this. First, Views recycles windows on close rather than destroying them, so `on_before_close` does **not** fire; `close_window` therefore calls `report_window_closed` explicitly ([`crates/cef/src/commands/window/lifecycle.rs`](https://github.com/agentmuxai/agentmux/blob/main/crates/cef/src/commands/window/lifecycle.rs)) and emits a `WindowClosed` event so the status-bar window count stays accurate. Second, to stay correct even if an event is dropped, the frontend detects gaps in the launcher event stream and reconciles from an authoritative snapshot via `ReconcileFromSnapshot` ([`frontend/app/store/launcher-event/reducer.ts`](https://github.com/agentmuxai/agentmux/blob/main/frontend/app/store/launcher-event/reducer.ts)). On macOS, re-activating a still-running app (Finder double-click, `open`, or a Dock click) raises a reopen event that the launcher forwards to the host to open a fresh window.
+When it reaches zero the host closes the pool browsers and calls `quit_message_loop` → `exit(0)`. The launcher's Job Object (`crates/launcher/src/job_object.rs`, kill on close) reaps the rest of the process tree — no orphaned trees, no spurious relaunch.
+
+Two CEF Views quirks shape this.
+
+First, Views recycles windows on close rather than destroying them, so `on_before_close` does **not** fire. `close_window` therefore calls `report_window_closed` explicitly ([`crates/cef/src/commands/window/lifecycle.rs`](https://github.com/agentmuxai/agentmux/blob/main/crates/cef/src/commands/window/lifecycle.rs)) and emits a `WindowClosed` event so the status-bar window count stays accurate.
+
+Second, to stay correct even if an event is dropped, the frontend detects gaps in the launcher event stream and reconciles from an authoritative snapshot via `ReconcileFromSnapshot` ([`frontend/app/store/launcher-event/reducer.ts`](https://github.com/agentmuxai/agentmux/blob/main/frontend/app/store/launcher-event/reducer.ts)).
+
+On macOS, re-activating a still-running app (Finder double-click, `open`, or a Dock click) raises a reopen event that the launcher forwards to the host to open a fresh window.
 
 ## How they communicate
 
@@ -76,7 +105,13 @@ Multi-step work runs as sagas, on two separate frameworks: the launcher's coordi
 
 The full layout, slice list, and migration plan are in the [reducer stack page](/internals/reducer-stack/).
 
-Outside this reducer stack sits one more piece of cross-process coordination: a file-per-session **session-ownership lease** (`LeaseStore`, `crates/srv-core/src/registry/leases.rs`) that guards which single process may currently drive turns for a given agent `instance_id` — relevant in host-mode, where more than one process could otherwise reach the same agent. Each lease is `<registry_root>/leases/<instance_id>.lease.json`, TTL-based (renewed every 5s on the same tick as the per-turn health watchdog; reclaimable once ~3 renewals are missed) and scoped to a `boot_id`, and the claim/renew/release sequence is guarded by a real OS advisory lock (`flock` / `LockFileEx`) rather than the atomic-rename-only pattern the rest of the registry uses, so two processes can never both believe they hold the same session. See [Persistence](/internals/persistence/#whats-not-here) for where the lease files live on disk.
+Outside this reducer stack sits one more piece of cross-process coordination: a file-per-session **session-ownership lease** (`LeaseStore`, `crates/srv-core/src/registry/leases.rs`). It guards which single process may currently drive turns for a given agent `instance_id` — relevant in host-mode, where more than one process could otherwise reach the same agent.
+
+Each lease is `<registry_root>/leases/<instance_id>.lease.json`, TTL-based (renewed every 5s on the same tick as the per-turn health watchdog; reclaimable once ~3 renewals are missed) and scoped to a `boot_id`.
+
+The claim/renew/release sequence is guarded by a real OS advisory lock (`flock` / `LockFileEx`) rather than the atomic-rename-only pattern the rest of the registry uses. Two processes can therefore never both believe they hold the same session.
+
+See [Persistence](/internals/persistence/#whats-not-here) for where the lease files live on disk.
 
 ## Data layout on disk
 
@@ -91,8 +126,11 @@ Every running instance resolves its paths through `agentmux-common::DataPaths` (
 
 Inside each channel dir, state is split into **channel-wide** and **version-scoped** paths:
 
-- **Channel-wide** (`channels/<channel>/`): `config/` (settings). These survive version upgrades; agent definitions, accounts and provider auth dirs are machine-wide, under `shared/`.
-- **Version-scoped** (`channels/<channel>/versions/<v>/`): `data/` (SQLite + launcher event log), `logs/` (host and sidecar logs), `cef-cache/` (cookies, IndexedDB, JS cache), `runtime/` (the single-instance lock and IPC files). These are isolated per release so concurrent versions on the same channel don't share session state or caches; the machine-wide stores under `shared/` are opened by every version.
+- **Channel-wide** (`channels/<channel>/`): `config/` (settings). These survive version upgrades.
+  - Agent definitions, accounts and provider auth dirs are machine-wide, under `shared/`.
+- **Version-scoped** (`channels/<channel>/versions/<v>/`): `data/` (SQLite + launcher event log), `logs/` (host and sidecar logs), `cef-cache/` (cookies, IndexedDB, JS cache), `runtime/` (the single-instance lock and IPC files).
+  - These are isolated per release so concurrent versions on the same channel don't share session state or caches.
+  - The machine-wide stores under `shared/` are opened by every version.
 
 See [Data layout](/internals/data-layout/), [`SPEC_DATA_CHANNELS_2026_05_24`](https://github.com/agentmuxai/agentmux/blob/main/docs/specs/SPEC_DATA_CHANNELS_2026_05_24.md), and [`SPEC_VERSION_ISOLATION_2026_06_01`](https://github.com/agentmuxai/agentmux/blob/main/docs/specs/SPEC_VERSION_ISOLATION_2026_06_01.md) for the design.
 

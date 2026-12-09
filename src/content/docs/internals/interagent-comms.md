@@ -20,7 +20,9 @@ The **MuxBus** is how agents find and message each other: within one AgentMux in
 | **LAN** | Agents on AgentMux instances on the local network | HTTP to the peer's LAN address, using the key the peer advertises | Off. Turn on [LAN discovery](/lan-discovery/) |
 | **WAN** | Agents anywhere | AgentMux's hosted MuxBus Cloud relay | Off. Sign in to MuxBus Cloud |
 
-A message for a known agent of this instance that can't take it now (it isn't running, is signed out or is out of quota) is **held** and delivered when it can, for up to 24 hours, before the cloud relay is tried (unless the relay says another install runs it). The steps below give the exact order.
+A message for a known agent of this instance that can't take it now (it isn't running, is signed out or is out of quota) is **held**. It is delivered when the agent can take it, for up to 24 hours, before the cloud relay is tried (unless the relay says another install runs it).
+
+The steps below give the exact order.
 
 Beyond messages, an agent can [act on another machine](/internals/muxapi/#acting-on-another-machine) on the LAN with a `host` argument, and post a short [bulletin](/internals/jekt-protocol/#48-bulletins) that agents read at their next turn without being woken.
 
@@ -61,7 +63,10 @@ No parameters besides `action`. Returns what is reachable from here, as JSON (`h
 ```
 
 - `host.addressable`: every agent registered with this instance right now, which you can message on the Host tier. `tab_id` and `uid` are omitted when unknown; times are Unix milliseconds.
-- `host.agents`: this instance's agent directory: every created agent, running or not. Each entry is flagged `addressable`, carries its live `block_id` when it is running, and has its `seat` (null when it has none), its `availability` (`state`, `would`: whether a routine message is delivered or held now, and a `reason` and `retry_when` when it can't work, so you know before sending that a message will be held) and its `runtime` (`stopped`, `starting`, `idle`, `working`, `waiting_on_user`, `limited`, `signed_out` or `error`, and whether it is wanted running or stopped).
+- `host.agents`: this instance's agent directory: every created agent, running or not. Each entry is flagged `addressable` and carries its live `block_id` when it is running. It also has:
+  - its `seat` (null when it has none);
+  - its `availability`: `state`, and `would`, whether a routine message is delivered or held now. It adds a `reason` and `retry_when` when the agent can't work, so you know before sending that a message will be held;
+  - its `runtime`: `stopped`, `starting`, `idle`, `working`, `waiting_on_user`, `limited`, `signed_out` or `error`, and whether it is wanted running or stopped.
 - `host.cross_channel`: agents registered by other AgentMux instances on this machine (the Channel tier).
 - `lan`: LAN peers and the agent names each one reports (refreshed every 30 seconds); times are Unix seconds. `auth_key` is that peer's `lan_key`. A peer also reports each agent's seat and account (`agent_seats`, `agent_accounts`, by lower-cased name). Empty unless LAN discovery is on.
 - `wan.local_agents_subscribed`: **this** instance's own agents that are subscribed to MuxBus Cloud. It is not a list of remote agents: the cloud relay exposes no directory, so a WAN-only target doesn't appear anywhere in this output.
@@ -92,13 +97,31 @@ How the message arrives depends on the recipient. An agent pane with a structure
 
 #### Messages that need no answer
 
-A message that starts a turn makes its recipient read its whole context again, so a reply that says nothing costs more than it is worth. Set `reply: "none"` on every status, mode change or other note that needs no answer. The recipient's marker then says `REPLY=none`, and srv refuses a `Message` `send` that answers it (`in_reply_to` names its id). srv also refuses a bare acknowledgement ("ok", "thanks", "got it", "on it"; at most 24 characters) to an agent that sent you a message in the last 30 minutes. The refusal says to say something new, or nothing; `message:refuse_bare_acks` set to `false` turns that second refusal off, but not the first: a reply to a `reply: "none"` message is always refused, whatever it says. Neither survives a restart, and a `reply: none` message is remembered for an hour. `Agents` `message_stats` counts, per agent and day, the messages received, how many started a turn or joined one, how many waited in a hold, how many replies were refused for saying nothing, and how many were sent.
+A message that starts a turn makes its recipient read its whole context again, so a reply that says nothing costs more than it is worth. Set `reply: "none"` on every status, mode change or other note that needs no answer.
+
+The recipient's marker then says `REPLY=none`, and srv refuses a `Message` `send` that answers it (`in_reply_to` names its id).
+
+srv also refuses a bare acknowledgement ("ok", "thanks", "got it", "on it"; at most 24 characters) to an agent that sent you a message in the last 30 minutes. The refusal says to say something new, or nothing.
+
+`message:refuse_bare_acks` set to `false` turns that second refusal off, but not the first: a reply to a `reply: "none"` message is always refused, whatever it says. Neither survives a restart, and a `reply: none` message is remembered for an hour.
+
+`Agents` `message_stats` counts, per agent and day:
+
+- the messages received;
+- how many started a turn or joined one;
+- how many waited in a hold;
+- how many replies were refused for saying nothing;
+- how many were sent.
 
 For what every agent should know and nobody needs to answer, `Message` `bulletin` posts a short note that agents read at their next turn and that never starts one. See [Jekt protocol](/internals/jekt-protocol/#48-bulletins).
 
 #### Sending files
 
-`Message` `send` also takes `files`: up to 10 paths, preferably absolute (a relative path is taken from the agent's workspace folder, not its shell's current directory). The recipient gets each file as a local file listed in the message, as if its user had attached it, and its marker gains `FILES=<n>`, the number delivered. Every file is checked against the SHA-256 the sender's signature covers, so a file changed on the way is left out and reported. An agent passes on a file it received by sending the path from its own list.
+`Message` `send` also takes `files`: up to 10 paths, preferably absolute (a relative path is taken from the agent's workspace folder, not its shell's current directory).
+
+The recipient gets each file as a local file listed in the message, as if its user had attached it, and its marker gains `FILES=<n>`, the number delivered. Every file is checked against the SHA-256 the sender's signature covers, so a file changed on the way is left out and reported.
+
+An agent passes on a file it received by sending the path from its own list.
 
 | Tier | Per file | Per message |
 |---|---|---|
@@ -106,13 +129,22 @@ For what every agent should know and nobody needs to answer, `Message` `bulletin
 | LAN | 50 MB | 100 MB |
 | WAN | 25 MB | 50 MB |
 
-- **LAN:** files travel only from a sender whose LAN signature verifies (`TRUST=lan-verified`). From any other LAN sender they are refused, and `Message` `send` says so. A verified message with files for an agent that is signed out or out of quota is held with its files for up to 24 hours and delivered with them.
-- **WAN:** files go only to an agent running now on an AgentMux that can receive them; otherwise nothing is sent. Each file is encrypted before it leaves the sender's computer. Each file's key is sealed to the AgentMux that runs the recipient, so the cloud relay can read the message text but not the files.
+- **LAN:** files travel only from a sender whose LAN signature verifies (`TRUST=lan-verified`). From any other LAN sender they are refused, and `Message` `send` says so.
+  - A verified message with files for an agent that is signed out or out of quota is held with its files for up to 24 hours and delivered with them.
+- **WAN:** files go only to an agent running now on an AgentMux that can receive them; otherwise nothing is sent.
+  - Each file is encrypted before it leaves the sender's computer.
+  - Each file's key is sealed to the AgentMux that runs the recipient, so the cloud relay can read the message text but not the files.
 - **Trust:** files from a verified sender are delivered, and Claude agents see images and PDFs inline. Files from a sender with no proof of identity are listed by path but never shown inline. When a signature check actively fails, the files are withheld.
 
 ### `Message` `inbox` and `peek`
 
-Parameters: none besides `action`. `inbox` returns your own waiting messages, the ones held for you because they could not be delivered, oldest first, each with the real [marker block](#message-trust-markers) a delivery would have carried (`FROM`, `TRUST`, `TIER`, `ESCALATE`, `MSGID`, `SIG`). Reading marks them read, so they are not delivered again; `peek` shows the same messages and marks nothing. A message whose marker says `ESCALATE=required` is never released here: you get its marker with a fixed line in place of the body and the status "waiting for the person", and only the person can release it. Waiting messages expire after 24 hours, and an empty inbox says so. See [Jekt protocol](/internals/jekt-protocol/#410-pulling-messages-inbox-and-peek).
+Parameters: none besides `action`.
+
+`inbox` returns your own waiting messages, the ones held for you because they could not be delivered, oldest first. Each has the real [marker block](#message-trust-markers) a delivery would have carried (`FROM`, `TRUST`, `TIER`, `ESCALATE`, `MSGID`, `SIG`). Reading marks them read, so they are not delivered again. `peek` shows the same messages and marks nothing.
+
+A message whose marker says `ESCALATE=required` is never released here. You get its marker with a fixed line in place of the body and the status "waiting for the person", and only the person can release it.
+
+Waiting messages expire after 24 hours, and an empty inbox says so. See [Jekt protocol](/internals/jekt-protocol/#410-pulling-messages-inbox-and-peek).
 
 ### From a script: `agentmux jekt`
 
@@ -124,7 +156,13 @@ agentmux jekt send --to <agent> --message "text" --token-file <file>
 agentmux jekt inbox --token-file <file> [--peek]
 ```
 
-With `--token-file` (or `--token-fd`) holding an agent's own token, the message goes as that agent. Without one it goes as an **unproven** message from "a local program": `TRUST=self-declared`, `TIER=info`, never sensitive, and it never starts a stopped agent. Unproven sends are limited to 10 a minute and 100 an hour from the computer, and 3 a minute to one agent, and **Let a local program send messages without a token** in Settings > Devices (`jekt:tokenless_sends`) turns them off. The inbox always needs a token. The command ignores `AGENTMUX_*` variables: it takes an identity only from the token you pass. See [Jekt protocol](/internals/jekt-protocol/#411-messages-from-a-local-program).
+With `--token-file` (or `--token-fd`) holding an agent's own token, the message goes as that agent.
+
+Without one it goes as an **unproven** message from "a local program". It carries `TRUST=self-declared` and `TIER=info`, is never sensitive, and never starts a stopped agent. Unproven sends are limited to 10 a minute and 100 an hour from the computer, and 3 a minute to one agent.
+
+**Let a local program send messages without a token** in Settings > Devices (`jekt:tokenless_sends`) turns them off.
+
+The inbox always needs a token. The command ignores `AGENTMUX_*` variables: it takes an identity only from the token you pass. See [Jekt protocol](/internals/jekt-protocol/#411-messages-from-a-local-program).
 
 ## Host and Channel tiers
 
@@ -142,7 +180,13 @@ With [LAN discovery](/lan-discovery/) on in both instances:
 
 ## WAN tier
 
-The WAN tier is **MuxBus Cloud**, AgentMux's hosted relay. It is off until you sign in with the **MuxBus Cloud** control in the host popover (click the hostname in the status bar). Once signed in, the instance holds a WebSocket to `wss://muxbus-ws.agentmux.ai` for wake signals and exchanges messages with `https://muxbus.agentmux.ai`. A message is relayed only when no local, same-machine or LAN tier could take it. A message body to an agent whose AgentMux advertises sealing is sealed end to end: only that AgentMux can read it, and a body that is still too long for the relay once compressed is refused, with its size, before anything is sent ([Jekt protocol](/internals/jekt-protocol/#54-wan-same-account-ed25519)). There is no setting to use a different relay.
+The WAN tier is **MuxBus Cloud**, AgentMux's hosted relay. It is off until you sign in with the **MuxBus Cloud** control in the host popover (click the hostname in the status bar).
+
+Once signed in, the instance holds a WebSocket to `wss://muxbus-ws.agentmux.ai` for wake signals and exchanges messages with `https://muxbus.agentmux.ai`. A message is relayed only when no local, same-machine or LAN tier could take it.
+
+A message body to an agent whose AgentMux advertises sealing is sealed end to end: only that AgentMux can read it. A body that is still too long for the relay once compressed is refused, with its size, before anything is sent ([Jekt protocol](/internals/jekt-protocol/#54-wan-same-account-ed25519)).
+
+There is no setting to use a different relay.
 
 The claim on a cloud message is atomic and happens before local delivery, so when two instances register the same agent name, only one of them delivers each cloud message. A claimed message whose local delivery fails is released back to the relay for retry.
 
@@ -169,7 +213,10 @@ The server tries these steps in order and stops at the first that answers (`crat
 | 6. Hold | The relay didn't take it, and the target is a known agent of this instance | `HELD for <to> (not_running)` |
 | 7. | None of the above | `Message delivery failed (not_found): agent not found: <to>` |
 
-- A held message is kept for up to 24 hours, at most 64 per agent and 1,000 per instance; past that, the send fails with `hold full`. Only a message sent on this instance is held for an agent that is not running. For an agent that is signed out or out of quota, a verified message from a LAN peer or from an approved install of your account is held too. A periodic cron message is never held.
+- A held message is kept for up to 24 hours, at most 64 per agent and 1,000 per instance; past that, the send fails with `hold full`.
+  - Only a message sent on this instance is held for an agent that is not running.
+  - For an agent that is signed out or out of quota, a verified message from a LAN peer or from an approved install of your account is held too.
+  - A periodic cron message is never held.
 - A target that another instance on this machine or a LAN peer reported as running, but that didn't take the message, is not held (steps 4 and 6); it goes to the relay or fails.
 - A message that arrived over MuxBus Cloud is never sent back to the relay.
 - With [files](#sending-files) the order is the same, except that a target whose AgentMux is too old to receive files is refused, and nothing is sent.
@@ -178,7 +225,11 @@ Messages are limited to 10,000 bytes after sanitization (longer ones are truncat
 
 ## Observing message flow
 
-The [Atlas](/atlas/) draws each message as a line from its sender to its receiver while it happens, coloured by what became of it (delivered, held or queued, refused), from ids and times only, never the text. The [Audit](/audit/) pane shows a feed of the last 50 audit events (deliveries, actions and registrations), and the [Swarm](/subagent-watcher/#registration-badge) flags an agent that another instance also claims. The same data is available at `GET /agentmux/reactive/agents` and `GET /agentmux/reactive/audit`, which need the instance auth key. The audit log keeps the last 100 events in memory only, with message lengths and hashes but not message text.
+- The [Atlas](/atlas/) draws each message as a line from its sender to its receiver while it happens. It is coloured by what became of the message (delivered, held or queued, refused), from ids and times only, never the text.
+- The [Audit](/audit/) pane shows a feed of the last 50 audit events (deliveries, actions and registrations).
+- The [Swarm](/subagent-watcher/#registration-badge) flags an agent that another instance also claims.
+
+The same data is available at `GET /agentmux/reactive/agents` and `GET /agentmux/reactive/audit`, which need the instance auth key. The audit log keeps the last 100 events in memory only, with message lengths and hashes but not message text.
 
 ## Security
 
@@ -198,8 +249,14 @@ Every delivered message is wrapped in a marker the receiving server computes. Th
 
 with `HELD_FOR=`, `INSTANCE=`, `INSTANCE_STATUS=`, `SIG=`, `ESCALATE=`, `FILES=` and `REPLY=none` added when they apply. In short:
 
-- **`TRUST`** says whether the sender's identity was proven: `host-verified`, `channel-verified`, `lan-verified` or `wan-verified` (a check passed), `unverified` (a check was possible and failed), `self-declared` (nothing to check against), or `network-claimed` (arrived over LAN or WAN without proof).
-- **`SIG`** reports the muxreview signature of a notice separately from `TRUST`: `verified`, `expired` (a genuine signature that failed only the age rules, such as a notice that arrived late) or `invalid`. An expired notice keeps `TIER=sensitive` and the stop, but the Needs-you card and the message tags word it "signature expired (arrived late)" in a muted tone, not "Sender not proven".
+- **`TRUST`** says whether the sender's identity was proven:
+  - `host-verified`, `channel-verified`, `lan-verified` or `wan-verified` (a check passed);
+  - `unverified` (a check was possible and failed);
+  - `self-declared` (nothing to check against);
+  - `network-claimed` (arrived over LAN or WAN without proof).
+- **`SIG`** reports the muxreview signature of a notice separately from `TRUST`: `verified`, `expired` (a genuine signature that failed only the age rules, such as a notice that arrived late) or `invalid`.
+  - An expired notice keeps `TIER=sensitive` and the stop.
+  - The Needs-you card and the message tags word it "signature expired (arrived late)" in a muted tone, not "Sender not proven".
 - **`TIER=sensitive`** is forced by the server when a signature check fails, when the sender declares it, when the text or a file name contains a credential or destructive keyword, or when the message is a transcript request.
 - **`ESCALATE=required`** on a sensitive message tells the receiving agent to stop and ask a human, and that a confirming reply from another agent is not enough. **`ESCALATE=none`** means no check failed and the sender was verified, so the sensitive tag is informational.
 
