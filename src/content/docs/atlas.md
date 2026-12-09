@@ -7,28 +7,64 @@ description: "The Atlas pane: every agent on every machine as a map, with who re
 AgentMux is **alpha software** and under heavy active development. Many features described in these docs may be incomplete, unstable, or not yet implemented. Expect breaking changes between releases. We welcome bug reports and feedback on [GitHub Issues](https://github.com/agentmuxai/agentmux/issues) or [Discord](https://agentmux.ai/discord).
 :::
 
-The **Atlas** draws the agents the [Swarm](/subagent-watcher/) lists as a map: each agent is a node that says which computer it runs on, and a line runs from an agent to each agent that reports to it. While agents work, lines show the messages and tasks passing between them. Each node lists the Kanban tasks of its agent. It reads the same agents as the Swarm, so the two always agree.
+The **Atlas** draws the agents the [Swarm](/subagent-watcher/) lists as a map. Each agent is a node that says which computer it runs on, and a line runs from an agent to each agent that reports to it.
+
+While agents work, lines show the messages and tasks passing between them. Each node lists the Kanban tasks of its agent.
+
+It reads the same agents as the Swarm, so the two always agree.
 
 ## Where to find it
 
 - **Atlas** in the widget bar's **more** menu (right-click it there and choose **Pin to bar** to keep it on the bar).
 - **Open Atlas** in the command palette.
 
-The button and the command bring back the Atlas already open in the tab, or open one if the tab has none; Shift-click the button to open another.
+The button and the command bring back the Atlas already open in the tab. If the tab has none, they open one.
+
+Shift-click the button to open another.
 
 ## Reading the map
 
-An agent is a node with a coloured dot for its state, its name, the name of the computer it runs on, and under them its [seat](/first-agent/#seats), or the state in words when it has none. Hover a node for the agent's summary line and its computer. The states are **Working**, **Waiting for an answer**, **Idle**, **Exited with an error**, **Out of quota**, **Signed out** and **Stopped**. A node of an agent in a container has a box icon and a dashed frame. A node of an agent on a machine whose last report is old is dimmed.
+An agent is a node with a coloured dot for its state, its name and the name of the computer it runs on. Under them is its [seat](/first-agent/#seats), or the state in words when it has none. Hover a node for the agent's summary line and its computer.
 
-When the map holds more than one computer, each node also wears a ring in its computer's colour, and a row above the map, **Hosts**, shows each ring beside the computer's name and what is known of its machines: how the machine was found (**this machine**, **LAN** (a [LAN peer](/lan-discovery/)) or **cloud**, one of your account's other machines that is not on this network; see [the cloud tier](/subagent-watcher/#agents-on-other-instances)), its platform, **stale** when its last report is old, and **container runtime not running** when that is so. With more computers than colours a ring is also dashed or dotted. With one computer there are no rings and no row, and a machine's trouble is said in the map's bottom left corner. When the account's other machines could not be read just now, a note there says so.
+The states are:
 
-Stopped agents are not nodes. One chip in the map's bottom left corner, **N stopped**, opens a list with the computer of each and **Open** and **Start**. With **By seat** (below), stopped agents are not drawn and the chip still counts them.
+- **Working**
+- **Waiting for an answer**
+- **Idle**
+- **Exited with an error**
+- **Out of quota**
+- **Signed out**
+- **Stopped**
+
+A node of an agent in a container has a box icon and a dashed frame. A node of an agent on a machine whose last report is old is dimmed.
+
+When the map holds more than one computer, each node also wears a ring in its computer's colour. A row above the map, **Hosts**, shows each ring beside the computer's name and what is known of its machines:
+
+- How the machine was found:
+  - **this machine**
+  - **LAN** (a [LAN peer](/lan-discovery/))
+  - **cloud**, one of your account's other machines that is not on this network; see [the cloud tier](/subagent-watcher/#agents-on-other-instances)
+- Its platform.
+- **stale** when its last report is old.
+- **container runtime not running** when that is so.
+
+With more computers than colours a ring is also dashed or dotted.
+
+With one computer there are no rings and no row, and a machine's trouble is said in the map's bottom left corner. When the account's other machines could not be read just now, a note there says so.
+
+Stopped agents are not nodes. One chip in the map's bottom left corner, **N stopped**, opens a list with the computer of each and **Open** and **Start**.
+
+With **By seat** (below), stopped agents are not drawn and the chip still counts them.
 
 A machine's containers that no agent uses are nodes too, named for the container, with **No agent** and the container's state.
 
 ### Tasks on a node
 
-Under its name a node lists the Kanban tasks of its agent: the tasks it holds, newest first, then the tasks waiting for it. Each line is the task's number and title, a link that opens the task on the [Kanban](/kanban/), with the task's pull request as a second link. Three tasks are listed, and a last line says how many more there are (**+2 more**). Where the map is zoomed out too far to read them, a node shows only a count of its tasks; zoom in to see the lines. An agent of another machine lists none: its tasks are on its own machine's board.
+Under its name a node lists the Kanban tasks of its agent: the tasks it holds, newest first, then the tasks waiting for it. Each line is the task's number and title, a link that opens the task on the [Kanban](/kanban/), with the task's pull request as a second link.
+
+Three tasks are listed, and a last line says how many more there are (**+2 more**).
+
+Where the map is zoomed out too far to read them, a node shows only a count of its tasks; zoom in to see the lines. An agent of another machine lists none: its tasks are on its own machine's board.
 
 ### Layouts
 
@@ -39,7 +75,9 @@ The **Layout** control above the map has two choices, kept with the pane:
 | **By machine** | The agents of each computer stand together. Within a computer, an agent with reports stands above them, and agents with no lead and no reports stand in a grid below. |
 | **By seat** | Every agent in one picture, under the agent it reports to, across machines. |
 
-The **Swarm's filter** sits at the left of the same bar and narrows the agents drawn the way it narrows the Swarm. The wheel zooms the map about the pointer, a drag on the background pans it, and the zoom buttons and **Fit all** do the rest. Ctrl or Cmd with the wheel zooms the whole pane, not the map.
+The **Swarm's filter** sits at the left of the same bar and narrows the agents drawn the way it narrows the Swarm.
+
+The wheel zooms the map about the pointer, a drag on the background pans it, and the zoom buttons and **Fit all** do the rest. Ctrl or Cmd with the wheel zooms the whole pane, not the map.
 
 ### Lines
 
@@ -82,7 +120,11 @@ The Atlas has the Swarm's own **Broadcast**, **Stop** and **Mode** controls, act
 - Or turn on **Select** (the button next to the zoom controls). A plain drag then draws the box, and Shift with a drag pans the map.
 - **Click** a node with Shift, Ctrl or Cmd held, or with **Select** on, to add or remove one agent.
 
-The bar under the map shows once something is selected, or **Select** is on: **Select all** / **Select none**, **Stop {N}**, **Mode** and the **Broadcast** box, as in the Swarm's [selection controls](/subagent-watcher/#selection-controls), with the same confirmation and the same result list naming each agent. The selection is the Swarm's own, so it carries over to the Swarm. Stopped agents and agents of a machine that has gone stale cannot be selected. A cloud machine's agents are display only: a broadcast or stop that includes one says it could not reach it.
+The bar under the map shows once something is selected, or **Select** is on: **Select all** / **Select none**, **Stop {N}**, **Mode** and the **Broadcast** box. They work as in the Swarm's [selection controls](/subagent-watcher/#selection-controls), with the same confirmation and the same result list naming each agent.
+
+The selection is the Swarm's own, so it carries over to the Swarm. Stopped agents and agents of a machine that has gone stale cannot be selected.
+
+A cloud machine's agents are display only: a broadcast or stop that includes one says it could not reach it.
 
 See [Broadcast](/subagent-watcher/#broadcast) and [Supervisor](/subagent-watcher/#supervisor) for what each does. Supervisor modes apply to the selected agents of this AgentMux only.
 
