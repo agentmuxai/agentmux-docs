@@ -157,7 +157,7 @@ The receiving server checks the one that fits the tier. The verification code is
 | The agent's WAN key | Ed25519 private key, certified by the install's instance key. Held only by AgentMux, never by the agent | At the agent's first launch, in the channel's `wan.db` (a key held in `objects.db` is carried over once) | `DELIVERY=wan`, for a sender on the same MuxBus Cloud account, once the key is published | Never rotated; kept across upgrades |
 | muxreview `reagent-v1` | Ed25519, public key built into AgentMux | Held only by AgentMux's GitHub review-notification service | `DELIVERY=wan` | — |
 
-Signatures cover the message id, sender, target, timestamp and body. Channel and WAN signatures also bind the sending channel (and, for WAN, the sending install's instance id), under their own domain prefix, so a signature from one tier can't be replayed on another.
+Signatures cover the message id, sender, target, timestamp and body; a WAN signature to a receiver that advertises it also covers the priority. A signed host, channel or LAN message that was delivered is remembered, across a restart, for the length of its window. Channel and WAN signatures also bind the sending channel (and, for WAN, the sending install's instance id), under their own domain prefix, so a signature from one tier can't be replayed on another.
 
 Freshness windows are:
 
