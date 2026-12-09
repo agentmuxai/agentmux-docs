@@ -12,7 +12,25 @@ Complete reference for all AgentMux settings. Settings are stored in `settings.j
 
 ## Opening Settings
 
-Settings is a **pane view** with fifteen tabs — Appearance, Animations, Window & Panes, Browser, Terminal, Keyboard shortcuts, Sounds, Notifications & Tray, Recording, Paired devices, Widgets, Agents, Supervisor, Kanban and Advanced (see [The Settings tabs](#the-settings-tabs)) — it's registered as `defwidget@settings` in the widget bar. Each of these opens (or focuses) the Settings pane:
+Settings is a **pane view** with fifteen tabs (see [The Settings tabs](#the-settings-tabs)):
+
+- Appearance
+- Animations
+- Window & Panes
+- Browser
+- Terminal
+- Keyboard shortcuts
+- Sounds
+- Notifications & Tray
+- Recording
+- Paired devices
+- Widgets
+- Agents
+- Supervisor
+- Kanban
+- Advanced
+
+It's registered as `defwidget@settings` in the widget bar. Each of these opens (or focuses) the Settings pane:
 
 - Click **Settings** in the widget bar. It is pinned by default.
 - Press `Ctrl+,` (`⌘,` on macOS).
@@ -22,11 +40,23 @@ Editing `settings.json` directly still works and is reflected in the pane — us
 
 A wide pane shows the settings in several columns of readable width; a narrow pane shows one.
 
-Type in **Search settings…** at the top of the pane to find a setting on any tab. Each result shows where the setting lives, for example **Sounds › Tool-call tones › Volume**, so settings with the same name can be told apart. The path is searched too: typing a tab or group name finds the settings under it. Hover a result for its full path.
+### Searching settings
+
+Type in **Search settings…** at the top of the pane to find a setting on any tab. Each result shows where the setting lives, for example **Sounds › Tool-call tones › Volume**, so settings with the same name can be told apart.
+
+The path is searched too: typing a tab or group name finds the settings under it. Hover a result for its full path.
 
 ![Searching Settings for "font": Font size and Font family, from the Terminal tab](../../assets/screenshots/settings/settings-search.png)
 
-Settings rows are compact. A text field shows its heading as its ghost text, inside the box; once the field has a value, hover it or put the cursor in it to see the heading again. A longer explanation of a setting opens at once when you hover its row or while a control in it has focus, and on a touch screen when you tap the small **i** mark at the end of the row. An explanation held open keeps its own links clickable. A switch or a drop-down keeps its heading beside it. An error stays under the field, never only in a hover.
+### How rows look
+
+Settings rows are compact. A text field shows its heading as its ghost text, inside the box; once the field has a value, hover it or put the cursor in it to see the heading again.
+
+A longer explanation of a setting opens at once when you hover its row or while a control in it has focus. On a touch screen it opens when you tap the small **i** mark at the end of the row. An explanation held open keeps its own links clickable.
+
+A switch or a drop-down keeps its heading beside it. An error stays under the field, never only in a hover.
+
+### Theme and opacity
 
 The AgentMux logo menu also has submenus for the two things you change most, for the window you open it in:
 
@@ -39,15 +69,30 @@ Settings ▸ Appearance holds the defaults for windows that have no theme or opa
 
 ### Appearance
 
-The default theme and opacity for windows without their own, the startup splash screen, window transparency and blur, the gap between panes, a custom background colour, how a pane looks while it's hover-magnified, the colour of each widget type's panes, and the **Agent watermark**: the agent's name, large and faint in its own colour, behind each agent pane's conversation, set to **Off**, **Subtle** or **Strong** (`agent:watermark`, **Subtle** by default). It shows in screenshots and recordings, so turn it off before a demo.
+This tab holds:
+
+- the default theme and opacity for windows without their own
+- the startup splash screen
+- window transparency and blur
+- the gap between panes
+- a custom background colour
+- how a pane looks while it's hover-magnified
+- the colour of each widget type's panes
+- the **Agent watermark**: the agent's name, large and faint in its own colour, behind each agent pane's conversation, set to **Off**, **Subtle** or **Strong** (`agent:watermark`, **Subtle** by default). It shows in screenshots and recordings, so turn it off before a demo.
 
 ![Settings, Appearance tab](../../assets/screenshots/settings/settings-appearance.png)
 
 ### Animations
 
-How much the interface moves. Choose **Follow system**, **Off**, **Quick**, **Smooth** (the default) or **Slow**; a change applies at once in every window, and there is no Save. Under the choice, a line says how long a menu takes to open at the current setting, for example "Menus open in 160 ms" at Smooth, or "Menus open instantly" when animations are off. A **Preview** plays a card that slides and fades in, a switch and button press, and a panel that collapses, with the chosen settings; **Replay** runs it again.
+How much the interface moves. Choose **Follow system**, **Off**, **Quick**, **Smooth** (the default) or **Slow**; a change applies at once in every window, and there is no Save.
 
-- **Follow system** uses your computer's reduced-motion setting (Windows: Settings, Accessibility, Visual effects, Animation effects; macOS: Accessibility, Display, Reduce motion). With no preference it behaves like Smooth. Every other choice ignores the system setting, in both directions. If your system asks for reduced motion and you chose something else, a notice says so and has a **Follow system** button.
+Under the choice, a line says how long a menu takes to open at the current setting, for example "Menus open in 160 ms" at Smooth, or "Menus open instantly" when animations are off.
+
+A **Preview** plays a card that slides and fades in, a switch and button press, and a panel that collapses, with the chosen settings; **Replay** runs it again.
+
+- **Follow system** uses your computer's reduced-motion setting (Windows: Settings, Accessibility, Visual effects, Animation effects; macOS: Accessibility, Display, Reduce motion). With no preference it behaves like Smooth.
+  - Every other choice ignores the system setting, in both directions.
+  - If your system asks for reduced motion and you chose something else, a notice says so and has a **Follow system** button.
 - **Off** stops all movement and fades: changes happen instantly.
 - **Quick**, **Smooth** and **Slow** run animations at 50%, 100% and 150% of their designed length.
 
@@ -57,7 +102,11 @@ How much the interface moves. Choose **Follow system**, **Off**, **Quick**, **Sm
 - **Hover and fade polish (%)**: the length of hover and focus fades and hover lifts, in the same range. `0` turns them off.
 - **Reduce movement**: replace slides, zooms and bounces with fades.
 
-A number you type that is out of range is corrected (1 to 24 becomes 25, more than 300 becomes 300, anything else snaps to a step of 5) and a line under the numbers says what it used. Editing a number switches the choice to **Custom**. Choosing a preset again keeps your numbers stored, and **Use my custom values** brings them back. **Reset to default** returns to Smooth with 100%, 100% and Reduce movement off. Under **Follow system** the numbers are shown but not editable.
+A number you type that is out of range is corrected (1 to 24 becomes 25, more than 300 becomes 300, anything else snaps to a step of 5) and a line under the numbers says what it used.
+
+Editing a number switches the choice to **Custom**. Choosing a preset again keeps your numbers stored, and **Use my custom values** brings them back.
+
+**Reset to default** returns to Smooth with 100%, 100% and Reduce movement off. Under **Follow system** the numbers are shown but not editable.
 
 The command palette has **Animations: Off**, **Animations: Quick**, **Animations: Smooth** and **Animations: Slow**, which set the same choice.
 
@@ -65,27 +114,58 @@ The command palette has **Animations: Off**, **Animations: Quick**, **Animations
 
 ### Window & Panes
 
-Pane block ids in headers (a debugging aid), the view a new tab or pane opens with, the numbered overlay for jumping to a pane, whether the mouse side buttons select the previous or next pane (**Mouse side buttons select the previous / next pane**), **Show the status bar**, whether closing a tab asks first, and **Warn before closing a window with working agents** (see [Workspaces](/workspaces/#when-an-agent-is-working)).
+This tab holds:
+
+- pane block ids in headers (a debugging aid)
+- the view a new tab or pane opens with
+- the numbered overlay for jumping to a pane
+- whether the mouse side buttons select the previous or next pane (**Mouse side buttons select the previous / next pane**)
+- **Show the status bar**
+- whether closing a tab asks first
+- **Warn before closing a window with working agents** (see [Workspaces](/workspaces/#when-an-agent-is-working))
 
 ![Settings, Window & Panes tab](../../assets/screenshots/settings/settings-window-panes.png)
 
 ### Browser
 
-**Search suggestions while typing** (`browser:searchsuggestions`, on by default): the address bar also asks your search engine for suggestions as you type, as Chrome does, which sends it what you type before you press Enter. Turn it off to keep suggestions to this computer (your history and the addresses you typed). Incognito tabs never ask, as in Chrome. See [Suggestions as you type](/browser-pane/#suggestions-as-you-type).
+**Search suggestions while typing** (`browser:searchsuggestions`, on by default): the address bar also asks your search engine for suggestions as you type, as Chrome does, which sends it what you type before you press Enter.
+
+Turn it off to keep suggestions to this computer (your history and the addresses you typed). Incognito tabs never ask, as in Chrome. See [Suggestions as you type](/browser-pane/#suggestions-as-you-type).
 
 **Hibernate hidden browser panes** (with **Minutes hidden before it sleeps** and **Sites that never sleep**): a browser pane out of sight for a while frees its memory and loads again when you are about to look at it. See [Browser settings](#browser-settings).
 
-**Browser profiles**: each keeps its own sign-ins, cookies and site data, so one site can be open as two accounts side by side. **Personal** is the profile every tab starts with and can't be removed; add others by name. For each profile you can rename it, pick its colour, delete it (which closes its tabs, and asks whether to move its saved [Vault](/vault/) sign-ins to Personal or delete them too), and switch on **Agents may use it**: an agent can browse as a profile only if you allow it. See [Browser pane](/browser-pane/#profiles-and-incognito).
+**Browser profiles**: each keeps its own sign-ins, cookies and site data, so one site can be open as two accounts side by side. **Personal** is the profile every tab starts with and can't be removed; add others by name.
+
+For each profile you can:
+
+- rename it
+- pick its colour
+- delete it (which closes its tabs, and asks whether to move its saved [Vault](/vault/) sign-ins to Personal or delete them too)
+- switch on **Agents may use it**: an agent can browse as a profile only if you allow it
+
+See [Browser pane](/browser-pane/#profiles-and-incognito).
 
 **Pause all agent browsing**: an emergency stop. While it is on, every browser pane an agent drives refuses every call the agent makes, and the clocks of Auto-approve grants stand still. It stays on after a restart until you turn it off here, in the status bar or from the command palette. See [Pause all agent browsing](/browser-pane/#pause-all-agent-browsing).
 
-**Agents on sites**: the standing powers you have given an agent on a site, from an **Always** answer to its auto-approve request or added here. Each row has **Revoke**, a **Terminal** checkbox for running commands in a web terminal there, and the agent and site it covers. Under it, add a row with an agent, a site and **Allow**, or use the **Google Cloud Shell** and **Azure Cloud Shell** presets. Under it, **Page permissions** lists the sites where a page may use the camera, the microphone, the location or notifications in a pane an agent drives; add one with an agent, a site and **Allow on this site**. See [Standing powers](/browser-pane/#standing-powers).
+**Agents on sites**: the standing powers you have given an agent on a site, from an **Always** answer to its auto-approve request or added here. Each row has **Revoke**, a **Terminal** checkbox for running commands in a web terminal there, and the agent and site it covers.
+
+Under it, add a row with an agent, a site and **Allow**, or use the **Google Cloud Shell** and **Azure Cloud Shell** presets.
+
+Under that, **Page permissions** lists the sites where a page may use the camera, the microphone, the location or notifications in a pane an agent drives; add one with an agent, a site and **Allow on this site**. See [Standing powers](/browser-pane/#standing-powers).
 
 ![Settings, Browser tab: browser profiles, Pause all agent browsing and Agents on sites](../../assets/screenshots/settings/settings-browser.png)
 
 ### Terminal
 
-The default shell, font size and family, the terminal colour theme, scrollback, copy on select, Shift+Enter, **Option as Meta (macOS)**, keeping SSH sessions alive, falling back to tmux and where tmux is, installing AgentMux's helper on new SSH hosts, bracketed paste, transparency, scroll speed, the CPU/memory badge, predictive echo, and the agent pane watchdog limits. See [Terminal Settings](#terminal-settings) for the matching `settings.json` keys.
+This tab holds:
+
+- the default shell, font size and family, and the terminal colour theme
+- scrollback, copy on select, Shift+Enter, and **Option as Meta (macOS)**
+- keeping SSH sessions alive, falling back to tmux and where tmux is, and installing AgentMux's helper on new SSH hosts
+- bracketed paste, transparency, scroll speed, the CPU/memory badge, and predictive echo
+- the agent pane watchdog limits
+
+See [Terminal Settings](#terminal-settings) for the matching `settings.json` keys.
 
 ![Settings, Terminal tab](../../assets/screenshots/settings/settings-terminal.png)
 
@@ -99,45 +179,109 @@ The first row of the Terminal tab picks the shell new local terminals open with.
 
 The line under the list says which shell new terminals open with, and why. If the shell you chose can't be found, terminals open with the automatic one instead, and the line says so as a warning. **Open a terminal with it** opens a terminal in the current tab so you can try it.
 
-The choice is saved as `term:localshellpath` (and `term:localshellopts` for Custom… arguments). It applies to new terminals; open ones keep their shell. It doesn't change agents' shells or SSH and WSL terminals, which keep their own.
+The choice is saved as `term:localshellpath` (and `term:localshellopts` for Custom… arguments). It applies to new terminals; open ones keep their shell.
+
+It doesn't change agents' shells or SSH and WSL terminals, which keep their own.
 
 ### Keyboard shortcuts
 
 Every command with its keys and its default, in a list you can filter. **Search by action or key** finds a command by name or by its keys, the category list narrows it to one group, and **Changed only** shows what you've changed. To find a shortcut by pressing it, use the key filter and press the keys to look for.
 
-To set a command's shortcut, choose its **Set the shortcut** button and press the new keys. AgentMux names anything the keys would clash with. If another command already has them, the panel says "<keys> is taken by <command>. Replace it, or choose where this shortcut works." **Replace** takes the keys over, and **Works** limits the shortcut to one place so both can keep theirs. **Keep the current keys too** adds the new keys beside the old ones instead of replacing them. A plain key with no modifier is allowed only outside text fields and terminals, with **Allow plain keys** switched on. A key that the system or the app reserves is refused, or asks you to switch on **Use it anyway**. **Save** (or **Replace**) writes it; **Cancel** leaves things as they were.
+To set a command's shortcut, choose its **Set the shortcut** button and press the new keys. AgentMux names anything the keys would clash with.
 
-A command you changed shows **Changed**, and one you unbound shows **Not set**. Each row has **Reset** to go back to the default and **Unbind** to remove the keys. **Reset all** goes back to the defaults for every command; it asks you to click again. **Export** copies your changes as the `keybindings` list, and **Import…** takes such a list pasted in, shows what it would change, and merges it, or replaces all of yours after a second click. Entries that can't be used are listed under **Other entries**, where you can remove them.
+- If another command already has them, the panel says "<keys> is taken by <command>. Replace it, or choose where this shortcut works." **Replace** takes the keys over, and **Works** limits the shortcut to one place so both can keep theirs.
+- **Keep the current keys too** adds the new keys beside the old ones instead of replacing them.
+- A plain key with no modifier is allowed only outside text fields and terminals, with **Allow plain keys** switched on.
+- A key that the system or the app reserves is refused, or asks you to switch on **Use it anyway**.
+
+**Save** (or **Replace**) writes it; **Cancel** leaves things as they were.
+
+A command you changed shows **Changed**, and one you unbound shows **Not set**. Each row has **Reset** to go back to the default and **Unbind** to remove the keys. **Reset all** goes back to the defaults for every command; it asks you to click again.
+
+**Export** copies your changes as the `keybindings` list, and **Import…** takes such a list pasted in, shows what it would change, and merges it, or replaces all of yours after a second click. Entries that can't be used are listed under **Other entries**, where you can remove them.
 
 The changes are saved as the `keybindings` setting, which you can also edit by hand: see [Keybindings](/keybindings/#your-own-shortcuts).
 
 ### Sounds
 
-Notification sounds and their volume, whether to stay quiet for a pane you're already looking at, flashing the tab and pane a sound came from, a switch for each event (turn complete, error or interrupted; a queued message accepted or rejected), tool-call tones, the looping tone while an agent waits for you (including browser hand-offs and approvals), and the shutdown warning chime.
+This tab holds:
+
+- notification sounds and their volume
+- whether to stay quiet for a pane you're already looking at
+- flashing the tab and pane a sound came from
+- a switch for each event (turn complete, error or interrupted; a queued message accepted or rejected)
+- tool-call tones
+- the looping tone while an agent waits for you (including browser hand-offs and approvals)
+- the shutdown warning chime
 
 ![Settings, Sounds tab](../../assets/screenshots/settings/settings-sounds.png)
 
 ### Notifications & Tray
 
-Desktop notifications: when to notify, and for which events (an agent has a question, finished, stopped with an error or unexpectedly, a message needs your review, signed out of MuxBus, agents out of quota or signed out, a job failed, a Vault entry is expiring); alerts while notifications are paused, quiet hours, the taskbar badge, the agent's summary line, how much of a question a notification shows, and a test notification; and the system tray: the tray icon, staying in the tray after the last window closes, and starting at login. See [Desktop notification settings](#desktop-notification-settings) and [App Settings](#app-settings).
+**Desktop notifications:**
+
+- when to notify, and for which events (an agent has a question, finished, stopped with an error or unexpectedly, a message needs your review, signed out of MuxBus, agents out of quota or signed out, a job failed, a Vault entry is expiring)
+- alerts while notifications are paused
+- quiet hours
+- the taskbar badge
+- the agent's summary line
+- how much of a question a notification shows
+- a test notification
+
+**The system tray:** the tray icon, staying in the tray after the last window closes, and starting at login.
+
+See [Desktop notification settings](#desktop-notification-settings) and [App Settings](#app-settings).
 
 ![Settings, Notifications & Tray tab](../../assets/screenshots/settings/settings-notifications-tray.png)
 
 ### Recording
 
-Voice input: the microphone button on agent and terminal panes, the transcription engine (whisper.cpp runs offline; Groq sends audio to Groq's API, with a key from your Vault), the input device, and a microphone test. With the Groq engine, **Groq API key** is a list of the API keys in your [Vault](/vault/) plus **Add a key to the Vault…**; settings.json holds only the name of the entry you chose. See [Voice input](/pane-types/#voice-input).
+Voice input: the microphone button on agent and terminal panes, the transcription engine (whisper.cpp runs offline; Groq sends audio to Groq's API, with a key from your Vault), the input device, and a microphone test.
+
+With the Groq engine, **Groq API key** is a list of the API keys in your [Vault](/vault/) plus **Add a key to the Vault…**; settings.json holds only the name of the entry you chose. See [Voice input](/pane-types/#voice-input).
 
 ![Settings, Recording tab](../../assets/screenshots/settings/settings-recording.png)
 
 ### Paired devices
 
-Devices paired with this computer over your local network, each of which you can revoke; whether they can watch this computer's terminals; MuxBus sign-in; cloud presence, and whether to publish this computer to your devices; whether to share what your agents are working on; whether a program on this computer may send an agent a message without a token (**Let a local program send messages without a token**); and whether the status bar shows MuxBus Cloud. See [What a paired device can see](/lan-discovery/#what-a-paired-device-can-see).
+This tab holds:
 
-**Pinned senders** lists the keys and installs AgentMux has pinned to the names of agents that speak to it from elsewhere: the first key seen for a name on your network, and the first of your installs seen speaking for a name through your cloud account. A message from anything else for a pinned name still arrives, but it fails verification: it is marked sensitive and the receiving agent is told to stop and ask you. Beside each pin it shows what failed (a different key or install, how many times, when). **Accept the new one** pins that key or install instead, for when the agent really was recreated or moved; **Forget** drops the pin, so the next key or install shown is pinned. Both take two presses, only this window can change a pin without a vouch (below), and each change is logged in `logs/pin-changes.log`.
+- devices paired with this computer over your local network, each of which you can revoke
+- whether they can watch this computer's terminals
+- MuxBus sign-in
+- cloud presence, and whether to publish this computer to your devices
+- whether to share what your agents are working on
+- whether a program on this computer may send an agent a message without a token (**Let a local program send messages without a token**)
+- whether the status bar shows MuxBus Cloud
 
-A key that changes for an ordinary reason (a new channel store, a recreated agent) doesn't have to wait for you. For a name pinned from your network, the new key is accepted and the pin moves by itself when the AgentMux install that hosts the agent vouches for it, and this computer already trusts that install: one it has pinned for some agent, or a live install of your signed-in account. The vouch is a short-lived certificate from the hosting install, so an old one can't move a pin back to a retired key, and a moved pin never makes a message count as verified by itself: the message's own signature must still verify under the new key. A host that doesn't send a certificate is refused until you accept. Each automatic move is logged in `logs/pin-changes.log` with the agent, the old and new key fingerprints and which install vouched. An agent can ask AgentMux to accept a key it was refused, and AgentMux does so only when the same vouch holds; **Forget** and the unconditional **Accept the new one** stay in this window.
+See [What a paired device can see](/lan-discovery/#what-a-paired-device-can-see).
 
-An agent can also ask you to move or forget one pin. A card in that agent's own pane shows who is trusted now and who would be trusted instead, with the agent's reason, and **Allow** or **Don't allow**. The pin changes only for exactly what the card shows, and only when you click **Allow**; no answer in 10 minutes is a no. A second agent that asks for the same change gets its own card in its own pane.
+#### Pinned senders
+
+**Pinned senders** lists the keys and installs AgentMux has pinned to the names of agents that speak to it from elsewhere: the first key seen for a name on your network, and the first of your installs seen speaking for a name through your cloud account.
+
+A message from anything else for a pinned name still arrives, but it fails verification: it is marked sensitive and the receiving agent is told to stop and ask you. Beside each pin it shows what failed (a different key or install, how many times, when).
+
+- **Accept the new one** pins that key or install instead, for when the agent really was recreated or moved.
+- **Forget** drops the pin, so the next key or install shown is pinned.
+
+Both take two presses, only this window can change a pin without a vouch (below), and each change is logged in `logs/pin-changes.log`.
+
+#### Pins that move by themselves
+
+A key that changes for an ordinary reason (a new channel store, a recreated agent) doesn't have to wait for you. For a name pinned from your network, the new key is accepted and the pin moves by itself when the AgentMux install that hosts the agent vouches for it. This computer must already trust that install: one it has pinned for some agent, or a live install of your signed-in account.
+
+The vouch is a short-lived certificate from the hosting install, so an old one can't move a pin back to a retired key. A moved pin never makes a message count as verified by itself: the message's own signature must still verify under the new key. A host that doesn't send a certificate is refused until you accept.
+
+Each automatic move is logged in `logs/pin-changes.log` with the agent, the old and new key fingerprints and which install vouched.
+
+An agent can ask AgentMux to accept a key it was refused, and AgentMux does so only when the same vouch holds; **Forget** and the unconditional **Accept the new one** stay in this window.
+
+#### Agents asking to move a pin
+
+An agent can also ask you to move or forget one pin. A card in that agent's own pane shows who is trusted now and who would be trusted instead, with the agent's reason, and **Allow** or **Don't allow**.
+
+The pin changes only for exactly what the card shows, and only when you click **Allow**; no answer in 10 minutes is a no. A second agent that asks for the same change gets its own card in its own pane.
 
 ![Settings, Paired devices tab](../../assets/screenshots/settings/settings-paired-devices.png)
 
@@ -151,37 +295,94 @@ Then your own widgets: install one from a `widget.json` or a `.zip`, rescan, ope
 
 ### Agents
 
-**Agent view**: the default for what an agent pane shows (`agent:view`). Pick **Full**, **Standard** or **Replies** at the top; **Custom** lights when the switches below match none of them. Below are the switches, one row per kind of row: **Thinking**, **Tool calls**, **Jekts and agent messages**, **AgentMux notes** and **Context and setup**. Each change is saved at once. Panes that follow the default pick it up, and a pane with its own view keeps it. See [Choosing what the pane shows](/agent-pane-messages/#choosing-what-the-pane-shows).
+**Agent view**: the default for what an agent pane shows (`agent:view`). Pick **Full**, **Standard** or **Replies** at the top; **Custom** lights when the switches below match none of them.
 
-**Outdated agent ids**: forks made by older builds got an id that repeats every generation (`loap-loap-2-loap-3`). Updating gives each the id it would get today (`loap-3`). The old id still receives messages and review notices for 30 days and is never given to another agent. Running agents are stopped first, and **Undo** reverses an update. AgentMux tells you once at startup when some agents have such an id (`agent:outdatedidsnotice`). If an agent's new id is already taken, its row says "Not now: *reason* (the next free id is *id*)" with **Use *id*** and **Choose another id**; type an id and click **Use this id**. Update the other agents first.
+Below are the switches, one row per kind of row: **Thinking**, **Tool calls**, **Jekts and agent messages**, **AgentMux notes** and **Context and setup**. Each change is saved at once. Panes that follow the default pick it up, and a pane with its own view keeps it. See [Choosing what the pane shows](/agent-pane-messages/#choosing-what-the-pane-shows).
+
+**Outdated agent ids**: forks made by older builds got an id that repeats every generation (`loap-loap-2-loap-3`). Updating gives each the id it would get today (`loap-3`).
+
+- The old id still receives messages and review notices for 30 days and is never given to another agent.
+- Running agents are stopped first, and **Undo** reverses an update.
+- AgentMux tells you once at startup when some agents have such an id (`agent:outdatedidsnotice`).
+- If an agent's new id is already taken, its row says "Not now: *reason* (the next free id is *id*)" with **Use *id*** and **Choose another id**; type an id and click **Use this id**. Update the other agents first.
 
 **Agent browsers float** (`agent:floatbrowsers`): off by default, an agent's first browser opens in a pane below its own and later ones are tabs of it. Turn it on to open every browser an agent opens in a floating window of its own, up to 4 at a time. An agent that asks for a split or a docked browser keeps its choice.
 
-**Agents may start agents**: off by default. The first time an agent starts another agent, its pane shows a card with a 30 second countdown that goes ahead on its own, with **Stop it**, **Start now** and **Always allow** for that agent. Turn the switch on to skip the card for every agent; the pane still shows a one-line notice (`agent:maystartagents`).
+**Agents may start agents**: off by default. The first time an agent starts another agent, its pane shows a card with a 30 second countdown that goes ahead on its own, with **Stop it**, **Start now** and **Always allow** for that agent.
+
+Turn the switch on to skip the card for every agent; the pane still shows a one-line notice (`agent:maystartagents`).
 
 ### Supervisor
 
-The [Swarm](/subagent-watcher/) Supervisor's switch and its settings. **Supervisor** turns it on; each agent still needs its own mode, **Steady** or **Drive**, set from its row in the Swarm. Under **Limits** are the continuations in a row and the time cap for each mode, how many turns in a row without a tool stop it, the wait before a continuation, and the **Fleet budget** of continuations per hour. Under **Notices** are the four notifications. See [Supervisor Settings](#supervisor-settings) for the keys.
+The [Swarm](/subagent-watcher/) Supervisor's switch and its settings. **Supervisor** turns it on; each agent still needs its own mode, **Steady** or **Drive**, set from its row in the Swarm.
+
+Under **Limits** are the continuations in a row and the time cap for each mode, how many turns in a row without a tool stop it, the wait before a continuation, and the **Fleet budget** of continuations per hour. Under **Notices** are the four notifications. See [Supervisor Settings](#supervisor-settings) for the keys.
 
 ### Kanban
 
-**Section heading size** (`kanban:headingsize`, 18 pixels by default, 12 to 32): how large a section's name is when the Kanban pane shows one list of sections, as a narrow pane does; the board's other views keep their own size. **Kanban stages**: the columns of a board (choose the **Board** first): how many there are (2 to 8), what each is called, its colour and which of the built-in columns it shows. See [Stages](/kanban/#stages). **Close a task when its PR merges** (`kanban:closeonmerge`) accepts a task in review by itself when its pull request merges; turn it off to accept each one yourself. **Review limit** (`kanban:reviewlimit`): past this many tasks, the stage that shows Review turns amber in its header; `0` is no limit and nothing is blocked.
+**Section heading size** (`kanban:headingsize`, 18 pixels by default, 12 to 32): how large a section's name is when the Kanban pane shows one list of sections, as a narrow pane does; the board's other views keep their own size.
+
+**Kanban stages**: the columns of a board (choose the **Board** first): how many there are (2 to 8), what each is called, its colour and which of the built-in columns it shows. See [Stages](/kanban/#stages).
+
+**Close a task when its PR merges** (`kanban:closeonmerge`) accepts a task in review by itself when its pull request merges; turn it off to accept each one yourself.
+
+**Review limit** (`kanban:reviewlimit`): past this many tasks, the stage that shows Review turns amber in its header; `0` is no limit and nothing is blocked.
 
 ### Advanced
 
-Power-user settings, in groups. **Developer**: **Dev mode**. **Terminal (power user)**: WebGL terminal rendering. **Agent panes**: the auto-answer timeout, when Claude agents compact (**Compact agents at** and **Suggest compacting**), the **OpenRouter daily cap** and **Anthropic API key daily cap**, the memory and CPU limits of container agents, the models of Claude's sub-agents and Explore sub-agents, overlap notes between agents, **Preview scroll skid**, **Retry after the API is back**, and **Remind idle agents of their backlog**. **Sysinfo widget**: the sample interval and history. **Drag & drop**. **Environment**: environment variables for every shell. **Conversation history**: **Where history is kept** opens the [Audit](/audit/) pane on its **Storage** section, where you see how much disk the recorded conversations, what you typed and the event history use.
+Power-user settings, in groups:
+
+- **Developer**: **Dev mode**.
+- **Terminal (power user)**: WebGL terminal rendering.
+- **Agent panes**:
+  - the auto-answer timeout
+  - when Claude agents compact (**Compact agents at** and **Suggest compacting**)
+  - the **OpenRouter daily cap** and **Anthropic API key daily cap**
+  - the memory and CPU limits of container agents
+  - the models of Claude's sub-agents and Explore sub-agents
+  - overlap notes between agents
+  - **Preview scroll skid**, **Retry after the API is back**, and **Remind idle agents of their backlog**
+- **Sysinfo widget**: the sample interval and history.
+- **Drag & drop**.
+- **Environment**: environment variables for every shell.
+- **Conversation history**: **Where history is kept** opens the [Audit](/audit/) pane on its **Storage** section, where you see how much disk the recorded conversations, what you typed and the event history use.
 
 ![Settings, Advanced tab: the agent panes group, with the compaction and container limit settings](../../assets/screenshots/settings/settings-advanced.png)
 
 ## Settings File Location
 
-**Open raw settings.json** at the bottom of the Settings pane, or **Open Settings File** in the command palette, opens the file the running AgentMux reads. Where it is depends on the channel: the `stable` channel keeps one `settings.json` for every stable version, in the `channels` folder under AgentMux's data folder (beside the channel folders, not inside one); every other channel, such as a `task dev` build or a locally-packaged build, keeps its own in that channel's `config` folder. See [settings.json reference](/settings-json-reference/#opening-the-file) for the overrides.
+**Open raw settings.json** at the bottom of the Settings pane, or **Open Settings File** in the command palette, opens the file the running AgentMux reads.
 
-A build's channel is `stable` by default for Installed and downloaded Portable builds, `local-<branch>` for locally-packaged builds, or whatever `AGENTMUX_CHANNEL=<name>` overrides to. Dev mode keys on the git branch plus a per-clone hash so two checkouts of the same branch don't collide. Override the `~/.agentmux/` root with `AGENTMUX_HOME_OVERRIDE`. `task dev` does this by default: it runs on a home of its own, so its `dev/...` folder sits under that home and not under your real `~/.agentmux` (see [Which home `task dev` uses](/multi-instance/#which-home-task-dev-uses)). See [Multi-instance & dev mode](/multi-instance/) for the full layout.
+Where it is depends on the channel:
 
-A new install starts from a `settings.json` that lists every setting, grouped by section, with its description and its default commented out: remove the leading `//` to override one. AgentMux generates that file from its settings schema, so it names every setting in this reference. Every key, with its type, default, allowed values and platform, is in one table in the [settings.json reference](/settings-json-reference/).
+- The `stable` channel keeps one `settings.json` for every stable version, in the `channels` folder under AgentMux's data folder (beside the channel folders, not inside one).
+- Every other channel, such as a `task dev` build or a locally-packaged build, keeps its own in that channel's `config` folder.
 
-If `settings.json` doesn't parse when AgentMux starts (a half-finished edit, a bad paste), AgentMux leaves the file exactly as it is and runs on the last settings that read cleanly, or on the defaults when there are none. A banner at the top of the Settings pane gives the error, with its line, and says when it is running on the last settings that worked; **Fix in editor** opens the file. AgentMux keeps that copy as `settings.json.lastgood` beside `settings.json`, updated each time the file loads cleanly. Fix the file and save it, and the new settings apply at once. A value of the wrong type or out of range is milder: only that key falls back to its default, and the message names the file and line. Keys that are not settings are listed under Settings > Advanced > **Unrecognized settings**, with **Did you mean** and **Remove**. All of this, and copying a whole file between machines, is in the [settings.json reference](/settings-json-reference/#reading-the-file).
+See [settings.json reference](/settings-json-reference/#opening-the-file) for the overrides.
+
+A build's channel is `stable` by default for Installed and downloaded Portable builds, `local-<branch>` for locally-packaged builds, or whatever `AGENTMUX_CHANNEL=<name>` overrides to. Dev mode keys on the git branch plus a per-clone hash so two checkouts of the same branch don't collide.
+
+Override the `~/.agentmux/` root with `AGENTMUX_HOME_OVERRIDE`. `task dev` does this by default: it runs on a home of its own, so its `dev/...` folder sits under that home and not under your real `~/.agentmux` (see [Which home `task dev` uses](/multi-instance/#which-home-task-dev-uses)). See [Multi-instance & dev mode](/multi-instance/) for the full layout.
+
+### The generated file
+
+A new install starts from a `settings.json` that lists every setting, grouped by section, with its description and its default commented out: remove the leading `//` to override one.
+
+AgentMux generates that file from its settings schema, so it names every setting in this reference. Every key, with its type, default, allowed values and platform, is in one table in the [settings.json reference](/settings-json-reference/).
+
+### When the file doesn't parse
+
+If `settings.json` doesn't parse when AgentMux starts (a half-finished edit, a bad paste), AgentMux leaves the file exactly as it is and runs on the last settings that read cleanly, or on the defaults when there are none.
+
+A banner at the top of the Settings pane gives the error, with its line, and says when it is running on the last settings that worked; **Fix in editor** opens the file. AgentMux keeps that copy as `settings.json.lastgood` beside `settings.json`, updated each time the file loads cleanly.
+
+Fix the file and save it, and the new settings apply at once.
+
+A value of the wrong type or out of range is milder: only that key falls back to its default, and the message names the file and line. Keys that are not settings are listed under Settings > Advanced > **Unrecognized settings**, with **Did you mean** and **Remove**.
+
+All of this, and copying a whole file between machines, is in the [settings.json reference](/settings-json-reference/#reading-the-file).
+
+### Defaults
 
 A key you don't set uses the default shown below. "Unset" in the Default column means the key has no single default value: the description says what happens when it isn't set.
 
@@ -336,7 +537,11 @@ Keys in `settings.json` for how agents message each other and share work. None h
 
 ## Messaging bridge settings
 
-Keys in `settings.json` that connect AgentMux to a chat service, so messages there can reach an agent. None has a control in the Settings pane. A bridge starts when AgentMux starts, only if its `enabled` key is `true` and its token keys are set; with a token missing, AgentMux logs a warning and doesn't start it. Token values are never shown to the Settings pane or to agents. Where `target` is unset, incoming messages are logged, not forwarded.
+Keys in `settings.json` that connect AgentMux to a chat service, so messages there can reach an agent. None has a control in the Settings pane.
+
+A bridge starts when AgentMux starts, only if its `enabled` key is `true` and its token keys are set; with a token missing, AgentMux logs a warning and doesn't start it.
+
+Token values are never shown to the Settings pane or to agents. Where `target` is unset, incoming messages are logged, not forwarded.
 
 | Key | Type | Default | What it does |
 |---|---|---|---|
@@ -515,7 +720,15 @@ See [What a paired device can see](/lan-discovery/#what-a-paired-device-can-see)
 | `notify:quiethours` | string | `""` | Daily quiet hours, local time, as `"HH:MM-HH:MM"` (it may span midnight, for example `"22:00-08:00"`). Works like a pause. Empty: none. |
 | `notify:taskbar:attention` | boolean | `true` | Badge the AgentMux taskbar button, and flash it once, while an agent needs you. Windows only. |
 
-On Windows, a notification can go straight to the Action Center with no banner drawn: while the screen saver is on, the PC is locked or another user is signed in, while a full-screen app or Direct3D full-screen app is in front, in presentation mode, or while Do Not Disturb is on. When that happens AgentMux writes a line to `~/.agentmux/logs/agentmux-launcher.log`, so a missing banner has a reason you can look up: `notify: toast <kind> went to the Action Center without a banner: <reason>`.
+On Windows, a notification can go straight to the Action Center with no banner drawn:
+
+- while the screen saver is on
+- while the PC is locked or another user is signed in
+- while a full-screen app or Direct3D full-screen app is in front
+- in presentation mode
+- while Do Not Disturb is on
+
+When that happens AgentMux writes a line to `~/.agentmux/logs/agentmux-launcher.log`, so a missing banner has a reason you can look up: `notify: toast <kind> went to the Action Center without a banner: <reason>`.
 
 ## Voice Input Settings
 
@@ -548,7 +761,8 @@ AgentMux clears Rust build caches inside agent working folders (`~/.agentmux/age
 - When an agent completes a Kanban task, its own clones lose their `incremental` folders.
 - Every hour, `incremental` folders left behind by old builds are removed: the newest few per crate and profile stay, and the rest go once they have been idle for a day.
 - When a task completes or the disk runs low, a clone that was not built in for 3 days also loses its `target` folder.
-- When the free space on the disk that holds the working folders is under 20 GB or 10%, and clearing did not fix it, the three agents with the biggest build folders, and their leaders, get a note naming the folders. The note is sent at most once an hour per computer.
+- When the free space on the disk that holds the working folders is under 20 GB or 10%, and clearing did not fix it, the three agents with the biggest build folders, and their leaders, get a note naming the folders.
+  - The note is sent at most once an hour per computer.
 
 | Setting | Type | Default | Description |
 |---------|------|---------|-------------|
@@ -574,7 +788,9 @@ AgentMux clears Rust build caches inside agent working folders (`~/.agentmux/age
 
 ## Old Version Settings
 
-Every upgrade starts the new version on a copy of the old version's data, and the updater unpacks a new portable beside the running one, so old versions pile up on a machine that upgrades often. AgentMux lists what is left behind once a day (the plan is also at `GET /agentmux/old-versions`). It only removes anything on a computer that turns `oldversions:clean` on.
+Every upgrade starts the new version on a copy of the old version's data, and the updater unpacks a new portable beside the running one. So old versions pile up on a machine that upgrades often.
+
+AgentMux lists what is left behind once a day (the plan is also at `GET /agentmux/old-versions`). It only removes anything on a computer that turns `oldversions:clean` on.
 
 | Setting | Type | Default | Description |
 |---------|------|---------|-------------|
@@ -583,7 +799,15 @@ Every upgrade starts the new version on a copy of the old version's data, and th
 | `oldversions:idle_hours` | number | `24` | A folder written to within this many hours counts as in use |
 | `oldversions:portables` | boolean | `false` | Also remove the unpacked portable folders (`agentmux-<version>-x64-portable`) the updater made for this channel |
 
-A folder goes only when it is older than the running version, isn't one of the newest `keep_previous` older versions, is named by no running process (its command line, working folder, program path or environment), has nothing written to it within `oldversions:idle_hours`, and the machine's processes could be read at all: a scan that fails keeps everything. The running version and anything in use are always kept. Nothing follows a symlink, and a folder whose name isn't a plain `x.y.z` is left alone.
+A folder goes only when all of these hold:
+
+- it is older than the running version
+- it isn't one of the newest `keep_previous` older versions
+- it is named by no running process (its command line, working folder, program path or environment)
+- nothing was written to it within `oldversions:idle_hours`
+- the machine's processes could be read at all: a scan that fails keeps everything
+
+The running version and anything in use are always kept. Nothing follows a symlink, and a folder whose name isn't a plain `x.y.z` is left alone.
 
 ## Other Settings
 
@@ -629,7 +853,12 @@ The per-provider `*_HOME` / `*_CONFIG_DIR` variables are set automatically by Ag
 
 ## Data Directories
 
-For installed and portable release builds, state is split across **version-scoped** paths (one set per release, isolated so concurrent versions can't collide) and **channel-wide** paths (shared across all versions of the same channel, so they survive upgrades). Dev builds (`task dev`) skip the version-scoping and use a single per-(branch, clone) dir.
+For installed and portable release builds, state is split across two kinds of path:
+
+- **version-scoped** paths (one set per release, isolated so concurrent versions can't collide)
+- **channel-wide** paths (shared across all versions of the same channel, so they survive upgrades)
+
+Dev builds (`task dev`) skip the version-scoping and use a single per-(branch, clone) dir.
 
 | Purpose | Path | Scope |
 |---|---|---|

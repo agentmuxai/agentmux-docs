@@ -22,11 +22,22 @@ Where the file is depends on the channel the running AgentMux belongs to:
 
 The file is JSON with `//` comments. A new install starts from a file that lists every key below, grouped, with its description and its default commented out: remove the leading `//` to set one. A key you leave out uses its default.
 
-- **A wrong type or a value out of range** does not stop the file. That key uses its default and every other key applies. The Settings pane shows a message at the top for it, with the file and the line, and **Fix in editor** opens the file there.
-- **A file that is not valid JSON** (a half-finished edit, a missing comma, a bad paste) is never overwritten. AgentMux runs on the last settings that read cleanly, or on the defaults when there are none, and keeps that copy as `settings.json.lastgood` beside the file. The message at the top gives the line. Fix the file and save, and the new settings apply at once.
-- **A key that is not a setting** stays in the file and does nothing. Settings > Advanced lists it under **Unrecognized settings**, with the line it is on, what it holds, and **Did you mean** the key it is a few characters away from, when there is one. **Remove** takes it out of the file. AgentMux never removes one by itself.
+### What happens when something is wrong
+
+- **A wrong type or a value out of range** does not stop the file. That key uses its default and every other key applies.
+  - The Settings pane shows a message at the top for it, with the file and the line, and **Fix in editor** opens the file there.
+- **A file that is not valid JSON** (a half-finished edit, a missing comma, a bad paste) is never overwritten. AgentMux runs on the last settings that read cleanly, or on the defaults when there are none, and keeps that copy as `settings.json.lastgood` beside the file.
+  - The message at the top gives the line.
+  - Fix the file and save, and the new settings apply at once.
+- **A key that is not a setting** stays in the file and does nothing.
+  - Settings > Advanced lists it under **Unrecognized settings**, with the line it is on, what it holds, and **Did you mean** the key it is a few characters away from, when there is one.
+  - **Remove** takes it out of the file. AgentMux never removes one by itself.
 - **A change that cannot be written** (a read-only file, a full disk) shows **Not saved: the setting could not be written**, and the file is left as it was.
-- **Copy and paste work on the whole file.** Copy `settings.json` to keep your settings, paste it over the file on another machine or a later version, and save: it applies at once. Keys that do not belong are kept and flagged, a wrong value falls back key by key, and a paste that is not valid JSON changes nothing and says where it is broken.
+
+### Copying, secrets and platforms
+
+- **Copy and paste work on the whole file.** Copy `settings.json` to keep your settings, paste it over the file on another machine or a later version, and save: it applies at once.
+  - Keys that do not belong are kept and flagged, a wrong value falls back key by key, and a paste that is not valid JSON changes nothing and says where it is broken.
 - **A secret key** has no default here, and its value is hidden in logs, error messages and exports.
 - **Platform:** a key marked for one platform applies there only. On another platform it stays in the file and is not flagged as unrecognized.
 
