@@ -12,7 +12,8 @@ GH_TOKEN
 search_history
 SelectionProvider
 textInputFilled
-# Hermes Agent: in the agentmux code from the pin that carries its card (agentmux 5f4dd081); drop these two lines when the pin moves past it.
+# Hermes Agent: in the agentmux code from the pin that carries its card (agentmux 5f4dd081); drop these four lines when the pin moves past it.
 HERMES_HOME
 HERMES_MODEL
 HERMES_DISABLE_LAZY_INSTALLS
+hermes
