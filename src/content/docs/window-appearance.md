@@ -19,7 +19,14 @@ AgentMux has one look, the Omarchy look, in 24 themes. They are the only themes.
 |---|---|
 | Anduril Bluechip, Catppuccin, Ethereal, Everforest, Gruvbox, Hackerman, Jade Horse, Kanagawa, Last Horizon, Lumon, Matte Black, Miasma, Nord, Retro 82, Ristretto, Solitude, Starship, Tokyo Night, Vantablack | Catppuccin Latte, Flexoki Light, Lupine, Rose Pine, White |
 
-The look is the same in every theme and only the colours change: flat surfaces with a thin edge and no shadows, hard (square) corners, tight spacing, and a monospace face, JetBrains Mono NL, for the whole interface, including the agent's replies and thinking and Markdown previews. Switches have hard corners and a square thumb, and the pane header's **Maximize** and **Restore** are drawn with hard corners. A theme that can't be found shows as the default.
+The look is the same in every theme and only the colours change:
+
+- Flat surfaces with a thin edge and no shadows.
+- Hard (square) corners, tight spacing, and a monospace face, JetBrains Mono NL, for the whole interface, including the agent's replies and thinking and Markdown previews.
+- Switches with hard corners and a square thumb.
+- The pane header's **Maximize** and **Restore**, drawn with hard corners.
+
+A theme that can't be found shows as the default.
 
 The choice is saved with the window, as `window:theme` in the window's own meta, so it comes back when you restart AgentMux.
 

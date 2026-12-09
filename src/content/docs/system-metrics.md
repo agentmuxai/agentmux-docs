@@ -80,7 +80,13 @@ To switch, either click a button in the row over the top of the pane, or right-c
 | [Network (Advanced)](#network-advanced) | Advanced | In above and out below, each alone |
 | [Everything](#everything) | Advanced | Every part of the machine at once |
 
-The Y-axis depends on the metric. CPU is fixed at 0–100%. Memory scales with usage up to total memory, with a floor of 1 GB. Network and disk scale with the data, with a floor of 1 MB/s. Rates read as KB/s, MB/s or GB/s.
+The Y-axis depends on the metric:
+
+- CPU is fixed at 0–100%.
+- Memory scales with usage up to total memory, with a floor of 1 GB.
+- Network and disk scale with the data, with a floor of 1 MB/s.
+
+Rates read as KB/s, MB/s or GB/s.
 
 ### Simple
 
@@ -170,7 +176,9 @@ One chart with what comes in above the axis and what goes out below, then **In**
 
 ![The Everything plot: a tile per area over shared charts for CPU, cores, memory, network and disk](../../assets/screenshots/widgets/sysinfo-advanced-everything.png)
 
-A tile for CPU, memory, network and disk (its value now, its low and high over the window, and a sparkline) above charts that share one time axis (as the pane narrows, the four tiles go from one row to two rows of two): CPU, every core as a heatmap, memory, network (in above, out below) and disk (read above, write below). Pick it when you want the whole machine in one glance.
+It has a tile for CPU, memory, network and disk (its value now, its low and high over the window, and a sparkline). As the pane narrows, the four tiles go from one row to two rows of two.
+
+Above them are charts that share one time axis: CPU, every core as a heatmap, memory, network (in above, out below) and disk (read above, write below). Pick it when you want the whole machine in one glance.
 
 ### Controls
 
@@ -182,9 +190,12 @@ A row of buttons floats over the top of the pane, the same in the Simple and the
 
 ## Data Collection
 
-- The backend samples once per second by default. Change this in **Settings → Advanced → Sysinfo widget → Sample interval** (`telemetry:interval`). The settings field accepts 1 second or more; the backend clamps the value to 0.2–2 seconds, so values below 1 second can only be set in the settings file, and anything above 2 samples every 2 seconds.
+- The backend samples once per second by default. Change this in **Settings → Advanced → Sysinfo widget → Sample interval** (`telemetry:interval`).
+  - The settings field accepts 1 second or more.
+  - The backend clamps the value to 0.2–2 seconds, so values below 1 second can only be set in the settings file, and anything above 2 samples every 2 seconds.
 - Samples are streamed to the frontend as `sysinfo` events over the app's WebSocket. The backend keeps the latest 1024 samples so a newly opened pane can fill in its history.
-- A plot shows the latest **120** samples by default (2 minutes at the default interval). Pick another window with the pane's time buttons (**1m** to **15m**), or change the default for panes that have not chosen one with **History length** (`telemetry:numpoints`, 30 to 1024) in the same settings section.
+- A plot shows the latest **120** samples by default (2 minutes at the default interval).
+  - Pick another window with the pane's time buttons (**1m** to **15m**), or change the default for panes that have not chosen one with **History length** (`telemetry:numpoints`, 30 to 1024) in the same settings section.
 - If one to three samples are missed, the plot repeats the last value. A longer gap, such as after sleep/wake, leaves a break in the line.
 
 ## Plot Colors

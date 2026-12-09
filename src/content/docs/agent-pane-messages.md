@@ -24,7 +24,12 @@ Most rows are one line that you can open. The same four rules apply to all of th
 - **Fixed**: always shown in full, with nothing to open. Replies, your own messages and most notes are fixed.
 - **Open, you can close it**: shown in full; click the row's header (or press `e` with it focused) to fold it to one line.
 - **Closed, you can pin it open**: one line; click the header (or press `e`) to pin it open, and again to close it.
-- **Held open while it is on screen**: a row that arrives while you are looking at it, such as a tool call that finishes or a message from another agent, stays open until it scrolls off the top of the pane, and is a closed line from then on. Nothing is closed under your eyes, and nothing needs a timer. Leaving the pane and coming back changes nothing, and a row held open this way stays open through a restart or an upgrade, until it has been on screen again and has scrolled off the top. One that stays off screen is let go after a minute with the pane shown.
+- **Held open while it is on screen**: a row that arrives while you are looking at it, such as a tool call that finishes or a message from another agent, stays open until it scrolls off the top of the pane.
+  - It is a closed line from then on.
+  - Nothing is closed under your eyes, and nothing needs a timer.
+  - Leaving the pane and coming back changes nothing.
+  - A row held open this way stays open through a restart or an upgrade, until it has been on screen again and has scrolled off the top.
+  - One that stays off screen is let go after a minute with the pane shown.
 
 Hovering over a row that has a time shows a small preview with the exact time, how long ago it was, and an estimate of its size in tokens.
 
@@ -45,11 +50,20 @@ A link in a reply, or anywhere AgentMux shows Markdown, opens inside AgentMux wh
 | Any other `agentmux:` link | Nothing: a link only navigates, so AgentMux never hands one to the system |
 | `mailto:`, `ssh:` and the like, and a relative link | The system's own handler, as before |
 
-**Ctrl+click** (**Cmd+click** on macOS) on a link, a widget in the bar, a palette entry or a file opens the pane it would open as a [floating window](/pane-types/#floating-panes) instead. A task link opens a new Kanban in its own window. A host without multiple windows ignores the modifier. The middle button on a place link opens it in a new pane.
+**Ctrl+click** (**Cmd+click** on macOS) on a link, a widget in the bar, a palette entry or a file opens the pane it would open as a [floating window](/pane-types/#floating-panes) instead.
+
+- A task link opens a new Kanban in its own window.
+- A host without multiple windows ignores the modifier.
+- The middle button on a place link opens it in a new pane.
 
 ### Places
 
-A **deep link** names a place with ids, never labels, in the form `agentmux://view/place`. A link has one written form, is at most 512 bytes and never names a pane, tab or window. A link to a view or place this AgentMux doesn't have opens nothing. [Deep links](/deep-links/) lists every place. A few examples:
+A **deep link** names a place with ids, never labels, in the form `agentmux://view/place`.
+
+- A link has one written form, is at most 512 bytes and never names a pane, tab or window.
+- A link to a view or place this AgentMux doesn't have opens nothing.
+
+[Deep links](/deep-links/) lists every place. A few examples:
 
 | Link | Opens |
 |---|---|
@@ -62,16 +76,24 @@ A **deep link** names a place with ids, never labels, in the form `agentmux://vi
 
 Text in AgentMux that names a place, such as the notice that points you at the setting that fixes it, is a link to it. An agent opens a place with the `Pane` tool's `open` and its `link`: see [Deep links](/deep-links/).
 
-In an agent's reply, a place link keeps the words the agent wrote and, when they aren't the place's own name, shows the real place beside them in muted text: "the docs (Vault)". A link whose words spell a different `agentmux://` address shows the real address instead. A bare `agentmux://` address in a reply is linked as it is, and one that isn't a place stays text. Shell output and a file's preview never draw a place as a link.
+In an agent's reply, a place link keeps the words the agent wrote and, when they aren't the place's own name, shows the real place beside them in muted text: "the docs (Vault)". A link whose words spell a different `agentmux://` address shows the real address instead.
+
+A bare `agentmux://` address in a reply is linked as it is, and one that isn't a place stays text. Shell output and a file's preview never draw a place as a link.
 
 ### Names, tasks, pull requests and files
 
 AgentMux finds these in a message and links each to the thing it names, built from the thing itself, never from the text around it:
 
-- **An agent's name** opens its pane. It links only when the name is a whole agent name on your roster, so an ordinary word isn't linked as an agent; a numbered name such as one ending in `#3` links to that agent, never to the plain name, and a name two agents share isn't linked.
+- **An agent's name** opens its pane. It links only when the name is a whole agent name on your roster, so an ordinary word isn't linked as an agent.
+  - A numbered name such as one ending in `#3` links to that agent, never to the plain name.
+  - A name two agents share isn't linked.
 - **A task number** opens its Kanban card, and a **pull request** or **issue** (`PR #12`, `pull 345`, `owner/repo#12`) opens its page.
 - **A web address** opens in your browser.
-- **A file** an agent's message names, with a known extension and an optional `:line`, such as `parser.rs`, `todo.md` or an absolute path. It links when it is in the agent's own folders: AgentMux checks it read-only when you hover it, a missing file or one outside the agent's folders is a muted word with the reason, and a click opens it as those folders allow. A name that is also a web site, such as one ending in `.rs` or `.sh`, links to the site when the agent has no such file.
+- **A file** an agent's message names, with a known extension and an optional `:line`, such as `parser.rs`, `todo.md` or an absolute path. It links when it is in the agent's own folders.
+  - AgentMux checks it read-only when you hover it.
+  - A missing file or one outside the agent's folders is a muted word with the reason.
+  - A click opens it as those folders allow.
+  - A name that is also a web site, such as one ending in `.rs` or `.sh`, links to the site when the agent has no such file.
 
 The same links appear in a Kanban card's text. A message from another computer makes no file links.
 
@@ -120,7 +142,16 @@ Every message that is not the human's own words shows in one quiet container wit
 | **CLI message** | A turn the agent's program wrote itself |
 | **Earlier message** | A record with no verified origin, such as one saved before origins were recorded |
 
-The header names the origin AgentMux signed when it delivered the message, not what the text says, so text that claims to be a jekt or a note doesn't become one. A tag shows the sender's trust (`host-verified` and so on; a warning colour marks one nothing proved) and **signed** or **signature invalid**. A message from a sender AgentMux can't show as an agent keeps the name it claimed, marked with `?`, and the pane shows it as a claim, not a proven sender. A message that arrived late shows how late, such as "11 min late". A long body folds to four lines, with **Show more** and **Show less**. A message from another agent or a service that arrives as a `[JEKT:…]` block is shown as a jekt instead, in the same container, with its closed row and the tier and delivery tags (see [Jekts](#jekts)). In the [View](#choosing-what-the-pane-shows), a message with a signed origin other than AgentMux's own is governed by **Jekts and agent messages**, not **AgentMux notes**, and an **Earlier message** is never hidden.
+The header names the origin AgentMux signed when it delivered the message, not what the text says, so text that claims to be a jekt or a note doesn't become one.
+
+- A tag shows the sender's trust (`host-verified` and so on; a warning colour marks one nothing proved) and **signed** or **signature invalid**.
+- A message from a sender AgentMux can't show as an agent keeps the name it claimed, marked with `?`, and the pane shows it as a claim, not a proven sender.
+- A message that arrived late shows how late, such as "11 min late".
+- A long body folds to four lines, with **Show more** and **Show less**.
+
+A message from another agent or a service that arrives as a `[JEKT:…]` block is shown as a jekt instead. It sits in the same container, with its closed row and the tier and delivery tags (see [Jekts](#jekts)).
+
+In the [View](#choosing-what-the-pane-shows), a message with a signed origin other than AgentMux's own is governed by **Jekts and agent messages**, not **AgentMux notes**, and an **Earlier message** is never hidden.
 
 ### Tool rows
 
@@ -159,13 +190,26 @@ A jekt is shown as a bubble, not as the raw message. Its header line shows the d
 - **Tier**: `info`, `coord` or `sensitive`. A `sensitive` jekt has an error-coloured bar and is open by default.
 - **Delivery**: how it reached the agent: `host` (this computer), `channel` (another AgentMux on this computer), `lan` or `wan` (the cloud relay).
 
-Open it for the message, its attachments, and the details: who it is from and to, its message id, how far the sender is trusted (`host-verified`, `channel-verified`, `lan-verified`, `wan-verified`, `self-declared`, `unverified` or `network-claimed`), its priority and time, and how long it was held if the agent could not take it (it was stopped, signed out, out of quota or idle). A jekt whose sender asked for no answer carries `REPLY=none` in its marker; a reply to it is refused. **Raw payload** shows the marker block exactly as the agent received it. See [Interagent communication](/internals/interagent-comms/) and the [trust model](/security/trust-model/).
+Open it for the message, its attachments, and the details:
+
+- who it is from and to, and its message id
+- how far the sender is trusted (`host-verified`, `channel-verified`, `lan-verified`, `wan-verified`, `self-declared`, `unverified` or `network-claimed`)
+- its priority and time
+- how long it was held if the agent could not take it (it was stopped, signed out, out of quota or idle)
+
+A jekt whose sender asked for no answer carries `REPLY=none` in its marker; a reply to it is refused. **Raw payload** shows the marker block exactly as the agent received it. See [Interagent communication](/internals/interagent-comms/) and the [trust model](/security/trust-model/).
 
 #### The Messages panel
 
-Incoming jekts don't sit in the conversation: the pane holds them in a **Messages** panel. It is on by default for every agent pane, closed until you open it. A **Messages** button in the pane's header opens and closes it, shows how many messages are unread, and marks the pane when one needs you. Open, it covers the conversation at 95% of the pane's surface, so the conversation shows faintly behind it. It lists the messages with **Needs you** at the top, a **Show** filter, **Mark all read**, and "No messages" when there is nothing. It opens closed after a restart.
+Incoming jekts don't sit in the conversation: the pane holds them in a **Messages** panel. It is on by default for every agent pane, closed until you open it.
 
-A jekt that is `sensitive`, or whose sender nothing proved (a trust level that doesn't end in `-verified`), keeps its row in the conversation and doesn't go only to the panel, and a sensitive jekt that needs your confirmation shows a card above the message box and marks the pane as waiting for you. Search in the pane (`Ctrl+F`) opens the panel when a match is inside a message only the panel holds.
+A **Messages** button in the pane's header opens and closes it, shows how many messages are unread, and marks the pane when one needs you. Open, it covers the conversation at 95% of the pane's surface, so the conversation shows faintly behind it.
+
+It lists the messages with **Needs you** at the top, a **Show** filter, **Mark all read**, and "No messages" when there is nothing. It opens closed after a restart.
+
+A jekt that is `sensitive`, or whose sender nothing proved (a trust level that doesn't end in `-verified`), keeps its row in the conversation and doesn't go only to the panel. A sensitive jekt that needs your confirmation shows a card above the message box and marks the pane as waiting for you.
+
+Search in the pane (`Ctrl+F`) opens the panel when a match is inside a message only the panel holds.
 
 A message that carries an id has **Open in Audit**, which opens the [Audit](/audit/) at that message's row. The unread count also shows on the pane's Swarm row and on its tab. A notice whose signature was genuine but arrived after its window reads "signature expired (arrived late)" in a muted tone on the **Needs you** card and in the message tags, not "Sender not proven".
 
@@ -173,13 +217,18 @@ The command palette has **Agent: Show messages panel**, **Agent: Open messages p
 
 ### System notes
 
-A system note starts with `[AgentMux] ` and states a fact about AgentMux itself. AgentMux's own notes do not start a turn: it holds them and attaches them after the next message the agent's pane receives (yours, a jekt, a broadcast or a scheduled prompt), or joins them to the turn in flight, and AgentMux splits them into their own rows. A pane holds at most eight at a time, the oldest dropped first. A note the agent must have at once, such as a worker's report to its lead, is delivered as input. The notes about cloud delivery are:
+A system note starts with `[AgentMux] ` and states a fact about AgentMux itself. AgentMux's own notes do not start a turn. It holds them and attaches them after the next message the agent's pane receives (yours, a jekt, a broadcast or a scheduled prompt), or joins them to the turn in flight. AgentMux splits them into their own rows.
+
+A pane holds at most eight at a time, the oldest dropped first. A note the agent must have at once, such as a worker's report to its lead, is delivered as input.
+
+The notes about cloud delivery are:
 
 - **Paused**: "Cloud messages are paused since 14:22 (reason). Review and CI notices won't arrive; check your PRs directly until they resume."
 - **Outage**: the same, once it is over: "Cloud messages were paused 14:22–16:31 …".
 - **Resumed**: "Cloud messages resumed at 16:31: 3 delivered."
 - **Expired**: "Cloud messages expired undelivered: …" with what was lost.
-- **Late delivery**: a message that reached the agent more than two minutes after it was sent starts with "(sent 14:30, delivered 14:41)"; the row shows it as a small note on the message.
+- **Late delivery**: a message that reached the agent more than two minutes after it was sent starts with "(sent 14:30, delivered 14:41)".
+  - The row shows it as a small note on the message.
 
 Notes about another agent working on the same file ("Agent4 also has uncommitted changes in …") use the same `[AgentMux]` marker and show as system notes too.
 
@@ -227,11 +276,23 @@ These are not rows in the transcript. They sit above the message box, or float, 
 
 ### Questions to you stay in the pane
 
-A question about one pane or one agent is asked inside that pane, never over the whole window, so every other pane, tab and window control stays usable while it waits. It appears as a dialog that covers only that pane, or as a card docked above the message box (the first in full, the others one line each under it, "N more:"). The dialogs that do this are **Sign in with another account…** (from the login email in the composer strip, and the Claude sign-in in [Connectors](/connectors/)), **Shut down** (see [Closing and shutting down](/closing-and-shutting-down/)) and the question that asks before **Replace pane with Shortcuts** (`Ctrl+Shift+K`) replaces a pane.
+A question about one pane or one agent is asked inside that pane, never over the whole window, so every other pane, tab and window control stays usable while it waits. It appears as a dialog that covers only that pane, or as a card docked above the message box (the first in full, the others one line each under it, "N more:").
+
+The dialogs that do this are:
+
+- **Sign in with another account…** (from the login email in the composer strip, and the Claude sign-in in [Connectors](/connectors/))
+- **Shut down** (see [Closing and shutting down](/closing-and-shutting-down/))
+- the question that asks before **Replace pane with Shortcuts** (`Ctrl+Shift+K`) replaces a pane
 
 ### Failure rows
 
-Each failure row has a title, a short explanation (with the exit code or signal, and "retryable" where it is), the buttons that fit, and on every row **Copy error** (**Copy details** when there is program output to copy), **Details** (the explanation and the end of the program's error output) and **×** to dismiss. A message the pane refused because the agent is open in another pane is not lost: the row quotes it ("not sent: …"), **Move here** sends it from here, and dismissing the row puts the text back in the message box and its attachments back in the tray.
+Each failure row has a title, a short explanation (with the exit code or signal, and "retryable" where it is), and the buttons that fit. Every row also has:
+
+- **Copy error** (**Copy details** when there is program output to copy)
+- **Details** (the explanation and the end of the program's error output)
+- **×** to dismiss
+
+A message the pane refused because the agent is open in another pane is not lost. The row quotes it ("not sent: …"), **Move here** sends it from here, and dismissing the row puts the text back in the message box and its attachments back in the tray.
 
 | Failure | Icon | Button |
 |---|---|---|
@@ -250,13 +311,21 @@ Each failure row has a title, a short explanation (with the exit code or signal,
 | Running in another AgentMux | ⇄ | **Take over**: click once to arm, **Confirm take over** to stop it there and run it here |
 | Open in another pane | ⇄ | **Go there**, and **Move here**: click once to arm, **Confirm move here** |
 
-A failure row follows what is true now, so it does not stay on screen after its cause is gone. A completed turn clears any failure row. A **Sign-in rejected** row also clears when AgentMux sees that the agent can work again, and a **Usage limit** row also when the limit's reset time has passed. Only those two rows offer account buttons; a rate limit never does. When the automatic retries for a **Rate limited**, **Overloaded** or **Network** failure are used up, the row becomes one muted line: the failure's title and how long ago it happened, with "no longer retrying", **Retry** and **×**. That line goes at the next completed turn or when you dismiss it.
+A failure row follows what is true now, so it does not stay on screen after its cause is gone. A completed turn clears any failure row. A **Sign-in rejected** row also clears when AgentMux sees that the agent can work again, and a **Usage limit** row also when the limit's reset time has passed.
 
-When a login's sign-in has expired, AgentMux moves the agents on it to another valid login once their turn is over (see [First Agent Setup](/first-agent/#when-an-agent-fails)), so a **Sign-in rejected** row for it clears by itself. A turn that an upgrade or restart cut off in the middle of a tool call isn't a failure: it ends with "This turn was cut off mid-tool, so it didn't finish." instead of an error.
+Only those two rows offer account buttons; a rate limit never does.
+
+When the automatic retries for a **Rate limited**, **Overloaded** or **Network** failure are used up, the row becomes one muted line. It has the failure's title and how long ago it happened, with "no longer retrying", **Retry** and **×**. That line goes at the next completed turn or when you dismiss it.
+
+When a login's sign-in has expired, AgentMux moves the agents on it to another valid login once their turn is over (see [First Agent Setup](/first-agent/#when-an-agent-fails)), so a **Sign-in rejected** row for it clears by itself.
+
+A turn that an upgrade or restart cut off in the middle of a tool call isn't a failure. It ends with "This turn was cut off mid-tool, so it didn't finish." instead of an error.
 
 ## Providers
 
-The agent pane reads each provider's output with a provider-specific reader in the frontend (`frontend/app/view/agent/providers/`, chosen from the provider's output format) that turns it into the same few events (text, thinking, tool call, tool result, the end of a turn, an error), so the rows above look the same whichever provider made them. This is separate from the Rust-side `Translator` trait that [Provider CLI integration](/internals/provider-cli-integration/) describes, which the drone runner uses. What differs is which events a provider sends.
+The agent pane reads each provider's output with a provider-specific reader in the frontend (`frontend/app/view/agent/providers/`, chosen from the provider's output format). The reader turns it into the same few events (text, thinking, tool call, tool result, the end of a turn, an error), so the rows above look the same whichever provider made them.
+
+This is separate from the Rust-side `Translator` trait that [Provider CLI integration](/internals/provider-cli-integration/) describes, which the drone runner uses. What differs is which events a provider sends.
 
 | Provider (reader) | Reply | Thinking | Tool rows | Notes |
 |---|---|---|---|---|
@@ -271,13 +340,21 @@ Tool names a provider uses that AgentMux doesn't recognise are shown as **Other*
 
 ### Finding text in the conversation
 
-Press `Ctrl+F` (`⌘F`) in an agent pane to open the find bar in the pane's top band, with the field **Search messages...** in focus. `Enter` or `F3` goes to the next match and `Shift+Enter` or `Shift+F3` to the previous one; `Esc` closes the bar. The counter reads "3 of 12", "No matches", or "Searching…" while a long conversation is still being read. The search covers messages, tool rows, session dividers, errors, day dividers and ambient notes, and the matching words are highlighted. The **Dim rows that do not match** button fades every other row while the bar has a query; nothing moves or is removed, and the message box, header and working row are never dimmed.
+Press `Ctrl+F` (`⌘F`) in an agent pane to open the find bar in the pane's top band, with the field **Search messages...** in focus. `Enter` or `F3` goes to the next match and `Shift+Enter` or `Shift+F3` to the previous one; `Esc` closes the bar.
+
+The counter reads "3 of 12", "No matches", or "Searching…" while a long conversation is still being read. The search covers messages, tool rows, session dividers, errors, day dividers and ambient notes, and the matching words are highlighted.
+
+The **Dim rows that do not match** button fades every other row while the bar has a query. Nothing moves or is removed, and the message box, header and working row are never dimmed.
 
 ## Choosing what the pane shows
 
 A pane shows its whole conversation by default (the **Full** view). Its **View** hides the routine work that has finished, so a long run reads as the replies and what needs you. It changes only what the list shows: the rows, the pane's [History](/pane-types/#agent-history), search and copy stay complete (`frontend/app/view/agent/virtualization/verbosity.ts`).
 
-Open the **View** popover from the eye button in the composer's control row, or with **Agent view…** in the command palette. Every button and link in the popover shows a tooltip at once, on hover and on keyboard focus, saying what choosing it does. The eye's label shows the view when the pane doesn't follow a default of Full: **Standard**, **Replies** or **Custom**, with **· this pane** when the pane keeps its own view. The popover offers:
+### The View popover
+
+Open the **View** popover from the eye button in the composer's control row, or with **Agent view…** in the command palette. Every button and link in the popover shows a tooltip at once, on hover and on keyboard focus, saying what choosing it does.
+
+The eye's label shows the view when the pane doesn't follow a default of Full: **Standard**, **Replies** or **Custom**, with **· this pane** when the pane keeps its own view. The popover offers:
 
 | Preset | What it does |
 |---|---|
@@ -297,6 +374,8 @@ Below the presets is one control per kind of row, so you can set a view of your 
 
 **Auto** is the row's own behaviour from [How rows open and close](#how-rows-open-and-close). A run of hidden rows becomes one line, for example "12 tool calls, 3 thoughts hidden", with ", 2 failed" when some failed; click it to open the rows, and click again to close them. A row you pinned open stays visible in any view.
 
+### What is never hidden
+
 A switch only hides routine work that finished, or plumbing. Never hidden, whatever the view:
 
 - a tool call that waits for your approval or your answer;
@@ -304,9 +383,17 @@ A switch only hides routine work that finished, or plumbing. Never hidden, whate
 - a note that something was lost (a message that expired undelivered);
 - errors, warnings, the outcome of a session, compaction having finished, and the date and history markers.
 
+### Shortcuts and the default view
+
 **Alt+V** cycles the focused pane through Full, Standard and Replies (a Custom view goes to Full first), and **Alt+Shift+V** gives the pane back to the default. The palette has **Agent view: Full**, **Standard**, **Replies** and **Follow default**.
 
-A pane follows the default view until you change it, and then keeps its own, shown as **· this pane** on the chip. **Follow default** puts it back. **Make this the default** in the popover stores the view in the `agent:view` setting ([Agent settings](/settings/#agent-settings)): every pane that follows the default then shows it. **Settings** → **Agents** → **Agent view** sets the same default with the same presets and switches, without opening a pane. Changing a switch also clears the folds and holds you made by hand on the rows it governs (pins are kept), so the switch does what it says.
+A pane follows the default view until you change it, and then keeps its own, shown as **· this pane** on the chip. **Follow default** puts it back.
+
+**Make this the default** in the popover stores the view in the `agent:view` setting ([Agent settings](/settings/#agent-settings)). Every pane that follows the default then shows it.
+
+**Settings** → **Agents** → **Agent view** sets the same default with the same presets and switches, without opening a pane.
+
+Changing a switch also clears the folds and holds you made by hand on the rows it governs (pins are kept), so the switch does what it says.
 
 ## What else you can do with a row
 

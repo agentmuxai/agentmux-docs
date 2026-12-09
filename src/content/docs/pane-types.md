@@ -6,11 +6,17 @@ title: "Pane Types"
 AgentMux is **alpha software** and under heavy active development. Many features described in these docs may be incomplete, unstable, or not yet implemented. Expect breaking changes between releases. We welcome bug reports and feedback on [GitHub Issues](https://github.com/agentmuxai/agentmux/issues) or [Discord](https://agentmux.ai/discord).
 :::
 
-AgentMux organizes your workspace into panes — individual views that can be split, rearranged, and magnified. A pane isn't locked to one type, though: it holds an ordered list of tabs, and any tab can be any widget type — see [Pane tabs](#pane-tabs) below for how that works and how it differs from a pane *split*.
+AgentMux organizes your workspace into panes — individual views that can be split, rearranged, and magnified.
+
+A pane isn't locked to one type, though. It holds an ordered list of tabs, and any tab can be any widget type. See [Pane tabs](#pane-tabs) below for how that works and how it differs from a pane *split*.
 
 ## Available Pane Types
 
-By default the widget bar pins **Agent**, **Swarm**, **Memory**, **Connectors**, **Files**, **Browser**, **Settings** and **Help**, in that order; Atlas, Kanban, Terminal, Editor, Messengers, Sysinfo, Drone, Vault, Toolchain, Tower and Audit are under **more**. See [Sections](/widgets/#sections) to give any section a button. These are the defaults for a widget bar you haven't customised; one you have keeps its pins, and **Reset widget bar** (below) brings back the defaults. Right-click a widget to pin or unpin it. As the title bar gets narrower, the bar first drops its labels and then moves widgets that no longer fit under **more** (`crates/srv-core/src/config/widgets.json`, `frontend/app/window/action-widgets.tsx`). The `widget:icononly` setting drops the labels at any width.
+By default the widget bar pins **Agent**, **Swarm**, **Memory**, **Connectors**, **Files**, **Browser**, **Settings** and **Help**, in that order. Atlas, Kanban, Terminal, Editor, Messengers, Sysinfo, Drone, Vault, Toolchain, Tower and Audit are under **more**. See [Sections](/widgets/#sections) to give any section a button.
+
+These are the defaults for a widget bar you haven't customised. One you have keeps its pins, and **Reset widget bar** (below) brings back the defaults. Right-click a widget to pin or unpin it.
+
+As the title bar gets narrower, the bar first drops its labels and then moves widgets that no longer fit under **more** (`crates/srv-core/src/config/widgets.json`, `frontend/app/window/action-widgets.tsx`). The `widget:icononly` setting drops the labels at any width.
 
 ### Pin, keep in More, or hide
 
@@ -20,11 +26,17 @@ Every entry the widget bar knows about is in one of three states:
 - **More:** only in the **more** menu.
 - **Hidden:** on neither, and not in a pane's **+** menu either.
 
-Set them in **Settings ▸ Widgets ▸ Widget bar**, which lists every entry with a **Pinned / More / Hidden** switch and arrows to move a pinned one left or right on the bar. A widget inside a group, such as one messenger under **Messengers**, has **In group / Pinned / Hidden** instead. **Show icons only** and **Reset widget bar** (back to the default pins, with nothing hidden) are there too. The bar, Settings and an open **+** menu all update together.
+Set them in **Settings ▸ Widgets ▸ Widget bar**. It lists every entry with a **Pinned / More / Hidden** switch and arrows to move a pinned one left or right on the bar.
 
-On the bar itself, right-click a widget for **Pin to bar** or **Unpin from bar**, and for **Hide from widget bar**. Hiding shows a notice for a few seconds with **Undo**; after that, bring the widget back from Settings ▸ Widgets. Settings can't be hidden, so you can always get back to it. Right-clicking an empty part of the title bar shows **Pin Widgets**, a checklist of everything that can be pinned.
+A widget inside a group, such as one messenger under **Messengers**, has **In group / Pinned / Hidden** instead.
 
-Widgets from installed [widget packages](/widgets/) can be pinned too, from the bar's right-click menu or from Settings ▸ Widgets, and keep their place when you reorder the bar. The pins are saved as `widget:pinned` and the hidden entries as `widget:hidden` in `settings.json`; see the [settings reference](/settings/#widget-bar-settings).
+**Show icons only** and **Reset widget bar** (back to the default pins, with nothing hidden) are there too. The bar, Settings and an open **+** menu all update together.
+
+On the bar itself, right-click a widget for **Pin to bar** or **Unpin from bar**, and for **Hide from widget bar**. Hiding shows a notice for a few seconds with **Undo**. After that, bring the widget back from Settings ▸ Widgets.
+
+Settings can't be hidden, so you can always get back to it. Right-clicking an empty part of the title bar shows **Pin Widgets**, a checklist of everything that can be pinned.
+
+Widgets from installed [widget packages](/widgets/) can be pinned too, from the bar's right-click menu or from Settings ▸ Widgets, and keep their place when you reorder the bar. The pins are saved as `widget:pinned` and the hidden entries as `widget:hidden` in `settings.json`. See the [settings reference](/settings/#widget-bar-settings).
 
 To see what each one looks like, see the [widget gallery](/widget-gallery/).
 
@@ -87,19 +99,32 @@ A pane started with no locale set gets a UTF-8 character set, so a program such 
 
 ### Mouse, clipboard and the Option key
 
-- **Right-click.** While a program in the terminal has asked for mouse reports (tmux with `mouse on`, vim), a right-click goes to that program, which may open its own menu. `Shift`+right-click opens the pane menu (Copy, Paste, Split and the rest) instead. With no program asking for the mouse, a right-click opens the pane menu as usual.
-- **Copy from a program.** A program in the terminal can put text on your clipboard with the OSC 52 escape sequence, so tmux's copy mode and vim reach it, locally and over SSH. It is write only: no program can read what you copied, a request to read is never answered, and text over about 768 KB is dropped. It works only from the pane you are typing in, in a window that has the keyboard, and only for output as it arrives, not for a pane's saved output shown again when it reopens.
-- **Option as Meta (macOS).** **Settings ▸ Terminal ▸ Option as Meta (macOS)** (`term:macoptionismeta`, off by default) makes the Option key send Meta, for word moves (`Option+B`, `Option+F`) in tmux, the shell's line editor and Emacs. While it is on, keys that need Option to type a character, such as accents, no longer type it.
+- **Right-click.** While a program in the terminal has asked for mouse reports (tmux with `mouse on`, vim), a right-click goes to that program, which may open its own menu.
+  - `Shift`+right-click opens the pane menu (Copy, Paste, Split and the rest) instead.
+  - With no program asking for the mouse, a right-click opens the pane menu as usual.
+- **Copy from a program.** A program in the terminal can put text on your clipboard with the OSC 52 escape sequence, so tmux's copy mode and vim reach it, locally and over SSH.
+  - It is write only: no program can read what you copied, a request to read is never answered, and text over about 768 KB is dropped.
+  - It works only from the pane you are typing in, in a window that has the keyboard.
+  - It works only for output as it arrives, not for a pane's saved output shown again when it reopens.
+- **Option as Meta (macOS).** **Settings ▸ Terminal ▸ Option as Meta (macOS)** (`term:macoptionismeta`, off by default) makes the Option key send Meta, for word moves (`Option+B`, `Option+F`) in tmux, the shell's line editor and Emacs.
+  - While it is on, keys that need Option to type a character, such as accents, no longer type it.
 
 ### SSH sessions that survive a dropped link
 
-An SSH terminal is **durable** when its shell keeps running on the host, so a dropped link, sleep or a restart reconnects instead of ending it (**Settings ▸ Terminal ▸ Keep SSH sessions alive**; see [SSH terminals that survive a dropped link](/connectors/#ssh-terminals-that-survive-a-dropped-link)). AgentMux's helper holds the session when it can be used on the host. When it can't, and the host has **tmux** 2.1 or newer, the session is kept in tmux instead (**Fall back to tmux**, on by default; `term:tmuxfallback`).
+An SSH terminal is **durable** when its shell keeps running on the host. A dropped link, sleep or a restart then reconnects instead of ending it (**Settings ▸ Terminal ▸ Keep SSH sessions alive**; see [SSH terminals that survive a dropped link](/connectors/#ssh-terminals-that-survive-a-dropped-link)).
+
+AgentMux's helper holds the session when it can be used on the host. When it can't, and the host has **tmux** 2.1 or newer, the session is kept in tmux instead (**Fall back to tmux**, on by default; `term:tmuxfallback`).
 
 - A pane kept in tmux shows a **tmux** chip first in its header, with a hover note that says why, and prints a one-line note in the pane when it starts.
 - The session lives in a tmux server of its own on the host, started with no configuration file, so your `.tmux.conf`, plugins and status bar are not loaded into it. Nothing is installed on the host.
-- After a dropped link or a restart the pane reattaches to the same session, and tmux repaints the screen. Output that went by while the link was down is in tmux's own history, not in AgentMux's scrollback. When the host can't be reached yet, the pane says it is waiting for the host to answer before it reattaches.
+- After a dropped link or a restart the pane reattaches to the same session, and tmux repaints the screen.
+  - Output that went by while the link was down is in tmux's own history, not in AgentMux's scrollback.
+  - When the host can't be reached yet, the pane says it is waiting for the host to answer before it reattaches.
 - Closing the pane ends the session; quitting AgentMux leaves it running.
-- **Where tmux is** (`tmux:path`) names the program when the connection's login shell doesn't find tmux. Left empty, AgentMux asks the login shell, then looks in `/opt/homebrew/bin`, `/usr/local/bin` and `/usr/bin`. **Connectors ▸ Remotes** can set both **Use tmux when the helper can't be used** and **Where tmux is on this host** per host. It also shows **Durable sessions here** (the helper, tmux with its version, or a plain terminal) and the host's sessions list includes tmux sessions.
+- **Where tmux is** (`tmux:path`) names the program when the connection's login shell doesn't find tmux. Left empty, AgentMux asks the login shell, then looks in `/opt/homebrew/bin`, `/usr/local/bin` and `/usr/bin`.
+- **Connectors ▸ Remotes** can set both **Use tmux when the helper can't be used** and **Where tmux is on this host** per host.
+  - It also shows **Durable sessions here** (the helper, tmux with its version, or a plain terminal).
+  - The host's sessions list includes tmux sessions.
 - A Windows host has no tmux fallback.
 
 ### Default shell
@@ -164,7 +189,11 @@ If you need to drive the browser pane from an agent or saga, those are the comma
 
 ### Windows pane type
 
-On macOS and Linux a browser pane is an overlay in the window's own compositor. On Windows, panes are child windows by default. To use overlay panes on Windows too, start AgentMux with `AGENTMUX_PANE_BACKEND=views` (see [Environment variable contract](/internals/env-vars/#agentmux_pane_backend)). With overlay panes the page stays inside the pane's border while you resize the window. A pane opened in a floating window is a child window either way.
+On macOS and Linux a browser pane is an overlay in the window's own compositor. On Windows, panes are child windows by default.
+
+To use overlay panes on Windows too, start AgentMux with `AGENTMUX_PANE_BACKEND=views` (see [Environment variable contract](/internals/env-vars/#agentmux_pane_backend)). With overlay panes the page stays inside the pane's border while you resize the window.
+
+A pane opened in a floating window is a child window either way.
 
 ### Default URL
 
@@ -187,11 +216,19 @@ The editor pane is a [CodeMirror 6](https://codemirror.net/) workspace with a fi
 
 Languages currently get syntax highlighting via lazy-loaded extensions: TypeScript / JavaScript, Python, Rust, HTML, CSS, JSON, Markdown. Other extensions fall back to plain text.
 
-`Ctrl+S` / `Cmd+S` saves the current file. When **no file is open** (scratch buffer mode), `Ctrl+S` opens an inline **Save As** path entry at the bottom of the editor — type an absolute path and press Enter to write the buffer to disk. Unsaved changes mark the pane title with `*`. An untitled document can also be saved by naming its tab (see [Renaming a file from its tab](#renaming-a-file-from-its-tab)).
+`Ctrl+S` / `Cmd+S` saves the current file. Unsaved changes mark the pane title with `*`.
+
+When **no file is open** (scratch buffer mode), `Ctrl+S` opens an inline **Save As** path entry at the bottom of the editor. Type an absolute path and press Enter to write the buffer to disk. An untitled document can also be saved by naming its tab (see [Renaming a file from its tab](#renaming-a-file-from-its-tab)).
 
 ### File tree
 
-The tree column appears on the left with three "roots" — your `$HOME` (auto-expanded so you don't have to drill in) plus every other drive (Windows) or mount (macOS `/Volumes`, Linux `/mnt` and `/media`, plus `/` itself). The drive that hosts `$HOME` is de-duplicated so it doesn't appear twice — UNIX `/` is the exception, always shown so you can reach `/etc`, `/opt`, etc.
+The tree column appears on the left with three "roots":
+
+- your `$HOME`, auto-expanded so you don't have to drill in;
+- every other drive (Windows);
+- every mount (macOS `/Volumes`, Linux `/mnt` and `/media`, plus `/` itself).
+
+The drive that hosts `$HOME` is de-duplicated so it doesn't appear twice. UNIX `/` is the exception, always shown so you can reach `/etc`, `/opt`, etc.
 
 | Interaction | Behavior |
 |---|---|
@@ -202,19 +239,25 @@ The tree column appears on the left with three "roots" — your `$HOME` (auto-ex
 | Hover the divider between tree and editor | Cursor flips to col-resize; drag to resize the tree column |
 | Symlinked rows | Followed automatically (matches VS Code), marked with a `↗` overlay |
 
-An Editor **opened on a file starts with its tree collapsed**, however you opened it (from the Files pane, a link, an agent, the command palette) and whatever the file is: code, Markdown, an image or a PDF. An Editor opened with no file keeps the tree open, so you can pick one. Open or hide the tree yourself and the pane keeps your choice; a pane that began with no file stays open when you open a file in it later. A split of an Editor opens empty, with the tree setting of the pane you split. An Editor on an SSH host has no tree.
+An Editor **opened on a file starts with its tree collapsed**, whatever the file is: code, Markdown, an image or a PDF. It does so however you opened it (from the Files pane, a link, an agent, the command palette).
+
+An Editor opened with no file keeps the tree open, so you can pick one. Open or hide the tree yourself and the pane keeps your choice. A pane that began with no file stays open when you open a file in it later.
+
+A split of an Editor opens empty, with the tree setting of the pane you split. An Editor on an SSH host has no tree.
 
 The tree column **width is persisted per pane** in pane metadata (`editor:tree_width`, default 240 px, range 150–600). The full tree's expand state is in-memory (collapsing a folder keeps its children cached so re-expand is instant).
 
 ### Hiding and showing the tree
 
-The tree's toolbar has a **Hide file tree** button (the double-left arrows) that gives CodeMirror the full pane width. While the tree is hidden, a **Show file tree** button leads the document tabs at the top of the pane. The choice is **per pane** — `editor:tree_expanded` in block meta — so two editor panes in the same window can keep independent layouts (one tree-open for browsing, one full-width for diffs). `Ctrl+Shift+E` (`⇧⌘E`) moves between the tree and the editor.
+The tree's toolbar has a **Hide file tree** button (the double-left arrows) that gives CodeMirror the full pane width. While the tree is hidden, a **Show file tree** button leads the document tabs at the top of the pane.
+
+The choice is **per pane** (`editor:tree_expanded` in block meta). Two editor panes in the same window can keep independent layouts: one tree-open for browsing, one full-width for diffs. `Ctrl+Shift+E` (`⇧⌘E`) moves between the tree and the editor.
 
 The pane **title shows the complete file path**, not just the basename, with a trailing `*` for unsaved changes. When several editor panes are open on similarly-named files (e.g. two `index.ts` in different directories), the title makes it unambiguous which one you're actually editing.
 
 ### Toolbar
 
-Small square buttons at the top of the tree, each with a tooltip that shows 40 ms after the pointer rests on it (at once when you move along the row from one to the next):
+Small square buttons sit at the top of the tree. Each has a tooltip that shows 40 ms after the pointer rests on it (at once when you move along the row from one to the next):
 
 | Button | Type | Behavior |
 |---|---|---|
@@ -225,7 +268,7 @@ Small square buttons at the top of the tree, each with a tooltip that shows 40 m
 
 ### Open by path
 
-A path-input affordance lives at the bottom of the tree column when no file is open — handy when an LLM hands you an absolute path and you don't want to navigate the tree to find it. Once a file is open, the input is hidden to give the tree more vertical space.
+A path-input affordance lives at the bottom of the tree column when no file is open. It is handy when an LLM hands you an absolute path and you don't want to navigate the tree to find it. Once a file is open, the input is hidden to give the tree more vertical space.
 
 You can also drop files from your file manager onto the editor pane: each opens in its own tab, in the viewer that fits it (`frontend/app/view/editor/editor-drop.ts`). See [Dropping files onto panes](#dropping-files-onto-panes).
 
@@ -315,8 +358,14 @@ A new pane made this way is an Editor on the same connection, holding just that 
 
 Double-click a document tab, press **F2** with the Editor focused (not in the file tree, where F2 renames the row), or choose **Rename…** in the tab's right-click menu. The tab's name turns into a text box with the current name. Type the new name and press **Enter**, or press **Escape**, or click elsewhere, to leave the file as it is. Nothing is written to disk until you press Enter.
 
-- **A saved file** is renamed in its own folder. The new name can't hold control characters, and a rename never replaces a file that already has that name: the box stays open with the reason under it. It works the same for a file on an SSH host. A name that another tab of this Editor already has open is refused too.
-- **An untitled document** is saved under the name you type, as with **Save As**. A bare name goes into the folder of the file the pane showed last, else the folder of your last save, else your home folder, and a line under the box says where it will save (**Saves to …**). A full path, or one starting with `~`, saves there. A name can't contain `..`.
+- **A saved file** is renamed in its own folder. The new name can't hold control characters.
+  - A rename never replaces a file that already has that name: the box stays open with the reason under it.
+  - It works the same for a file on an SSH host.
+  - A name that another tab of this Editor already has open is refused too.
+- **An untitled document** is saved under the name you type, as with **Save As**.
+  - A bare name goes into the folder of the file the pane showed last, else the folder of your last save, else your home folder. A line under the box says where it will save (**Saves to …**).
+  - A full path, or one starting with `~`, saves there.
+  - A name can't contain `..`.
 - **Every Editor tab on that file follows**, in any pane or window, with its unsaved text and undo history kept. Renaming a folder from the tree moves the tabs of the files inside it.
 - A file dropped into the Editor from outside has no file on disk to rename, so its tab has no name box.
 
@@ -338,11 +387,20 @@ The Files pane is a file browser (`frontend/app/view/files/files-view.tsx`). It 
 
 ![The Files widget when it first opens, showing a demo project](../../assets/screenshots/widgets/widget-files-small.png)
 
-- **Toolbar:** Back, Forward and Up; a breadcrumb you can click, or double-click (or press `Ctrl+L`) to type a path; **Filter** (`Ctrl+F` or `/`); new folder; show or hide hidden files; refresh; and toggles for the Places sidebar, a list or thumbnail view, and the preview panel.
+- **Toolbar:**
+  - Back, Forward and Up.
+  - A breadcrumb you can click, or double-click (or press `Ctrl+L`) to type a path.
+  - **Filter** (`Ctrl+F` or `/`).
+  - New folder, show or hide hidden files, and refresh.
+  - Toggles for the Places sidebar, a list or thumbnail view, and the preview panel.
 - **Places** (left): your home and common folders, drives, WSL distributions, remote hosts (with **Manage remotes…**), and your agents' folders, each in the agent's colour.
-- **The list:** sortable Name, Modified, Size and Kind columns, or a thumbnail grid. On Windows, each file and folder shows the icon Windows Explorer shows for its type; set `files:icons` to `app` to keep AgentMux's own ([Files pane settings](/settings/#files-pane-settings)). In a git repository each row shows its status letter, and a dot marks a file an agent changed (its tooltip names the agent).
+- **The list:** sortable Name, Modified, Size and Kind columns, or a thumbnail grid.
+  - On Windows, each file and folder shows the icon Windows Explorer shows for its type; set `files:icons` to `app` to keep AgentMux's own ([Files pane settings](/settings/#files-pane-settings)).
+  - In a git repository each row shows its status letter, and a dot marks a file an agent changed (its tooltip names the agent).
 - **Preview** (`Space`, or the eye button): images, highlighted code, rendered Markdown, and cards for folders, audio, video and other files.
-- **Right-click a row** to open it (here, in a new tab, in the Editor, or with the default app), open a terminal there, reveal it in your file manager (Finder, File Explorer), cut, copy or copy its path, rename (`F2`), move it to the Trash or delete it permanently. Right-click empty space for a new folder or file, paste, and the folder's own actions.
+- **Right-click a row** to open it (here, in a new tab, in the Editor, or with the default app), open a terminal there, or reveal it in your file manager (Finder, File Explorer).
+  - The same menu has cut, copy or copy its path, rename (`F2`), move it to the Trash or delete it permanently.
+  - Right-click empty space for a new folder or file, paste, and the folder's own actions.
 - **Copying and moving:** cut, copy and paste, or drag files. When a name already exists, the Files pane asks: **Keep both**, **Skip**, **Replace** or stop, with **Do this for every conflict**.
 - **Status line:** the item count and selection size, the repository's branch and changes, and messages such as an undo for the last change.
 
@@ -352,7 +410,13 @@ Keyboard shortcuts are listed in [Keybindings → Files](/keybindings/#files).
 
 ## Media
 
-Images, audio and video open in the [Editor](#editor), as tabs like any other file. The Editor picks a viewer for each file from its content, and from its extension only where the content leaves it open (`frontend/app/view/editor/viewers/viewer-choice.ts`). PDFs get a PDF viewer, files of a kind with no viewer of its own (an archive, a font, an Office document) a card with the file's details, and other binary files hex. **Show As** in a tab's menu switches a file to any viewer that can show it.
+Images, audio and video open in the [Editor](#editor), as tabs like any other file. The Editor picks a viewer for each file from its content, and from its extension only where the content leaves it open (`frontend/app/view/editor/viewers/viewer-choice.ts`).
+
+- PDFs get a PDF viewer.
+- Files of a kind with no viewer of its own (an archive, a font, an Office document) get a card with the file's details.
+- Other binary files get hex.
+
+**Show As** in a tab's menu switches a file to any viewer that can show it.
 
 | Viewer | Files | What it does |
 |---|---|---|
@@ -360,9 +424,19 @@ Images, audio and video open in the [Editor](#editor), as tabs like any other fi
 | **Audio and video** | webm, mp4, mov and m4v video; wav, mp3, ogg, opus, flac, m4a and aac audio | The player's own controls, and a **Loop** button (`L`), **Slower** (`<`) and **Faster** (`>`) buttons around a speed readout, and for video **Back one frame** (`,`) and **Forward one frame** (`.`) (see below). Nothing plays on its own, and a video stops when another tab comes to the front. A file that won't play says whether a codec is missing or the file is damaged (`frontend/app/view/editor/viewers/media/av-viewer.tsx`). |
 | **Hex** | Any file | Its bytes as rows of an offset, the bytes in hex and their text (see [Hex viewer](#hex-viewer)). |
 
-**Loop, speed and frame step.** The toolbar of an audio or video tab has a **Loop** button that repeats the file until you turn it off. **Slower** and **Faster** change the speed in steps of 0.25, from 0.25× to 4×, and the readout between them shows the speed (**1×** at normal speed); click it to go back to normal speed. A video also has **Back one frame** and **Forward one frame**, which pause it and move one frame at a time. The keys are `L` for loop, `<` and `>` for speed, and `,` and `.` for a frame back and forward, while the viewer has the focus (`.`/`,` do nothing in an audio file). A new file starts at normal speed with the loop off.
+**Loop, speed and frame step.** The toolbar of an audio or video tab has a **Loop** button that repeats the file until you turn it off.
 
-**Zooming a PDF** (`Ctrl`+scroll, `Ctrl`+`+` / `-` / `0`) zooms the pages, not the whole pane: 100% is the width that fits the pane, the pages are drawn again at the new size so they stay sharp, and the point under the pointer stays under it. Each step makes the pages 25% larger or smaller, and a PDF zooms in to 1500% (other panes stop at 200%). The zoom is saved with the pane. The Editor's tabs, toolbar and file tree stay at the app's own zoom, and `Ctrl`+scroll over them zooms the app (see [Zoom system](/internals/zoom/)). In the text editor, zoom scales the whole pane, tabs and tree included.
+**Slower** and **Faster** change the speed in steps of 0.25, from 0.25× to 4×. The readout between them shows the speed (**1×** at normal speed); click it to go back to normal speed.
+
+A video also has **Back one frame** and **Forward one frame**, which pause it and move one frame at a time.
+
+While the viewer has the focus, the keys are `L` for loop, `<` and `>` for speed, and `,` and `.` for a frame back and forward (`.`/`,` do nothing in an audio file). A new file starts at normal speed with the loop off.
+
+**Zooming a PDF** (`Ctrl`+scroll, `Ctrl`+`+` / `-` / `0`) zooms the pages, not the whole pane. 100% is the width that fits the pane. The pages are drawn again at the new size so they stay sharp, and the point under the pointer stays under it.
+
+Each step makes the pages 25% larger or smaller, and a PDF zooms in to 1500% (other panes stop at 200%). The zoom is saved with the pane.
+
+The Editor's tabs, toolbar and file tree stay at the app's own zoom, and `Ctrl`+scroll over them zooms the app (see [Zoom system](/internals/zoom/)). In the text editor, zoom scales the whole pane, tabs and tree included.
 
 A viewer reloads when its file changes on disk. To open one of these files, open it in the Editor as you would any file, or drop it on an Editor pane (see [Dropping files onto panes](#dropping-files-onto-panes)).
 
@@ -372,22 +446,30 @@ Any file can be shown as hex: choose **Show As** → **Hex** in the file's tab m
 
 Each row has an **offset** column, the bytes in hex, and a **Text** column with the bytes as characters (a dot for a byte that isn't printable ASCII). The bar above the grid has:
 
-- **Go to offset** (`Ctrl+G`, `⌘G`): type a decimal number, or hex as `0x1F`, and press Enter. The box shows the offset of the cursor.
+- **Go to offset** (`Ctrl+G`, `⌘G`): type a decimal number, or hex as `0x1F`, and press Enter.
+  - The box shows the offset of the cursor.
 - **8 / 16 / 32** bytes in a row.
 - **Copy the selection…**: **Copy as hex**, **Copy as a C array**, **Copy as base64**, **Copy as text** or **Copy the offset**. A copy takes up to 1 MiB of the selection.
-- **Data inspector** (`I`): the bytes at the cursor read as binary, octal, 8-, 16-, 32- and 64-bit integers (signed and unsigned), float16, float32 and float64, ULEB128 and a UTF-8 character, in **Little endian** or **Big endian** order. A value shows a dash when the file ends before the type does.
-- **Find** (`Ctrl+F`, `⌘F`): a pattern as **Hex** (`DE AD ?? EF`, where `??` matches any byte), **UTF-8** or **UTF-16** text, with **Previous match** (`Shift+Enter`) and **Next match** (`Enter`). A pattern can be up to 256 bytes long. A file dropped in with no path on disk can't be searched.
+- **Data inspector** (`I`): the bytes at the cursor read as binary, octal, 8-, 16-, 32- and 64-bit integers (signed and unsigned), float16, float32 and float64, ULEB128 and a UTF-8 character, in **Little endian** or **Big endian** order.
+  - A value shows a dash when the file ends before the type does.
+- **Find** (`Ctrl+F`, `⌘F`): a pattern as **Hex** (`DE AD ?? EF`, where `??` matches any byte), **UTF-8** or **UTF-16** text, with **Previous match** (`Shift+Enter`) and **Next match** (`Enter`).
+  - A pattern can be up to 256 bytes long.
+  - A file dropped in with no path on disk can't be searched.
 - At the end of the bar, the offset of the cursor, how many bytes are selected, and the file's size.
 
 Click a byte to put the cursor there, drag or `Shift`+click to select, and use the arrow keys to move. The keys are listed in [Keybindings → Hex viewer](/keybindings/#hex-viewer). The width, the inspector and its byte order are kept for the tab.
 
 ### Following a folder
 
-To watch a folder where something writes images or video, such as a local generation pipeline (a ComfyUI-style image or video workflow), the Editor follows it per tab. An image, audio or video tab has a **Follow newer files in this folder** button in its toolbar. While it is on, the Editor watches the file's folder for image, video and audio files, and a newer one replaces the tab's file (`frontend/app/view/editor/viewers/follow-folder.ts`, `crates/srv-core/src/backend/media_file_watcher.rs`). A file dropped with no path on disk can't follow its folder.
+The Editor can watch a folder where something writes images or video, such as a local generation pipeline (a ComfyUI-style image or video workflow). It follows the folder per tab.
+
+An image, audio or video tab has a **Follow newer files in this folder** button in its toolbar. While it is on, the Editor watches the file's folder for image, video and audio files, and a newer one replaces the tab's file (`frontend/app/view/editor/viewers/follow-folder.ts`, `crates/srv-core/src/backend/media_file_watcher.rs`). A file dropped with no path on disk can't follow its folder.
 
 ### Opening it programmatically
 
-Agents use the `Pane` MCP tool (action `open`, view `media`, a `file`) to show a file next to the conversation, optionally as a split or a floating pane, without the person having to browse for it. It opens in the Editor with **Follow newer files in this folder** on, as a new tab in an Editor pane already open in the agent's own tab if there is one (`crates/mcp/src/tools/panes.rs`, `crates/srv/src/server/app_api/pane.rs`). Files on an SSH connection can't be shown this way yet. Useful for "here's the image or video I just generated" moments mid-turn.
+Agents use the `Pane` MCP tool (action `open`, view `media`, a `file`) to show a file next to the conversation. It can be a split or a floating pane, so the person doesn't have to browse for it. It is useful for "here's the image or video I just generated" moments mid-turn.
+
+The file opens in the Editor with **Follow newer files in this folder** on. It is a new tab in an Editor pane already open in the agent's own tab if there is one (`crates/mcp/src/tools/panes.rs`, `crates/srv/src/server/app_api/pane.rs`). Files on an SSH connection can't be shown this way yet.
 
 ## Agent
 
@@ -417,9 +499,19 @@ Activity is tracked per-pane and aggregated across panes, so the indicator refle
 
 ### Rendering performance
 
-The agent message list is **virtualized**: only the rows in view, 3 rows (or 300 px, whichever reaches further) of overscan on each side, and the trailing 50 rows (the streaming buffer) are mounted in the DOM, regardless of session length. A 2000-message session doesn't mean a 2000-element layout tree.
+The agent message list is **virtualized**. These rows are mounted in the DOM, regardless of session length:
 
-The virtualization is **hybrid** — the trailing 50 rows (the streaming buffer) are always mounted in normal flex flow, never recycled. Older rows are virtualized by custom code: each row sits at an absolute position computed by the pane's layout slice from measured heights (per-row `ResizeObserver` measurement), and only the rows in view plus a small overscan are mounted. This split eliminates measurement lag during token streams, which would otherwise cause visible jitter as text grew.
+- the rows in view;
+- 3 rows (or 300 px, whichever reaches further) of overscan on each side;
+- the trailing 50 rows (the streaming buffer).
+
+A 2000-message session doesn't mean a 2000-element layout tree.
+
+The virtualization is **hybrid**. The trailing 50 rows (the streaming buffer) are always mounted in normal flex flow, never recycled.
+
+Older rows are virtualized by custom code. Each row sits at an absolute position computed by the pane's layout slice from measured heights (per-row `ResizeObserver` measurement), and only the rows in view plus a small overscan are mounted.
+
+This split eliminates measurement lag during token streams, which would otherwise cause visible jitter as text grew.
 
 See [internals/agent-pane-virtualization](/internals/agent-pane-virtualization/) for the architecture and the spec at `docs/specs/SPEC_AGENT_PANE_VIRTUALIZATION_REDESIGN.md` in the main repo.
 
@@ -427,7 +519,11 @@ Runtime limits for agent panes are controlled by the `term:agentmaxruntimehours`
 
 ### Scrolling past a preview
 
-Some content in the agent pane sits in a capped box with its own scrollbar: a tool call's output, an incoming message, a context delivery card. When you scroll such a box to its top or bottom edge with the mouse wheel, the next 2 wheel notches are held there (`agent:previewskidnotches` sets how many), and a line shows on that edge; only after that does the wheel scroll the whole pane. A trackpad swipe (or a high-resolution wheel) is held at the edge until the gesture pauses. This stops a box that slides under the pointer from being scrolled past by notches meant for it. Tool output that fits without a scrollbar holds the wheel the same way (`frontend/app/view/agent/components/scroll-handoff.ts`).
+Some content in the agent pane sits in a capped box with its own scrollbar: a tool call's output, an incoming message, a context delivery card.
+
+When you scroll such a box to its top or bottom edge with the mouse wheel, the next 2 wheel notches are held there (`agent:previewskidnotches` sets how many), and a line shows on that edge. Only after that does the wheel scroll the whole pane. A trackpad swipe (or a high-resolution wheel) is held at the edge until the gesture pauses.
+
+This stops a box that slides under the pointer from being scrolled past by notches meant for it. Tool output that fits without a scrollbar holds the wheel the same way (`frontend/app/view/agent/components/scroll-handoff.ts`).
 
 ### Activity dock
 
@@ -443,19 +539,45 @@ A running row shows a rotating slash to the left of the short phrase the agent g
 
 #### Long commands go to the background
 
-For a Claude agent, AgentMux sets the CLI's default Bash timeout to 30 seconds. A Bash call still running at 30 seconds is moved to the background: the tool result says so, the agent's turn ends and the agent is free to take your next message, and the command's end arrives later as a notice that starts a turn. A call that sets a longer `timeout` of its own is cut to 30 seconds by AgentMux's `PreToolUse` hook, so it goes to the background too. The CLI doesn't background a command it can't split into simple commands: one with `git` in it, a command or process substitution, or a brace or `$'…'` expansion is stopped at its timeout instead. When the agent sets none for such a call, the hook gives it five minutes, so a push or a clone can finish. A timeout the agent sets for such a call stands. A background call (`run_in_background`) is left alone, and so is an agent whose own environment sets `BASH_DEFAULT_TIMEOUT_MS`.
+For a Claude agent, AgentMux sets the CLI's default Bash timeout to 30 seconds. A Bash call still running at 30 seconds is moved to the background:
 
-When a call with a description moves to the background, the pane says so in the conversation, in the agent's own phrase: "Moved to the background: *phrase*. The agent is free; it picks this up when it finishes." When it ends, a line says "Finished in the background: *phrase*." (or "Failed" or "Stopped"). Only a call that moved while you were watching gets these lines; one in a conversation you open later doesn't. A call with no description keeps the agent's own narration.
+- The tool result says so.
+- The agent's turn ends and the agent is free to take your next message.
+- The command's end arrives later as a notice that starts a turn.
 
-A row shows a glyph for its kind while it runs (`$` for a command), then ✓ (done), ✗ (failed) or ■ (stopped). A finished row leaves the dock after a few seconds: 8 s when done, 3 s when stopped, 15 s when failed. A failed row can be dismissed sooner with **×**. A background command's row ends when the agent is told it finished, or when Claude Code reports that it ended, which is what clears rows for commands a subagent started. The same background commands also appear in the [Swarm](/subagent-watcher/#background) pane.
+A call that sets a longer `timeout` of its own is cut to 30 seconds by AgentMux's `PreToolUse` hook, so it goes to the background too.
+
+The CLI doesn't background a command it can't split into simple commands. One with `git` in it, a command or process substitution, or a brace or `$'…'` expansion is stopped at its timeout instead. When the agent sets none for such a call, the hook gives it five minutes, so a push or a clone can finish. A timeout the agent sets for such a call stands.
+
+A background call (`run_in_background`) is left alone, and so is an agent whose own environment sets `BASH_DEFAULT_TIMEOUT_MS`.
+
+When a call with a description moves to the background, the pane says so in the conversation, in the agent's own phrase: "Moved to the background: *phrase*. The agent is free; it picks this up when it finishes." When it ends, a line says "Finished in the background: *phrase*." (or "Failed" or "Stopped").
+
+Only a call that moved while you were watching gets these lines; one in a conversation you open later doesn't. A call with no description keeps the agent's own narration.
+
+A row shows a glyph for its kind while it runs (`$` for a command), then ✓ (done), ✗ (failed) or ■ (stopped).
+
+A finished row leaves the dock after a few seconds: 8 s when done, 3 s when stopped, 15 s when failed. A failed row can be dismissed sooner with **×**.
+
+A background command's row ends when the agent is told it finished, or when Claude Code reports that it ended, which is what clears rows for commands a subagent started. The same background commands also appear in the [Swarm](/subagent-watcher/#background) pane.
 
 ### Agent History
 
-Each agent pane keeps its working scrollback scoped to the agent's **current session** — after a fresh session starts, older conversation isn't shown inline (it's still fully retained, just out of the live view). To read the full multi-session history, open **Agent History**: a read-only tab on the agent pane (reachable via the **Earlier conversations** link row that appears at the top of the scrollback after a new session starts, or via the pane's right-click context menu) that shows the entire retained conversation across every session, with day separators and session-boundary dividers, and its own independent scroll/pagination back to the very first message. It's a separate tab, not a view that replaces your live conversation — switch back to the live tab at any time, and an in-progress composer draft survives the round trip.
+Each agent pane keeps its working scrollback scoped to the agent's **current session**. After a fresh session starts, older conversation isn't shown inline. It's still fully retained, just out of the live view.
+
+To read the full multi-session history, open **Agent History**. It is a read-only tab on the agent pane. Reach it via the **Earlier conversations** link row that appears at the top of the scrollback after a new session starts, or via the pane's right-click context menu.
+
+It shows the entire retained conversation across every session, with day separators and session-boundary dividers, and its own independent scroll/pagination back to the very first message.
+
+It's a separate tab, not a view that replaces your live conversation. Switch back to the live tab at any time, and an in-progress composer draft survives the round trip.
 
 ### Send-now queue
 
-The composer has a **send-now** mode for messages you want delivered the moment the agent's next tool call completes — useful for mid-turn corrections without interrupting the current operation. Type your message and use the send-now action to queue it; it holds at the tool-call boundary and fires the instant the tool returns. Press `↑` in an empty message box to take the last queued message back, whether it is still held in the pane or waiting for the agent's running turn to end; a message that has reached the agent can't be taken back.
+The composer has a **send-now** mode for messages you want delivered the moment the agent's next tool call completes. It is useful for mid-turn corrections without interrupting the current operation.
+
+Type your message and use the send-now action to queue it. It holds at the tool-call boundary and fires the instant the tool returns.
+
+Press `↑` in an empty message box to take the last queued message back, whether it is still held in the pane or waiting for the agent's running turn to end. A message that has reached the agent can't be taken back.
 
 ### AskUserQuestion
 
@@ -463,26 +585,68 @@ When an agent calls `AskUserQuestion` (part of the Agent SDK control protocol), 
 
 ### Persistent shell
 
-Agent panes can host a **persistent shell session** pinned alongside the conversation. Unlike tool-call shells (which run inline and close with the tool call), a persistent shell stays open between turns — the agent can issue commands to it across multiple turns, and you can interact with the same shell directly. Each persistent shell shows a stop button (⏹) in its header; the `Terminal` MCP tool lets the agent stop it programmatically (action `close`). Tree-kill on close ensures no orphaned child processes. The agent can also write to it (`type`) and check its state (`read`, or `wait` until it exits) — see [MuxAPI](/internals/muxapi/#terminal).
+Agent panes can host a **persistent shell session** pinned alongside the conversation. Unlike tool-call shells (which run inline and close with the tool call), a persistent shell stays open between turns. The agent can issue commands to it across multiple turns, and you can interact with the same shell directly.
+
+Each persistent shell shows a stop button (⏹) in its header. The `Terminal` MCP tool lets the agent stop it programmatically (action `close`). Tree-kill on close ensures no orphaned child processes.
+
+The agent can also write to it (`type`) and check its state (`read`, or `wait` until it exits). See [MuxAPI](/internals/muxapi/#terminal).
 
 ### Next-prompt suggestion (ghost text)
 
-After each completed turn, if the composer is still empty, AgentMux may show a dimmed, model-predicted suggestion for your likely next message — displayed as the composer's placeholder text. Press **Tab** to accept it (inserted in full); typing anything else dismisses it immediately. It's powered by a small Haiku call and is always-on today (no settings toggle exists yet). This is AgentMux's own reimplementation of a feature Claude Code's own CLI can't surface here, since AgentMux always drives it in non-interactive mode.
+After each completed turn, if the composer is still empty, AgentMux may show a dimmed, model-predicted suggestion for your likely next message. It is displayed as the composer's placeholder text.
+
+Press **Tab** to accept it (inserted in full). Typing anything else dismisses it immediately.
+
+It's powered by a small Haiku call and is always-on today (no settings toggle exists yet). This is AgentMux's own reimplementation of a feature Claude Code's own CLI can't surface here, since AgentMux always drives it in non-interactive mode.
 
 ### Composer strip
 
-Mode, Model, and Effort (Claude panes, and ACP harness panes such as Grok Build, Pi and OpenCode, whose Model and Effort lists come from the models the harness reports) render as pill-shaped **drop-up** controls in the composer strip — click one to open a small popup above it rather than a native dropdown; changes apply on the agent's next turn. The **Shell** button toggles the resizable details drawer described below.
+Mode, Model, and Effort render as pill-shaped **drop-up** controls in the composer strip. They appear on Claude panes, and on ACP harness panes such as Grok Build, Pi and OpenCode, whose Model and Effort lists come from the models the harness reports.
 
-The **Model** popup of a Claude pane lists the harness's own models under **Your plan**. When AgentMux offers model routes for the agent's harness, it adds a group for each route, noted "billed to your key in the Vault" (or "key missing" when the route has no key), with each model's context size, price and what it can do; a row that can't be picked is greyed with its reason. Picking a route's model switches the agent in place, keeping its conversation. The change is kept only after the agent's first turn on the new model works: if that place refuses the turn, the agent goes back to where it was and the pane says the change was refused and undone. A **Back to *model*** row returns the agent to where it was before its last change. See [Model routes](/model-routes/) for the models, the key and the daily spend caps. A model too small for the conversation shows "Compact, then switch", and a model that can't read images is refused when the conversation holds some.
+Click one to open a small popup above it rather than a native dropdown. Changes apply on the agent's next turn. The **Shell** button toggles the resizable details drawer described below.
 
-An ACP harness pane's popup is shorter: **Model**, the models the harness itself reported, then **Effort**, the effort levels the running model takes (some harnesses list levels per model, so the list changes with the model). It has no **Mode** and no model routes. A pick moves the harness's open session to it right away and is kept on the pane, so it applies again each time the harness opens a new session. The agent remembers the model and the effort you picked, so a pane opened on it later and a quick fork start on them. If no session is open yet it waits and applies when one opens. If the harness refuses the pick, the pane shows its reason. The strip shows these controls only once the harness has reported its models, and the lists are read again whenever the popup opens.
+The **Model** popup of a Claude pane lists the harness's own models under **Your plan**.
 
-The strip shows the **context reading**, how much of the model's context window the conversation uses (for example `104k / 200k`; a Claude pane with history and no reading yet shows **session**). Its colour moves from calm to warning as the reading nears the point where the agent compacts. Click it for the session's cost, turns, duration and token totals; hover it for the details: the exact figure and its share of the window ("This is the conversation sent to the model on its latest call."), where auto-compaction will happen and how many tokens are left before it, and what the last compaction did.
+When AgentMux offers model routes for the agent's harness, it adds a group for each route, noted "billed to your key in the Vault" (or "key missing" when the route has no key). Each model shows its context size, price and what it can do. A row that can't be picked is greyed with its reason.
 
-- **Auto-compacts at** *n* **tokens** means the running agent reported its own point; **Auto-compacts around** *n* **tokens** is Claude Code's default for the window, assumed because the agent has not reported one yet. **Compact agents at** in Settings changes it when an agent next starts (`agent:compactat`); an agent that is already running may keep the old number until then. "Auto-compaction is off for this session; a manual /compact still works." appears when it is off. The point applies to auto-compaction only: a manual `/compact` can happen at any fill level.
-- **Last compaction:** *when*, *who*. *The context went from* *a* *to* *b* *tokens*. The reason reads "auto-compaction"; "a /compact, and the CLI does not say who ran it"; "the agent chose to compact (Agents compact)" when the agent scheduled it itself shortly before; or "found from a drop in the context size" when the pane only saw the context shrink. Before the next call has measured the new size, it reads "The context was *a* tokens; the summary that replaced it is *s* tokens." A compaction under way reads "Compacting now (*who*), started *when*." and a conversation without one reads "No compaction yet in this conversation."
+Picking a route's model switches the agent in place, keeping its conversation. The change is kept only after the agent's first turn on the new model works. If that place refuses the turn, the agent goes back to where it was and the pane says the change was refused and undone.
 
-The strip also shows the account the agent uses, as its login email (shortened to 22 characters; hover for the whole address). Click it to change the agent's account. The menu lists every signed-in account of the agent's provider, with the current one checked and a note beside an account that is out of quota ("out of quota until Sun 7:00 PM"). Choose one to move the agent to it. A signed-out agent's menu also has **Log in**, and a Claude agent's has **Sign in with another account…**, which adds an account and moves the agent to it. Accounts that share a provider and an email are numbered (`user@example.com ·2`). A container agent's strip has the same menu, even before an account is linked.
+A **Back to *model*** row returns the agent to where it was before its last change. See [Model routes](/model-routes/) for the models, the key and the daily spend caps.
+
+A model too small for the conversation shows "Compact, then switch", and a model that can't read images is refused when the conversation holds some.
+
+An ACP harness pane's popup is shorter. It has **Model**, the models the harness itself reported, then **Effort**, the effort levels the running model takes (some harnesses list levels per model, so the list changes with the model). It has no **Mode** and no model routes.
+
+A pick moves the harness's open session to it right away and is kept on the pane, so it applies again each time the harness opens a new session. The agent remembers the model and the effort you picked, so a pane opened on it later and a quick fork start on them. If no session is open yet it waits and applies when one opens. If the harness refuses the pick, the pane shows its reason.
+
+The strip shows these controls only once the harness has reported its models, and the lists are read again whenever the popup opens.
+
+The strip shows the **context reading**, how much of the model's context window the conversation uses (for example `104k / 200k`; a Claude pane with history and no reading yet shows **session**). Its colour moves from calm to warning as the reading nears the point where the agent compacts.
+
+Click it for the session's cost, turns, duration and token totals. Hover it for the details:
+
+- the exact figure and its share of the window ("This is the conversation sent to the model on its latest call.");
+- where auto-compaction will happen and how many tokens are left before it;
+- what the last compaction did.
+
+- **Auto-compacts at** *n* **tokens** means the running agent reported its own point.
+  - **Auto-compacts around** *n* **tokens** is Claude Code's default for the window, assumed because the agent has not reported one yet.
+  - **Compact agents at** in Settings changes it when an agent next starts (`agent:compactat`). An agent that is already running may keep the old number until then.
+  - "Auto-compaction is off for this session; a manual /compact still works." appears when it is off.
+  - The point applies to auto-compaction only: a manual `/compact` can happen at any fill level.
+- **Last compaction:** *when*, *who*. *The context went from* *a* *to* *b* *tokens*.
+  - The reason reads "auto-compaction" or "a /compact, and the CLI does not say who ran it".
+  - It reads "the agent chose to compact (Agents compact)" when the agent scheduled it itself shortly before.
+  - It reads "found from a drop in the context size" when the pane only saw the context shrink.
+  - Before the next call has measured the new size, it reads "The context was *a* tokens; the summary that replaced it is *s* tokens."
+  - A compaction under way reads "Compacting now (*who*), started *when*."
+  - A conversation without one reads "No compaction yet in this conversation."
+
+The strip also shows the account the agent uses, as its login email (shortened to 22 characters; hover for the whole address). Click it to change the agent's account.
+
+The menu lists every signed-in account of the agent's provider, with the current one checked and a note beside an account that is out of quota ("out of quota until Sun 7:00 PM"). Choose one to move the agent to it.
+
+A signed-out agent's menu also has **Log in**, and a Claude agent's has **Sign in with another account…**, which adds an account and moves the agent to it. Accounts that share a provider and an email are numbered (`user@example.com ·2`). A container agent's strip has the same menu, even before an account is linked.
 
 If the agent is idle, it switches at once and restarts, keeping its session. If a turn is running, the switch waits: the chip reads `you@example.com → other@example.com`, and the agent moves when the turn ends. Choosing the account it is already on cancels a queued switch. See [Identity & Accounts](/identity/#changing-an-agents-account) (`frontend/app/view/agent/components/AgentComposerStrip.tsx`).
 
@@ -499,7 +663,9 @@ Attached files appear above the message box as numbered tiles: a thumbnail for i
 What the agent receives:
 
 - **Every agent** gets a numbered list of the files with their paths on disk and a short note on each (type, PDF page count). Office documents and PDFs also get an extracted text version, and its path is listed too.
-- **Claude agents** additionally see images inline, and read PDFs of up to 100 pages directly: up to 20 inline images per message (`attachments:claudeinlinemax`) and 50 MB of inline images per session (`attachments:claudesessioninlinemb`). Beyond those limits, files are listed by path for the agent to open.
+- **Claude agents** additionally see images inline, and read PDFs of up to 100 pages directly.
+  - The limits are up to 20 inline images per message (`attachments:claudeinlinemax`) and 50 MB of inline images per session (`attachments:claudesessioninlinemb`).
+  - Beyond those limits, files are listed by path for the agent to open.
 
 Container agents can't take attachments yet: files dropped or pasted into their pane are copied into the agent's working folder instead, with an `@name` reference in the message box. Attachment files are kept for 30 days after they were last used, and files never sent are removed after 7 days (`attachments:retentiondays`).
 
@@ -517,9 +683,15 @@ Click **Shell** in the composer strip to open a resizable **details drawer** ben
 
 ### Pane and tab colors
 
-Every agent has its own **automatically assigned display color**, one of the 12 hues of the shared palette (see below). New agents are spread over the hues in use the least, and the choice is stored when the agent is created. Black and White are never assigned automatically. It is shown as the agent pane's border. It requires no action on your part; it's just how you can tell agents apart at a glance across panes.
+Every agent has its own **automatically assigned display color**, one of the 12 hues of the shared palette (see below). New agents are spread over the hues in use the least, and the choice is stored when the agent is created. Black and White are never assigned automatically.
 
-This is separate from **manual** pane/tab coloring: right-click a **pane header** and open **Color** for **Default**, the 12 hues, and **Black** and **White**, each shown with a swatch (the pick is stored as `frame:color`). This works on every pane type, not just Agent panes, and overrides an agent's automatic color when set. On a pane that isn't an agent's, once you have picked a color, **Use for all ‹Widget› panes** makes it the color of every pane of that type and returns this pane to following it. Right-click a **window tab** for the same 14 colors (`tab:color`) to color the tab itself, with **Clear color** and **Rename**. Panes, window tabs, agents, widgets and browser profiles all use the same 14 colors; each is drawn in its own tone for its role and theme, so coloring a tab never recolors a pane's border.
+It is shown as the agent pane's border. It requires no action on your part; it's just how you can tell agents apart at a glance across panes.
+
+This is separate from **manual** pane/tab coloring. Right-click a **pane header** and open **Color** for **Default**, the 12 hues, and **Black** and **White**, each shown with a swatch (the pick is stored as `frame:color`). This works on every pane type, not just Agent panes, and overrides an agent's automatic color when set.
+
+On a pane that isn't an agent's, once you have picked a color, **Use for all ‹Widget› panes** makes it the color of every pane of that type and returns this pane to following it.
+
+Right-click a **window tab** for the same 14 colors (`tab:color`) to color the tab itself, with **Clear color** and **Rename**. Panes, window tabs, agents, widgets and browser profiles all use the same 14 colors. Each is drawn in its own tone for its role and theme, so coloring a tab never recolors a pane's border.
 
 The palette: Rose, Red, Orange, Amber, Yellow, Green, Jade, Teal, Sky, Blue, Violet, Magenta, then Black and White. Black and White stay visible in both themes: a Black pane has a graphite ring in the dark theme and a White pane a silver ring in the light theme. As a swatch, a browser profile badge or a pane backdrop they are plain black and plain white.
 
@@ -531,7 +703,11 @@ A pane header's menu also has a **Backdrop** submenu (and the command palette ha
 
 The agent pane has no drawer of its own. What belongs to one agent is reached from the agent's **My Agents** row and from the pane's right-click menu, and the rest lives in the app-wide panes.
 
-**The pane's right-click menu** has **Agent History** and **Quick Fork**. For an agent with a saved definition it adds **Seat…**, **Personal memory**, the checkbox **Starts agents without asking** (and **Uses Google without asking** once you have given that), and a container agent also has **Container limits…**. It ends with **Shut down**, the one act that ends the agent (closing the pane keeps it running). What the pane shows is chosen with the eye button in the composer's control row. A quick-launch pane, which has no saved agent, has none of the saved-agent items, and neither does an agent's History tab.
+**The pane's right-click menu** has **Agent History** and **Quick Fork**. For an agent with a saved definition it adds **Seat…**, **Personal memory** and the checkbox **Starts agents without asking** (and **Uses Google without asking** once you have given that). A container agent also has **Container limits…**.
+
+It ends with **Shut down**, the one act that ends the agent (closing the pane keeps it running). What the pane shows is chosen with the eye button in the composer's control row.
+
+A quick-launch pane, which has no saved agent, has none of the saved-agent items, and neither does an agent's History tab.
 
 **My Agents** (the agent picker): each row's menu (the chevron at the right of the row) has **Rename**, **Duplicate**, **View History**, **Seat…**, **Bundles…**, **Environment…**, **Spend cap…**, **Shut down** (while the agent is running) and **Delete**. See [My Agents](/first-agent/#my-agents).
 
@@ -550,7 +726,17 @@ Bundles themselves are edited only in [Memory → Bundles](/memory/#bundles). Th
 
 ## Swarm
 
-The Swarm pane lists every agent on this AgentMux instance, with or without a pane, as a tree. Under each agent you see its todo list, subagents, workflow runs, shells, cron jobs, long-running commands and background commands; a subagent's own background commands appear under that subagent. Agents that are stopped are listed too, with **Start** and **Open**, and below them come the agents of other AgentMux instances on this machine and your network, then your account's other machines that are not on this network (the cloud tier, display only). Click an agent to focus its pane. One list sits under a **Filter**, a **Broadcast** box and a row of selection controls: select agents, then send one message to all of them from the **Broadcast** box, or stop them or set their Supervisor mode from the selection controls; the Supervisor's own switch and limits are in Settings › Supervisor. Subagent activity expands inline in the tree rather than in a pane of its own. The work agents are doing is on the [Kanban](/kanban/), a pane of its own, and the [Atlas](/atlas/) draws the same agents as a map. A row whose agent ended its turn with a [Browser](/browser-pane/) request still open (a click to allow, a hand-off) shows the **question** chip and "Waiting for you in a browser pane", and counts in the status bar's list of what waits on you. See [Swarm](/subagent-watcher/). The model requests AgentMux makes on its own (session titles, names, prompt suggestions, narration), are in the token popover's **AgentMux internal** row (see [The token pill](/window/#the-token-pill)).
+The Swarm pane lists every agent on this AgentMux instance, with or without a pane, as a tree. Under each agent you see its todo list, subagents, workflow runs, shells, cron jobs, long-running commands and background commands. A subagent's own background commands appear under that subagent.
+
+Agents that are stopped are listed too, with **Start** and **Open**. Below them come the agents of other AgentMux instances on this machine and your network, then your account's other machines that are not on this network (the cloud tier, display only). Click an agent to focus its pane.
+
+One list sits under a **Filter**, a **Broadcast** box and a row of selection controls. Select agents, then send one message to all of them from the **Broadcast** box, or stop them or set their Supervisor mode from the selection controls. The Supervisor's own switch and limits are in Settings › Supervisor.
+
+Subagent activity expands inline in the tree rather than in a pane of its own. The work agents are doing is on the [Kanban](/kanban/), a pane of its own, and the [Atlas](/atlas/) draws the same agents as a map.
+
+A row whose agent ended its turn with a [Browser](/browser-pane/) request still open (a click to allow, a hand-off) shows the **question** chip and "Waiting for you in a browser pane". It also counts in the status bar's list of what waits on you. See [Swarm](/subagent-watcher/).
+
+The model requests AgentMux makes on its own (session titles, names, prompt suggestions, narration), are in the token popover's **AgentMux internal** row (see [The token pill](/window/#the-token-pill)).
 
 ![An agent mid-turn beside Swarm, which shows it working, with its message and current step](../../assets/screenshots/agent/swarm-agent-working.png)
 
@@ -577,7 +763,11 @@ Each supporting pane shows a microphone button in the **top-right of the pane he
 - **Terminal panes** — the recognized text is streamed character-by-character into the PTY, exactly as if typed
 - **Agent panes** — the recognized text appends to the composer textarea (interim phrases preview as you speak; finalized phrases commit). You still press Enter to send
 
-The mic button pulses while listening, and shows how loud AgentMux hears you. If the transcription engine has nothing to work with, the mic doesn't record: an Agent pane shows **Voice input isn't set up** above the composer, naming what is missing (a Groq key, or the local Whisper program or model), with an **Open Recording settings** button that goes to Settings ▸ Recording. Clicking the mic on a **different** pane retargets the voice stream to that pane — only one pane receives output at a time. Clicking the active pane's mic again stops listening.
+The mic button pulses while listening, and shows how loud AgentMux hears you.
+
+If the transcription engine has nothing to work with, the mic doesn't record. In that case an Agent pane shows **Voice input isn't set up** above the composer. It names what is missing (a Groq key, or the local Whisper program or model), with an **Open Recording settings** button that goes to Settings ▸ Recording.
+
+Clicking the mic on a **different** pane retargets the voice stream to that pane, because only one pane receives output at a time. Clicking the active pane's mic again stops listening.
 
 ### Keyboard shortcut
 
@@ -612,23 +802,40 @@ The first time you click the mic, Chromium prompts for microphone permission. If
 
 A widget is either a **singleton**, where one pane is the point, or a widget you can have many of:
 
-- **Brought back:** Atlas, Swarm, Memory, Connectors, Settings, Vault, Audit, Tower, Kanban, Help, Toolchain and Drone. Clicking one in the widget bar, in **more**, in a group's flyout or in the command palette shows the pane you already have: it restores it if it was minimized, un-magnifies another pane that covered it, brings it to the front of its pane's tabs, and gives it focus. This looks in the tab you are on only: if the pane you have is in another tab or another window, the click opens a new one here and leaves yours where it is. It never switches tabs or windows. If there is none, it opens one.
+- **Brought back:** Atlas, Swarm, Memory, Connectors, Settings, Vault, Audit, Tower, Kanban, Help, Toolchain and Drone. Clicking one in the widget bar, in **more**, in a group's flyout or in the command palette shows the pane you already have. It:
+  - restores the pane if it was minimized;
+  - un-magnifies another pane that covered it;
+  - brings it to the front of its pane's tabs;
+  - gives it focus.
+
+  This looks in the tab you are on only. If the pane you have is in another tab or another window, the click opens a new one here and leaves yours where it is. It never switches tabs or windows.
+
+  If there is none, it opens one.
 - **Opened each time:** Agent, Terminal, Browser, Editor, Files and System info. Every click opens a new pane.
 
 **Shift-click** an entry (or press Shift with it in the palette) to open a new pane even for a singleton. The command palette also lists a **New …** entry for each singleton (**New Tower (Task Manager)**, **New Kanban**, **New Help**, and so on). An installed [widget](/widgets/) says which it is with `singleton` on its pane (see [The package](/widget-api/#the-package)); the default is a new pane each time.
 
 ### Pane tabs
 
-Every pane's own header doubles as its tab strip — one row, not a title bar
-with a separate strip stacked under it. Click the **+** on any pane's strip
-and pick a widget type; it's added as a new tab *in that same pane*, no new
+Every pane's own header doubles as its tab strip: one row, not a title bar
+with a separate strip stacked under it.
+
+Click the **+** on any pane's strip and pick a widget type. It's added as a new tab *in that same pane*, with no new
 split. This works for every widget type, not just more of the pane's own
-kind — an agent pane can pick up a terminal tab and a browser tab right next
+kind. An agent pane can pick up a terminal tab and a browser tab right next
 to it, all inside one pane.
 
-When a pane has more tabs than fit, the mouse wheel over the strip scrolls it 10 px per notch. Selecting a tab, or a pane whose selected tab is out of view, scrolls the strip only as far as it takes to bring that tab fully into view, never to the left edge, with a quick animation that follows the [Animations](/settings/#animations) setting.
+When a pane has more tabs than fit, the mouse wheel over the strip scrolls it 10 px per notch.
 
-On an agent's tab pill, a line along the top shows what the agent is doing: a bar moving along it while the agent works, a still solid line while it waits for your answer, and a dashed line while it is signed out. Nothing shows when it is idle or out of quota. A collapsed pane shows no border animation, only its pills' lines.
+Selecting a tab, or a pane whose selected tab is out of view, scrolls the strip only as far as it takes to bring that tab fully into view, never to the left edge. A quick animation follows the [Animations](/settings/#animations) setting.
+
+On an agent's tab pill, a line along the top shows what the agent is doing:
+
+- a bar moving along it while the agent works;
+- a still solid line while it waits for your answer;
+- a dashed line while it is signed out.
+
+Nothing shows when it is idle or out of quota. A collapsed pane shows no border animation, only its pills' lines.
 
 ![A pane's + menu: one entry per widget type, from Agent to Atlas](../../assets/screenshots/chrome/chrome-pane-add-menu.png)
 
@@ -638,7 +845,7 @@ This is a different axis from the top-bar/`Cmd+N` actions above and from
 you want two things visible side by side; use tabs when you want to switch
 between things in the same space.
 
-Note this "tab" is scoped to the pane — a different concept from a window
+Note this "tab" is scoped to the pane. It is a different concept from a window
 [Tab tear-off](#tab-tear-off) below, which is about the browser-style strip
 at the very top of the whole window, not a pane's own strip.
 
@@ -647,7 +854,9 @@ Tabs inside each pane, so every pane holds several, come from
 [GitHub: SPEC_PANE_TABS_UNIVERSAL_CMUX_REDESIGN](https://github.com/agentmuxai/agentmux/blob/main/docs/specs/SPEC_PANE_TABS_UNIVERSAL_CMUX_REDESIGN_2026_09_17.md)
 for the full design rationale.
 
-Right-click a pane tab's pill (in a pane with more than one tab) to bring that tab to the front and open the same menu as the pane's header, built for that tab (see [The pane menu](#the-pane-menu)). A pane that holds two Editors has **Merge document tabs** at the end of it (see [Document tabs](#document-tabs)). To take a tab out into a pane of its own, drag its pill onto a pane's body (see [Drag and Drop](#drag-and-drop)).
+Right-click a pane tab's pill (in a pane with more than one tab) to bring that tab to the front. It opens the same menu as the pane's header, built for that tab (see [The pane menu](#the-pane-menu)).
+
+A pane that holds two Editors has **Merge document tabs** at the end of it (see [Document tabs](#document-tabs)). To take a tab out into a pane of its own, drag its pill onto a pane's body (see [Drag and Drop](#drag-and-drop)).
 
 ### Splitting
 
@@ -657,32 +866,61 @@ Right-click a pane tab's pill (in a pane with more than one tab) to bring that t
 | Split Below | `⇧⌘D` | `Ctrl+Alt+Shift+D` |
 | Split in a direction | `Ctrl+Shift+S`, then ↓ (below) or → (right) | Same |
 
-A pane's right-click menu has the same splits, and the command palette has **Split Right** and **Split Down**. **Every split opens a Shortcuts pane** beside the pane it came from, for you to choose what the new pane should be. It does not copy the pane you split.
+A pane's right-click menu has the same splits, and the command palette has **Split Right** and **Split Down**.
+
+**Every split opens a Shortcuts pane** beside the pane it came from, for you to choose what the new pane should be. It does not copy the pane you split.
 
 ### The Shortcuts pane
 
 A Shortcuts pane is a grid of tiles, one for every pane type and every installed widget you've approved: Agent, Terminal, Editor, Files, Browser, Swarm, Memory, Connectors and the rest, with their icons and labels. The ones you opened most recently come first (from anywhere: a tile here, the widget bar, the **+** menu, a shortcut); the rest keep the order of the widget bar. Widgets you hid in **Settings → Widgets** are left out.
 
-- **Choose a tile** with a click, or with the arrow keys and **Enter**. The Shortcuts pane is replaced in place by that pane, at the same size and position. The **Agent** tile opens the agent picker.
-- **A tile for a pane you already have open** (Memory, Connectors, Settings and the other panes listed under [Opening a widget again](#opening-a-widget-again)) brings that pane back and closes the Shortcuts pane. **Shift**-click the tile, or press **Shift+Enter**, to open a new pane in its place instead.
+- **Choose a tile** with a click, or with the arrow keys and **Enter**.
+  - The Shortcuts pane is replaced in place by that pane, at the same size and position.
+  - The **Agent** tile opens the agent picker.
+- **A tile for a pane you already have open** (Memory, Connectors, Settings and the other panes listed under [Opening a widget again](#opening-a-widget-again)) brings that pane back and closes the Shortcuts pane.
+  - **Shift**-click the tile, or press **Shift+Enter**, to open a new pane in its place instead.
 - **Type to filter** the tiles by name. A group, such as Messengers, opens its own tiles; **Escape** goes back out.
 - **Escape** clears what you typed first. With an empty box, **Escape** closes a Shortcuts pane that a split opened (it has nothing in it to lose, so nothing is asked, and its neighbour takes the space).
 - **A Terminal or Files tile starts where you were.** It opens in the same folder and on the same connection as the pane you split.
-- **It has no entry of its own.** It isn't in the widget bar, **+** or the palette; a split opens it. A Shortcuts pane left open comes back after a restart like any pane. If you set `app:defaultnewblock` to `shortcuts` ([Settings](/settings/)), a new pane opens as one too.
+- **It has no entry of its own.** It isn't in the widget bar, **+** or the palette; a split opens it.
+  - A Shortcuts pane left open comes back after a restart like any pane.
+  - If you set `app:defaultnewblock` to `shortcuts` ([Settings](/settings/)), a new pane opens as one too.
 
 ### The pane menu
 
-Right-click a pane's header for its menu: **Paste** (in a pane that takes typed input), **Split Right**, **Split Down**, **Magnify Pane**, **Minimize to Header** (when the tab has more than one pane), **Pin to window** (see [Window](/window/)), **Close Pane**, **Inspect Element** (opens DevTools on the pane; only with **Dev mode** on in **Settings ▸ Advanced**, on by default in a development build), **Color**, **Backdrop** and, for a widget's pane, **Pin "*widget*" to bar**, which puts the widget on the widget bar.
+Right-click a pane's header for its menu:
+
+- **Paste** (in a pane that takes typed input)
+- **Split Right** and **Split Down**
+- **Magnify Pane**
+- **Minimize to Header** (when the tab has more than one pane)
+- **Pin to window** (see [Window](/window/))
+- **Close Pane**
+- **Inspect Element**, which opens DevTools on the pane (only with **Dev mode** on in **Settings ▸ Advanced**, on by default in a development build)
+- **Color** and **Backdrop**
+- for a widget's pane, **Pin "*widget*" to bar**, which puts the widget on the widget bar
 
 ![A pane's right-click menu](../../assets/screenshots/chrome/chrome-pane-context-menu.png)
 
-**Magnify Pane** (`⌘M` / `Ctrl+Shift+M`, the maximize button in the header, or a double-click on the header) enlarges the pane to fill the tab, hiding the others behind it, and the header's maximize button becomes **Restore**. Do it again, or click **Restore**, to put it back.
+**Magnify Pane** (`⌘M` / `Ctrl+Shift+M`, the maximize button in the header, or a double-click on the header) enlarges the pane to fill the tab, hiding the others behind it. The header's maximize button becomes **Restore**. Do it again, or click **Restore**, to put it back.
 
-**Minimizing a pane merges its tabs into a neighbour.** When you minimize a pane in a split, its tabs join a minimized pane next to it, if there is one: the nearest one before it (above or to the left) with no expanded pane in between, else the nearest after it, with a landing animation on the tabs that arrive. In a row, minimized panes stacked over the same pane count as next to each other. If there is none, the tabs are dealt out one by one to the tab's open panes as background tabs, round robin: the first goes to the nearest expanded pane (after it, to the right or below, else before it; if that neighbour is itself a split, the pane nearest to the one you minimized), the next to the following pane, and so on round again. Either way the minimized pane's own space goes to the others, and the pane you minimized is gone as a pane. Only your own minimize does this (the header button, the shortcut, the pane menu and the command palette), not an agent's, a layout loading or a restore, and not a locked pane, a floating pane or the last expanded one.
+**Minimizing a pane merges its tabs into a neighbour.** When you minimize a pane in a split, its tabs join a minimized pane next to it, if there is one. That is the nearest one before it (above or to the left) with no expanded pane in between, else the nearest after it, with a landing animation on the tabs that arrive. In a row, minimized panes stacked over the same pane count as next to each other.
+
+If there is none, the tabs are dealt out one by one to the tab's open panes as background tabs, round robin. The first goes to the nearest expanded pane. That is the one after it, to the right or below, else before it; if that neighbour is itself a split, it is the pane nearest to the one you minimized. The next tab goes to the following pane, and so on round again.
+
+Either way the minimized pane's own space goes to the others, and the pane you minimized is gone as a pane.
+
+Only your own minimize does this (the header button, the shortcut, the pane menu and the command palette). An agent's minimize, a layout loading or a restore doesn't, and neither does a locked pane, a floating pane or the last expanded one.
 
 To get a header-sized chip instead, `Shift`+click **Minimize** or choose **Minimize to Header** in the pane menu: the pane shrinks to a chip the size of its header, stacked over its neighbour in a row. To get a merged tab back as its own pane, drag its pill out onto a pane's body; there is no undo for the merge itself. Minimized panes count as hidden, so a row of them costs little.
 
-The header's buttons, from left to right, are **Minimize** (when the tab has more than one pane), **Maximize** and **Close**. A pane that is alone in its tab has no **Maximize**, since it already fills the tab. Maximize is an outline window. Restore, on a maximized or a minimized pane, is a tiled layout: a frame with the pane's own tile filled in. Both are drawn with hard corners. Close is an X that turns red while you hover it, and so do the text **Close** and **Dismiss** buttons in banners and panels. A maximized pane can be minimized directly. A click on the pill of a minimized pane's tab expands it; dragging pills between minimized panes doesn't.
+The header's buttons, from left to right, are **Minimize** (when the tab has more than one pane), **Maximize** and **Close**. A pane that is alone in its tab has no **Maximize**, since it already fills the tab.
+
+Maximize is an outline window. Restore, on a maximized or a minimized pane, is a tiled layout: a frame with the pane's own tile filled in. Both are drawn with hard corners.
+
+Close is an X that turns red while you hover it, and so do the text **Close** and **Dismiss** buttons in banners and panels.
+
+A maximized pane can be minimized directly. A click on the pill of a minimized pane's tab expands it; dragging pills between minimized panes doesn't.
 
 **Minimize** and **Maximize** answer the same way: the pane dims in the click's own frame and the layout changes a moment later. From the click on **Close** until the pane is gone, the pane is dimmed and ignores clicks, and its header reads **Closing…** (**Closing 3 tabs…** when the pane holds three tabs). A pane with nothing to ask you, such as an editor or a terminal, closes without waiting on the backend.
 
@@ -703,7 +941,11 @@ The header's buttons, from left to right, are **Minimize** (when the tab has mor
 
 #### Pane selection history
 
-Each window remembers the panes you selected, in any tab. The mouse's Back and Forward side buttons walk through that list: Back selects the pane you had selected before (switching to its tab, with its highlight and caret), Forward the one after. A pane you moved to another tab is found there. A press does nothing while a menu or dialog is open, or with `Shift`, `Alt` or the left button held. Over a browser pane, `Ctrl` + a side button is the page's own back or forward. The list is kept in memory, so it starts empty when AgentMux does. Turn the buttons off with **Settings ▸ Window & Panes ▸ Mouse side buttons select the previous / next pane** (`mouse:sidebuttons`); the page then keeps its own history on those buttons.
+Each window remembers the panes you selected, in any tab. The mouse's Back and Forward side buttons walk through that list. Back selects the pane you had selected before (switching to its tab, with its highlight and caret), and Forward the one after. A pane you moved to another tab is found there.
+
+A press does nothing while a menu or dialog is open, or with `Shift`, `Alt` or the left button held. Over a browser pane, `Ctrl` + a side button is the page's own back or forward.
+
+The list is kept in memory, so it starts empty when AgentMux does. Turn the buttons off with **Settings ▸ Window & Panes ▸ Mouse side buttons select the previous / next pane** (`mouse:sidebuttons`); the page then keeps its own history on those buttons.
 
 Panes glide into place when a pane opens, closes, is minimized or restored, or when two panes are swapped, and a new or restored pane fades in. The glide follows the [Animations](/settings/#animations) setting.
 
@@ -715,9 +957,24 @@ Rearrange panes by dragging their headers. You can:
 - Move panes across tabs
 - Drag panes between windows (cross-window drag supported on all platforms)
 
-While you drag a pane by its header, the other panes move live to show where it will land. Hold it over its own slot and the layout closes over the slot, to show that releasing there tears the pane off into a window. A pane dragged out of the window shows **TEAR OFF**, in red, in its own place, and the other panes close over its slot; they open again if the pointer comes back or the drag is cancelled. A browser pane in the tab moves with the other panes during the drag. A pane dropped on, or opened in, a tab whose panes are all minimized arrives expanded there. `layout:livereflow` set to `false` turns the live layout off and shows the landing rectangle instead (see [Animation settings](/settings/#animation-settings)).
+While you drag a pane by its header, the other panes move live to show where it will land.
 
-Dragging a pane's **tab pill** works two ways, by where you hold it. Over another pane's **header**, the header glows at its edges in that pane's colour, and dropping adds the tab to that pane. Over a pane's **body** you get the same placement ghost as when dragging a whole pane, and dropping places the tab as a pane of its own there; the middle of the body adds it to that pane's tabs. While you hold a single tab over another pane's body, the other panes move live to show where it will land, as they do for a whole pane, and the tab lands where the layout showed it. A pane with two or more tabs can place one of its own tabs this way. `Ctrl`+click (`Cmd`+click on macOS) on a pane tab picks it; pick as many as you like, in different panes too. Dragging any picked tab moves all of them into the pane you drop on, and several picked tabs always join the pane under the pointer. `Esc` or a plain click on a tab clears the pick. A plain click on a tab of a collapsed pane expands the pane; dropping a tab on one does not.
+Hold it over its own slot and the layout closes over the slot, to show that releasing there tears the pane off into a window. A pane dragged out of the window shows **TEAR OFF**, in red, in its own place, and the other panes close over its slot. They open again if the pointer comes back or the drag is cancelled.
+
+A browser pane in the tab moves with the other panes during the drag. A pane dropped on, or opened in, a tab whose panes are all minimized arrives expanded there.
+
+`layout:livereflow` set to `false` turns the live layout off and shows the landing rectangle instead (see [Animation settings](/settings/#animation-settings)).
+
+Dragging a pane's **tab pill** works two ways, by where you hold it:
+
+- Over another pane's **header**, the header glows at its edges in that pane's colour, and dropping adds the tab to that pane.
+- Over a pane's **body** you get the same placement ghost as when dragging a whole pane, and dropping places the tab as a pane of its own there. The middle of the body adds it to that pane's tabs.
+
+While you hold a single tab over another pane's body, the other panes move live to show where it will land, as they do for a whole pane. The tab lands where the layout showed it. A pane with two or more tabs can place one of its own tabs this way.
+
+`Ctrl`+click (`Cmd`+click on macOS) on a pane tab picks it. Pick as many as you like, in different panes too. Dragging any picked tab moves all of them into the pane you drop on, and several picked tabs always join the pane under the pointer. `Esc` or a plain click on a tab clears the pick.
+
+A plain click on a tab of a collapsed pane expands the pane; dropping a tab on one does not.
 
 Drop a pane tab's pill on another **window tab** in the top bar and that tab moves there (all the picked tabs, if you picked several). Drop a whole pane by its header on a window tab and the pane moves with all its pane tabs, the visible one kept in front.
 
@@ -778,7 +1035,7 @@ Tear-off works from **every** window, not just the first one you opened — the 
 
 #### Redock into any window
 
-**Redock gesture:** drag the floating pane's title bar close to any open AgentMux window — including secondary windows — and a dock indicator appears once your cursor has stayed near that window for 300 ms at a slow-to-stopped speed (≤400 CSS px/s). The dwell gate prevents accidental docking during fast transits across the screen. Release while the indicator is showing to dock the pane into that window.
+**Redock gesture:** drag the floating pane's title bar close to any open AgentMux window, including secondary windows. A dock indicator appears once your cursor has stayed near that window for 300 ms at a slow-to-stopped speed (≤400 CSS px/s). The dwell gate prevents accidental docking during fast transits across the screen. Release while the indicator is showing to dock the pane into that window.
 
 Redock resolves correctly into secondary windows because every window — including ones promoted from the prewarm pool — carries a stable backend identity (`backend_window_id`), so the drop target is always unambiguous. The resolution logic lives in [commands/window/motion.rs](https://github.com/agentmuxai/agentmux/blob/main/crates/cef/src/commands/window/motion.rs).
 
@@ -788,6 +1045,10 @@ Because torn-off panes keep their identity, you can move a pane freely between w
 
 #### Why tear-off feels instant
 
-New windows and torn-off panes are served from a hidden **prewarm pool** — a small set of pre-spawned, already-painted windows kept off-screen and ready to go. On tear-off, AgentMux promotes a pooled window in place instead of cold-starting a fresh one, which avoids the 150-300 ms gap that spawning a renderer process and painting the first frame would otherwise cost. The pool refills in the background after each use. On Windows this uses native `WS_POPUP` pool windows (`CreatePanePoolWindowWin32Task` in `crates/cef/src/floating_pane.rs`); macOS and Linux use frameless CEF Views windows. Pooled windows stay hidden until they're promoted. Promotion is wired through [commands/window_pool.rs](https://github.com/agentmuxai/agentmux/blob/main/crates/cef/src/commands/window_pool.rs).
+New windows and torn-off panes are served from a hidden **prewarm pool**: a small set of pre-spawned, already-painted windows kept off-screen and ready to go.
+
+On tear-off, AgentMux promotes a pooled window in place instead of cold-starting a fresh one. This avoids the 150-300 ms gap that spawning a renderer process and painting the first frame would otherwise cost. The pool refills in the background after each use.
+
+On Windows this uses native `WS_POPUP` pool windows (`CreatePanePoolWindowWin32Task` in `crates/cef/src/floating_pane.rs`); macOS and Linux use frameless CEF Views windows. Pooled windows stay hidden until they're promoted. Promotion is wired through [commands/window_pool.rs](https://github.com/agentmuxai/agentmux/blob/main/crates/cef/src/commands/window_pool.rs).
 
 Pooled windows are created with a dark theme background, so tearing off a pane comes up clean rather than briefly flashing white before the pane content paints.

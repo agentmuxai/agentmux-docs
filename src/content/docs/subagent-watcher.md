@@ -7,7 +7,21 @@ description: The Swarm pane shows every agent on this AgentMux instance, with or
 AgentMux is **alpha software** and under heavy active development. Many features described in these docs may be incomplete, unstable, or not yet implemented. Expect breaking changes between releases. We welcome bug reports and feedback on [GitHub Issues](https://github.com/agentmuxai/agentmux/issues) or [Discord](https://agentmux.ai/discord).
 :::
 
-The **Swarm** pane is the overview of what your agents are doing right now. It lists every agent on this AgentMux instance, with or without a pane, as a tree: under each running agent you see its todo list, subagents, workflow runs, shells, cron jobs, long-running commands and background commands, and agents that aren't running are listed under [Stopped agents](#stopped-agents). Below them it lists the [agents of other AgentMux instances](#agents-on-other-instances) on this machine and your local network. Select agents with the checkboxes, then send one message to all of them from the [Broadcast](#broadcast) box, or stop them or set their [Supervisor](#supervisor) mode with the [selection controls](#selection-controls). The [Atlas](/atlas/) draws the same agents as a map.
+The **Swarm** pane is the overview of what your agents are doing right now. It lists every agent on this AgentMux instance, with or without a pane, as a tree. Under each running agent you see its:
+
+- todo list
+- subagents
+- workflow runs
+- shells
+- cron jobs
+- long-running commands
+- background commands
+
+Agents that aren't running are listed under [Stopped agents](#stopped-agents). Below them it lists the [agents of other AgentMux instances](#agents-on-other-instances) on this machine and your local network.
+
+Select agents with the checkboxes, then send one message to all of them from the [Broadcast](#broadcast) box. You can also stop them or set their [Supervisor](#supervisor) mode with the [selection controls](#selection-controls).
+
+The [Atlas](/atlas/) draws the same agents as a map.
 
 ![The Swarm widget when it first opens, with no agents running](../../assets/screenshots/widgets/widget-swarm-small.png)
 
@@ -25,9 +39,11 @@ The **Swarm** pane is the overview of what your agents are doing right now. It l
 - Click the agent count in the status bar (see below).
 - In an agent pane, click a subagent or workflow dispatch card (it reads **View in Swarm →**; `Enter` or `Space` also work). Each click opens a new Swarm pane (`frontend/app/view/agent/components/tool-renderers/DispatchCard.tsx`).
 
-**The status bar counts your agents.** While at least one agent runs, the status bar shows a robot icon with how many run, and icons with counts for what waits on you (questions and permissions, Browser panes, Vault requests, Kanban tasks). An agent counts as running when it has a process, with or without a pane, so closing a pane doesn't remove it from the count. While anything waits, a click opens **Waiting on you**; otherwise it opens the Swarm. See [The window](/window/).
+**The status bar counts your agents.** While at least one agent runs, the status bar shows a robot icon with how many run. It also shows icons with counts for what waits on you (questions and permissions, Browser panes, Vault requests, Kanban tasks).
 
-**The command palette lists your agents.** Type an agent's name, its seat or its state (for example `limited`) in the palette (`Ctrl+P`); choosing one brings its pane forward, in whichever tab or window it is, or opens it if it has no pane.
+An agent counts as running when it has a process, with or without a pane, so closing a pane doesn't remove it from the count. While anything waits, a click opens **Waiting on you**; otherwise it opens the Swarm. See [The window](/window/).
+
+**The command palette lists your agents.** Type an agent's name, its seat or its state (for example `limited`) in the palette (`Ctrl+P`). Choosing one brings its pane forward, in whichever tab or window it is, or opens it if it has no pane.
 
 With no agent panes open, Swarm shows **No active agent panes** and "Start an agent session to see it here.", with any agents of other instances below it. The Broadcast box and the selection controls appear once there is at least one agent, here or on another instance.
 
@@ -35,7 +51,9 @@ With no agent panes open, Swarm shows **No active agent panes** and "Start an ag
 
 At the top of the Swarm, a strip lists each account whose agents are out of quota or signed out. A row reads, for example, "Account Work: out of quota until Sun 7:00 PM · Naki-2, Loap-3 · holding #163, #140": the account, why, the agents on it and the [Kanban](/kanban/) tasks they hold. It is gone when nothing is wrong.
 
-- **Move these agents to another signed-in account** asks which account (the first signed-in one is preselected). Choose **Move**: the idle agents move at once, and an agent in a turn moves when the turn ends. The strip says what moved. If there is no other signed-in account to move them to, the row says so.
+- **Move these agents to another signed-in account** asks which account (the first signed-in one is preselected).
+  - Choose **Move**: the idle agents move at once, and an agent in a turn moves when the turn ends.
+  - The strip says what moved. If there is no other signed-in account to move them to, the row says so.
 - **Sign in again** is on the row for a login that expired once AgentMux has moved its agents off it (see [Identity & Accounts](/identity/#when-a-login-expires)). It opens **Connectors → Accounts**.
 
 ## Layout
@@ -47,7 +65,8 @@ From top to bottom (`frontend/app/view/swarm/swarm-root.tsx`, `SwarmView`):
 3. The [filter bar](#filtering-the-list), shown when the list has agents.
 4. The [Broadcast](#broadcast) box.
 5. A result panel, shown after Stop, a mode change or a broadcast that failed.
-6. The selection's row: **Select all** or **Select none**, how many agents are selected, **Stop {N}** and **Mode** once something is selected (see the [selection controls](#selection-controls)), and a **Group by** control (**None** or **Lead**), shown once an agent here has a [seat](/first-agent/#seats). **Lead** groups the agents by whom they report to, including [agents on other instances](#agents-on-other-instances) that report a seat.
+6. The selection's row: **Select all** or **Select none**, how many agents are selected, **Stop {N}** and **Mode** once something is selected (see the [selection controls](#selection-controls)), and a **Group by** control (**None** or **Lead**), shown once an agent here has a [seat](/first-agent/#seats).
+   - **Lead** groups the agents by whom they report to, including [agents on other instances](#agents-on-other-instances) that report a seat.
 7. The agent list: this instance's agents and then those of other instances, working agents first and the rest by last activity, with the stopped agents at the end of this computer's part.
 
 The Swarm has one list and no tabs. The work agents are doing is on the [Kanban](/kanban/), a pane of its own: the chip of the task an agent is on, on its row, opens the Kanban with that task shown.
@@ -58,15 +77,20 @@ Swarm supports per-pane zoom like other panes, from 50% to 200%: `Ctrl`+scroll, 
 
 The filter bar above the list narrows it with one box. Type a word and the list keeps the agents whose name **or** whose work matches; type several words and every one must appear. Matching ignores case, keeps the list's order, and highlights what matched in the row.
 
-- **What counts as work:** the row's line (its title or status), the in-progress to-do, the tool in flight, and the name of each running subagent, workflow, background shell and cron job. A match in one of an agent's sub-rows keeps the agent, with all its rows.
+- **What counts as work:** the row's line (its title or status), the in-progress to-do, the tool in flight, and the name of each running subagent, workflow, background shell and cron job.
+  - A match in one of an agent's sub-rows keeps the agent, with all its rows.
 - **Name only or work only:** start with `name:` or `work:`. `name:lark` matches agent names only; `work:login` matches only what agents are working on.
-- **Count:** while a filter is on, the bar says how many rows are shown of how many are listed, for example **7 of 24**. This counts [agents on other instances](#agents-on-other-instances) and [stopped agents](#stopped-agents) too; a stopped agent matches on its name only, so a `work:` filter shows none of them.
+- **Count:** while a filter is on, the bar says how many rows are shown of how many are listed, for example **7 of 24**.
+  - This counts [agents on other instances](#agents-on-other-instances) and [stopped agents](#stopped-agents) too.
+  - A stopped agent matches on its name only, so a `work:` filter shows none of them.
 - **Nothing matches:** the list says **No agents match “…”** with a **Clear** button.
 - **Clearing:** the clear button in the box, or `Escape` (a second `Escape` with the box empty leaves it). `Ctrl+F` (`⌘F`) with the Swarm focused moves to the box.
 - **It is kept with the pane,** so it is still there after a restart; the bar and its count stay visible while it is set, so a restored filter can't look like agents that went missing.
 - **Group by Lead** groups what is left: a heading counts the shown agents, and a group with none disappears.
 
-**Select all** works on what is shown: with a filter on the button reads **Select all N shown**, and Select none clears the shown ones. An agent you ticked that the filter now hides stays ticked, but the actions skip it: the selection row says **5 selected · 2 hidden by the filter, not included**, and Stop, the Supervisor mode and Broadcast reach only the selected agents you can see.
+**Select all** works on what is shown: with a filter on the button reads **Select all N shown**, and Select none clears the shown ones.
+
+An agent you ticked that the filter now hides stays ticked, but the actions skip it. The selection row says **5 selected · 2 hidden by the filter, not included**, and Stop, the Supervisor mode and Broadcast reach only the selected agents you can see.
 
 ## The agent tree
 
@@ -91,7 +115,9 @@ An agent row shows:
 | Supervisor chip | Claude agents only: the [Supervisor](#supervisor) mode and what it is doing. Click to change it. |
 | Model tag | On a line of its own under the header: the model the agent is running now, as a short label such as "Sonnet 5.5" in a colour for its family. Hover it for the rest. Not shown while the model isn't known |
 
-**Clicking an agent row focuses that agent** (`frontend/app/view/swarm/swarm-view.tsx`, `frontend/app/util/reveal-block.ts`): AgentMux switches to the agent's tab, brings its pane tab to the front if the pane has several tabs, and focuses its pane. If the agent is in another window, that window is brought forward. Only the chevron expands or collapses a row, and ticking the checkbox doesn't move focus. Rows start collapsed. Clicking empty space in Swarm focuses the Swarm pane itself.
+**Clicking an agent row focuses that agent** (`frontend/app/view/swarm/swarm-view.tsx`, `frontend/app/util/reveal-block.ts`): AgentMux switches to the agent's tab, brings its pane tab to the front if the pane has several tabs, and focuses its pane. If the agent is in another window, that window is brought forward.
+
+Only the chevron expands or collapses a row, and ticking the checkbox doesn't move focus. Rows start collapsed. Clicking empty space in Swarm focuses the Swarm pane itself.
 
 Rows use the agent's own pane-tab color: the row of the currently focused agent pane has a thin border in that color, and hovering a row outlines it in a lighter shade of it. The color is the pane's **Color** if you set one, otherwise the agent's assigned color.
 
@@ -166,25 +192,53 @@ An agent's row carries a badge when messages to it may be going astray. A health
 On a badged row, the row menu has **Stop receiving messages**. After you confirm, AgentMux removes the agent's routing entry on this instance and its entries in the registries other instances on this computer read, stops its MuxBus cloud subscription, and drops its Swarm subagent tracking.
 
 - The agent's process and pane keep running. Its conversation and data are untouched.
-- Messages are no longer delivered to that pane, whether sent from this computer, the LAN or the cloud relay. If the agent has a saved definition, a message sent to it can be held for up to 24 hours and delivered when the agent registers again.
+- Messages are no longer delivered to that pane, whether sent from this computer, the LAN or the cloud relay.
+  - If the agent has a saved definition, a message sent to it can be held for up to 24 hours and delivered when the agent registers again.
 - The agent registers again when its agent process restarts or when you next send it a message from its pane.
 
 Use it to stop an agent receiving messages while you investigate, without killing it. To stop agent processes, use [Stop](#selection-controls) on the selection. Registrations, unregistrations and the messages themselves are in [Audit](/audit/).
 
 ## Stopped agents
 
-Closing an agent's pane doesn't stop it (see [Agents keep running without a pane](/first-agent/#agents-keep-running-without-a-pane)), and an agent you have stopped isn't forgotten: Swarm lists every agent you have created, so none is missing from the list. An agent that runs with no pane, and that the list above has no row for, appears under **Running with no pane**, with the count in its heading. Agents that aren't running appear under **Stopped agents**, a folded list (open when no agent is running) with the count in its heading. Each row shows the agent's name, provider and state. A stopped agent has two buttons:
+Closing an agent's pane doesn't stop it (see [Agents keep running without a pane](/first-agent/#agents-keep-running-without-a-pane)), and an agent you have stopped isn't forgotten. Swarm lists every agent you have created, so none is missing from the list.
+
+An agent that runs with no pane, and that the list above has no row for, appears under **Running with no pane**, with the count in its heading. Agents that aren't running appear under **Stopped agents**, a folded list (open when no agent is running) with the count in its heading.
+
+Each row shows the agent's name, provider and state. A stopped agent has two buttons:
 
 - **Start** runs the agent with no pane, resuming its session.
 - **Open** starts it in a pane.
 
-A row under **Running with no pane** has only **Open**, which shows the agent in a pane. **Clicking a row opens the agent's pane**, the same as its **Open** button; a click on a button in the row is that button's own.
+A row under **Running with no pane** has only **Open**, which shows the agent in a pane. **Clicking a row opens the agent's pane**, the same as its **Open** button. A click on a button in the row is that button's own.
 
-If srv refuses a start (the limit of running agents, a sign-in or a usage limit), the reason shows under the row. A stopped agent that something wants running, because a message is waiting for it or it was left running, but that a limit would stop from starting, shows **can't start** in place of **stopped**; hover the chip for the reason, for example that memory commitment is over its limit. A stopped agent has no Supervisor, selection or activity: those appear once it runs.
+### When a start is refused
 
-When AgentMux stops an agent with no pane to make room for another's start (see `agents:max_running` in [Settings](/settings/#agent-settings)), it tells that agent's leader, if the leader is on this computer with a pane open: the note names the agent, why it was stopped, what it was working on, and that `Agents` `start` brings it back once there is room.
+If srv refuses a start (the limit of running agents, a sign-in or a usage limit), the reason shows under the row.
 
-An agent also starts when a message, a Job or a Kanban task is sent to it (see [Agents keep running without a pane](/first-agent/#agents-keep-running-without-a-pane)); a message to an agent that is stopped says it is being started and delivered, not that it is held. When a limit would refuse that start, the message is held instead, for up to 24 hours, and the answer says why (`HELD … (not_running, capacity)`); it is delivered when the agent starts, once you free the room or start it, or when the next message tries again. The state each agent is in, whether or not it has a pane, is `stopped`, `starting`, `idle`, `working`, `waiting_on_user`, `limited`, `signed_out` or `error`; the status bar's count, My Agents and the palette read the same states.
+A stopped agent that something wants running, because a message is waiting for it or it was left running, but that a limit would stop from starting, shows **can't start** in place of **stopped**. Hover the chip for the reason, for example that memory commitment is over its limit. A stopped agent has no Supervisor, selection or activity: those appear once it runs.
+
+When AgentMux stops an agent with no pane to make room for another's start (see `agents:max_running` in [Settings](/settings/#agent-settings)), it tells that agent's leader, if the leader is on this computer with a pane open. The note names the agent, why it was stopped, what it was working on, and that `Agents` `start` brings it back once there is room.
+
+### Messages to a stopped agent
+
+An agent also starts when a message, a Job or a Kanban task is sent to it (see [Agents keep running without a pane](/first-agent/#agents-keep-running-without-a-pane)). A message to an agent that is stopped says it is being started and delivered, not that it is held.
+
+When a limit would refuse that start, the message is held instead, for up to 24 hours, and the answer says why (`HELD … (not_running, capacity)`). It is delivered when the agent starts, once you free the room or start it, or when the next message tries again.
+
+### Agent states
+
+The state each agent is in, whether or not it has a pane, is one of:
+
+- `stopped`
+- `starting`
+- `idle`
+- `working`
+- `waiting_on_user`
+- `limited`
+- `signed_out`
+- `error`
+
+The status bar's count, My Agents and the palette read the same states.
 
 ## Agents on other instances
 
@@ -194,9 +248,13 @@ After this instance's own agents, Swarm lists the agents of other AgentMux insta
 - **LAN peers**, while [LAN discovery](/lan-discovery/) is on. They come from its peer list.
 - **Your account's other machines that are not on this network**, while you are signed in to MuxBus Cloud: the cloud tier, badge **cloud**. Display only: Broadcast and Stop can't reach them. See [the cloud tier](/lan-discovery/#the-cloud-tier-in-the-swarm).
 
-Once other instances have agents, the list is cut into parts, each under a heading with the place and the number of its agents: this computer first (its name, with the channel when other channels run on it too), then the others. A filter that hides every row of a place hides its heading too. Inside the parts, the order is this machine's other channels first, then LAN peers, then the cloud tier, then by machine and by name. Swarm loads them when it opens and again every 12 seconds.
+### Ordering and refresh
 
-A computer that runs a newer AgentMux than this one can't be read: it has no agent rows. It is listed apart from the agents under **Computers that need a newer AgentMux**, one line each, with the computer's name, "needs AgentMux {version} or newer" (or "needs a newer AgentMux" when its version isn't known), its channel and platform, and how long ago it was last seen when that is not recent. The line stays even when no agent is listed, so a computer that is there isn't taken for one that is missing.
+Once other instances have agents, the list is cut into parts, each under a heading with the place and the number of its agents. This computer comes first (its name, with the channel when other channels run on it too), then the others. A filter that hides every row of a place hides its heading too.
+
+Inside the parts, the order is this machine's other channels first, then LAN peers, then the cloud tier, then by machine and by name. Swarm loads them when it opens and again every 12 seconds.
+
+### Agent rows
 
 Each is one row with no children:
 
@@ -213,11 +271,31 @@ A LAN peer also shares, for an agent whose usage limit has a known reset, when t
 
 An instance that hasn't been heard from for 60 seconds is shown as stale: its rows say when it was last seen ("seen 2m ago"), have no status or summary, and can't be selected. Another channel on this machine that hasn't been heard from for 10 minutes is left out.
 
-With **Group by: Lead**, an agent that reports a seat sits under its lead, matched by name among the agents of the same machine and channel, so a worker follows a lead on its own machine. A lead that machine couldn't name heads a group called "an agent on another machine". Agents that report no seat, and this machine's other channels, stay under **Other instances**.
+With **Group by: Lead**, an agent that reports a seat sits under its lead. The lead is matched by name among the agents of the same machine and channel, so a worker follows a lead on its own machine. A lead that machine couldn't name heads a group called "an agent on another machine". Agents that report no seat, and this machine's other channels, stay under **Other instances**.
 
 Clicking one of these rows doesn't focus the agent: its pane is in another instance. They can be selected for a [Broadcast](#broadcast), and agents on this machine's other channels for a Stop too.
 
-What you can't do from a row, an agent can do with the `host` argument of its tools: start, open or stop an agent on a LAN peer, set its seat or environment, file a task on its [Kanban](/kanban/), list or switch its accounts. See [Remote operations](/lan-discovery/#remote-operations). A seat's lead can be an agent on another machine (`Name@host`, for example `Lead@laptop`); with **Group by: Lead** such a worker sits under that lead.
+What you can't do from a row, an agent can do with the `host` argument of its tools. On a LAN peer it can:
+
+- start, open or stop an agent;
+- set an agent's seat or environment;
+- file a task on its [Kanban](/kanban/);
+- list or switch its accounts.
+
+See [Remote operations](/lan-discovery/#remote-operations). A seat's lead can be an agent on another machine (`Name@host`, for example `Lead@laptop`); with **Group by: Lead** such a worker sits under that lead.
+
+### Computers that need a newer AgentMux
+
+A computer that runs a newer AgentMux than this one can't be read: it has no agent rows. It is listed apart from the agents under **Computers that need a newer AgentMux**, one line each.
+
+A line has:
+
+- the computer's name;
+- "needs AgentMux {version} or newer" (or "needs a newer AgentMux" when its version isn't known);
+- its channel and platform;
+- how long ago it was last seen, when that is not recent.
+
+The line stays even when no agent is listed, so a computer that is there isn't taken for one that is missing.
 
 ## Copy menus
 
@@ -236,15 +314,32 @@ Right-click a row for a menu of values to copy (`frontend/app/view/swarm/swarm-v
 
 ## Broadcast
 
-The **Broadcast** box sits under the filter. Select agents in the list, type, and press `Enter` to send (`Shift+Enter` adds a line). The box reads "Broadcast to agents", or "Broadcast to N agents" once agents are selected; hover it for the keys. There is no send button. With nothing selected, `Enter` sends nothing and says "Select the agents to message first", so a broadcast never goes to everyone by accident.
+The **Broadcast** box sits under the filter. Select agents in the list, type, and press `Enter` to send (`Shift+Enter` adds a line). The box reads "Broadcast to agents", or "Broadcast to N agents" once agents are selected; hover it for the keys.
 
-One line under the box says how it went: "Sent to N agents", progress such as "Sent 4 of 10…" while a large broadcast goes out, how many selected agents it can't reach and why, and how many are "hidden by the filter, not included". If every delivery fails, your text is put back in the box and the line reads "Not sent: none of the N agents could be reached". The draft is kept while the pane is open; a restart clears it.
+There is no send button. With nothing selected, `Enter` sends nothing and says "Select the agents to message first", so a broadcast never goes to everyone by accident.
 
-A broadcast goes to each selected agent with no confirmation step. On this machine it arrives as your own message, under a one-line header that only AgentMux writes: `[BROADCAST:FROM=user VIA=swarm TO=<agent> RECIPIENTS=<n> MSGID=<id> TS=<time>]` (`crates/srv-core/src/backend/reactive/sanitize.rs`, `broadcast_turn_message`). An agent on another channel of this install gets it as your own message when this AgentMux confirms that your window sent it, and as an ordinary message from an agent otherwise. An agent on a LAN peer gets it instead as a [jekt](/glossary/) signed by this AgentMux, which starts "Swarm broadcast from" and this computer's name. It is not its own user's message there, so it carries no user authority (`crates/srv-core/src/backend/lan/swarm_broadcast.rs`). An agent that is not live and registered for messages fails with an error in the result panel.
+One line under the box says how it went. It can show:
+
+- "Sent to N agents";
+- progress such as "Sent 4 of 10…" while a large broadcast goes out;
+- how many selected agents it can't reach and why;
+- how many are "hidden by the filter, not included".
+
+If every delivery fails, your text is put back in the box and the line reads "Not sent: none of the N agents could be reached". The draft is kept while the pane is open; a restart clears it.
+
+A broadcast goes to each selected agent with no confirmation step. What the agent receives depends on where it runs:
+
+- **On this machine** it arrives as your own message, under a one-line header that only AgentMux writes: `[BROADCAST:FROM=user VIA=swarm TO=<agent> RECIPIENTS=<n> MSGID=<id> TS=<time>]` (`crates/srv-core/src/backend/reactive/sanitize.rs`, `broadcast_turn_message`).
+- **On another channel of this install** an agent gets it as your own message when this AgentMux confirms that your window sent it, and as an ordinary message from an agent otherwise.
+- **On a LAN peer** an agent gets it instead as a [jekt](/glossary/) signed by this AgentMux, which starts "Swarm broadcast from" and this computer's name. It is not its own user's message there, so it carries no user authority (`crates/srv-core/src/backend/lan/swarm_broadcast.rs`).
+
+An agent that is not live and registered for messages fails with an error in the result panel.
 
 ## Selection controls
 
-The controls act on the agents whose checkboxes you tick (`frontend/app/view/swarm/swarm-fleet-toolbar.tsx`). There is no separate scope picker: they see the agents Swarm lists, this instance's and those of [other instances](#agents-on-other-instances) that aren't stale. With agents on other machines selected, the count adds "· N on other machines". When some selected agents can't be reached by an action, the row says how many and why, for example "1 of 3 can't be stopped: stopping an agent on another machine isn't supported yet" (`frontend/app/view/swarm/swarm-fleet-targets.ts`).
+The controls act on the agents whose checkboxes you tick (`frontend/app/view/swarm/swarm-fleet-toolbar.tsx`). There is no separate scope picker: they see the agents Swarm lists, this instance's and those of [other instances](#agents-on-other-instances) that aren't stale.
+
+With agents on other machines selected, the count adds "· N on other machines". When some selected agents can't be reached by an action, the row says how many and why, for example "1 of 3 can't be stopped: stopping an agent on another machine isn't supported yet" (`frontend/app/view/swarm/swarm-fleet-targets.ts`).
 
 | Control | What it does |
 |---|---|
@@ -255,27 +350,45 @@ The controls act on the agents whose checkboxes you tick (`frontend/app/view/swa
 
 To message the selected agents, use the [Broadcast](#broadcast) box.
 
-**Stop** opens a dialog titled "Stop N agents?" (or "Stop 1 agent?") listing the selected agents by name, with the computer and platform each is on and, for one it can't reach, why, with a **Stop {N}** button. With 5 or more agents selected you can tick **Staged rollout** to stop them in batches (**Batch size**, default 3) and abort if a batch's failure rate exceeds a percentage (default 50). Stopping ends each agent's CLI process; the pane stays open. Because you are the one stopping them, the agents stop right away, without the 30-second override window an agent-initiated stop gets (see below). The selection is cleared afterwards. If an agent belongs to another AgentMux instance on the same machine (for example, a different channel), the stop is forwarded to that instance. Agents on LAN peers can't be stopped from here yet. Every stop is recorded in the [Audit](/audit/) feed.
+**Stop** opens a dialog titled "Stop N agents?" (or "Stop 1 agent?"). It lists the selected agents by name, with the computer and platform each is on and, for one it can't reach, why, with a **Stop {N}** button.
 
-After a stop or a Supervisor change, the result panel shows a summary such as "Bulk stop — 3 succeeded, 1 failed" (with "— staged rollout aborted early" if that happened), and one row per agent with its error, if any. Dismiss it with **×**. A clean broadcast shows no panel: the line under the Broadcast box says it was sent.
+With 5 or more agents selected you can tick **Staged rollout** to stop them in batches (**Batch size**, default 3) and abort if a batch's failure rate exceeds a percentage (default 50).
+
+Stopping ends each agent's CLI process; the pane stays open. Because you are the one stopping them, the agents stop right away, without the 30-second override window an agent-initiated stop gets (see below). The selection is cleared afterwards.
+
+If an agent belongs to another AgentMux instance on the same machine (for example, a different channel), the stop is forwarded to that instance. Agents on LAN peers can't be stopped from here yet. Every stop is recorded in the [Audit](/audit/) feed.
+
+After a stop or a Supervisor change, the result panel shows a summary such as "Bulk stop — 3 succeeded, 1 failed" (with "— staged rollout aborted early" if that happened). It also shows one row per agent with its error, if any. Dismiss it with **×**. A clean broadcast shows no panel: the line under the Broadcast box says it was sent.
 
 ### From an agent
 
 Agents can do the same through MuxAPI (`crates/mcp/src/tool_schemas.rs`; backend `crates/srv/src/server/app_api/fleet.rs`):
 
 - **`Agents` `list`** lists every agent reachable from the calling agent, with the IDs the other two calls expect.
-- **`Message` `broadcast`** sends one message to many targets. Each message is signed and delivered exactly like `Message` `send`, so it reaches agents on this machine by block ID and agents on LAN peers or the cloud relay by name. Large broadcasts go out in chunks of 10, about a second apart.
-- **`Stop` `agents`** stops agent panes by block ID, on this instance or another instance on the same machine. Each target running on this instance first gets its user's 30-second override window, all in parallel, so the call takes at least 30 seconds; a target the user chooses to keep running is reported as kept and failed. The optional staged rollout applies only to the other targets (`crates/srv/src/sagas/pending_shutdown.rs`).
+- **`Message` `broadcast`** sends one message to many targets.
+  - Each message is signed and delivered exactly like `Message` `send`, so it reaches agents on this machine by block ID and agents on LAN peers or the cloud relay by name.
+  - Large broadcasts go out in chunks of 10, about a second apart.
+- **`Stop` `agents`** stops agent panes by block ID, on this instance or another instance on the same machine.
+  - Each target running on this instance first gets its user's 30-second override window, all in parallel, so the call takes at least 30 seconds. A target the user chooses to keep running is reported as kept and failed.
+  - The optional staged rollout applies only to the other targets (`crates/srv/src/sagas/pending_shutdown.rs`).
 
 See [MuxAPI](/internals/muxapi/) for the full tool reference.
 
 ## Supervisor
 
-The **Supervisor** keeps an agent working until it is done or needs you. Agents often end a turn with "shall I continue?", or stop short of work they had planned, and then sit idle until you notice. With the Supervisor on, each time the agent ends a turn AgentMux reads the end of its conversation, asks a small model (Haiku) whether it should go on, and either sends the agent a message to continue or stops and tells you why. You turn it on in Settings, and set each agent's mode and watch it in Swarm (`frontend/app/view/swarm/`); the decisions are made by AgentMux's server.
+The **Supervisor** keeps an agent working until it is done or needs you. Agents often end a turn with "shall I continue?", or stop short of work they had planned, and then sit idle until you notice.
+
+With the Supervisor on, each time the agent ends a turn AgentMux reads the end of its conversation and asks a small model (Haiku) whether it should go on. It then either sends the agent a message to continue or stops and tells you why.
+
+You turn it on in Settings, and set each agent's mode and watch it in Swarm (`frontend/app/view/swarm/`); the decisions are made by AgentMux's server.
 
 ### Turning it on
 
-The Supervisor is **off** until you turn it on. The **Supervisor** switch is the first row of the **Supervisor** section of the Settings pane (the setting is `supervisor:enabled`, off by default), above the [limits and notices](#limits). While it is off, nothing is judged or continued, and **Steady** and **Drive** are greyed out in the mode menus, whose header says "The Supervisor is switched off in Settings, so Steady and Drive can't be chosen." **Off** is always available, and every row's Supervisor chip shows a person with a slash. While agents are selected and the switch is off, the selection's row says "Supervisor is off." with a **Turn it on in Settings.** link. Every mode menu ends with **Supervisor settings…**, which opens that section.
+The Supervisor is **off** until you turn it on. The **Supervisor** switch is the first row of the **Supervisor** section of the Settings pane (the setting is `supervisor:enabled`, off by default), above the [limits and notices](#limits).
+
+While it is off, nothing is judged or continued. **Steady** and **Drive** are greyed out in the mode menus. The header says "The Supervisor is switched off in Settings, so Steady and Drive can't be chosen." **Off** is always available, and every row's Supervisor chip shows a person with a slash.
+
+While agents are selected and the switch is off, the selection's row says "Supervisor is off." with a **Turn it on in Settings.** link. Every mode menu ends with **Supervisor settings…**, which opens that section.
 
 With the switch on, the mode is set per agent, and every agent starts **Off**. Each Claude agent's row has a Supervisor chip (a shield icon). Click it and pick a mode:
 
@@ -291,7 +404,7 @@ To set several agents at once, tick their rows and choose **Mode** on the select
 - **This AgentMux's own agents only.** Each AgentMux supervises its own agents, so **Mode** leaves out selected agents of another instance.
 - **Only you set it.** No MuxAPI tool sets the mode, so an agent can't put itself, or another agent, in Drive.
 
-Setting a mode starts a new run and is recorded in the agent's history. If the agent is idle at that moment, its last turn is judged at once: turning on Drive for an agent that just asked "shall I continue?" gets it going without waiting for another turn.
+Setting a mode starts a new run and is recorded in the agent's history. If the agent is idle at that moment, its last turn is judged at once. Turning on Drive for an agent that just asked "shall I continue?" gets it going without waiting for another turn.
 
 ### What it does when an agent stops
 
@@ -307,14 +420,22 @@ AgentMux's own hidden turns are never judged. A turn started by another agent's 
 
 The judge follows the mode:
 
-- **Steady** continues an agent that stopped only to check in, or stopped short of work it had already planned or been asked to do. A real question, a choice only you can make, or an open question it can't settle from the conversation pauses it.
+- **Steady** continues an agent that stopped only to check in, or stopped short of work it had already planned or been asked to do.
+  - A real question, a choice only you can make, or an open question it can't settle from the conversation pauses it.
 - **Drive** also continues through open questions the agent can research or decide itself, and suggests a next step. It pauses only for what only you can provide: a credential, a sign-in, a payment, or a product decision with no sensible default.
-- **In both modes**, done needs evidence in the conversation: tests passing, a pull request opened or merged, the result shown. A bare claim is not enough: Drive asks the agent to show the evidence, and Steady pauses for you. A turn that ends by asking you to approve, choose or decide something is never done.
-- **In both modes**, a risky, irreversible or outward-facing next step pauses for you, even when the agent proposes it: deleting data, force-pushing, deploying, spending money, publishing, or messaging people outside the team. When the judge is unsure whether to continue, it pauses.
+- **In both modes**, done needs evidence in the conversation: tests passing, a pull request opened or merged, the result shown.
+  - A bare claim is not enough: Drive asks the agent to show the evidence, and Steady pauses for you.
+  - A turn that ends by asking you to approve, choose or decide something is never done.
+- **In both modes**, a risky, irreversible or outward-facing next step pauses for you, even when the agent proposes it: deleting data, force-pushing, deploying, spending money, publishing, or messaging people outside the team.
+  - When the judge is unsure whether to continue, it pauses.
 
-After a verdict of **continue**, the Supervisor waits before it sends the continuation: 30 seconds by default (`supervisor:cooldown`). A turn that starts in that time (your message, a jekt, a job) or a Stop cancels it. While it waits, the chip shows **waiting** and its reason reads "Continuing after a 30 s wait: …". If AgentMux restarts during the wait, the reason reads "Not continued: AgentMux restarted." and nothing is sent.
+After a verdict of **continue**, the Supervisor waits before it sends the continuation: 30 seconds by default (`supervisor:cooldown`). A turn that starts in that time (your message, a jekt, a job) or a Stop cancels it.
 
-The judge runs on the agent's own CLI and sign-in, and has 90 seconds per verdict. A call that fails or times out is tried once more, while the turn is still the latest and the agent still idle. If there is still no usable answer, nothing is sent and you get the ordinary "finished" notification: the Supervisor never continues on a guess. If the agent starts a new turn while the judge is working (you reply, or a message arrives), that judgement is dropped.
+While it waits, the chip shows **waiting** and its reason reads "Continuing after a 30 s wait: …". If AgentMux restarts during the wait, the reason reads "Not continued: AgentMux restarted." and nothing is sent.
+
+The judge runs on the agent's own CLI and sign-in, and has 90 seconds per verdict. A call that fails or times out is tried once more, while the turn is still the latest and the agent still idle.
+
+If there is still no usable answer, nothing is sent and you get the ordinary "finished" notification: the Supervisor never continues on a guess. If the agent starts a new turn while the judge is working (you reply, or a message arrives), that judgement is dropped.
 
 ### The continuation
 
@@ -343,11 +464,21 @@ In Steady the instruction is "Continue the task you were already doing. Ask the 
 | Continued turns in a row in which the agent used no tool | 2 | 2 |
 | The same final message twice in a row after a continuation | pause | pause |
 
-Reaching a limit pauses the agent for you, with the reason, for example "5 continuations in a row; over to you." A message you send, typed in the pane or broadcast from Swarm, starts a new run and resets the counts, and so does changing the mode. A message from another agent doesn't.
+Reaching a limit pauses the agent for you, with the reason. For example: "5 continuations in a row; over to you." A message you send, typed in the pane or broadcast from Swarm, starts a new run and resets the counts. So does changing the mode. A message from another agent doesn't.
 
 The Supervisor also keeps a **fleet budget**: at most 30 continuations an hour across all agents (`supervisor:hourly`). At the cap the agent pauses with "Fleet budget reached: N continuations in the last hour (the cap is 30). It can continue again in about M min."
 
-The table shows the defaults. Change them in the **Supervisor** section of the Settings pane, or with the `supervisor:*` keys in [Supervisor Settings](/settings/#supervisor-settings). The section sets the continuations and minutes for Steady and Drive, the number of continued turns in a row without a tool, the wait before continuing, the fleet budget (0 for no cap), and four switches for the notifications: when it needs you, when it hits a limit, when it couldn't continue and when it finds the work done. The rows and the decision list show every stop whatever the notification switches say.
+The table shows the defaults. Change them in the **Supervisor** section of the Settings pane, or with the `supervisor:*` keys in [Supervisor Settings](/settings/#supervisor-settings).
+
+The section sets:
+
+- the continuations and minutes for Steady and Drive;
+- the number of continued turns in a row without a tool;
+- the wait before continuing;
+- the fleet budget (0 for no cap);
+- four switches for the notifications: when it needs you, when it hits a limit, when it couldn't continue and when it finds the work done.
+
+The rows and the decision list show every stop whatever the notification switches say.
 
 The Supervisor never:
 
@@ -358,17 +489,26 @@ The Supervisor never:
 
 ### Watching and stopping it
 
-- **The chip** shows the mode and what the Supervisor is doing: **judging**, **waiting** (for background work, or for the wait before a continuation), the count so far such as **3/15**, and, while the agent is idle, **paused** or **done**. A paused chip is highlighted. Hover it for the mode, what the mode does and the last reason.
+- **The chip** shows the mode and what the Supervisor is doing: **judging**, **waiting** (for background work, or for the wait before a continuation), the count so far such as **3/15**, and, while the agent is idle, **paused** or **done**.
+  - A paused chip is highlighted.
+  - Hover it for the mode, what the mode does and the last reason.
 - **The row's line** reads **Needs you:** and the reason while a paused agent is idle, and the row ranks like one with a pending question. When the agent starts a turn again, the pause is over.
-- **The Supervisor group**, first under an expanded row, lists the last 10 decisions, newest first: the time, what it did (**continued**, **paused**, **done**, **waiting**, **no verdict**, **set**, **stopped by you**) and the reason. They are kept in the pane's metadata (`supervisor:state`), so they survive a restart of AgentMux's server. The group is hidden while the mode is Off.
-- **Notifications:** when it pauses, you get a notification that the agent needs you, "Supervisor paused:" and the reason. When the judge finds the work done, or can't judge, you get the usual "finished" notification. A continuation, and a turn you stopped, send none. A supervised agent never gets the generic "finished" notification on top of these.
+- **The Supervisor group**, first under an expanded row, lists the last 10 decisions, newest first: the time, what it did (**continued**, **paused**, **done**, **waiting**, **no verdict**, **set**, **stopped by you**) and the reason.
+  - They are kept in the pane's metadata (`supervisor:state`), so they survive a restart of AgentMux's server.
+  - The group is hidden while the mode is Off.
+- **Notifications:** when it pauses, you get a notification that the agent needs you, "Supervisor paused:" and the reason.
+  - When the judge finds the work done, or can't judge, you get the usual "finished" notification.
+  - A continuation, and a turn you stopped, send none.
+  - A supervised agent never gets the generic "finished" notification on top of these.
 - **Stats:** each verdict is a small model request, counted under **Supervisor verdicts** in the token popover's **AgentMux internal** row (see [The token pill](/window/#the-token-pill)).
 
 To turn it off for one agent, or for a selection with **Mode**, set the mode to **Off**; to turn it off for every agent, switch **Supervisor** off in Settings. To halt a single run, press Stop in the agent's pane: the Supervisor waits for your next message, which starts a fresh run.
 
 ## Tokens and cost per agent
 
-Swarm shows each agent's context size, not its spend. Per-agent token counts and cost are in the status bar's **Token Usage** popover (`frontend/app/statusbar/TokenBreakdownPopover.tsx`), and in an agent pane, clicking the context reading in the composer strip (e.g. `104k / 200k`) opens a popover with that session's cost, turns, duration and token totals (`frontend/app/view/agent/components/AgentSessionStats.tsx`).
+Swarm shows each agent's context size, not its spend. Per-agent token counts and cost are in the status bar's **Token Usage** popover (`frontend/app/statusbar/TokenBreakdownPopover.tsx`).
+
+In an agent pane, clicking the context reading in the composer strip (e.g. `104k / 200k`) opens a popover with that session's cost, turns, duration and token totals (`frontend/app/view/agent/components/AgentSessionStats.tsx`).
 
 Swarm itself spends a small number of tokens: when you open it, AgentMux asks a small model to name up to 20 unnamed subagent rows.
 
