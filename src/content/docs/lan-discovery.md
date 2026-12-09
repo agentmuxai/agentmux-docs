@@ -68,7 +68,7 @@ Click the hostname in the status bar to open the host popover, and flip the **LA
 
 The network part of the popover is the same on every page, the AgentMux Headless page in a browser included, so a Headless server turns LAN discovery on from its own browser window. The popover then lists the peers found (see [The network pill](#the-network-pill)), or says `Searching for peers…`.
 
-![The host popover with LAN discovery switched off, and Pair a device](../../assets/screenshots/chrome/chrome-status-host.png)
+![The host popover with LAN discovery switched off, and Pair a mobile device](../../assets/screenshots/chrome/chrome-status-host.png)
 
 The toggle writes `"network:lan_discovery": true` to `settings.json` and starts discovery and the LAN listeners **immediately**, with no restart. Turning it off stops advertising, closes the LAN listeners and clears the peer list.
 
@@ -121,7 +121,7 @@ A filled ◆ means peers were found, and its tooltip reads "*n* on LAN". An empt
 
 When peers were heard and one of the last four applies, the tooltip leads with the count and reads as one sentence, for example "2 peers heard, but Windows Firewall is blocking incoming connections to AgentMux…". The glyph is then the filled ◆: this computer hears the peers, but the firewall keeps them from reaching it.
 
-With discovery on, each AgentMux found on your network is a row in the popover. Click a row to expand it:
+With discovery on, each AgentMux found on your network is a row in the popover. To pair one of them, use **Pair a computer** in the **Pair** block (see [Pairing](/pairing/)). Click a row to expand it:
 
 | Row | What |
 |---|---|
@@ -134,11 +134,11 @@ A peer whose agent sent a message that was refused because its key changed has a
 
 The pill doesn't change a peer's trust by itself, and has no control to send to or quarantine a peer: agents send with the `Message` tool.
 
-## Pairing the mobile app
+## Pair a mobile device
 
-With LAN discovery on, the host popover has **Pair a device** (it is disabled while discovery is off). It shows a QR code for the AgentMux mobile app.
+With LAN discovery on, the network panel's **Pair** block has **Pair a mobile device** (its **Show the QR code** is disabled while discovery is off). It shows a QR code for the AgentMux mobile app. To pair another computer instead, see [Pairing](/pairing/).
 
-The code holds a one-time pairing code and the fingerprint of this computer's certificate, never the instance's auth key or the `lan_key`. It works once, for two minutes (the popover counts it down):
+The code holds a one-time pairing code and the fingerprint of this computer's certificate, never the instance's auth key or the `lan_key`. It works once, for two minutes (the panel counts it down):
 
 - **New code** cancels it and shows another.
 - **Copy link** copies the same pairing as a link for another AgentMux computer's Tower.

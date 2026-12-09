@@ -251,14 +251,14 @@ The panel opens from the computer's name. At the top: the name, and, when the wi
 
 - **This computer** and **LAN**: the computer's name, and one line that says where it stands on the local network, such as "On and listening" or "Off: other computers can't find this one".
 - The [LAN discovery](/lan-discovery/) switch, with its warnings and the peers it found. On Windows a firewall warning has a **Set up** button.
-- **Pair a device** (on the computer that runs AgentMux).
+- **Pair**: **Pair a computer** and **Pair a mobile device**, two different things (see [Pairing](/pairing/)).
 - **Publish to my devices**: whether this computer tells your signed-in devices it is online when they are not on this network (`cloud:publishpresence`).
 - [MuxBus Cloud](/auth/) sign-in.
 - **All network settings**, which opens the Devices settings.
 
 Below that, on the computer that runs AgentMux, the local endpoints (IPC, backend, WebSocket, DevTools).
 
-![The host panel: OS, IP, PID and data folder; LAN discovery switched off with Pair a device; MuxBus Cloud with Sign in; and the IPC, backend and WS endpoints](../../assets/screenshots/chrome/chrome-status-host.png)
+![The host panel: OS, IP, PID and data folder; LAN discovery switched off with Pair a mobile device; MuxBus Cloud with Sign in; and the IPC, backend and WS endpoints](../../assets/screenshots/chrome/chrome-status-host.png)
 
 ### Instance panel
 
