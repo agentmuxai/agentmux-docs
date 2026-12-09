@@ -11,7 +11,14 @@ AgentMux stores its configuration in a JSON settings file. You can edit it direc
 
 ## Settings File Location
 
-**Open raw settings.json** at the bottom of the Settings pane, or **Open Settings File** in the command palette, opens the file the running AgentMux reads. Where it is depends on the channel: the `stable` channel keeps one `settings.json` for every stable version, in the `channels` folder under AgentMux's data folder (beside the channel folders, not inside one); every other channel, such as a `task dev` build or a locally-packaged build, keeps its own in that channel's `config` folder. The [settings.json reference](/settings-json-reference/#opening-the-file) has the overrides.
+**Open raw settings.json** at the bottom of the Settings pane, or **Open Settings File** in the command palette, opens the file the running AgentMux reads.
+
+Where the file is depends on the channel:
+
+- The `stable` channel keeps one `settings.json` for every stable version, in the `channels` folder under AgentMux's data folder (beside the channel folders, not inside one).
+- Every other channel, such as a `task dev` build or a locally-packaged build, keeps its own in that channel's `config` folder.
+
+The [settings.json reference](/settings-json-reference/#opening-the-file) has the overrides.
 
 A build's channel is `stable` by default for Installed and downloaded Portable builds, `local-<branch>` for locally-packaged builds, or whatever `AGENTMUX_CHANNEL=<name>` overrides to. Dev mode keys on the git branch plus a per-clone hash so two checkouts of the same branch don't collide. Override the `~/.agentmux/` root with `AGENTMUX_HOME_OVERRIDE`. See [Multi-instance & dev mode](/multi-instance/) for the full layout.
 
