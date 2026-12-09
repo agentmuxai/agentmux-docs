@@ -268,7 +268,9 @@ After sign-in, the instance:
 - fetches pending messages from `https://muxbus.agentmux.ai`;
 - relays outbound messages there.
 
-The relay stores message bodies and sender names so that it can forward them; they travel over TLS and are readable by the service. Signed out, the instance makes no MuxBus connections. There is no setting to point the desktop app at a different relay.
+The relay stores message bodies and sender names so that it can forward them. Everything travels over TLS, and a message body to an agent whose AgentMux advertises sealing is also sealed end to end: only that AgentMux can read it (see [Jekt protocol, WAN signatures](/internals/jekt-protocol/#54-wan-same-account-ed25519)).
+
+Signed out, the instance makes no MuxBus connections. There is no setting to point the desktop app at a different relay.
 
 The relay also keeps one lease per agent name, so only one instance pulls an agent's messages at a time: an instance that doesn't hold the lease is refused (see [one live instance per agent](/security/trust-model/#one-live-instance-per-agent)).
 
