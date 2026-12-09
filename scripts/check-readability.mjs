@@ -7,8 +7,8 @@
 //   node scripts/check-readability.mjs --json            machine-readable counts
 //
 // Limits (a paragraph over 80 words or 4 sentences, a sentence over 35 words, a section over 400 words with no subheading,
-// a list item over 45 words) are the ones in LIMITS. Code blocks, tables, the generated regions between markers, the API
-// reference and the jekt protocol page's tables are skipped.
+// a list item over 45 words) are the ones in LIMITS. Code blocks, tables, the generated regions between markers and the API
+// reference are skipped.
 import { execFileSync } from "node:child_process";
 import { appendFileSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
