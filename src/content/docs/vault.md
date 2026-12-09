@@ -37,9 +37,26 @@ The Vault has its own row of sections:
 | **Kept by AgentMux** | Read-only: secrets AgentMux keeps for itself (account keys, the MuxBus sign-in), with where each is managed. They are kept where the Vault key is: in the OS credential store in the desktop app, and on a headless server in files only the server's own account can read (see [Where it is stored](#where-it-is-stored)) | | |
 | **Activity** | Every change to the Vault and every use of an entry: when, who, what, which entry, where. Never a value | | |
 
-A **Payment card** keeps the whole card: the form has the number, an **Expiry month** and **Expiry year** choice, the security code, the name on the card and the billing ZIP or postal code. The brand is worked out from the number each time you save, and **Default card** marks your default; turning it on for one card turns it off for the others. An expiry shows in the list as "expires in 12 days", turns to the warning colour at 14 days or fewer, and reads "expired on 2026-10-31" after the date.
+### Payment cards
 
-Each entry is one row. The row has a **kind chip** (the kind's icon, in its section's colour), the entry's label, up to two status pills, a muted line under the label (for a login the user name and the site's host, for a card its brand, owner and expiry, for an API key its service and environment variable), the last few characters of its main value (`•••• 6789`; none for a short value, a password, a date of birth or a note) and, when agents hold standing permissions on the entry, a robot with their number. The row's buttons are **Show or copy** (the eye), **Change** (the pen) and **Details**. The list never shows a value.
+A **Payment card** keeps the whole card: the form has the number, an **Expiry month** and **Expiry year** choice, the security code, the name on the card and the billing ZIP or postal code.
+
+The brand is worked out from the number each time you save, and **Default card** marks your default; turning it on for one card turns it off for the others.
+
+An expiry shows in the list as "expires in 12 days", turns to the warning colour at 14 days or fewer, and reads "expired on 2026-10-31" after the date.
+
+### The entry row
+
+Each entry is one row. The row has:
+
+- a **kind chip** (the kind's icon, in its section's colour),
+- the entry's label,
+- up to two status pills,
+- a muted line under the label (for a login the user name and the site's host, for a card its brand, owner and expiry, for an API key its service and environment variable),
+- the last few characters of its main value (`•••• 6789`; none for a short value, a password, a date of birth or a note),
+- and, when agents hold standing permissions on the entry, a robot with their number.
+
+The row's buttons are **Show or copy** (the eye), **Change** (the pen) and **Details**. The list never shows a value.
 
 The **status pills** say what needs a look, in this order, two on the row and the rest as **+*n*** (hover it for their words):
 
@@ -52,7 +69,17 @@ The **status pills** say what needs a look, in this order, two on the row and th
 | **Unused** | The entry was never used and was made over 30 days ago, or was last used over 90 days ago |
 | **Default** | The entry is your default card |
 
-**Details** opens a panel with everything else about the entry: its label and kind, its **Id** (for example `ssn-alex`), the **Vault** it is in (when there is more than one), when it was **Made**, **Changed** and **Last used**, its plain details, its expiry and machine copy, its [standing permissions](#permissions-and-activity), and the buttons **History** and **Delete** and, when they apply, **Earlier values**, **Move to another Vault** and **Share with an agent**. The panel opens as soon as the pointer is on the entry's label or on **Details**, or **Details** has keyboard focus, and closes shortly after the pointer leaves. Click **Details** to keep it open, and press `Esc` to close it. It never shows a value.
+**Details** opens a panel with everything else about the entry:
+
+- its label and kind,
+- its **Id** (for example `ssn-alex`),
+- the **Vault** it is in (when there is more than one),
+- when it was **Made**, **Changed** and **Last used**,
+- its plain details, its expiry and machine copy,
+- its [standing permissions](#permissions-and-activity),
+- and the buttons **History** and **Delete** and, when they apply, **Earlier values**, **Move to another Vault** and **Share with an agent**.
+
+The panel opens as soon as the pointer is on the entry's label or on **Details**, or **Details** has keyboard focus, and closes shortly after the pointer leaves. Click **Details** to keep it open, and press `Esc` to close it. It never shows a value.
 
 A key you add to a new API key account in [Connectors](/connectors/) is kept here as an API key entry labelled *provider* **account key:** *name* and tagged `account-key`. You can copy or replace it here, and deleting the account deletes the entry.
 
@@ -60,42 +87,108 @@ A key you add to a new API key account in [Connectors](/connectors/) is kept her
 
 In a section, click **Add**, choose the **Kind**, give it a **Label** (how you and agents name it; agents see labels, never values), type the secret parts and any plain details, and **Save to Vault**. Secret parts are typed into hidden fields and never sent back to the pane.
 
-An entry's id is made once from its kind and label and never changes, so an agent's reference survives a rename. **Change** (the pen) replaces only the parts you type; leave a part empty to keep it. **Delete** (the bin) deletes the entry, its value and its permissions.
+An entry's id is made once from its kind and label and never changes. So an agent's reference survives a rename.
 
-A login's **Browser profile** says whose browser tabs may use it: **Personal**, or one of your [browser profiles](/browser-pane/#profiles-and-incognito). Incognito tabs never save a sign-in. A login with a site belongs to Personal unless you pick another profile; one without a site belongs to none. The sign-ins a browser pane saves are Login entries too: those from a page's sign-in form (see [Sign-ins on web pages](/browser-pane/#sign-ins-on-web-pages)), and those from an HTTP sign-in prompt, which also have the **Realm** (and the proxy, for a proxy's prompt) that the browser set, shown with the entry and not typed. The form keeps a login's **Realm** under **Advanced**, out of the main rows: AgentMux fills it in the first time a site's sign-in prompt accepts the login, so you set it only when that cannot happen (several logins for one site, or a login the site's own forms also use). A realm that is already set opens the section. Deleting a browser profile in **Settings ▸ Browser** asks whether to move its sign-ins to Personal or delete them with it. See [Sign-in prompts](/browser-pane/#sign-in-prompts-http-authentication).
+**Change** (the pen) replaces only the parts you type; leave a part empty to keep it. **Delete** (the bin) deletes the entry, its value and its permissions.
 
-An agent can ask you for an entry it needs. Every AgentMux window then shows its request, naming the agent, the kind, the label and why, with **Fill it in** and **Not now**, and the Vault lists it at the top with **Fill in** and **Dismiss**. **Fill it in** opens the Vault on a new entry of that kind. For a login the agent can start the form with the site (one exact address) and the user name it expects: you keep or change them. The agent gets the new entry's id, never its value. The same request shows as a card in the asking agent's own pane.
+A login's **Browser profile** says whose browser tabs may use it: **Personal**, or one of your [browser profiles](/browser-pane/#profiles-and-incognito). Incognito tabs never save a sign-in. A login with a site belongs to Personal unless you pick another profile; one without a site belongs to none.
+
+The sign-ins a browser pane saves are Login entries too:
+
+- Those from a page's sign-in form (see [Sign-ins on web pages](/browser-pane/#sign-ins-on-web-pages)).
+- Those from an HTTP sign-in prompt, which also have the **Realm** (and the proxy, for a proxy's prompt) that the browser set, shown with the entry and not typed.
+
+The form keeps a login's **Realm** under **Advanced**, out of the main rows. AgentMux fills it in the first time a site's sign-in prompt accepts the login. So you set it only when that cannot happen (several logins for one site, or a login the site's own forms also use). A realm that is already set opens the section.
+
+Deleting a browser profile in **Settings ▸ Browser** asks whether to move its sign-ins to Personal or delete them with it. See [Sign-in prompts](/browser-pane/#sign-in-prompts-http-authentication).
+
+An agent can ask you for an entry it needs. Every AgentMux window then shows its request, naming the agent, the kind, the label and why, with **Fill it in** and **Not now**. The Vault lists it at the top with **Fill in** and **Dismiss**.
+
+**Fill it in** opens the Vault on a new entry of that kind. For a login the agent can start the form with the site (one exact address) and the user name it expects: you keep or change them.
+
+The agent gets the new entry's id, never its value. The same request shows as a card in the asking agent's own pane.
 
 ## Expiry dates and reminders
 
-An API key, login or secret note can have an **Expires** date (`YYYY-MM-DD`). The entry's details show it (**expires in 20 days**, **expires tomorrow**, **expired on 2026-11-01**) and its row carries an expiry pill, and **Expiring soon** (shown when a section has dated entries) keeps the entries that expire within 30 days or have already expired.
+An API key, login or secret note can have an **Expires** date (`YYYY-MM-DD`). The entry's details show it (**expires in 20 days**, **expires tomorrow**, **expired on 2026-11-01**) and its row carries an expiry pill.
 
-AgentMux notifies you 14 days before the date, 3 days before and on the day, once each (an entry saved with its date closer than that gets only the nearest reminder). The notification names the entry by its label, never its value. Turn these notifications off with Settings ▸ Notifications & Tray ▸ **A Vault entry is expiring** (`notify:os:vaultexpiring`). Each reminder is recorded in **Activity**, so a restart never repeats one, and a new date starts the reminders again.
+**Expiring soon** (shown when a section has dated entries) keeps the entries that expire within 30 days or have already expired.
+
+AgentMux notifies you 14 days before the date, 3 days before and on the day, once each (an entry saved with its date closer than that gets only the nearest reminder). The notification names the entry by its label, never its value.
+
+Turn these notifications off with Settings ▸ Notifications & Tray ▸ **A Vault entry is expiring** (`notify:os:vaultexpiring`). Each reminder is recorded in **Activity**, so a restart never repeats one, and a new date starts the reminders again.
 
 The first reminder for a date also files a task in the [Kanban](/kanban/) to rotate the value: **Rotate *label*: it expires on *date***. It goes to the agent that made or last replaced the value, when an agent did, and to anyone otherwise. An expired entry keeps working, so a reminder never breaks a running job; each use of it is recorded in Activity with "(expired)".
 
 ## Earlier values
 
-When an entry gets a new value (you change it, an agent captures or rotates it, or you restore one), the value it replaces is kept for 7 days. **Earlier values** (the arrow button; shown when an entry has any) lists them with when and by whom each was replaced and the last characters, never the value. **Restore** makes one the value agents use again; the current one is kept in its place. After 7 days an earlier value is deleted. The label, plain details and tags that an edit replaced are kept for 7 days too, so an agent's change to them can be put back. A rotation that did not finish leaves its new value there too, marked with the step that failed, because the service may already hold it.
+When an entry gets a new value, the value it replaces is kept for 7 days. A new value comes when you change it, an agent captures or rotates it, or you restore one.
+
+**Earlier values** (the arrow button; shown when an entry has any) lists them with when and by whom each was replaced and the last characters, never the value.
+
+**Restore** makes one the value agents use again; the current one is kept in its place. After 7 days an earlier value is deleted.
+
+The label, plain details and tags that an edit replaced are kept for 7 days too, so an agent's change to them can be put back.
+
+A rotation that did not finish leaves its new value there too, marked with the step that failed, because the service may already hold it.
 
 ## Changes by agents
 
-An agent adds or changes an entry without asking you first: `generate`, `import`, `import_batch`, `Browser` `capture`, `Terminal` `run` with `capture` (a new entry, or a new value for an existing one) and `update`. The entry's history line is the record: which agent, its one-line reason, where the value came from (the AWS secret's name, the page's address, the start of the command; never a value), and the version the value is on. What an agent later does with a value (fills it into a page, runs a command with it, shares it into a browser profile) is a use, and asks as described under [How agents use entries](#how-agents-use-entries).
+An agent adds or changes an entry without asking you first. These are the calls:
+
+- `generate`, `import` and `import_batch`.
+- `Browser` `capture`.
+- `Terminal` `run` with `capture` (a new entry, or a new value for an existing one).
+- `update`.
+
+The entry's history line is the record. It names:
+
+- which agent,
+- its one-line reason,
+- where the value came from (the AWS secret's name, the page's address, the start of the command; never a value),
+- and the version the value is on.
+
+What an agent later does with a value (fills it into a page, runs a command with it, shares it into a browser profile) is a use. It asks as described under [How agents use entries](#how-agents-use-entries).
+
+### The pace
 
 Each agent has a pace over an hour: 30 changes, of which at most 6 replace an existing entry's value (at most 5 for one entry) and at most 20 make new entries. A call over the pace is refused at once and says when there is room again.
 
+### Looking at the changes
+
 **You look at the changes afterwards.** When agents have changed entries you haven't marked seen, a strip at the top of the entries list says so. It has two parts:
 
-- **Proposals waiting for your answer** come first, open, in a warning band with a count ("*n* proposals need your answer"). Each shows who asks to change what, what the place is now and what it would be, the agent's reason in quotes, and **Accept** and **Dismiss**. The first two show; **Show *n* more** opens the rest. **Show entry** takes you to the entry's row, which carries a **Proposal waiting** pill.
-- **Other changes** are one count ("*n* changes by agents") with **Review** and **Seen all** on the bar. **Review** opens a list, newest first. Each row says who did what to which entry, when, and the agent's reason in quotes. A replacement of the value of an entry you made comes first. A row has:
-  - **Undo**, which puts back what the change replaced: the earlier value (see [Earlier values](#earlier-values)), the earlier details, or, for an entry the agent added, removes the entry. Removing it asks in the row (**Remove it** or **Keep it**), and its history stays. An entry's own **History** shows **Undo** on the same changes.
-  - **Seen**, which marks the change as looked at on this computer. **Seen all** marks every change.
+- **Proposals waiting for your answer** come first, open, in a warning band with a count ("*n* proposals need your answer").
+  - Each shows who asks to change what, what the place is now and what it would be, the agent's reason in quotes, and **Accept** and **Dismiss**.
+  - The first two show; **Show *n* more** opens the rest.
+  - **Show entry** takes you to the entry's row, which carries a **Proposal waiting** pill.
+- **Other changes** are one count ("*n* changes by agents") with **Review** and **Seen all** on the bar.
+  - **Review** opens a list, newest first.
+  - Each row says who did what to which entry, when, and the agent's reason in quotes.
+  - A replacement of the value of an entry you made comes first.
+  - A row has:
+    - **Undo**, which puts back what the change replaced: the earlier value (see [Earlier values](#earlier-values)), the earlier details, or, for an entry the agent added, removes the entry.
+      - Removing it asks in the row (**Remove it** or **Keep it**), and its history stays.
+      - An entry's own **History** shows **Undo** on the same changes.
+    - **Seen**, which marks the change as looked at on this computer. **Seen all** marks every change.
 
-Until you have looked at a value an agent set with `import` or `capture`, or a site an agent chose for a login, a use of it never goes ahead on its own after 30 seconds and offers no **Always**; the question says "*agent* set this value *when*. You have not looked at it, so this waits for your yes." **Seen**, or answering a use question for the entry once, ends that.
+This applies to a value an agent set with `import` or `capture`, and to a site an agent chose for a login. Until you have looked at it, a use of it never goes ahead on its own after 30 seconds. It also offers no **Always**.
 
-**A login's site, realm and proxy.** An agent can give a login its `site`, `realm` and `proxy` when it made the login, or when you made it for the agent's request (a login you saved in answer to its `request` is the agent's to place). The login is made for the agent's own browser profile. On any other login, one you made or another agent made, the same call is recorded as a **proposal**: the login stays as it is until you **Accept**. A proposal waits 7 days, and a new one from the agent for the same field replaces the old.
+The question says "*agent* set this value *when*. You have not looked at it, so this waits for your yes."
 
-A proposal shows in the strip, and also as a card in the pane of the agent that asked, above its composer, with **Accept** and **Dismiss**: **Now** and **Asked** show the place as it is and as the agent asks for it, and nothing changes if you dismiss. A proposed site is shown whole, as the exact address, with any warning in words:
+**Seen**, or answering a use question for the entry once, ends that.
+
+### A login's site, realm and proxy
+
+An agent can give a login its `site`, `realm` and `proxy` in two cases. One is when it made the login. The other is when you made it for the agent's request (a login you saved in answer to its `request` is the agent's to place). The login is made for the agent's own browser profile.
+
+On any other login, one you made or another agent made, the same call is recorded as a **proposal**: the login stays as it is until you **Accept**. A proposal waits 7 days, and a new one from the agent for the same field replaces the old.
+
+A proposal shows in the strip, and also as a card in the pane of the agent that asked, above its composer, with **Accept** and **Dismiss**.
+
+**Now** and **Asked** show the place as it is and as the agent asks for it, and nothing changes if you dismiss.
+
+A proposed site is shown whole, as the exact address, with any warning in words:
 
 - the address is not https, so what is sent to it is not encrypted;
 - there is a user name in front of an `@`, and the site it really goes to is named;
@@ -128,7 +221,7 @@ Machine copy: AWS secret staging/app, key db.password · not checked yet
 
 ### Check the machine copy
 
-**Check the machine copy**, the button beside that line, reads the place with the AWS login of this computer (or of the profile you named), compares it with the entry's value inside AgentMux, and writes the answer on the line with when it was checked:
+**Check the machine copy**, the button beside that line, does three things. It reads the place with the AWS login of this computer (or of the profile you named). It compares what it read with the entry's value inside AgentMux. It writes the answer on the line with when it was checked:
 
 | The line says | What it means |
 |---|---|
@@ -136,29 +229,52 @@ Machine copy: AWS secret staging/app, key db.password · not checked yet
 | different from the Vault's value, checked just now | The copy holds something else: one of the two was changed and the other was not |
 | could not be read, checked just now: *the reason* | Nothing is known about the copy; the reason follows on the line |
 
-Neither value is shown, and nothing about how they differ. A copy that differs and one that could not be read are in the warning colour. Only an AWS secret's value can be read back. A GitHub Actions secret gives no value back: its check reads the secret's listing entry with the GitHub CLI signed in on this computer and says whether the secret is there and when it last changed. Another place always answers "could not be read". Each check is a line in the entry's history, naming the place.
+Neither value is shown, and nothing about how they differ. A copy that differs and one that could not be read are in the warning colour.
+
+Only an AWS secret's value can be read back. A GitHub Actions secret gives no value back. Its check reads the secret's listing entry with the GitHub CLI signed in on this computer and says whether the secret is there and when it last changed.
+
+Another place always answers "could not be read". Each check is a line in the entry's history, naming the place.
 
 ### What agents can do with it
 
 Agents see the place and can ask for the same check, with the `Vault` tool:
 
 - `list` gives an entry's machine copy as `source`: the kind of place, its location and key, and what the newest check found. No value.
-- `check`, with the entry's `id` and a `reason`, answers same, different or could not read (with why), and when it was checked. AgentMux reads the place with the agent's own access and compares inside itself, so the agent gets neither value. A place that refuses the read is the answer. Agents together get 6 checks of one entry an hour.
+- `check`, with the entry's `id` and a `reason`, answers same, different or could not read (with why), and when it was checked.
+  - AgentMux reads the place with the agent's own access and compares inside itself, so the agent gets neither value.
+  - A place that refuses the read is the answer.
+  - Agents together get 6 checks of one entry an hour.
 - `update` records or changes the place, in the fields `source_kind` (`aws-secret`, `github-secret` or `other`), `source_location`, `source_key`, and for an AWS secret `source_region` and `source_profile`. Nobody is asked: the history line names the change and the agent's reason, and you can put it back with **Undo**.
 
 ### Linked entries
 
-A **linked** entry (the **Link only** switch, or `import_batch` with `link: true`) holds no value at all. It records where a key lives that a service or a build reads, who reads it (**Who reads it**, one line each, up to 8), when it last changed (**Last changed**) and **Other places it is kept** (up to 4). The list marks it **Linked**, shows "no value kept" where a value's last characters would be, and gives its place as **Kept at:**
+A **linked** entry (the **Link only** switch, or `import_batch` with `link: true`) holds no value at all. It records where a key lives that a service or a build reads. It also records:
+
+- who reads it (**Who reads it**, one line each, up to 8),
+- when it last changed (**Last changed**),
+- and **Other places it is kept** (up to 4).
+
+The list marks it **Linked**, shows "no value kept" where a value's last characters would be, and gives its place as **Kept at:**
 
 ```text
 Kept at: AWS secret staging/app, key db.password · it is there, checked just now
 ```
 
-**Check the place** reads only the place's description, never the key, and answers that it is there, **changed since recorded** (the place changed after the date in **Last changed**), missing, or that it could not be read. As with a machine copy, only an AWS secret's value can be read; a GitHub Actions secret answers from its listing entry. Agents get the same answers from `check`. A request, a fill or a command that names a linked entry is refused with the place the key is kept at, and you aren't asked.
+**Check the place** reads only the place's description, never the key. It answers that it is there, **changed since recorded** (the place changed after the date in **Last changed**), missing, or that it could not be read.
+
+As with a machine copy, only an AWS secret's value can be read; a GitHub Actions secret answers from its listing entry. Agents get the same answers from `check`.
+
+A request, a fill or a command that names a linked entry is refused with the place the key is kept at, and you aren't asked.
 
 ### Entries managed in AWS Secrets Manager
 
-An entry made with `import_batch` and `backed: true` is a linked entry whose key the Vault reads from its AWS secret at each use, with this computer's AWS login, and keeps no copy. The list marks it **Managed in AWS Secrets Manager**, shows "read from AWS at each use" where a value's last characters would be, and marks it as readable outside the Vault, because anyone who can read that secret there can read it without asking the Vault. A fill or a command with it works and asks you as for any entry. You change the key in AWS: the entry says where it is and who reads it. Because the Vault keeps no value, a rotation, a `capture` or an `import` into it, and `<id>@previous` are refused.
+An entry made with `import_batch` and `backed: true` is a linked entry whose key the Vault reads from its AWS secret at each use, with this computer's AWS login, and keeps no copy.
+
+The list marks it **Managed in AWS Secrets Manager**. It shows "read from AWS at each use" where a value's last characters would be. It also marks the entry as readable outside the Vault, because anyone who can read that secret there can read it without asking the Vault.
+
+A fill or a command with it works and asks you as for any entry. You change the key in AWS: the entry says where it is and who reads it.
+
+Because the Vault keeps no value, a rotation, a `capture` or an `import` into it, and `<id>@previous` are refused.
 
 ## Reveal and Copy
 
@@ -173,55 +289,206 @@ The Vault opens with a note, **What the Vault may ask you**, listing what your O
 
 ## How agents use entries
 
-Agents have a `Vault` MCP tool with thirteen actions: `list` (each entry's id, label, kind, section, Vault, expiry date and machine copy, no values), `request` (ask you for an entry, as above), `generate`, `share` (ask you to share a login with the agent's own browser profile so Browser sign-in can use it there: you see the login, its site and the reason, with **Allow** or **Deny**, and the agent never sees the user name or password; sharing with another agent is yours to do from the login's card), `rotate`, `import` and `import_batch` (below), and `history`, `check`, `show`, `update`, `verify` and `health` (below). None of them returns a value. An action that makes or changes an entry takes a `reason`: one line of 8 to 300 characters saying what and why. You see it on the approval, and it is kept in the entry's history. To use an entry they name its id:
+Agents have a `Vault` MCP tool with thirteen actions. None of them returns a value.
 
-- **In a web form:** the `Browser` tool's `fill` with `vault: "<id>"`, or `"<id>.<part>"` for one part (`card-company.cvc`). You are asked where it may go (the site and the field). Once you approve, AgentMux sets the value on that approved field itself, in one step, after checking it is still that field on that site, so a page can't redirect it by moving the focus; the agent gets back only that the field was filled. From then on the field reads as secret to the agent in snapshots, read-backs and screenshots. An agent never fills a password or a one-time code from an entry this way: for a password it uses a saved sign-in (next), or a value you gave it for the task.
-- **A whole card in a payment form:** `fill` with `vault: "<card id>"`, or `vault: "card"` for your **Default card**, fills every card field the form has (number, expiry, security code, name and ZIP, including month and year lists) after one question. The question names the card and the parts, and the agent gets back which parts were filled and which the form wanted that were left. When the agent names no card and you have no default, or you have more than one card, the question has a **Card** list (**Choose a card…**) and you pick which card is filled. A card past its expiry month asks every time and never offers **Always**. A card field that sits in a payment provider's frame (Stripe, Braintree or Adyen, say) is filled inside that frame, and the question and an **Always** cover that frame on that page only (**Always on *page* (*frame* fields)**), so the same frame on another page asks again. A field that ignores a value set on it is typed into key by key.
-- **Signing in:** the `Browser` tool's `signin` types a Login you saved for the site of the sign-in form the page shows, in that browser tab's profile, into the form. The agent never sees the user name or the password, and gets back only which entry was used and on which site. If more than one saved sign-in fits the page, it names one by its id. The prompt reads "*agent* wants to sign in to *site* as *al\*\*\**", and **Always for *agent* on *site*** lets that agent sign in there without asking; before it types, the pane shows a notice with a **Stop** button for 5 seconds. An Incognito tab keeps no sign-ins of its own: it may use Personal's, asked each time. An agent can also fill a password, a one-time code, a card, bank or taxpayer ID field with a value you gave it for the task, only in a pane limited to sites: that doesn't use the Vault. See [Secrets on a page](/browser-pane/#secrets-on-a-page).
-- **A password for an account the agent signs up for:** the `Browser` tool's `generate_password`, on a sign-up form's new-password field. The question reads "*agent* wants to create an account on *site*", with **Deny**, **Allow once** and **Always for *agent* on *site***, and no answer is a no. The pane then shows a notice with a **Stop** button for 10 seconds. After that the Vault makes a password that follows the field's own rules, keeps it as a Login of the tab's browser profile before the site sees it, and types it into the field and into the confirmation field of the form, however the page names it (never a current-password field or a PIN). The agent never sees it. The entry is marked "unconfirmed: made on sign-up, not yet sent" until the form is sent with it. An Incognito tab keeps no sign-ins, so the password is kept in Personal (tagged "made in an Incognito tab"), and the question never offers **Always** there. **Always for *agent* on *site*** adds a **Make accounts (the Vault makes the password)** row under **Page permissions** in **Settings ▸ Browser**, where **Revoke** ends it; with it the question is skipped and the notice with **Stop** stays. A form that also asks for the current password changes an existing account's password: the question reads "*agent* wants to change your password on *site*", is asked every time with no **Always**, and the new password waits beside the saved sign-in until the form is sent with it. Then it becomes the sign-in, and the old password is kept for 7 days as an earlier value. The agent fills the current password with `signin` first, and a change needs a saved sign-in for the site, so it isn't available in an Incognito tab.
-- **In a command:** the `Terminal` tool's `run` with `background: true` and `secrets: {"STRIPE_API_KEY": "<id>"}`. The value goes into that one process's environment, and the job's output is cleaned of it, shown as `[vault:<id>]`. Commands with secrets run only on this computer, not over WSL or SSH.
-- **In a command, by another way in:** some tools won't read a key from the environment. `stdin_secret: "<id>"` writes the value to the command's standard input, then a newline, and closes it (for `docker login --password-stdin` or `gh auth login --with-token`). `secret_files: {"GOOGLE_APPLICATION_CREDENTIALS": "<id>"}` writes each value to a file only you can read, puts the file's path in that variable, and removes the file when the command ends. Both are asked about and cleaned like `secrets`, and run only on this computer.
-- **In an agent's environment:** a variable in an agent's [environment](/first-agent/#environment-variables) whose name ends in `_KEY`, `_TOKEN`, `_SECRET`, `_PASSWORD`, `_PASSWD`, `_CREDENTIAL` or `_CREDENTIALS` can be written as `vault:<entry id>`, for any harness. At each launch AgentMux puts the entry's value in that process's environment, so the key is in no definition, transcript or file. The entry must be an API key in a Vault you opened to that agent. Each launch it is put into is recorded under the agent's name, and a reference that is refused leaves the variable empty. An agent can write such a reference into another agent's environment only for `GOOGLE_CLOUD_API_KEY`, `GOOGLE_API_KEY`, `GEMINI_API_KEY` and `XAI_API_KEY`, with the `Agents` tool's `env_set`, and only for an API key in a Vault you opened to both agents.
-- **A secret nobody has chosen yet:** the `Vault` tool's `generate` makes an API key, login or note whose value the Vault creates itself (a strong random value; for a login, its password), for example a webhook signing secret or the password of an account the agent is setting up. The agent gets the new entry's id and how it was made, never the value, and you aren't asked, since nobody has seen it: the entry appears in the Vault, where you can reveal it. The agent can ask for a value that follows a site's own rules (8 to 128 characters, required and allowed characters), or for 6 to 12 words when a person has to type it, and can give the date it stops working (`expires`), which sets the reminders above and files the rotation task for that agent.
-- **A new value for an existing secret:** the `Vault` tool's `rotate` makes a new value for an API key, login or note, runs the agent's `set` command to put it at the service (the new value in `NEW_SECRET`, the old in `OLD_SECRET`), and its optional `verify` command to check it works. The entry takes the new value only if both exit 0; otherwise it keeps the old one, and the new one is kept as an earlier value for 7 days, marked with the step that failed. You approve the rotation once, with both commands as written. The agent sees each command's exit code and output, cleaned of both values. After a rotation `Terminal` `run` can name the old value as `<id>@previous`, to delete the old key at the service.
-- **A secret that already lives in AWS Secrets Manager:** the `Vault` tool's `import` copies it into the Vault, so nobody types it and the agent never sees it. The agent names the secret (`aws_secret_id`, its name or ARN), a field of a JSON secret as a dotted path (`key`), and a `region` and `profile`. It gives a `kind` and `label` to make a new entry, or an `id` to replace an entry's value; the old value is kept as an earlier value for 7 days. Nobody is asked: the Vault makes the copy, and the entry's history line names the agent, its reason, the secret, the key, the region and the Vault. A value it copied is unseen until you have looked (see [Changes by agents](#changes-by-agents)). For a new login saved for a site, the agent can add `share: true` to ask for it to be shared with its own browser profile; that is a use and asks you, **Allow once** or **Deny**, never **Always**. The agent gets back the entry's id, label and Vault, never the value.
-- **Many secrets from AWS at once:** the `Vault` tool's `import_batch` copies up to 20 secrets from AWS Secrets Manager into one Vault, instead of one `import` for each. The agent names the list (`batch`), the one `source` (region and profile) every secret is read under, the Vault, and the `items`, each an `aws_secret_id` and `key` with a `kind` and `label` for a new entry or an `id` to replace one. Nobody is asked: each row has its own history line, and each counts as one change against the agent's pace. A row that fails doesn't stop the others and nothing is undone. The agent gets back a row per secret with its id or its error, never a value.
-- **What happened to an entry:** the `Vault` tool's `history` returns an entry's history, newest first: each change and each use, with when, who (an agent's id, or you), the machine, what was done, where, which version of the value, the outcome, the reason given and any references. A row never holds a value. An agent reads it to see why and by whom an entry was last rotated before it rotates it again, and only for entries in Vaults it may use.
-- **Looking after entries:** `show` gives one entry's kind, label, plain fields, tags, which secret parts are set (names only), expiry state, Vault, how many times its value was set, how many earlier values are kept and when it was last used. `update` changes an entry's label, plain fields and tags, with a reason; each change is a line in its history, the details it replaced are kept 7 days, and the value itself is only ever changed by `rotate`, `generate`, `import` or `capture`. `verify` checks one entry or every entry the agent may use, for a known kind, a main secret part that is set, plain fields that suit the kind, an expiry date that is a date and not past, and a Vault key that opens it, and returns the problems found. `health` reports the key store's state, how many entries and Vaults the agent may use (expiring within 14 days, expired, unused for 90 days), and the history chain's state. `verify` and `health` need no reason. `check` asks whether an entry's machine copy still matches it (see [Machine copies and linked entries](#machine-copies-and-linked-entries)).
-- **A value a command prints:** the `Terminal` tool's `run` with `capture` puts a value the command prints (`gh auth token`, `aws iam create-access-key`) straight into the Vault, as a new entry or as a new value of an existing one, and shows `[vault:<id>]` in its place in the output. A rule picks the value from standard output: all of it, a JSON path, a regular expression's group or a line. A command that prints a whole card can be captured into one new Card entry (number, expiry, security code, name and ZIP, each by its own rule), or into the expiry of a card you already have; the output is cleaned of every part. If a rule matches nothing, the command fails or a value is under 8 characters, the whole output is withheld and kept as a note only you can open.
-- **A secret a page shows once:** a new client secret, or a key next to a **Copy** button, is hidden from the agent's snapshots and screenshots (a snapshot shows it as `[secret: shown once; use Browser capture to save it]`). The `Browser` tool's `capture` saves it straight into the Vault as an API key, login or note, with the page's address kept with it. With `download: true`, `capture` clicks a button that downloads a file shown once, such as a GitHub App's private key, and the file goes into the Vault as a note without being written to disk. A secret split across highlighted text is hidden too. Text a page hides with CSS (transparent, zero size or moved off the page) is never returned to the agent when it has a secret's shape or sits in a row, control or label named like a secret (a key, token, password or credential); the snapshot shows a placeholder with a reference that `capture` can use. Text with no reference of its own, such as a secret an eye button revealed, is saved by the label beside it (`near`, with an optional `prefix`, `shape` or length limit so only the value you mean is saved) or from the page's own **Copy** button (`copy: true`), which AgentMux presses with the page's copy intercepted, so the system clipboard is never written.
-- **A card a page shows:** `capture` can also save a card the page displays (a virtual card, or a bank's show-card-details view) as one new Card entry. The agent names the element that shows each part (number, expiry, security code, name, ZIP), and each is read whole, kept, and never returned. All the parts must be on one site.
-- **A value you don't have stored yet:** the `Browser` tool's `request_value` asks you to type one value for one field, in AgentMux's own prompt. **Save to the Vault** keeps it as a new entry. With kind `card` the prompt is a card form (**Card number**, **Expiry**, **Security code**, **Name on card**, **Billing ZIP**) and every card field of the page's form is filled from it; the card is kept only if you tick **Save to the Vault as "*label*"**. An agent that asks again for an entry (the `Vault` tool's `request`, for the same kind and label), for example after its session restarted while you were away, doesn't open a second form: it waits on the open one, or gets the entry you already saved.
+- `list`: each entry's id, label, kind, section, Vault, expiry date and machine copy, no values.
+- `request`: ask you for an entry, as above.
+- `generate`.
+- `share`: ask you to share a login with the agent's own browser profile so Browser sign-in can use it there.
+  - You see the login, its site and the reason, with **Allow** or **Deny**, and the agent never sees the user name or password.
+  - Sharing with another agent is yours to do from the login's card.
+- `rotate`, `import` and `import_batch` (below).
+- `history`, `check`, `show`, `update`, `verify` and `health` (below).
 
-The first time an agent uses an entry on a site, in a sign-in or in a command, every AgentMux window asks you, and the question also shows as a card in the asking agent's own pane. The prompt names the agent, the entry, and the site and field, or the command and where it runs, with **Deny**, **Allow once** and an Always choice:
+An action that makes or changes an entry takes a `reason`: one line of 8 to 300 characters saying what and why. You see it on the approval, and it is kept in the entry's history. To use an entry they name its id.
 
-- For an API key, a login or a secret note filled into a page or used in a command: **Accept always for *agent*** (a command) or **Accept always for *agent* on *site*** (a form field). It is a standing permission for that one agent and that one entry, kept under the agent's permanent id, so a renamed agent keeps it and another agent never has it. A fill covers the one site; a new site asks again. It is listed in the entry's details panel with an **×** that revokes it, it ends when the entry's value changes or the entry is deleted, and it ends with the agent. Each use under it is recorded in Activity as "done, under its standing grant", and the entry's history names the agent that was given it.
+### On a web page
+
+- **In a web form:** the `Browser` tool's `fill` with `vault: "<id>"`, or `"<id>.<part>"` for one part (`card-company.cvc`). You are asked where it may go (the site and the field).
+  - Once you approve, AgentMux sets the value on that approved field itself, in one step, after checking it is still that field on that site, so a page can't redirect it by moving the focus.
+  - The agent gets back only that the field was filled. From then on the field reads as secret to the agent in snapshots, read-backs and screenshots.
+  - An agent never fills a password or a one-time code from an entry this way: for a password it uses a saved sign-in (next), or a value you gave it for the task.
+- **A whole card in a payment form:** `fill` with `vault: "<card id>"`, or `vault: "card"` for your **Default card**, fills every card field the form has (number, expiry, security code, name and ZIP, including month and year lists) after one question.
+  - The question names the card and the parts, and the agent gets back which parts were filled and which the form wanted that were left.
+  - When the agent names no card and you have no default, or you have more than one card, the question has a **Card** list (**Choose a card…**) and you pick which card is filled.
+  - A card past its expiry month asks every time and never offers **Always**.
+  - A card field that sits in a payment provider's frame (Stripe, Braintree or Adyen, say) is filled inside that frame.
+  - The question and an **Always** cover that frame on that page only (**Always on *page* (*frame* fields)**), so the same frame on another page asks again.
+  - A field that ignores a value set on it is typed into key by key.
+- **Signing in:** the `Browser` tool's `signin` types a Login you saved for the site of the sign-in form the page shows, in that browser tab's profile, into the form.
+  - The agent never sees the user name or the password, and gets back only which entry was used and on which site.
+  - If more than one saved sign-in fits the page, it names one by its id.
+  - The prompt reads "*agent* wants to sign in to *site* as *al\*\*\**", and **Always for *agent* on *site*** lets that agent sign in there without asking.
+  - Before it types, the pane shows a notice with a **Stop** button for 5 seconds.
+  - An Incognito tab keeps no sign-ins of its own: it may use Personal's, asked each time.
+  - An agent can also fill a password, a one-time code, a card, bank or taxpayer ID field with a value you gave it for the task, only in a pane limited to sites: that doesn't use the Vault. See [Secrets on a page](/browser-pane/#secrets-on-a-page).
+- **A password for an account the agent signs up for:** the `Browser` tool's `generate_password`, on a sign-up form's new-password field.
+  - The question reads "*agent* wants to create an account on *site*", with **Deny**, **Allow once** and **Always for *agent* on *site***, and no answer is a no. The pane then shows a notice with a **Stop** button for 10 seconds.
+  - After that the Vault makes a password that follows the field's own rules, and keeps it as a Login of the tab's browser profile before the site sees it.
+  - It types the password into the field and into the confirmation field of the form, however the page names it (never a current-password field or a PIN). The agent never sees it.
+  - The entry is marked "unconfirmed: made on sign-up, not yet sent" until the form is sent with it.
+  - An Incognito tab keeps no sign-ins, so the password is kept in Personal (tagged "made in an Incognito tab"), and the question never offers **Always** there.
+  - **Always for *agent* on *site*** adds a **Make accounts (the Vault makes the password)** row under **Page permissions** in **Settings ▸ Browser**, where **Revoke** ends it. With it the question is skipped and the notice with **Stop** stays.
+  - A form that also asks for the current password changes an existing account's password.
+    - The question reads "*agent* wants to change your password on *site*", and is asked every time with no **Always**.
+    - The new password waits beside the saved sign-in until the form is sent with it. Then it becomes the sign-in, and the old password is kept for 7 days as an earlier value.
+    - The agent fills the current password with `signin` first, and a change needs a saved sign-in for the site, so it isn't available in an Incognito tab.
+
+### In a command or an environment
+
+- **In a command:** the `Terminal` tool's `run` with `background: true` and `secrets: {"STRIPE_API_KEY": "<id>"}`.
+  - The value goes into that one process's environment, and the job's output is cleaned of it, shown as `[vault:<id>]`.
+  - Commands with secrets run only on this computer, not over WSL or SSH.
+- **In a command, by another way in:** some tools won't read a key from the environment.
+  - `stdin_secret: "<id>"` writes the value to the command's standard input, then a newline, and closes it (for `docker login --password-stdin` or `gh auth login --with-token`).
+  - `secret_files: {"GOOGLE_APPLICATION_CREDENTIALS": "<id>"}` writes each value to a file only you can read, puts the file's path in that variable, and removes the file when the command ends.
+  - Both are asked about and cleaned like `secrets`, and run only on this computer.
+- **In an agent's environment:** a variable in an agent's [environment](/first-agent/#environment-variables) whose name ends in `_KEY`, `_TOKEN`, `_SECRET`, `_PASSWORD`, `_PASSWD`, `_CREDENTIAL` or `_CREDENTIALS` can be written as `vault:<entry id>`, for any harness.
+  - At each launch AgentMux puts the entry's value in that process's environment, so the key is in no definition, transcript or file.
+  - The entry must be an API key in a Vault you opened to that agent.
+  - Each launch it is put into is recorded under the agent's name, and a reference that is refused leaves the variable empty.
+  - An agent can write such a reference into another agent's environment only for `GOOGLE_CLOUD_API_KEY`, `GOOGLE_API_KEY`, `GEMINI_API_KEY` and `XAI_API_KEY`, with the `Agents` tool's `env_set`.
+  - That works only for an API key in a Vault you opened to both agents.
+
+### Making and looking after entries
+
+- **A secret nobody has chosen yet:** the `Vault` tool's `generate` makes an API key, login or note whose value the Vault creates itself (a strong random value; for a login, its password).
+  - Use it for a webhook signing secret, for example, or the password of an account the agent is setting up.
+  - The agent gets the new entry's id and how it was made, never the value, and you aren't asked, since nobody has seen it: the entry appears in the Vault, where you can reveal it.
+  - The agent can ask for a value that follows a site's own rules (8 to 128 characters, required and allowed characters), or for 6 to 12 words when a person has to type it.
+  - It can give the date it stops working (`expires`), which sets the reminders above and files the rotation task for that agent.
+- **A new value for an existing secret:** the `Vault` tool's `rotate` makes a new value for an API key, login or note.
+  - It runs the agent's `set` command to put it at the service (the new value in `NEW_SECRET`, the old in `OLD_SECRET`), and its optional `verify` command to check it works.
+  - The entry takes the new value only if both exit 0; otherwise it keeps the old one, and the new one is kept as an earlier value for 7 days, marked with the step that failed.
+  - You approve the rotation once, with both commands as written.
+  - The agent sees each command's exit code and output, cleaned of both values.
+  - After a rotation `Terminal` `run` can name the old value as `<id>@previous`, to delete the old key at the service.
+- **A secret that already lives in AWS Secrets Manager:** the `Vault` tool's `import` copies it into the Vault, so nobody types it and the agent never sees it.
+  - The agent names the secret (`aws_secret_id`, its name or ARN), a field of a JSON secret as a dotted path (`key`), and a `region` and `profile`.
+  - It gives a `kind` and `label` to make a new entry, or an `id` to replace an entry's value; the old value is kept as an earlier value for 7 days.
+  - Nobody is asked: the Vault makes the copy, and the entry's history line names the agent, its reason, the secret, the key, the region and the Vault.
+  - A value it copied is unseen until you have looked (see [Changes by agents](#changes-by-agents)).
+  - For a new login saved for a site, the agent can add `share: true` to ask for it to be shared with its own browser profile; that is a use and asks you, **Allow once** or **Deny**, never **Always**.
+  - The agent gets back the entry's id, label and Vault, never the value.
+- **Many secrets from AWS at once:** the `Vault` tool's `import_batch` copies up to 20 secrets from AWS Secrets Manager into one Vault, instead of one `import` for each.
+  - The agent names the list (`batch`), the one `source` (region and profile) every secret is read under, and the Vault.
+  - It also names the `items`, each an `aws_secret_id` and `key` with a `kind` and `label` for a new entry or an `id` to replace one.
+  - Nobody is asked: each row has its own history line, and each counts as one change against the agent's pace.
+  - A row that fails doesn't stop the others and nothing is undone.
+  - The agent gets back a row per secret with its id or its error, never a value.
+- **What happened to an entry:** the `Vault` tool's `history` returns an entry's history, newest first.
+  - It lists each change and each use, with when, who (an agent's id, or you), the machine, what was done, where, which version of the value, the outcome, the reason given and any references.
+  - A row never holds a value.
+  - An agent reads it to see why and by whom an entry was last rotated before it rotates it again, and only for entries in Vaults it may use.
+- **Looking after entries:**
+  - `show` gives one entry's kind, label, plain fields, tags, which secret parts are set (names only), expiry state, Vault, how many times its value was set, how many earlier values are kept and when it was last used.
+  - `update` changes an entry's label, plain fields and tags, with a reason.
+    - Each change is a line in its history, and the details it replaced are kept 7 days.
+    - The value itself is only ever changed by `rotate`, `generate`, `import` or `capture`.
+  - `verify` checks one entry or every entry the agent may use and returns the problems found. It checks for:
+    - a known kind,
+    - a main secret part that is set,
+    - plain fields that suit the kind,
+    - an expiry date that is a date and not past,
+    - and a Vault key that opens it.
+  - `health` reports the key store's state, how many entries and Vaults the agent may use (expiring within 14 days, expired, unused for 90 days), and the history chain's state.
+  - `verify` and `health` need no reason.
+  - `check` asks whether an entry's machine copy still matches it (see [Machine copies and linked entries](#machine-copies-and-linked-entries)).
+
+### Capturing a value
+
+- **A value a command prints:** the `Terminal` tool's `run` with `capture` puts a value the command prints (`gh auth token`, `aws iam create-access-key`) straight into the Vault.
+  - It is saved as a new entry or as a new value of an existing one, and `[vault:<id>]` shows in its place in the output.
+  - A rule picks the value from standard output: all of it, a JSON path, a regular expression's group or a line.
+  - A command that prints a whole card can be captured into one new Card entry (number, expiry, security code, name and ZIP, each by its own rule), or into the expiry of a card you already have.
+  - The output is cleaned of every part.
+  - If a rule matches nothing, the command fails or a value is under 8 characters, the whole output is withheld and kept as a note only you can open.
+- **A secret a page shows once:** a new client secret, or a key next to a **Copy** button, is hidden from the agent's snapshots and screenshots (a snapshot shows it as `[secret: shown once; use Browser capture to save it]`).
+  - The `Browser` tool's `capture` saves it straight into the Vault as an API key, login or note, with the page's address kept with it.
+  - With `download: true`, `capture` clicks a button that downloads a file shown once, such as a GitHub App's private key, and the file goes into the Vault as a note without being written to disk.
+  - A secret split across highlighted text is hidden too.
+  - Text a page hides with CSS (transparent, zero size or moved off the page) is never returned to the agent when it has a secret's shape or sits in a row, control or label named like a secret (a key, token, password or credential).
+  - The snapshot shows a placeholder with a reference that `capture` can use.
+  - Text with no reference of its own, such as a secret an eye button revealed, is saved in one of two ways:
+    - by the label beside it (`near`, with an optional `prefix`, `shape` or length limit so only the value you mean is saved),
+    - or from the page's own **Copy** button (`copy: true`), which AgentMux presses with the page's copy intercepted, so the system clipboard is never written.
+- **A card a page shows:** `capture` can also save a card the page displays (a virtual card, or a bank's show-card-details view) as one new Card entry.
+  - The agent names the element that shows each part (number, expiry, security code, name, ZIP), and each is read whole, kept, and never returned.
+  - All the parts must be on one site.
+- **A value you don't have stored yet:** the `Browser` tool's `request_value` asks you to type one value for one field, in AgentMux's own prompt.
+  - **Save to the Vault** keeps it as a new entry.
+  - With kind `card` the prompt is a card form (**Card number**, **Expiry**, **Security code**, **Name on card**, **Billing ZIP**) and every card field of the page's form is filled from it.
+  - The card is kept only if you tick **Save to the Vault as "*label*"**.
+  - An agent that asks again for an entry (the `Vault` tool's `request`, for the same kind and label), for example after its session restarted while you were away, doesn't open a second form.
+  - It waits on the open one, or gets the entry you already saved.
+
+### Questions you answer
+
+The first time an agent uses an entry on a site, in a sign-in or in a command, every AgentMux window asks you. The question also shows as a card in the asking agent's own pane.
+
+The prompt names the agent, the entry, and the site and field, or the command and where it runs, with **Deny**, **Allow once** and an Always choice:
+
+- For an API key, a login or a secret note filled into a page or used in a command: **Accept always for *agent*** (a command) or **Accept always for *agent* on *site*** (a form field).
+  - It is a standing permission for that one agent and that one entry, kept under the agent's permanent id, so a renamed agent keeps it and another agent never has it.
+  - A fill covers the one site; a new site asks again.
+  - It is listed in the entry's details panel with an **×** that revokes it, it ends when the entry's value changes or the entry is deleted, and it ends with the agent.
+  - Each use under it is recorded in Activity as "done, under its standing grant", and the entry's history names the agent that was given it.
 - For a sign-in or a new account: **Always for *agent* on *site***.
 - For an ID, a card or a bank entry: **Always on *site*** for a form field, which covers any agent on that one site.
 
 "Always" covers that one entry and nothing wider. Auto-approve never answers these prompts.
 
-What happens when you don't answer depends on the entry. For an API key, a Login or a secret note, the prompt reads **Goes ahead in 0:30 unless you deny**: after 30 seconds without a **Deny** the use goes ahead once, never as an "Always". Reading or answering in the prompt holds the countdown a little longer. The agent is told that no one answered and it went ahead, and Activity records the use as "approved: no answer in 30 s". An ID, card or bank entry never goes ahead on its own: the prompt reads **Waiting for you**, and without a yes the use is refused. A value only you can type (an agent's `request_value`) waits for you as well.
+What happens when you don't answer depends on the entry.
+
+For an API key, a Login or a secret note, the prompt reads **Goes ahead in 0:30 unless you deny**. After 30 seconds without a **Deny** the use goes ahead once, never as an "Always". Reading or answering in the prompt holds the countdown a little longer.
+
+The agent is told that no one answered and it went ahead, and Activity records the use as "approved: no answer in 30 s".
+
+An ID, card or bank entry never goes ahead on its own: the prompt reads **Waiting for you**, and without a yes the use is refused. A value only you can type (an agent's `request_value`) waits for you as well.
 
 Cleaning a command's output is a guard, not a boundary: a command can transform a value and print it, or send it wherever the command line says. Read the command before you allow it, and prefer keys scoped to the task.
 
 ## Several Vaults
 
-The Vault pane can hold several Vaults. Each entry is in one Vault, and a Vault says which agents may use its entries. In the **Vaults** dialog you add a Vault with a **Name** and **Agents that may use its entries**: **All agents**, or **Named agents** with their ids separated by commas. An agent can't tell a Vault it may not use from one that doesn't exist; you can always use every entry. The picker above the list narrows it to one Vault, or **All Vaults**. **Move to** on an entry moves it to another Vault. When an agent makes an entry (`request`, `generate`, `import` or `import_batch`) it can name the Vault with `vault`; otherwise the entry goes to the first Vault it may use, except that a batch of linked entries goes to a Vault named Fleet when you made one it may use.
+The Vault pane can hold several Vaults. Each entry is in one Vault, and a Vault says which agents may use its entries.
 
-With more than one Vault, **Vault for browser sign-ins** lets each browser profile keep its sign-ins in a Vault of its own: the profile saves new sign-ins there, and its key button offers the sign-ins kept there. Sign-ins already saved stay where they are, so move them to the profile's Vault to keep them offered. Incognito always uses Personal.
+In the **Vaults** dialog you add a Vault with a **Name** and **Agents that may use its entries**: **All agents**, or **Named agents** with their ids separated by commas. An agent can't tell a Vault it may not use from one that doesn't exist; you can always use every entry.
+
+The picker above the list narrows it to one Vault, or **All Vaults**. **Move to** on an entry moves it to another Vault.
+
+When an agent makes an entry (`request`, `generate`, `import` or `import_batch`) it can name the Vault with `vault`. Otherwise the entry goes to the first Vault it may use. The exception is a batch of linked entries: it goes to a Vault named Fleet when you made one it may use.
+
+With more than one Vault, **Vault for browser sign-ins** lets each browser profile keep its sign-ins in a Vault of its own. The profile saves new sign-ins there, and its key button offers the sign-ins kept there.
+
+Sign-ins already saved stay where they are, so move them to the profile's Vault to keep them offered. Incognito always uses Personal.
 
 ## Permissions and Activity
 
-The entry's details panel lists its standing permissions: **Agents may fill it on** the sites you allowed always for any agent, **Agents may fill it:** the agents (and the sites) you gave **Accept always for *agent* on *site***, **Agents may run commands with it:** the agents you gave **Accept always for *agent***, **Agents may sign in with it:** the agent and site pairs you allowed always, and **Read by a setting:** a setting you let read it. The row shows only how many there are. The × next to one revokes it; the next use asks again. A setting that names a Vault entry (Voice input's Groq key, chosen in Settings) reads only the one entry you chose for it: choosing another entry takes the setting off the first, and the Vault's Activity says so. The right to make accounts on a site is kept in **Settings ▸ Browser**, not on an entry (see [Standing powers](/browser-pane/#standing-powers)).
+The entry's details panel lists its standing permissions:
+
+- **Agents may fill it on** the sites you allowed always for any agent.
+- **Agents may fill it:** the agents (and the sites) you gave **Accept always for *agent* on *site***.
+- **Agents may run commands with it:** the agents you gave **Accept always for *agent***.
+- **Agents may sign in with it:** the agent and site pairs you allowed always.
+- **Read by a setting:** a setting you let read it.
+
+The row shows only how many there are. The × next to one revokes it; the next use asks again.
+
+A setting that names a Vault entry (Voice input's Groq key, chosen in Settings) reads only the one entry you chose for it. Choosing another entry takes the setting off the first, and the Vault's Activity says so.
+
+The right to make accounts on a site is kept in **Settings ▸ Browser**, not on an entry (see [Standing powers](/browser-pane/#standing-powers)).
 
 The Vault's **Activity** records every change and every use: saving, revealing, copying, generating, capturing, rotating and restoring, each fill, sign-in and command with its outcome, expiry reminders, imports and exports. The section lists the newest 200 lines. **History** (the book button) on an entry lists that entry's own lines, newest first, with **All**, **Changes** and **Uses** to choose from.
 
-**See agents' use in the Audit** opens the [Audit](/audit/) pane, which ends with **Secrets**: the 50 most recent times an agent filled a web form from an entry, ran a command with one, or had the Vault generate one, and every standing permission with a way to stop it. Everything else agents do with an entry, and everything you do, is in Activity and in the entry's History.
+**See agents' use in the Audit** opens the [Audit](/audit/) pane, which ends with **Secrets**. It lists the 50 most recent times an agent filled a web form from an entry, ran a command with one, or had the Vault generate one. It also lists every standing permission with a way to stop it.
+
+Everything else agents do with an entry, and everything you do, is in Activity and in the entry's History.
 
 ## Export and import
 
 **Import** and **Export** are buttons in the Vault's body, beside its Vaults (icons in a narrow pane).
+
+### Export
 
 **Export the Vault** saves a file of the entries you choose (all are selected). Pick a **File format**:
 
@@ -233,7 +500,17 @@ The Vault's **Activity** records every change and every use: saving, revealing, 
 | **CSV, unencrypted** (`.csv`) | Bitwarden's layout, which most managers import. |
 | **JSON, unencrypted** (`.json`) | Every kind and detail; AgentMux imports it back. |
 
-A `.vault` or `.kdbx` export holds every value, label and detail, but not permissions or Activity. Anyone with the file and its passphrase can read every secret in it. The two unencrypted formats hold every secret in plain text, so they ask more of you: type `export` to confirm, then confirm it is you as for **Reveal**, and see where the file will be saved (**Choose another place**), with a warning if that folder is synced to a cloud service. Import the file into the other manager, then delete it and empty the trash or recycle bin. Don't open a CSV in a spreadsheet and save it: a spreadsheet changes values it takes for numbers or formulas.
+A `.vault` or `.kdbx` export holds every value, label and detail, but not permissions or Activity. Anyone with the file and its passphrase can read every secret in it.
+
+The two unencrypted formats hold every secret in plain text, so they ask more of you:
+
+- Type `export` to confirm.
+- Then confirm it is you as for **Reveal**.
+- See where the file will be saved (**Choose another place**), with a warning if that folder is synced to a cloud service.
+
+Import the file into the other manager, then delete it and empty the trash or recycle bin. Don't open a CSV in a spreadsheet and save it: a spreadsheet changes values it takes for numbers or formulas.
+
+### Import
 
 **Import into the Vault** reads a file and works out its format from its contents:
 
@@ -250,11 +527,19 @@ A `.vault` or `.kdbx` export holds every value, label and detail, but not permis
 - a `.env` file (each variable becomes an API key named for it);
 - any other CSV, where you say which column is the label, the value, and for logins the site and username.
 
-Nothing is added until you press **Import**: first a preview lists what will come in, what can't and why, and the entries you already have. For those you choose **Skip them**, **Replace mine** or **Keep both**. A Chrome-style export (Chrome, Edge, Brave or Google Password Manager) makes its logins usable in the browser: each login's address is kept as its exact site (the address's origin, so a path or query is dropped), and the preview adds **Browser profile for the sign-ins**. The logins that have a site go to that profile's sign-in Vault, where the profile's browser offers them, whatever Vault **Import into** names; the rest go to **Import into**. Folders and groups become tags, and notes and custom fields come in as secret notes. After importing a plaintext export, the Vault says the file holds every secret unencrypted and offers to delete it (not a secure erase).
+Nothing is added until you press **Import**. First a preview lists what will come in, what can't and why, and the entries you already have. For those you choose **Skip them**, **Replace mine** or **Keep both**.
+
+A Chrome-style export (Chrome, Edge, Brave or Google Password Manager) makes its logins usable in the browser. Each login's address is kept as its exact site (the address's origin, so a path or query is dropped), and the preview adds **Browser profile for the sign-ins**.
+
+The logins that have a site go to that profile's sign-in Vault, where the profile's browser offers them, whatever Vault **Import into** names; the rest go to **Import into**.
+
+Folders and groups become tags, and notes and custom fields come in as secret notes. After importing a plaintext export, the Vault says the file holds every secret unencrypted and offers to delete it (not a secure erase).
 
 ## Where it is stored
 
-- **One Vault key**, made with your first entry. The desktop app keeps it in the OS credential store: Windows Credential Manager, the macOS Keychain, or your desktop's keyring. A [headless server](/headless-server/) keeps it in a file only the server's own account can read, unless you set the server up to use the machine's keychain.
+- **One Vault key**, made with your first entry.
+  - The desktop app keeps it in the OS credential store: Windows Credential Manager, the macOS Keychain, or your desktop's keyring.
+  - A [headless server](/headless-server/) keeps it in a file only the server's own account can read, unless you set the server up to use the machine's keychain.
 - **Each entry** is one row in `shared/identity-store.db`. Its secret parts are encrypted together with that key (ChaCha20-Poly1305, tied to the entry's id); its id, kind, label, plain details and tags are stored as they are. No column holds a value, and Activity never records one.
 
 The Vault is shared by every AgentMux on this computer, installed and development builds alike, and an update keeps it. It is not synced anywhere: a `.vault` export is how it moves to another computer. On macOS, the keychain may ask whether AgentMux may use the Vault key; the note in the Vault says when. See [Identity & credential storage](/security/identity-credential-storage/#the-vault) for what protects it.
@@ -262,7 +547,10 @@ The Vault is shared by every AgentMux on this computer, installed and developmen
 ## Kept off agents' screens
 
 - `UI` `screenshot` is clipped to the agent's own pane, and the Vault is blacked out in it even when it floats over that pane.
-- `UI` `window` captures a whole OS window. For an AgentMux window it blacks out the Vault, the [Audit](/audit/), Memory and browser panes in your own profile, and the panels that show them, using the rectangles the window itself reports at the instant of the frame. It refuses the capture, and says what to use instead, when the window can't give them, when its layout moves or changes while the frame is taken, or when more than one AgentMux window has the same title. A window of another AgentMux isn't captured, and a container agent can't capture host windows.
+- `UI` `window` captures a whole OS window.
+  - For an AgentMux window it blacks out the Vault, the [Audit](/audit/), Memory and browser panes in your own profile, and the panels that show them, using the rectangles the window itself reports at the instant of the frame.
+  - It refuses the capture, and says what to use instead, when the window can't give them, when its layout moves or changes while the frame is taken, or when more than one AgentMux window has the same title.
+  - A window of another AgentMux isn't captured, and a container agent can't capture host windows.
 - `UI` `query` and `click` reach only the agent's own pane, and the Vault's forms and dialogs are drawn inside the Vault.
 
 ## See also

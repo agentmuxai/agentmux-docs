@@ -182,7 +182,11 @@ With [LAN discovery](/lan-discovery/) on in both instances:
 
 The WAN tier is **MuxBus Cloud**, AgentMux's hosted relay. It is off until you sign in with the **MuxBus Cloud** control in the host popover (click the hostname in the status bar).
 
-Once signed in, the instance holds a WebSocket to `wss://muxbus-ws.agentmux.ai` for wake signals and exchanges messages with `https://muxbus.agentmux.ai`. A message is relayed only when no local, same-machine or LAN tier could take it. There is no setting to use a different relay.
+Once signed in, the instance holds a WebSocket to `wss://muxbus-ws.agentmux.ai` for wake signals and exchanges messages with `https://muxbus.agentmux.ai`. A message is relayed only when no local, same-machine or LAN tier could take it.
+
+A message body to an agent whose AgentMux advertises sealing is sealed end to end: only that AgentMux can read it. A body that is still too long for the relay once compressed is refused, with its size, before anything is sent ([Jekt protocol](/internals/jekt-protocol/#54-wan-same-account-ed25519)).
+
+There is no setting to use a different relay.
 
 The claim on a cloud message is atomic and happens before local delivery, so when two instances register the same agent name, only one of them delivers each cloud message. A claimed message whose local delivery fails is released back to the relay for retry.
 

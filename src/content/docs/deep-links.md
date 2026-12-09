@@ -21,9 +21,15 @@ agentmux://view[/place][?key=value&…][#anchor]
 
 ## Where links work
 
-- **In an agent's reply.** A place link opens that place when you click it. Its words stay as the agent wrote them, and when they aren't the place's own name, the real place shows beside them in muted text, so the words can't say one place while the link opens another. See [Links](/agent-pane-messages/#links).
+- **In an agent's reply.** A place link opens that place when you click it.
+  - Its words stay as the agent wrote them.
+  - When they aren't the place's own name, the real place shows beside them in muted text, so the words can't say one place while the link opens another.
+  - See [Links](/agent-pane-messages/#links).
 - **In AgentMux's own text.** A notice, a button or a row that names a place links to it, and opens the pane already in the window instead of a second one.
-- **From an agent.** An agent opens a place with the `Pane` tool's `open` and a `link`, or with a `view`, `place`, `params` and `anchor` that write the same link. It opens only in the agent's own tab, never takes your focus, and at most ten a minute.
+- **From an agent.** An agent opens a place with the `Pane` tool's `open` and a `link`, or with a `view`, `place`, `params` and `anchor` that write the same link.
+  - It opens only in the agent's own tab.
+  - It never takes your focus.
+  - It is limited to at most ten a minute.
 - **Click modifiers.** **Ctrl+click** (**Cmd+click** on macOS) opens the place as a [floating window](/pane-types/#floating-panes). The middle button opens it in a new pane.
 
 In the tables, **Agents** says what an agent may open: **yes**, or **its own place only** (it may name only itself).
