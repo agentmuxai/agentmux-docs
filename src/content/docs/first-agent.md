@@ -12,7 +12,7 @@ This guide walks through creating and running an agent. In AgentMux an agent is 
 
 A **harness** is the CLI tool that runs an agent, such as Claude Code or Codex CLI. The UI and the code mostly call it a "provider". A harness is distinct from the **model vendor**, the LLM backend that actually serves its responses.
 
-AgentMux knows nine providers: Claude Code, Codex CLI, Gemini CLI, Pi, GitHub Copilot CLI, OpenCode, Grok Build, DeepSeek Harness and Muse Code. They're defined in `frontend/app/view/agent/providers/catalog.ts` (`PROVIDERS`) and `crates/srv-core/src/backend/providers.rs`. The agent picker has a template for each.
+AgentMux knows ten providers: Claude Code, Codex CLI, Gemini CLI, Pi, GitHub Copilot CLI, OpenCode, Grok Build, DeepSeek Harness, Muse Code and Hermes Agent. They're defined in `frontend/app/view/agent/providers/catalog.ts` (`PROVIDERS`) and `crates/srv-core/src/backend/providers.rs`. The agent picker has a template for each.
 
 Every harness runs in the agent pane: AgentMux reads the CLI's structured output and shows the conversation, tool calls and edits itself. AgentMux drives Muse Code over its own protocol, MSP.
 
@@ -27,10 +27,11 @@ Every harness runs in the agent pane: AgentMux reads the CLI's structured output
 | **Grok Build** | `grok agent stdio` (ACP) | xAI's release of `grok` | The CLI's own sign-in (`grok login --device-auth`, a Grok or X account), or `XAI_API_KEY` |
 | **DeepSeek Harness** | `dsh --profile acp` (ACP) | npm `@deepseek-ai/dsh` (a prerelease) | A DeepSeek API key, set in its web UI (`dsh web`) or as `DEEPSEEK_API_KEY` |
 | **Muse Code** | `muse serve --trust-workspace` (MSP) | Meta's release of `muse` | The CLI's own sign-in (`muse login`, a Meta account), or `META_API_KEY` |
+| **Hermes Agent** | `hermes acp` (ACP) | PyPI `hermes-agent`, the pinned wheel with its hash-locked dependencies | The CLI's own sign-in (`hermes setup`: a Nous Portal account or a provider key such as OpenRouter), or an OpenAI-compatible endpoint named in the agent's environment |
 
 DeepSeek Harness's upstream ships only prereleases and says to expect breaking changes. Its ACP mode can't replay an earlier session, so resuming one reopens it without its history.
 
-For OpenCode, Grok Build, DeepSeek Harness and Muse Code, AgentMux turns off telemetry, self-update and other data defaults where the CLI lets it. See [Data sovereignty](/security/data-sovereignty/#harness-defaults-agentmux-changes) for the list.
+For OpenCode, Grok Build, DeepSeek Harness, Muse Code and Hermes Agent, AgentMux turns off telemetry, self-update and other data defaults where the CLI lets it. See [Data sovereignty](/security/data-sovereignty/#harness-defaults-agentmux-changes) for the list.
 
 See [Auth flows](/auth/) for each provider's login command and credential location.
 
@@ -56,7 +57,9 @@ AgentMux manages its own agent CLIs and installs every one of them itself, at th
 
 The npm-based CLIs come from `npm install <package>@<version>` (never a global install). AgentMux uses the public npm registry for it and ignores your own `.npmrc`.
 
-Two harnesses aren't on npm. AgentMux downloads the pinned release of Grok Build and Muse Code from the vendor and checks it against a checksum built into AgentMux. It never runs a vendor's installer script.
+Three harnesses aren't on npm. AgentMux downloads the pinned release of Grok Build and Muse Code from the vendor and checks it against a checksum built into AgentMux. Hermes Agent is a Python program: AgentMux downloads a pinned `uv` (checked against a checksum built into AgentMux), lets it fetch a private Python, and installs exactly the hash-locked `hermes-agent` wheel and its dependencies into a folder of its own, with no source builds. It never runs a vendor's installer script. Windows on ARM has no Hermes install yet: one of its dependencies has no wheel for it.
+
+Only Hermes's coding agent runs. Its messaging gateway, cron jobs and Kanban are never started.
 
 Every AgentMux version and channel on the machine shares that folder, so a CLI is installed again only when an AgentMux update changes its pinned version. AgentMux always uses that copy, never a CLI you installed yourself. It keeps each agent's login and settings in its own folders rather than in your `~/.claude`, `~/.codex` and similar.
 
@@ -281,9 +284,9 @@ When an agent pane launches, AgentMux runs the CLI's own auth check. If the CLI 
 
 For the six providers above, a successful login is saved as an account in Connectors → Accounts and bound to the agent. For the other providers, the login lands in AgentMux's shared folder for that provider. [Auth flows](/auth/) explains where credentials are kept.
 
-OpenCode, Grok Build, DeepSeek Harness and Muse Code have no status command AgentMux can rely on, so it can't tell before launch whether they're signed in. If one isn't, the CLI says so in the pane (for example "Authentication required").
+OpenCode, Grok Build, DeepSeek Harness, Muse Code and Hermes Agent have no status command AgentMux can rely on, so it can't tell before launch whether they're signed in. If one isn't, the CLI says so in the pane (for example "Authentication required").
 
-The logins of OpenCode, DeepSeek Harness and Muse Code are interactive, so AgentMux runs them in a terminal window.
+The logins of OpenCode, DeepSeek Harness, Muse Code and Hermes Agent are interactive, so AgentMux runs them in a terminal window.
 
 Grok Build's **Log in** opens your browser on its device-code sign-in with the code filled in. The pane finishes the sign-in by itself, with no code to paste; **Login via terminal** runs the same command in a terminal window.
 
@@ -297,7 +300,7 @@ A **bundle** is a reusable set of instructions and tools that you give to agents
 | **Description** | Optional. |
 | **Suggested for** | Optional: the provider the bundle was made with in mind. A hint only. |
 | **Suggested vendor** | Optional, and shown only when that provider supports more than one vendor. |
-| **Instructions** | Text AgentMux delivers through the provider's startup instructions file, such as `CLAUDE.md`, `AGENTS.md` or `GEMINI.md`. OpenCode, Grok Build, DeepSeek Harness and Muse Code use `AGENTS.md`. Grok Build and Muse Code read project rules only in a trusted folder, so AgentMux trusts the agent's own folder for them. |
+| **Instructions** | Text AgentMux delivers through the provider's startup instructions file, such as `CLAUDE.md`, `AGENTS.md` or `GEMINI.md`. OpenCode, Grok Build, DeepSeek Harness, Muse Code and Hermes Agent use `AGENTS.md`. Grok Build and Muse Code read project rules only in a trusted folder, so AgentMux trusts the agent's own folder for them. |
 | **Per-provider instruction overrides** | Alternative instructions for particular providers. |
 
 Click **Save**. After saving, a bundle's detail view also links **skills** from the catalog in Memory, or adds skills private to the bundle.

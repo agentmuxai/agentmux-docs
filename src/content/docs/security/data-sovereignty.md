@@ -31,7 +31,7 @@ Each agent CLI (Claude Code, Codex, Gemini, and the rest) talks directly to its 
 
 ### Harness defaults AgentMux changes
 
-Some harnesses send telemetry, update themselves, or read other tools' configuration by default. For OpenCode, Grok Build, DeepSeek Harness and Muse Code, AgentMux sets each documented opt-out it can when it launches the agent:
+Some harnesses send telemetry, update themselves, or read other tools' configuration by default. For OpenCode, Grok Build, DeepSeek Harness, Muse Code and Hermes Agent, AgentMux sets each documented opt-out it can when it launches the agent:
 
 | Harness | What AgentMux turns off |
 |---|---|
@@ -39,6 +39,7 @@ Some harnesses send telemetry, update themselves, or read other tools' configura
 | Grok Build | Telemetry (`GROK_TELEMETRY_ENABLED=false`), self-update (`GROK_DISABLE_AUTOUPDATER=1`), and importing Claude Code's and Cursor's rules, skills, agents, MCP servers, hooks and sessions (the `GROK_CLAUDE_…_ENABLED` and `GROK_CURSOR_…_ENABLED` variables, set to `0`) |
 | DeepSeek Harness | Telemetry (`DSH_TELEMETRY_DISABLED=1`), and the upload of session logs to DeepSeek with each request. No variable controls that upload, so AgentMux writes a profile patch into DeepSeek Harness's config folder that turns it off. It does this only when you have no patch there; delete or edit the file to change it. |
 | Muse Code | Telemetry (`TBH_DISABLE_TELEMETRY=1`) and self-update (`MUSE_NO_AUTO_UPDATE=1`) |
+| Hermes Agent | Installing optional packages while it runs (`HERMES_DISABLE_LAZY_INSTALLS=1`), so the pinned install does not change under a running agent |
 
 What AgentMux doesn't change:
 
@@ -80,7 +81,7 @@ Obvious secrets are redacted from the continuity-summary prompt, but it is still
 | Installing an agent CLI | `registry.npmjs.org`; your own npm configuration is ignored |
 | Toolchain pane version check | `registry.npmjs.org/<package>/latest`, when the pane opens (cached 6 hours) or on request |
 | Installing jq or ripgrep from the tool catalog | GitHub release downloads |
-| Installing a harness that isn't on npm | AgentMux downloads it, never the vendor's installer script. Grok Build: `x.ai`. Muse Code: `lookaside.facebook.com`. |
+| Installing a harness that isn't on npm | AgentMux downloads it, never the vendor's installer script. Grok Build: `x.ai`. Muse Code: `lookaside.facebook.com`. Hermes Agent: `github.com` (the pinned `uv` and its Python), `pypi.org` and `files.pythonhosted.org` (its wheels). |
 | One-click Node.js, Git or Python install | winget, Homebrew, or your Linux package manager |
 | Validating a credential in Connectors → Accounts | `api.github.com/user`, `api.openai.com/v1/models`, `api.anthropic.com/v1/models`, or Slack `auth.test`, carrying the credential. An agent can also trigger this with the `Identity` tool (action `validate`). |
 | Signing in to MuxBus Cloud | AgentMux's sign-in service (`auth.agentmux.ai`) and `muxbus.agentmux.ai` |
@@ -116,7 +117,7 @@ MCP servers are programs your agents run. What they connect to is up to them. Ag
 - For every other provider, AgentMux has no base-URL setting and rejects one. An agent definition's environment block can set extra variables, but not ones AgentMux already sets.
 - AgentMux has no setting of its own for a local model with any provider. Whether a CLI can use a local model is up to that CLI.
 
-**Agent CLIs must be installed first.** AgentMux installs them itself, at the version it was tested with, from the public npm registry and from the vendors' release addresses. It ignores your own npm configuration, so a mirror you name there is not used.
+**Agent CLIs must be installed first.** AgentMux installs them itself, at the version it was tested with, from the public npm registry, from the vendors' release addresses and, for Hermes Agent, from GitHub (its pinned `uv` and its Python) and PyPI (its wheels). It ignores your own npm configuration, so a mirror you name there is not used.
 
 On an isolated network, you have two options:
 

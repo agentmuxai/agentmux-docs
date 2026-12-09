@@ -7,7 +7,7 @@ description: Per-provider sign-in (OAuth vs API key), how AgentMux runs each CLI
 AgentMux is **alpha software** and under heavy active development. Many features described in these docs may be incomplete, unstable, or not yet implemented. Expect breaking changes between releases. We welcome bug reports and feedback on [GitHub Issues](https://github.com/agentmuxai/agentmux/issues) or [Discord](https://agentmux.ai/discord).
 :::
 
-AgentMux supports nine providers: `claude`, `codex`, `gemini`, `pi`, `copilot`, `opencode`, `grok`, `dsh` and `muse`. Each provider's CLI does its own sign-in and keeps its own credentials. AgentMux doesn't implement those logins: it runs the CLI's own login command and points the CLI at a config directory AgentMux manages, through the environment variable that CLI already supports (for example `CLAUDE_CONFIG_DIR` or `CODEX_HOME`).
+AgentMux supports ten providers: `claude`, `codex`, `gemini`, `pi`, `copilot`, `opencode`, `grok`, `dsh`, `muse` and `hermes`. Each provider's CLI does its own sign-in and keeps its own credentials. AgentMux doesn't implement those logins: it runs the CLI's own login command and points the CLI at a config directory AgentMux manages, through the environment variable that CLI already supports (for example `CLAUDE_CONFIG_DIR` or `CODEX_HOME`).
 
 The per-provider values come from `frontend/app/view/agent/providers/catalog.ts` (`PROVIDERS`: `authType`, `authCheckCommand`, `authLoginCommand`, `authConfigDirEnvVar`, `authExtraEnv`) and `crates/srv-core/src/backend/providers.rs`.
 
@@ -24,12 +24,13 @@ The per-provider values come from `frontend/app/view/agent/providers/catalog.ts`
 | Grok Build | `cli-managed` | `grok login --device-auth` | `GROK_HOME` |
 | DeepSeek Harness | `cli-managed` | `dsh web` (set the key on its Models page) | `DSH_HOME` |
 | Muse Code | `cli-managed` | `muse login` | `XDG_CONFIG_HOME` |
+| Hermes Agent | `cli-managed` | `hermes setup` | `HERMES_HOME` |
 
 OpenCode keeps its sign-in under `XDG_DATA_HOME`, and Muse Code under `XDG_CONFIG_HOME`. AgentMux sets that variable to the provider's folder, and the CLI makes its own `opencode` or `muse` folder inside it. Each of these variables was checked against the installed CLI: setting it moves where the CLI keeps its sign-in.
 
 AgentMux checks whether a CLI is signed in by running its own status command (for example `claude auth status --json` or `codex login status`).
 
-The newest harnesses (OpenCode, Grok Build, DeepSeek Harness and Muse Code) have no status command AgentMux can rely on, so for them there is no check. The launch goes ahead, and a CLI that isn't signed in says so in the pane when its session starts.
+The newest harnesses (OpenCode, Grok Build, DeepSeek Harness, Muse Code and Hermes Agent) have no status command AgentMux can rely on, so for them there is no check. The launch goes ahead, and a CLI that isn't signed in says so in the pane when its session starts.
 
 ## OAuth providers
 
@@ -50,12 +51,13 @@ AgentMux does not pass an API-key environment variable to these CLIs as a fallba
 
 ## CLI-managed providers
 
-For Pi and the four newest harnesses (OpenCode, Grok Build, DeepSeek Harness and Muse Code), the CLI keeps its own sign-in and AgentMux binds no account. AgentMux points the CLI at its shared folder for the provider, so every agent of that provider uses the same sign-in, kept apart from any copy of the CLI you use outside AgentMux.
+For Pi and the five newest harnesses (OpenCode, Grok Build, DeepSeek Harness, Muse Code and Hermes Agent), the CLI keeps its own sign-in and AgentMux binds no account. AgentMux points the CLI at its shared folder for the provider, so every agent of that provider uses the same sign-in, kept apart from any copy of the CLI you use outside AgentMux.
 
 - **OpenCode** runs signed out on its own free models. Sign in to use your own account or keys.
 - **Grok Build** refuses to start a session until you sign in. It also takes `XAI_API_KEY`.
 - **DeepSeek Harness** starts signed out but needs a DeepSeek API key for its first prompt. Set it on the Models page of `dsh web`, or as `DEEPSEEK_API_KEY`.
 - **Muse Code** takes `META_API_KEY`.
+- **Hermes Agent** keeps its sign-in, keys and settings in the folder `HERMES_HOME` points at (`hermes setup` for a Nous Portal account or a provider key such as OpenRouter). With no sign-in and no endpoint it says so when its session starts: "No LLM provider configured". An agent that names an OpenAI-compatible endpoint in its environment (`OPENAI_BASE_URL`, and `HERMES_MODEL` for the model it serves) gets a Hermes folder of its own, with only that endpoint in it, so two agents of one account can use different endpoints.
 
 ## Signing in from an agent pane
 
