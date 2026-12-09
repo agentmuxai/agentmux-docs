@@ -7,7 +7,11 @@ description: "The Kanban pane: one card per task in the shared task queue, filed
 AgentMux is **alpha software** and under heavy active development. Many features described in these docs may be incomplete, unstable, or not yet implemented. Expect breaking changes between releases. We welcome bug reports and feedback on [GitHub Issues](https://github.com/agentmuxai/agentmux/issues) or [Discord](https://agentmux.ai/discord).
 :::
 
-The **Kanban** shows what work there is and where it stands. Each card is one **task** in the shared task queue that agents use through their `Tasks` tool. Agents file tasks, take them, report progress, ask you questions and hand them in. AgentMux moves a card on what it already knows: an agent waiting on a question, failing or closing. You start tasks on agents, answer, accept or send work back.
+The **Kanban** shows what work there is and where it stands. Each card is one **task** in the shared task queue that agents use through their `Tasks` tool.
+
+Agents file tasks, take them, report progress, ask you questions and hand them in. AgentMux moves a card on what it already knows: an agent waiting on a question, failing or closing.
+
+You start tasks on agents, answer, accept or send work back.
 
 The Kanban is a pane of its own (`frontend/app/view/kanban/`). The [Swarm](/subagent-watcher/) shows what each agent is doing right now; the Kanban shows the work.
 
@@ -17,22 +21,46 @@ The Kanban is a pane of its own (`frontend/app/view/kanban/`). The [Swarm](/suba
 - **Open Kanban** in the command palette (`open:kanban`), or press `Ctrl+Shift+O` then `K` (`⌘⇧O` then `K` on macOS).
 - On a [Swarm](/subagent-watcher/) row, the chip of the task an agent is on opens the Kanban with that task shown.
 
-The button and the command bring back the Kanban already open in the tab, or open one if the tab has none; Shift-click the button to open another.
+The button and the command bring back the Kanban already open in the tab. If the tab has none, they open one.
+
+Shift-click the button to open another.
 
 The pane's title counts the tasks that need you: **Kanban · 2 need you**. The board loads tasks only while the pane is shown.
 
-Clicking an agent on a card, in the drawer or in the strip of agents shows that agent's own pane. In a card's text, agent names, task numbers, pull requests and web addresses are links: an agent name opens its pane, a task number opens that card and a pull request opens on GitHub.
+Clicking an agent on a card, in the drawer or in the strip of agents shows that agent's own pane.
 
-The tasks that need you also count in the status bar: the waiting count includes them, and the list it opens has a **Tasks** row, **Kanban** with "N tasks need you", whose **Open** button opens the Kanban.
+In a card's text, agent names, task numbers, pull requests and web addresses are links:
+
+- An agent name opens its pane.
+- A task number opens that card.
+- A pull request opens on GitHub.
+
+The tasks that need you also count in the status bar. The waiting count includes them. The list it opens has a **Tasks** row, **Kanban** with "N tasks need you", whose **Open** button opens the Kanban.
 
 ## Boards
 
-The Kanban can keep several boards, such as one per project. The **board picker** at the left of the pane's header shows the selected board's name, an icon for who it is shared with and, when tasks on it need you, how many. Open it to choose a board: each board is listed with its own count of tasks that need you and the default one marked **default**. Archived boards sit in a folded **Archived** group at the bottom.
+The Kanban can keep several boards, such as one per project.
+
+The **board picker** at the left of the pane's header shows the selected board's name, an icon for who it is shared with and, when tasks on it need you, how many.
+
+Open it to choose a board. Each board is listed with its own count of tasks that need you and the default one marked **default**. Archived boards sit in a folded **Archived** group at the bottom.
 
 - **New board** in the picker opens the boards panel in the pane. Type the board's name and choose **Create board**; the pane then shows it.
-- **Manage boards…** opens the same panel with a row per board: its name (edit it in place and press Enter), its slug as `slug#` (the prefix of its task refs), **default** or **archived**, and how many tasks are **open** and **in all**. A menu on the row picks which agents see the board, **All agents** or the ones you tick. **Make default** makes it the board that tasks go to when nobody names one. **Archive** makes a board read-only and **Unarchive** brings it back; the default board can't be archived. **Delete** is offered for an archived board and removes it with its tasks after a 15-second countdown, during which **Keep it** cancels the delete.
-- **Move to board…**, in a task's drawer, files the task on another board. The task gets a new number there and the original closes pointing to it. Dependencies stay inside one board, so a task with tasks it starts after, or that start after it, asks first: **Move and drop them** moves it and drops those links, **Leave it** keeps it where it is. A task an agent holds can't be moved: take it back first.
-- **Copy** next to a task's ref in its drawer copies the full ref: `#12` on the default board, `work#12` on a board whose slug is `work`. A card on another board shows that full ref. Use it as the `id` of a `Tasks` call or in a message.
+- **Manage boards…** opens the same panel with a row per board. The row shows:
+  - its name (edit it in place and press Enter),
+  - its slug as `slug#` (the prefix of its task refs),
+  - **default** or **archived**,
+  - and how many tasks are **open** and **in all**.
+  - A menu on the row picks which agents see the board, **All agents** or the ones you tick.
+  - **Make default** makes it the board that tasks go to when nobody names one.
+  - **Archive** makes a board read-only and **Unarchive** brings it back; the default board can't be archived.
+  - **Delete** is offered for an archived board and removes it with its tasks after a 15-second countdown, during which **Keep it** cancels the delete.
+- **Move to board…**, in a task's drawer, files the task on another board. The task gets a new number there and the original closes pointing to it.
+  - Dependencies stay inside one board, so a task with tasks it starts after, or that start after it, asks first. **Move and drop them** moves it and drops those links, **Leave it** keeps it where it is.
+  - A task an agent holds can't be moved: take it back first.
+- **Copy** next to a task's ref in its drawer copies the full ref: `#12` on the default board, `work#12` on a board whose slug is `work`.
+  - A card on another board shows that full ref.
+  - Use it as the `id` of a `Tasks` call or in a message.
 
 ## Columns
 
@@ -49,13 +77,30 @@ The columns, called **stages**, follow a piece of work from request to shipped. 
 | **Merged** | Finished work: the pull request merged, or the agent completed the task. Cancelled tasks sit under it in a folded **Cancelled** group |
 | **Released** | Merged work that a release has shipped |
 
-A task's kind decides some of this. A task of kind `spec` or `research` is a document for you to approve: it sits in **In Research** while it is worked on, goes to **Review**, and when you accept it the tasks that start after it move from **Backlog** to **Spec'd**. A build card shows a **spec #12** pill with the spec's state, and a spec card a **build #14** pill with what accepting it unlocks (its **Accept spec** button says so). Any other task goes from Backlog to In progress, Review, Merged and Released. An agent files a feature as that pair in one call with `Tasks` `enqueue` and `first: "spec"` or `"research"`.
+A task's kind decides some of this. A task of kind `spec` or `research` is a document for you to approve. It sits in **In Research** while it is worked on, goes to **Review**, and when you accept it the tasks that start after it move from **Backlog** to **Spec'd**.
 
-AgentMux notices when a task's pull request merges, and, from the repository's public releases, when a release ships it. Finished tasks stay on the board for 7 days after they last changed; a release counts as a change. A private repository's tasks reach **Merged** when their agent completes them and never reach **Released**. In a narrow pane the board is one list, **Needs you** first, with **Merged** and **Released** folded. A bar at the top of the list has a link for each section with its name and count, which scrolls to it and opens it when it is folded, and **Collapse all**, which folds every section (the button then reads **Expand all**).
+A build card shows a **spec #12** pill with the spec's state, and a spec card a **build #14** pill with what accepting it unlocks (its **Accept spec** button says so).
+
+Any other task goes from Backlog to In progress, Review, Merged and Released. An agent files a feature as that pair in one call with `Tasks` `enqueue` and `first: "spec"` or `"research"`.
+
+AgentMux notices when a task's pull request merges, and, from the repository's public releases, when a release ships it. Finished tasks stay on the board for 7 days after they last changed; a release counts as a change. A private repository's tasks reach **Merged** when their agent completes them and never reach **Released**.
+
+In a narrow pane the board is one list, **Needs you** first, with **Merged** and **Released** folded. A bar at the top of the list has a link for each section with its name and count, which scrolls to it and opens it when it is folded. It also has **Collapse all**, which folds every section (the button then reads **Expand all**).
 
 **Collapse a column** with the control in its header: it folds to a thin strip with the column's name written down it and its count, held tasks and the age of its oldest task. Click the strip to open the column again. The choice is kept with the pane, so it survives a restart.
 
-A card shows its number (`#12`, or `work#12` on another board) at the start of its title, on the same line so the title has the card's full width, then the agent on it with a live status dot, checklist progress (`3/7`), its pull request once linked, how many times it has been taken when more than once, its repository, who asked for it ("from you, via Agent1") and how long since it last moved. A task whose holder has been idle with the work for a while shows **quiet 22 min**, the same figure the [Swarm](/subagent-watcher/) row shows. A card with an open pull request has one more line: [who it waits on, with review and checks chips](#what-a-card-says-about-its-pull-requests).
+A card shows, in this order:
+
+- Its number (`#12`, or `work#12` on another board) at the start of its title, on the same line so the title has the card's full width.
+- The agent on it, with a live status dot.
+- Checklist progress (`3/7`).
+- Its pull request once linked.
+- How many times it has been taken, when more than once.
+- Its repository.
+- Who asked for it ("from you, via Agent1").
+- How long since it last moved.
+
+A task whose holder has been idle with the work for a while shows **quiet 22 min**, the same figure the [Swarm](/subagent-watcher/) row shows. A card with an open pull request has one more line: [who it waits on, with review and checks chips](#what-a-card-says-about-its-pull-requests).
 
 ### Stages
 
@@ -63,9 +108,14 @@ Each board keeps its own stages. Edit them in **Settings › Kanban › Kanban s
 
 - A board has **2 to 8** stages. **Add stage** adds one; **Remove stage** asks which stage should show its tasks instead.
 - Give a stage a **Stage name** (up to 24 characters, unique on the board) and a **Colour** from the theme's eight stage colours.
-- Each stage **Shows** one or more of the eight built-in columns above (Backlog, In Research, Spec'd, In progress, Needs you, Review, Merged, Released); every column is shown by exactly one stage, so merging two stages gives one stage that shows both. A task lands in the stage that shows its column.
+- Each stage **Shows** one or more of the eight built-in columns above (Backlog, In Research, Spec'd, In progress, Needs you, Review, Merged, Released).
+  - Every column is shown by exactly one stage, so merging two stages gives one stage that shows both.
+  - A task lands in the stage that shows its column.
 - The stage that shows **Needs you** shows only that, so it always stays a stage of its own and keeps its name.
-- Drag a stage, or use the move buttons (**Move <name> earlier** and **Move <name> later**), to reorder. **Apply** saves, **Discard** drops the edit, and **Reset to default** returns to the eight. **Use for all my boards** copies the stages to your other boards. **Recent changes** lists who changed them and when.
+- Drag a stage, or use the move buttons (**Move <name> earlier** and **Move <name> later**), to reorder.
+  - **Apply** saves, **Discard** drops the edit, and **Reset to default** returns to the eight.
+  - **Use for all my boards** copies the stages to your other boards.
+  - **Recent changes** lists who changed them and when.
 - An archived board's stages can't be changed.
 
 Where this page says a column, a board with custom stages shows the stage that shows it.
@@ -96,46 +146,120 @@ A task for an agent at its usage limit or signed out is filed as usual; the answ
 
 ### Screenshots and recordings
 
-A task that changes the UI carries media: agents attach screenshots or a short recording with `Tasks` `update` or `submit` (`files`, with a caption each), and the card shows thumbnails. Handing such a task in for your review is refused without media, unless the agent says why it has none (`no_media_reason`). The drawer's **Media** section lists every file, newest attempt first, and has a **Changes the UI** box you can tick or clear.
+A task that changes the UI carries media: agents attach screenshots or a short recording with `Tasks` `update` or `submit` (`files`, with a caption each), and the card shows thumbnails.
+
+Handing such a task in for your review is refused without media, unless the agent says why it has none (`no_media_reason`). The drawer's **Media** section lists every file, newest attempt first, and has a **Changes the UI** box you can tick or clear.
 
 ### Quota mode
 
-When plan limits run short, an agent (or you, through an agent) can set the fleet's quota mode to `tight` with `Message` `quota_mode`. One bulletin tells every agent. While it is tight, an unnamed `Tasks` `claim` takes only tasks aimed at the claimer and tasks at or above a minimum priority (1 by default); claiming a task by its number still works. `off` lifts it. The settings behind it are `fleet:quota_mode` and `fleet:quota_min_priority` in `settings.json`.
+When plan limits run short, an agent (or you, through an agent) can set the fleet's quota mode to `tight` with `Message` `quota_mode`. One bulletin tells every agent.
+
+While it is tight, an unnamed `Tasks` `claim` takes only tasks aimed at the claimer and tasks at or above a minimum priority (1 by default). Claiming a task by its number still works. `off` lifts it.
+
+The settings behind it are `fleet:quota_mode` and `fleet:quota_min_priority` in `settings.json`.
 
 ### Requests filed for later
 
-When you ask an agent for something while it is busy with other work, and it isn't urgent or a minute's work, the agent files it in its own backlog, tells you the number ("Filed as #12"), and finishes what it was doing. Finishing a task answers with the next one waiting for it, so the agent goes on through its backlog until it is empty.
+When you ask an agent for something while it is busy with other work, and it isn't urgent or a minute's work, the agent files it in its own backlog. It tells you the number ("Filed as #12"), and finishes what it was doing.
 
-With reminders on, an agent that goes idle for 2 minutes with tasks waiting for it gets one note from AgentMux naming them, once per idle period. A task the agent released in the last hour isn't named. Reminders are off unless you turn them on: **Reminders** in the Kanban's toolbar, or **Remind idle agents of their backlog** in Settings › Advanced. AgentMux records who asked: a task filed during a turn you started shows "you, via" the agent, with your words on the card. The agent can't set this.
+Finishing a task answers with the next one waiting for it, so the agent goes on through its backlog until it is empty.
+
+With reminders on, an agent that goes idle for 2 minutes with tasks waiting for it gets one note from AgentMux naming them, once per idle period. A task the agent released in the last hour isn't named.
+
+Reminders are off unless you turn them on: **Reminders** in the Kanban's toolbar, or **Remind idle agents of their backlog** in Settings › Advanced.
+
+AgentMux records who asked: a task filed during a turn you started shows "you, via" the agent, with your words on the card. The agent can't set this.
 
 ## What you do
 
-Click a card to open its drawer: the prompt, what you asked, the checklist, the result, what it starts after, and the **History** of every move, with who made it and when. Its buttons depend on the column:
+Click a card to open its drawer: the prompt, what you asked, the checklist, the result, what it starts after, and the **History** of every move, with who made it and when.
+
+### Buttons by column
+
+The drawer's buttons depend on the column:
 
 - **Backlog** and **Spec'd:** pick an agent and **Start** (the prompt goes to that agent as your message; one written by an agent is quoted with its author named), **Hold** or **Release hold**, **Give to anyone**.
 - **Needs you:** type **Your answer** and **Answer**.
 - **Review:** **Accept** (**Accept spec** on a spec), or **Send back** with what to fix. A task an agent accepted shows **Reopen**, which puts it back in Review.
 - **Failed:** **Try again**.
-- **A task an agent holds** (In progress, or waiting on your answer): **Take it back** returns it to the backlog and tells its agent to stop. Pick an agent under **Give it to…** and choose **Give** to hand it to that agent, or to **Anyone**. If its holder is out of quota or signed out, the drawer says "*name* can't work right now. Take the task back to let someone else do it." A task open to anyone is also let go on its own once its holder has been out of quota or signed out for 30 minutes and the limit lifts more than an hour from then (or at an unknown time).
+- **A task an agent holds** (In progress, or waiting on your answer): **Take it back** returns it to the backlog and tells its agent to stop.
+  - Pick an agent under **Give it to…** and choose **Give** to hand it to that agent, or to **Anyone**.
+  - If its holder is out of quota or signed out, the drawer says "*name* can't work right now. Take the task back to let someone else do it."
+  - A task open to anyone is also let go on its own when both of these hold: its holder has been out of quota or signed out for 30 minutes, and the limit lifts more than an hour from then (or at an unknown time).
 - **Open** the agent that holds it (the button names it), and **Cancel task** from any column but Merged and Released. Cancelling a spec also cancels the builds waiting on it, or puts them on hold if you clear the box.
+
+### Dragging cards
 
 You can also drag a Backlog or Spec'd card onto another agent's backlog group to give it to that agent, or onto an agent's chip in the strip above the board to start it there.
 
-The toolbar above the board has a search box (**Find a task, PR or branch**: title, `#number`, agent, repository, branch, or a pull request number such as `12` or `owner/repo#12`), a repository filter when there is more than one, a **Waits on** filter (**Waits on anyone**, **Open pull requests**, **Waits on the author**, **Waits on a reviewer**, **Waits on checks**, **In the merge queue** or **Waits on a person**), **Lanes** (one row of columns per repository, those with unfinished work first), **Untracked** (show or hide agents working without a task), **Reminders** (the [idle reminder](#requests-filed-for-later)), **New task**, **Refresh** and **Kanban settings**. Once an agent has a [seat](/first-agent/#seats), the toolbar also has a **Reports to** filter, and hovering over a card's owner shows the owner's seat. **New task** takes a title, an optional prompt, the tasks it starts after (`#12`), who it is for, **Spec first** and **On hold**. **Spec first** is on by default: it files a spec, and a build that starts after the spec is done. Untick it for a small fix that needs no spec.
+### The toolbar
+
+The toolbar above the board has:
+
+- A search box (**Find a task, PR or branch**): title, `#number`, agent, repository, branch, or a pull request number such as `12` or `owner/repo#12`.
+- A repository filter when there is more than one.
+- A **Waits on** filter: **Waits on anyone**, **Open pull requests**, **Waits on the author**, **Waits on a reviewer**, **Waits on checks**, **In the merge queue** or **Waits on a person**.
+- **Lanes**: one row of columns per repository, those with unfinished work first.
+- **Untracked**: show or hide agents working without a task.
+- **Reminders**: the [idle reminder](#requests-filed-for-later).
+- **New task**, **Refresh** and **Kanban settings**.
+
+Once an agent has a [seat](/first-agent/#seats), the toolbar also has a **Reports to** filter, and hovering over a card's owner shows the owner's seat.
+
+**New task** takes a title, an optional prompt, the tasks it starts after (`#12`), who it is for, **Spec first** and **On hold**.
+
+**Spec first** is on by default: it files a spec, and a build that starts after the spec is done. Untick it for a small fix that needs no spec.
 
 An untracked card has **Track**, which turns the agent's current work into a task it holds.
 
 ## Tokens
 
-A task's drawer has a **Tokens** line once agents have worked on it. AgentMux counts the tokens of every model call made for the task, so nothing here is an agent's own report. The line gives the total ("{n} tokens", or "at least {n} tokens" when some calls come from a version that under-counts) and its kinds: **fresh input**, **cache read**, **cache write**, **output** and **thinking**, with the **cache hit** share. A task nobody has spent tokens on says "No tokens counted yet". **final** marks a figure that has stopped growing. Notes under it name what is left out: the agent's own overhead (messages, routing), tokens spent after the task was released, cancelled or failed ("+{n} after release"), calls whose provider reports no usage ("Not measured (the provider reports no usage)", with the agent's name), and rounds of review outside AgentMux ("Outside review").
+A task's drawer has a **Tokens** line once agents have worked on it. AgentMux counts the tokens of every model call made for the task, so nothing here is an agent's own report.
 
-When AgentMux has the detail, the drawer also shows a bar of the tokens by stage, in the board's own stage names, and three tabs, **By agent and model**, **By kind** and **By cause**. A cause is what made the call: the person's prompt, a task prompt, a message from another agent, a broadcast, a scheduled prompt, a compaction, the rebuilt context after one, a subagent, or an answer from a tool (named, such as "a Read answer"). **Worth a look** lists what cost more than it had to: the times the task was sent back and reworked, the CI rounds, a read repeated, the compactions with the share of tokens that only rebuilt the context, and the largest tool answers. Agents read the same detail with `Tasks` `tokens`. [Tower](/tower/#tokens) adds up the tokens of a whole board.
+The line gives the total ("{n} tokens", or "at least {n} tokens" when some calls come from a version that under-counts). It also gives the kinds: **fresh input**, **cache read**, **cache write**, **output** and **thinking**, with the **cache hit** share. A task nobody has spent tokens on says "No tokens counted yet". **final** marks a figure that has stopped growing.
+
+Notes under it name what is left out:
+
+- The agent's own overhead (messages, routing).
+- Tokens spent after the task was released, cancelled or failed ("+{n} after release").
+- Calls whose provider reports no usage ("Not measured (the provider reports no usage)", with the agent's name).
+- Rounds of review outside AgentMux ("Outside review").
+
+When AgentMux has the detail, the drawer also shows a bar of the tokens by stage, in the board's own stage names, and three tabs: **By agent and model**, **By kind** and **By cause**.
+
+A cause is what made the call. It is one of these:
+
+- the person's prompt,
+- a task prompt,
+- a message from another agent,
+- a broadcast,
+- a scheduled prompt,
+- a compaction,
+- the rebuilt context after one,
+- a subagent,
+- or an answer from a tool (named, such as "a Read answer").
+
+**Worth a look** lists what cost more than it had to:
+
+- the times the task was sent back and reworked,
+- the CI rounds,
+- a read repeated,
+- the compactions with the share of tokens that only rebuilt the context,
+- and the largest tool answers.
+
+Agents read the same detail with `Tasks` `tokens`. [Tower](/tower/#tokens) adds up the tokens of a whole board.
 
 ## Pull requests
 
-When an agent opens a pull request while it holds exactly one task, AgentMux records the branch on that task and links the pull request once GitHub lists it. A pull request is matched to one card, by the task reference and the agent that opened it. A card keeps every pull request linked to it, in every repository, each with its state. A task in Review whose pull request merges is accepted, with "PR #12 merged" in its history, when **Close a task when its PR merges** is on. A task whose claims run out after one of its pull requests merged is put on hold with the reason on its card, not failed, and can be claimed again once the hold is lifted.
+When an agent opens a pull request while it holds exactly one task, AgentMux records the branch on that task and links the pull request once GitHub lists it. A pull request is matched to one card, by the task reference and the agent that opened it.
 
-A task with a pull request or a branch has **Open the PR** in its drawer. A card with several pull requests shows a chip such as **2 of 3 merged** (or **3 PRs**, with **· follow-up open** when a later one is open); hover it for each pull request's state. A held task whose pull requests have all merged says "3 of 3 merged, waiting on" and its holder.
+A card keeps every pull request linked to it, in every repository, each with its state.
+
+A task in Review whose pull request merges is accepted, with "PR #12 merged" in its history, when **Close a task when its PR merges** is on. A task whose claims run out after one of its pull requests merged is put on hold with the reason on its card, not failed, and can be claimed again once the hold is lifted.
+
+A task with a pull request or a branch has **Open the PR** in its drawer. A card with several pull requests shows a chip such as **2 of 3 merged** (or **3 PRs**, with **· follow-up open** when a later one is open); hover it for each pull request's state.
+
+A held task whose pull requests have all merged says "3 of 3 merged, waiting on" and its holder.
 
 ### What a card says about its pull requests
 
@@ -150,11 +274,17 @@ A card with an open pull request has a line that says who has to act next, and c
 | **Checks running** | A required check is still running |
 | **In the merge queue** | It is queued to merge |
 
-The chips read **approved**, **changes requested** or **review stale**, and **checks passing**, **checks failing** or **checks running**. **+2** says how many other open pull requests the card has. A pull request that AgentMux cannot place shows no badge. In a narrow card the chips keep their icons and the words move to the tooltip. Hover the badge for the reason.
+The chips read **approved**, **changes requested** or **review stale**, and **checks passing**, **checks failing** or **checks running**. **+2** says how many other open pull requests the card has.
+
+A pull request that AgentMux cannot place shows no badge. In a narrow card the chips keep their icons and the words move to the tooltip. Hover the badge for the reason.
 
 ### In the drawer
 
-With several pull requests the drawer lists each with its state, when it opened or merged and **Unlink**. For an open one it lists each reviewer's verdict with the commit it was given on (an older commit is marked) and the checks. With one pull request the drawer shows **Unlink** beside the box where you add one. Type `owner/repo#12` or a pull request's address under **Add a pull request** to link one by hand. A pull request that AgentMux can't follow, such as one in a private repository, shows **Not followed**, with **Connect GitHub**, which opens the Accounts pane.
+With several pull requests the drawer lists each with its state, when it opened or merged and **Unlink**. For an open one it lists each reviewer's verdict with the commit it was given on (an older commit is marked) and the checks.
+
+With one pull request the drawer shows **Unlink** beside the box where you add one. Type `owner/repo#12` or a pull request's address under **Add a pull request** to link one by hand.
+
+A pull request that AgentMux can't follow, such as one in a private repository, shows **Not followed**, with **Connect GitHub**, which opens the Accounts pane.
 
 The board menu (the board picker) has **Pull requests not matched to a task…**, which opens a panel listing pull requests that AgentMux saw and could not put on a card. Each has a box for a task number with **Link to task**, and **Dismiss**. When every pull request is on a task it says "Every pull request seen is on a task."
 
@@ -174,7 +304,9 @@ An agent pane whose block meta has `kanban:continue: false` gets no reminder, an
 
 ## Where tasks are kept
 
-In the task queue in `shared/identity-store.db`, shared by every AgentMux on this computer. The Kanban shows every task in it, with this AgentMux's own agents in the strip. Tasks survive restarts and pane closes; closing an agent releases the tasks it held.
+In the task queue in `shared/identity-store.db`, shared by every AgentMux on this computer. The Kanban shows every task in it, with this AgentMux's own agents in the strip.
+
+Tasks survive restarts and pane closes; closing an agent releases the tasks it held.
 
 A sandboxed [widget](/widgets/) with the `tasks:read` permission can list the Kanban's tasks with `am.tasks.list()`: each task's number, title, state, agent, repository, PR and checklist progress, never its prompt, your words or its result. See the [widget API](/widget-api/#tasks).
 
