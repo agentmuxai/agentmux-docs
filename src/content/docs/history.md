@@ -7,7 +7,11 @@ description: "The Audit pane's Conversations, Typed and Storage sections: every 
 AgentMux is **alpha software** and under heavy active development. Many features described in these docs may be incomplete, unstable, or not yet implemented. Expect breaking changes between releases. We welcome bug reports and feedback on [GitHub Issues](https://github.com/agentmuxai/agentmux/issues) or [Discord](https://agentmux.ai/discord).
 :::
 
-Conversation history is the record of what agents did, and it sits in three sections of the [Audit](/audit/) pane. **Conversations** lists every agent's kept conversation and opens it, **Typed** lists what you typed to an agent, and **Storage** shows where the history is kept, how much there is and for how long.
+Conversation history is the record of what agents did, and it sits in three sections of the [Audit](/audit/) pane:
+
+- **Conversations** lists every agent's kept conversation and opens it.
+- **Typed** lists what you typed to an agent.
+- **Storage** shows where the history is kept, how much there is and for how long.
 
 ## Where to find it
 
@@ -32,7 +36,12 @@ The list updates by itself while an agent's conversation grows, when a conversat
 | **Archived** | How many earlier conversations it has archived (for example with **New conversation**) |
 | **Last active** | How long ago the agent last did anything |
 
-**Open conversation** shows the agent's whole recorded conversation in this pane, read-only. **Show sessions** lists the agent's sessions with their start, last activity, size, whether the record is **Current** or **Archived**, and the folder the session ran in.
+**Open conversation** shows the agent's whole recorded conversation in this pane, read-only. **Show sessions** lists the agent's sessions with:
+
+- their start and last activity
+- their size
+- whether the record is **Current** or **Archived**
+- the folder the session ran in
 
 Nothing here is deleted by AgentMux. The record is kept forever.
 
@@ -46,11 +55,19 @@ What was typed to an agent is kept with the agent, up to the limit set by `agent
 
 **Storage** shows how much compacted conversation history is on this machine and where it is kept: the total, then each place with its size and file count. The CLI's own session files, archived sessions and the record of messages between agents are listed under **Not in the total**, so nothing is hidden. **Measure again** measures anew.
 
-- **Made of (about)** splits the total by kind, with each kind's share: **Prose** (what you and the agent wrote), **From other agents** (messages from agents, services and schedules), **Thinking**, **Tool calls**, **Tool results** and **Other**. A kind with nothing in it is left out, and the sizes are approximate because kinds compress differently. Hover **Prose** or **From other agents** for a note on what it holds. The status bar's history panel shows the same list, under **What it is made of (about)**.
+- **Made of (about)** splits the total by kind, with each kind's share: **Prose** (what you and the agent wrote), **From other agents** (messages from agents, services and schedules), **Thinking**, **Tool calls**, **Tool results** and **Other**.
+  - A kind with nothing in it is left out, and the sizes are approximate because kinds compress differently.
+  - Hover **Prose** or **From other agents** for a note on what it holds.
+  - The status bar's history panel shows the same list, under **What it is made of (about)**.
 - **Pane history compression** (setting `agent:transcriptframes`) says how much transcript is stored compressed, and the ratio.
-- **Reclaim** appears when the shared history store has a large amount of free space inside it (at least 1 GB, and at least a fifth of the file). Choose **Reclaim** with the size, then **Reclaim at next start**, and AgentMux gives that space back to the disk the next time it starts, before agents load; nothing is deleted. **Don't reclaim** cancels it.
+- **Reclaim** appears when the shared history store has a large amount of free space inside it (at least 1 GB, and at least a fifth of the file).
+  - Choose **Reclaim** with the size, then **Reclaim at next start**.
+  - AgentMux gives that space back to the disk the next time it starts, before agents load; nothing is deleted.
+  - **Don't reclaim** cancels it.
 
-If the shared history store is found damaged, AgentMux tells you once. The next time AgentMux starts with no other AgentMux running, it rebuilds the store from the rows that can still be read, and puts back the conversations of agents whose rows were lost from their saved copies. The damaged file is kept next to the new one and is never deleted.
+If the shared history store is found damaged, AgentMux tells you once.
+
+The next time AgentMux starts with no other AgentMux running, it rebuilds the store from the rows that can still be read. It puts back the conversations of agents whose rows were lost from their saved copies. The damaged file is kept next to the new one and is never deleted.
 
 **Retention** on that view says what is kept: agent history is kept forever and AgentMux deletes none of it on its own. Claude Code keeps its own session files, and AgentMux sets that cleanup to 36,500 days unless your Claude config already sets another value. Conversations archived by **New conversation** and inactive panes' archived transcripts are never pruned. The record of messages between agents is written to disk and kept (see [Audit](/audit/#events)).
 

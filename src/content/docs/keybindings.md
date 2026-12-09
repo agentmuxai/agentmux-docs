@@ -78,7 +78,13 @@ The same list is in the app: press F1, or open the Help pane. A terminal keeps e
 | Reset zoom | ⌘0, ⌘Num0 | Ctrl+0, Ctrl+Num0 |
 | Reset zoom on all panes | ⇧⌘0 | Ctrl+Shift+0 |
 
-The keys zoom the focused pane. `Ctrl`+scroll (`⌘`+scroll on macOS) zooms the pane under the pointer, and over the title bar, status bar or a pane header it zooms AgentMux's own interface instead. `Ctrl+Shift`+scroll steps every pane in the window together. In the Editor, the Terminal and the Agent pane, a zoom keeps the text under the pointer where it is (from the keys, the text under the last pointer position, or the pane's centre). In an Agent pane, the message box and the controls around it follow the interface zoom, while the conversation follows the pane's own zoom. A Browser pane's page has its own per-site zoom ([Browser pane](/browser-pane/#zoom)). See [Zoom system](/internals/zoom/).
+The keys zoom the focused pane. `Ctrl`+scroll (`⌘`+scroll on macOS) zooms the pane under the pointer, and over the title bar, status bar or a pane header it zooms AgentMux's own interface instead. `Ctrl+Shift`+scroll steps every pane in the window together.
+
+In the Editor, the Terminal and the Agent pane, a zoom keeps the text under the pointer where it is (from the keys, the text under the last pointer position, or the pane's centre).
+
+In an Agent pane, the message box and the controls around it follow the interface zoom, while the conversation follows the pane's own zoom.
+
+A Browser pane's page has its own per-site zoom ([Browser pane](/browser-pane/#zoom)). See [Zoom system](/internals/zoom/).
 
 ## Terminal
 
@@ -177,7 +183,7 @@ An entry that can't be used is skipped and the rest still apply.
 
 **Export and Import…** in Settings → **Keyboard shortcuts** use this same list. An imported entry that names no `platform` and uses a key the system takes before AgentMux on only one platform is imported for the other platform only. An entry whose key is refused on every platform it applies to is skipped, and the import preview says why.
 
-When an agent changes your shortcuts, a notification names the agent and the change and offers **Undo** (for a minute) and **Show**. **Show** opens Settings → **Keyboard shortcuts** scrolled to that command's row and marks it for a moment; **Undo** does nothing if you have changed your shortcuts since. In the Help pane, each shortcut you have unbound shows **Not set** with a **Set…** button that opens the same row, and **Customize** opens the section.
+When an agent changes your shortcuts, a notification names the agent and the change and offers **Undo** (for a minute) and **Show**. **Show** opens Settings → **Keyboard shortcuts** scrolled to that command's row and marks it for a moment. **Undo** does nothing if you have changed your shortcuts since. In the Help pane, each shortcut you have unbound shows **Not set** with a **Set…** button that opens the same row, and **Customize** opens the section.
 
 To open the [Connectors](/connectors/) or [Memory](/memory/) pane from a shortcut, bind `app:connectors` or `app:memory`.
 
@@ -210,7 +216,11 @@ The Shell drawer at the bottom of an Agent pane is a terminal. There, `Ctrl + Sh
 
 ## Browser panes
 
-A Browser pane's web page has the keyboard while it has focus. AgentMux still takes its window, tab and pane shortcuts from the page, as listed above: split, the command palette, F6 to move to the next pane and so on. Zoom stays with the page, and so does any shortcut that only applies outside text fields, since AgentMux can't tell whether the page has a text field focused (`crates/cef/src/client/handlers.rs`, `app_shortcut_for`). In a Browser pane, the keys that open and close a tab and that find act on the pane's own tabs and page, as below.
+A Browser pane's web page has the keyboard while it has focus. AgentMux still takes its window, tab and pane shortcuts from the page, as listed above: split, the command palette, F6 to move to the next pane and so on.
+
+Zoom stays with the page, and so does any shortcut that only applies outside text fields, since AgentMux can't tell whether the page has a text field focused (`crates/cef/src/client/handlers.rs`, `app_shortcut_for`).
+
+In a Browser pane, the keys that open and close a tab and that find act on the pane's own tabs and page, as below.
 
 The pane also has these keys of its own (`browser_pane_shortcut_for`):
 
@@ -241,7 +251,9 @@ If a shortcut does nothing, check your desktop's keyboard settings first. Then e
 
 ## macOS menu bar
 
-The native macOS menu bar adds the standard system shortcuts: `⌘Q` (quit), `⌘H` (hide), `⌥⌘H` (hide others), and in the Edit menu `⌘Z`, `⇧⌘Z`, `⌘X`, `⌘C`, `⌘V` and `⌘A`. Its other items (New Tab, Zoom In and so on) show no shortcut in the menu, on purpose: a menu shortcut takes the key before the app sees it, which would override the rules above (for example ⌘W in the Files pane closes a folder tab, not the pane). The shortcuts in the tables above apply.
+The native macOS menu bar adds the standard system shortcuts: `⌘Q` (quit), `⌘H` (hide), `⌥⌘H` (hide others), and in the Edit menu `⌘Z`, `⇧⌘Z`, `⌘X`, `⌘C`, `⌘V` and `⌘A`. Its other items (New Tab, Zoom In and so on) show no shortcut in the menu, on purpose. A menu shortcut takes the key before the app sees it, which would override the rules above (for example ⌘W in the Files pane closes a folder tab, not the pane).
+
+The shortcuts in the tables above apply.
 
 ## Resizing panes
 

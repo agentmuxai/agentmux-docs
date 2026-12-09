@@ -21,6 +21,8 @@ The bug report form asks for:
 - **Platform**, **OS version** and **architecture**
 - Anything else, such as screenshots or logs
 
+### Find the version
+
 To find the version, click the version number (for example `v<version>`) at the right end of the status bar. The instance panel that opens starts with these rows (`frontend/app/statusbar/InstancePanel.tsx`):
 
 | Row | Shows |
@@ -32,17 +34,45 @@ To find the version, click the version number (for example `v<version>`) at the 
 | **Runtime** | Platform and architecture |
 | **Build Time** | When the build was made |
 
-**Version**, **Channel**, **Commit** and **CEF** each have a copy button. Below them the panel says how AgentMux was installed (**Installed as**), what the last update check found (**Updates** and **Last check**), whether updates are checked and downloaded automatically (**Update checks** and **Update download**) and where its data is (**Data folder**); a local build also has a **Build** row. **Copy details** copies every row as plain text under the heading "AgentMux details", one line per row, with no token, key or account in it. Paste that into your report; it is the quickest way to give the version and the install in one go.
+**Version**, **Channel**, **Commit** and **CEF** each have a copy button. Below them the panel says:
+
+- how AgentMux was installed (**Installed as**)
+- what the last update check found (**Updates** and **Last check**)
+- whether updates are checked and downloaded automatically (**Update checks** and **Update download**)
+- where its data is (**Data folder**)
+
+A local build also has a **Build** row.
+
+**Copy details** copies every row as plain text under the heading "AgentMux details", one line per row, with no token, key or account in it. Paste that into your report; it is the quickest way to give the version and the install in one go.
 
 ![The instance panel: Version, Channel, Commit, CEF, Runtime and Build Time at the top, each of the first four with a copy button](../../assets/screenshots/chrome/chrome-status-instance.png)
 
-Logs are in `~/.agentmux/channels/<channel>/versions/<version>/logs/` (on Windows, under `%USERPROFILE%\.agentmux\`). Release builds use the `stable` channel. To open the folder, click the host name just left of the version in the status bar: the **Data** row of the panel shows this version's data folder (`…/versions/<version>/data`), and clicking the path opens it in your file manager. The `logs` folder is next to it. On Linux and macOS the `~/.agentmux` folder is readable only by your user account (mode 0700). Logs can include file paths and other details about your machine, so review them before attaching.
+### Find the logs
 
-If the AgentMux window stops responding on Windows (its UI thread misses two liveness checks in a row, so after one to two minutes), the launcher saves a small diagnostic dump of it to `%LOCALAPPDATA%\CrashDumps\agentmux-host-hang\<instance>\`, keeping the newest 5 per instance. It holds thread and handle information, not the window's full memory, and nothing is killed. If you had to end a hung AgentMux, look there and attach the newest `.dmp` file (`crates/launcher/src/host_hang_dump.rs`).
+Logs are in `~/.agentmux/channels/<channel>/versions/<version>/logs/` (on Windows, under `%USERPROFILE%\.agentmux\`). Release builds use the `stable` channel.
+
+To open the folder, click the host name just left of the version in the status bar. The **Data** row of the panel shows this version's data folder (`…/versions/<version>/data`), and clicking the path opens it in your file manager. The `logs` folder is next to it.
+
+On Linux and macOS the `~/.agentmux` folder is readable only by your user account (mode 0700). Logs can include file paths and other details about your machine, so review them before attaching.
+
+### If the window hangs on Windows
+
+If the AgentMux window stops responding on Windows, the launcher saves a small diagnostic dump of it to `%LOCALAPPDATA%\CrashDumps\agentmux-host-hang\<instance>\`, keeping the newest 5 per instance. A window counts as unresponsive when its UI thread misses two liveness checks in a row, so after one to two minutes.
+
+It holds thread and handle information, not the window's full memory, and nothing is killed. If you had to end a hung AgentMux, look there and attach the newest `.dmp` file (`crates/launcher/src/host_hang_dump.rs`).
+
+### Copy error details
 
 Most error messages in AgentMux, such as an agent's failure row or the startup error card, have a **Copy error** or **Copy details** button. It copies the error with its code, where it happened and when, and replaces the tokens, private keys and passwords it recognises with `[redacted…]` markers (`frontend/app/errors/redact.ts`). Paste that into your report. Redaction is best-effort, so still read it before posting.
 
-Every toast (the notification that slides in at the corner) has a **Copy details** button as well, and clicking the toast copies the same text. It holds the title and the full message, the time, the AgentMux version, build and channel, the window, tab, pane and agent it came from, and any error code or request id. Values under keys that look like secrets, such as tokens, passwords and cookies, are replaced with `[hidden]`. A check mark and "Copied" show for a moment when it is on the clipboard.
+Every toast (the notification that slides in at the corner) has a **Copy details** button as well, and clicking the toast copies the same text. It holds:
+
+- the title and the full message
+- the time, and the AgentMux version, build and channel
+- the window, tab, pane and agent it came from
+- any error code or request id
+
+Values under keys that look like secrets, such as tokens, passwords and cookies, are replaced with `[hidden]`. A check mark and "Copied" show for a moment when it is on the clipboard.
 
 The same page also has a feature request form.
 
