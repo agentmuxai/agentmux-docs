@@ -103,6 +103,7 @@ export default defineConfig({
 								{ label: 'Widget API reference', slug: 'widget-api' },
 								{ label: 'Browser pane', slug: 'browser-pane' },
 								{ label: 'Connectors', slug: 'connectors' },
+								{ label: 'AgentMux Cloud', slug: 'agentmux-cloud' },
 								{ label: 'Memory', slug: 'memory' },
 								{ label: 'Bundles', slug: 'bundles' },
 								{ label: 'Bundle Format (ABF)', slug: 'abf' },
