@@ -264,7 +264,7 @@ Version 2 is settled by UID first: a UID that belongs to another agent fails. If
 | Signer | the sending instance, only for the agent named by the request's identity token, only where the jekt started, and only once the key is published |
 | Window | 2,100 seconds in the past, 300 in the future |
 | Replay | a signature already delivered from that install and agent fails |
-| Restart | a signed message made before this AgentMux process started is refused for the first 1,260 seconds after the start; after that the window rule above applies |
+| Restart | a signed message that was delivered here, or held here for an agent, is remembered in the store for 1,260 seconds, so a repeat of it fails after a restart too; a message signed before the restart and not yet delivered is delivered |
 | Body | sealed end to end to the receiving agent: the text is deflated when that is shorter, framed, padded to a multiple of 256 bytes, and encrypted with AES-256-GCM under a key made for that message; that key is wrapped to the key the receiver's lease offers (X25519, HKDF-SHA256, AES-256-GCM), with the target agent bound into both layers. The receiver advertises `body-seal-v1` in its lease, and a sender seals to a receiver that offers a key and advertises it. The receiving AgentMux opens the body before the marker and signature checks, so they read exactly what the sender wrote. A sealed body that doesn't open on the receiving install is not claimed. |
 
 **Install pin.** A verified signature proves that some install of the account certified the key; it doesn't say which install is meant to speak for an agent name. The first install the account's presence list shows speaking for a name on a channel (stable, dev) is **pinned**. An install that isn't listed, is listed as gone, or can't be looked up pins nothing. A later verified message for the same name and channel from a different install **fails** like any failed WAN check (forced sensitive tier, stop required, `TRUST=unverified`) and the delivered message opens with a line naming the pinned install and the one it came from. This install's own agents are never pinned. Pins are dropped on sign-out or an account switch, and you move them in Settings > Paired devices > Pinned senders.
@@ -422,7 +422,7 @@ Not normative. These are known differences between the protocol as built and wha
 - `crates/srv/src/server/reactive.rs`: delivery order and the signature checks
 - `crates/common/src/jekt_sign.rs` and `crates/common/src/jekt_sign/`: signature material and keys
 - `crates/srv-core/src/muxbus/wan_verify.rs`, `crates/srv-core/src/muxbus/relay.rs`: WAN signing
-- `crates/srv/src/server/reactive/replay.rs`: replay memory and the restart window
+- `crates/srv/src/server/reactive/replay.rs`: replay memory, kept across a restart
 - `crates/common/src/jekt_files.rs`, `crates/srv/src/server/jekt_files.rs`: files
 - `crates/srv/src/server/jekt_endpoint.rs`, `crates/srv/src/server/jekt_inbox.rs`, `crates/srv/src/agentmux_cli/jekt.rs`: the local endpoint, the inbox and the `agentmux jekt` command
 - `crates/srv/src/server/jekt_held.rs`, `crates/srv/src/server/jekt_hold.rs`, `crates/srv/src/server/jekt_cold.rs`, `crates/srv-core/src/backend/storage/jekt_held.rs`: the hold
