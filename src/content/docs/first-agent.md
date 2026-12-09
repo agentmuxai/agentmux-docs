@@ -12,7 +12,7 @@ This guide walks through creating and running an agent. In AgentMux an agent is 
 
 A **harness** is the CLI tool that runs an agent, such as Claude Code or Codex CLI. The UI and the code mostly call it a "provider". A harness is distinct from the **model vendor**, the LLM backend that actually serves its responses.
 
-AgentMux knows nine providers: Claude Code, Codex CLI, Gemini CLI, Pi, GitHub Copilot CLI, OpenCode, Grok Build, DeepSeek Harness and Muse Code. They're defined in `frontend/app/view/agent/providers/catalog.ts` (`PROVIDERS`) and `crates/srv-core/src/backend/providers.rs`. The agent picker has a template for each.
+AgentMux knows ten providers: Claude Code, Codex CLI, Gemini CLI, Pi, GitHub Copilot CLI, OpenCode, Grok Build, DeepSeek Harness, Muse Code and Hermes Agent. They're defined in `frontend/app/view/agent/providers/catalog.ts` (`PROVIDERS`) and `crates/srv-core/src/backend/providers.rs`. The agent picker has a template for each.
 
 Every harness runs in the agent pane: AgentMux reads the CLI's structured output and shows the conversation, tool calls and edits itself. AgentMux drives Muse Code over its own protocol, MSP.
 
@@ -27,6 +27,7 @@ Every harness runs in the agent pane: AgentMux reads the CLI's structured output
 | **Grok Build** | `grok agent stdio` (ACP) | xAI's release of `grok` | The CLI's own sign-in (`grok login --device-auth`, a Grok or X account), or `XAI_API_KEY` |
 | **DeepSeek Harness** | `dsh --profile acp` (ACP) | npm `@deepseek-ai/dsh` (a prerelease) | A DeepSeek API key, set in its web UI (`dsh web`) or as `DEEPSEEK_API_KEY` |
 | **Muse Code** | `muse serve --trust-workspace` (MSP) | Meta's release of `muse` | The CLI's own sign-in (`muse login`, a Meta account), or `META_API_KEY` |
+| **Hermes Agent** | `hermes acp` (ACP) | PyPI `hermes-agent`, the pinned wheel with its hash-locked dependencies | The CLI's own sign-in (`hermes setup`: a Nous Portal account or a provider key such as OpenRouter), or an OpenAI-compatible endpoint named in the agent's environment |
 
 DeepSeek Harness's upstream ships only prereleases and says to expect breaking changes. Its ACP mode can't replay an earlier session, so resuming one reopens it without its history.
 
@@ -56,7 +57,9 @@ AgentMux manages its own agent CLIs and installs every one of them itself, at th
 
 The npm-based CLIs come from `npm install <package>@<version>` (never a global install). AgentMux uses the public npm registry for it and ignores your own `.npmrc`.
 
-Two harnesses aren't on npm. AgentMux downloads the pinned release of Grok Build and Muse Code from the vendor and checks it against a checksum built into AgentMux. It never runs a vendor's installer script.
+Three harnesses aren't on npm. AgentMux downloads the pinned release of Grok Build and Muse Code from the vendor and checks it against a checksum built into AgentMux. Hermes Agent is a Python program: AgentMux downloads a pinned `uv` (checked against a checksum built into AgentMux), lets it fetch a private Python, and installs exactly the hash-locked `hermes-agent` wheel and its dependencies into a folder of its own, with no source builds. It never runs a vendor's installer script. Windows on ARM has no Hermes install yet: one of its dependencies has no wheel for it.
+
+Only Hermes's coding agent runs. Its messaging gateway, cron jobs and Kanban are never started.
 
 Every AgentMux version and channel on the machine shares that folder, so a CLI is installed again only when an AgentMux update changes its pinned version. AgentMux always uses that copy, never a CLI you installed yourself. It keeps each agent's login and settings in its own folders rather than in your `~/.claude`, `~/.codex` and similar.
 
