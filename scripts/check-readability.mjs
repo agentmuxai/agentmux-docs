@@ -46,7 +46,8 @@ export function scanText(source) {
     let generated = null;
     let para = [];
     let paraStart = 0;
-    let section = { level: 0, line: 1, words: 0, sub: false };
+    const stack = [{ level: 0, line: 1, words: 0, sub: false }];
+    const top = () => stack[stack.length - 1];
     const flush = () => {
         if (!para.length) return;
         const isTable = para.every((l) => l.trim().startsWith("|"));
@@ -56,7 +57,7 @@ export function scanText(source) {
             const sentences = sentencesOf(body);
             if (words(body) > LIMITS.paraWords || sentences.length > LIMITS.paraSentences) hits.push({ kind: "long paragraph", line: paraStart, words: words(body) });
             for (const s of sentences) if (words(s) > LIMITS.sentenceWords) hits.push({ kind: "long sentence", line: paraStart, words: words(s) });
-            section.words += words(body);
+            top().words += words(body);
         }
         if (isList) {
             let item = [];
@@ -73,7 +74,7 @@ export function scanText(source) {
         }
         para = [];
     };
-    const closeSection = () => {
+    const close = (section) => {
         if (section.words > LIMITS.sectionWords && !section.sub) hits.push({ kind: "long section", line: section.line, words: section.words });
     };
     text.split("\n").forEach((line, i) => {
@@ -96,12 +97,10 @@ export function scanText(source) {
         const h = /^(#{1,6})\s/.exec(line);
         if (h) {
             flush();
-            if (h[1].length <= section.level || section.level === 0) {
-                closeSection();
-                section = { level: h[1].length, line: i + 1, words: 0, sub: false };
-            } else {
-                section.sub = true;
-            }
+            const level = h[1].length;
+            while (stack.length && top().level >= level) close(stack.pop());
+            if (stack.length) top().sub = true;
+            stack.push({ level, line: i + 1, words: 0, sub: false });
             return;
         }
         // A line that opens with an HTML or JSX tag (a component block, an admonition marker) is markup, not prose.
@@ -110,7 +109,7 @@ export function scanText(source) {
         para.push(line);
     });
     flush();
-    closeSection();
+    while (stack.length) close(stack.pop());
     return hits;
 }
 
@@ -131,10 +130,17 @@ function main() {
     let files = pages(DOCS);
     if (changedIdx >= 0) {
         const base = args[changedIdx + 1];
-        const names = execFileSync("git", ["diff", "--name-only", `${base}...HEAD`, "--", "src/content/docs"], { cwd: join(here, ".."), encoding: "utf8" })
-            .split("\n")
-            .filter(Boolean)
-            .map((f) => join(here, "..", f));
+        let names = [];
+        try {
+            if (!base || base.startsWith("--")) throw new Error("--changed needs a ref, for example --changed origin/main");
+            names = execFileSync("git", ["diff", "--name-only", `${base}...HEAD`, "--", "src/content/docs"], { cwd: join(here, ".."), encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] })
+                .split("\n")
+                .filter(Boolean)
+                .map((f) => join(here, "..", f));
+        } catch (e) {
+            console.log(`readability: skipped, could not list the changed pages (${String(e.message).split("\n")[0]})`);
+            return;
+        }
         files = files.filter((f) => names.includes(f));
     }
     const rows = files.map((f) => ({ page: relative(DOCS, f), hits: scanText(readFileSync(f, "utf8")) })).filter((r) => r.hits.length);

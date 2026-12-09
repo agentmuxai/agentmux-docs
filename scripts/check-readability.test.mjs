@@ -34,3 +34,9 @@ test("a long section with no subheading is reported, with one it is not", () => 
     assert.ok(scanText(`## A\n\n${body}\n\n${body}\n`).some((h) => h.kind === "long section"));
     assert.ok(!scanText(`## A\n\n${body}\n\n### B\n\n${body}\n`).some((h) => h.kind === "long section"));
 });
+
+test("a long section under an H1 and a long subsection are each checked", () => {
+    const body = Array.from({ length: 16 }, () => sentence(30)).join("\n\n");
+    assert.ok(scanText(`# T\n\n## A\n\n${body}\n`).some((h) => h.kind === "long section"));
+    assert.ok(scanText(`## A\n\nShort.\n\n### B\n\n${body}\n`).some((h) => h.kind === "long section"));
+});
