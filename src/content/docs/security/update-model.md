@@ -3,18 +3,46 @@ title: "Update model"
 description: "How AgentMux checks for and installs updates, how releases are published and signed, and how agent CLIs and tools get installed."
 ---
 
-AgentMux checks GitHub for a newer version of itself in the background, downloads and verifies it, and installs it only when you restart. This page covers how an update happens, how releases reach you, what is and isn't signed on each platform, and how agent CLIs and helper tools are installed, which is a separate flow. Two settings turn the background steps off (below).
+AgentMux checks GitHub for a newer version of itself in the background, downloads and verifies it, and installs it only when you restart.
+
+This page covers how an update happens, how releases reach you, and what is and isn't signed on each platform. It also covers how agent CLIs and helper tools are installed, which is a separate flow. Two settings turn the background steps off (below).
 
 ## How an update happens
 
-- **A check is a request to GitHub for the latest release.** By default AgentMux makes one a minute after it starts and then about every six hours (a failed check waits 15 minutes, doubling up to a day). You can also choose **Check for update** in the instance panel, or an agent can ask through the `App` tool (`version` or `upgrade`); the manual and agent checks run at most every 30 seconds between them. A `task dev` build and an install started with `AGENTMUX_NO_AUTO_UPDATE` never check by themselves. A headless server checks like the desktop app and upgrades only when you ask (see [Headless: Update](/headless-server/#update)).
-- **The download is background by default, and installing is not.** When a check finds a newer release, AgentMux fetches the release file for your install from `github.com`, checks it (below) and unpacks it. Nothing is installed until you choose to: **Restart to update** (the status bar chip, or the tray) or **Upgrade & restart** (the instance panel) installs it once your agents have finished their turns. See [Window → Maintenance and updating](/window/#maintenance-and-updating).
-- **You can turn the background steps off.** `update:auto` (default `true`) is the background check; with it off, AgentMux asks GitHub only when you or an agent does. `update:autodownload` (default `true`) is the background download; with it off, a found release waits for you to choose **Download**. Both are in the [settings.json reference](/settings-json-reference/).
+### Checks and downloads
+
+- **A check is a request to GitHub for the latest release.** By default AgentMux makes one a minute after it starts and then about every six hours (a failed check waits 15 minutes, doubling up to a day).
+  - You can also choose **Check for update** in the instance panel, or an agent can ask through the `App` tool (`version` or `upgrade`). The manual and agent checks run at most every 30 seconds between them.
+  - A `task dev` build and an install started with `AGENTMUX_NO_AUTO_UPDATE` never check by themselves.
+  - A headless server checks like the desktop app and upgrades only when you ask (see [Headless: Update](/headless-server/#update)).
+- **The download is background by default, and installing is not.** When a check finds a newer release, AgentMux fetches the release file for your install from `github.com`, checks it (below) and unpacks it.
+  - Nothing is installed until you choose to.
+  - **Restart to update** (the status bar chip, or the tray) or **Upgrade & restart** (the instance panel) installs it once your agents have finished their turns.
+  - See [Window → Maintenance and updating](/window/#maintenance-and-updating).
+- **You can turn the background steps off.** Both settings are in the [settings.json reference](/settings-json-reference/).
+  - `update:auto` (default `true`) is the background check. With it off, AgentMux asks GitHub only when you or an agent does.
+  - `update:autodownload` (default `true`) is the background download. With it off, a found release waits for you to choose **Download**.
+
+### What agents can do
+
 - **An agent can ask, not do.** `App` `upgrade` goes to the [super agent](/security/trust-model/#sensitive-operations) as a sensitive request, and you can veto its 2-minute countdown. The only release it can install is the one AgentMux found itself: an agent can't name a file or a URL.
-- **Which installs update themselves.** The Windows installer and portable builds, the AppImage, the Linux portable `.tar.xz`, a `.deb` or `.rpm` (through its install helper, which asks for your password through your desktop's own prompt) and a macOS app in a folder you can write to. Any other install opens the release page, and you install it yourself. A build run from source never upgrades.
+
+### Which installs update themselves
+
+- **Which installs update themselves.** These do:
+  - The Windows installer and portable builds.
+  - The AppImage and the Linux portable `.tar.xz`.
+  - A `.deb` or `.rpm`, through its install helper, which asks for your password through your desktop's own prompt.
+  - A macOS app in a folder you can write to.
+
+  Any other install opens the release page, and you install it yourself. A build run from source never upgrades.
 - **Microsoft Store** installs are updated by the Store. The panel's **Update in the Store** button asks the Store to do it.
 
-Consequences: nothing can run new code from AgentMux's updater without your restart, and nothing is installed over your agents' running turns. Security fixes reach you through the same path: the next background check finds the release, and you restart into it. To hear about releases yourself, watch the GitHub releases feed: `https://github.com/agentmuxai/agentmux/releases.atom`.
+### What this means
+
+Nothing can run new code from AgentMux's updater without your restart, and nothing is installed over your agents' running turns.
+
+Security fixes reach you through the same path: the next background check finds the release, and you restart into it. To hear about releases yourself, watch the GitHub releases feed: `https://github.com/agentmuxai/agentmux/releases.atom`.
 
 ## How releases are published
 
@@ -44,9 +72,18 @@ Start-at-login is a separate, opt-in setting in the app. On Windows it creates a
 
 The Linux files above are not signed, but the releases are. Each release from v0.60.4 publishes a signed manifest next to its files: `AgentMux-<version>-manifest.json` lists every file's name, size and SHA-256, `AgentMux-<version>-envelope.json` binds it to that release, and `AgentMux-<version>-envelope.json.sig` signs the envelope.
 
-- **AgentMux checks it before it downloads.** The app has the matching public key built in. It downloads an update only if the manifest verifies against that key and agrees with the file. The `.deb` and `.rpm` install helper makes the same check before it installs.
-- **It refuses with a message.** A release that wasn't signed ("vX.Y.Z wasn't signed, so AgentMux won't download it itself. Get it from the release page."), a signature that doesn't match ("The signature on vX.Y.Z doesn't match, so AgentMux won't download it. Don't install it; tell the AgentMux team."), a manifest that doesn't list the file for your install ("vX.Y.Z has no file for this kind of install."), and a manifest it couldn't fetch.
-- **The manifest also carries the release's upgrade floor**, the oldest version that may upgrade straight to it. AgentMux reads it from the verified manifest, never from the release notes, for the check and for the download, and uses the higher of that floor and the one built into the running app. An install older than the floor is told which version to install first, and the download refuses with the same reason. The `.deb` and `.rpm` install helper holds the release to the floor itself.
+- **AgentMux checks it before it downloads.** The app has the matching public key built in.
+  - It downloads an update only if the manifest verifies against that key and agrees with the file.
+  - The `.deb` and `.rpm` install helper makes the same check before it installs.
+- **It refuses with a message.** It does so for:
+  - A release that wasn't signed ("vX.Y.Z wasn't signed, so AgentMux won't download it itself. Get it from the release page.").
+  - A signature that doesn't match ("The signature on vX.Y.Z doesn't match, so AgentMux won't download it. Don't install it; tell the AgentMux team.").
+  - A manifest that doesn't list the file for your install ("vX.Y.Z has no file for this kind of install.").
+  - A manifest it couldn't fetch.
+- **The manifest also carries the release's upgrade floor**, the oldest version that may upgrade straight to it.
+  - AgentMux reads it from the verified manifest, never from the release notes, for the check and for the download. It uses the higher of that floor and the one built into the running app.
+  - An install older than the floor is told which version to install first, and the download refuses with the same reason.
+  - The `.deb` and `.rpm` install helper holds the release to the floor itself.
 - **The file is also checked against the SHA-256 GitHub lists for it.**
 - **Releases before v0.60.4 have no manifest.** AgentMux still downloads those, on that checksum alone.
 - **A file you download yourself is not checked by AgentMux.** The manifest lists each file's SHA-256, so you can compare it with the file's. On macOS you can also check the signature and notarization:
@@ -104,7 +141,11 @@ Two harnesses aren't on npm: Grok Build and Muse Code. AgentMux installs each on
 | Grok Build | xAI's release of `grok` | 1.0.92 |
 | Muse Code | Meta's release of `muse` | 1.4.14-R7309.1 |
 
-AgentMux runs its own copy at the pinned version, never one you installed yourself, unless you switch on **Use the CLI on my PATH** for that CLI in the Toolchain pane. It turns off self-update where the CLI allows it, so the pinned version doesn't change under a running agent: Grok Build gets `GROK_DISABLE_AUTOUPDATER=1` and Muse Code `MUSE_NO_AUTO_UPDATE=1`. On Windows, AgentMux runs Muse Code's native binary rather than its launcher, which would otherwise update itself.
+AgentMux runs its own copy at the pinned version, never one you installed yourself, unless you switch on **Use the CLI on my PATH** for that CLI in the Toolchain pane.
+
+It turns off self-update where the CLI allows it, so the pinned version doesn't change under a running agent: Grok Build gets `GROK_DISABLE_AUTOUPDATER=1` and Muse Code `MUSE_NO_AUTO_UPDATE=1`.
+
+On Windows, AgentMux runs Muse Code's native binary rather than its launcher, which would otherwise update itself.
 
 AgentMux's maintainers track every pin against its upstream releases on npm, GitHub releases or the vendor's release channel, and raise it in a later AgentMux release. The app itself asks only npm, for the Toolchain pane.
 
@@ -123,8 +164,8 @@ AgentMux's default MCP server catalog (git, fetch, sequential-thinking, memory, 
 
 ## What we don't promise
 
-- **No silent installs.** A fix ships as a release; AgentMux can find and download it in the background, but you restart into it on your own schedule.
-- **No staged rollouts** and **no telemetry-driven rollback.** Everyone who downloads a version gets the same files, and we learn about breakage only when you report it on GitHub Issues.
+- **No silent installs.** A fix ships as a release. AgentMux can find and download it in the background, but you restart into it on your own schedule.
+- **No staged rollouts** and **no telemetry-driven rollback.** Everyone who downloads a version gets the same files. We learn about breakage only when you report it on GitHub Issues.
 
 ---
 

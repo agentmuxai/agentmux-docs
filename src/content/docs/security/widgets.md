@@ -7,7 +7,9 @@ A widget is code someone else may have written, running in your AgentMux. This p
 
 ## The short version
 
-- **No widget runs until it is approved**, and only the exact version that was approved. You approve in AgentMux's own window; for a widget an agent installs, the super agent reviews it and you can veto it during a countdown. Any change to its files asks again.
+- **No widget runs until it is approved**, and only the exact version that was approved. Any change to its files asks again.
+  - You approve in AgentMux's own window.
+  - For a widget an agent installs, the super agent reviews it and you can veto it during a countdown.
 - **A sandboxed widget can't reach AgentMux, your files or the network** except through the widget API, and only for the permissions you approved. AgentMux checks every call against them twice: in the app and in the server.
 - **A trusted widget has full access**, by design, and its prompt says so in those words.
 
@@ -15,9 +17,16 @@ A widget is code someone else may have written, running in your AgentMux. This p
 
 - Installing a widget copies it in and does nothing else. It runs once you approve it.
 - The prompt lists its permissions in plain words, or, for a trusted widget, the full-access warning.
-- **Only AgentMux's own window can approve a widget or veto an agent's install.** The approval, and the veto of a countdown, reach the server with a secret that only AgentMux's window process holds; panes and agents never see it. The server's auth key, which every terminal pane and agent holds, can install a widget but can't approve one. So an agent can ask, the super agent reviews, and you can stop it before it happens.
-- **An agent's install is a sensitive request.** When a verified agent installs a widget, AgentMux files a [sensitive request](/security/trust-model/#sensitive-operations) naming the agent, the widget, its publisher and every permission, in full: a request with too many permissions to show whole is refused. If the super agent approves, a 30-second countdown starts, and AgentMux approves that exact version when it ends unless you veto it. With no super agent reviewing, the countdown is 60 seconds. The approval is for the version and signing key the request named: if the files or the signature change meanwhile, nothing is approved.
-- **An approval names exactly what you saw.** AgentMux hashes every file in the widget, and the approval is for that hash. Every file is hashed again each time it's served. An edited file is never served, whether or not AgentMux has noticed the change yet, and the widget asks for approval again.
+- **Only AgentMux's own window can approve a widget or veto an agent's install.** The approval, and the veto of a countdown, reach the server with a secret that only AgentMux's window process holds; panes and agents never see it.
+  - The server's auth key, which every terminal pane and agent holds, can install a widget but can't approve one.
+  - So an agent can ask, the super agent reviews, and you can stop it before it happens.
+- **An agent's install is a sensitive request.** When a verified agent installs a widget, AgentMux files a [sensitive request](/security/trust-model/#sensitive-operations) naming the agent, the widget, its publisher and every permission, in full. A request with too many permissions to show whole is refused.
+  - If the super agent approves, a 30-second countdown starts, and AgentMux approves that exact version when it ends unless you veto it.
+  - With no super agent reviewing, the countdown is 60 seconds.
+  - The approval is for the version and signing key the request named: if the files or the signature change meanwhile, nothing is approved.
+- **An approval names exactly what you saw.** AgentMux hashes every file in the widget, and the approval is for that hash.
+  - Every file is hashed again each time it's served.
+  - An edited file is never served, whether or not AgentMux has noticed the change yet, and the widget asks for approval again.
 - **Each AgentMux installation on your computer asks for itself.** They share the widgets folder, but not approvals.
 
 The prompt in **Settings → Widgets**:
@@ -68,7 +77,8 @@ So a mistake in the app can't widen what a widget can do. A widget that changed 
 - They carry no cookies and no browser session, and don't go through a proxy.
 - The address must match one of the widget's `net:` permissions, and so must every redirect.
 - The server looks the address up once and connects to the addresses it checked. A name can't point somewhere harmless for the check and somewhere else for the request.
-- Addresses on your computer or your network (loopback, private and link-local addresses) are refused, unless the permission names that address itself (an IP address, or `localhost` for this computer). A public name that turns out to point into your network is refused, and so is any wildcard.
+- Addresses on your computer or your network (loopback, private and link-local addresses) are refused, unless the permission names that address itself (an IP address, or `localhost` for this computer).
+- A public name that turns out to point into your network is refused, and so is any wildcard.
 - The widget can't set the connection's own headers, and bodies are limited in size and time.
 
 ## Your agents
@@ -79,7 +89,9 @@ Even so, an agent acts on what it's told. Approve `agents:send` only for a widge
 
 ## Commands and status bar items
 
-A widget's palette commands and status bar items are declared in its `widget.json`, so you approve them with the widget. A running widget can change how its own items look, never add one or touch AgentMux's. Its items always show the widget's name in their tooltip, and only Font Awesome icons. Its commands run only when you click them: they can't be bound to keys, so an agent can't run one through AgentMux's shortcut commands.
+A widget's palette commands and status bar items are declared in its `widget.json`, so you approve them with the widget. A running widget can change how its own items look, never add one or touch AgentMux's.
+
+Its items always show the widget's name in their tooltip, and only Font Awesome icons. Its commands run only when you click them: they can't be bound to keys, so an agent can't run one through AgentMux's shortcut commands.
 
 ## What this doesn't protect against
 
