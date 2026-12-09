@@ -23,7 +23,11 @@ Both functions invoke CEF IPC commands implemented in [`crates/cef/src/commands/
 - **macOS** — `pbcopy` / `pbpaste`.
 - **Linux** — `wl-copy` (Wayland) with `xclip` / `xsel` fallback (X11).
 
-Errors propagate: `writeText` and `readText` reject when the underlying CEF IPC call fails (e.g. missing clipboard helpers on Linux, IPC token expired). Callers that don't want to surface the failure to the user should `.catch()` and log — see the reference implementation in [`termwrap.ts`](https://github.com/agentmuxai/agentmux/blob/main/frontend/app/view/term/termwrap.ts) which logs to `console.log` so the failure shows up in the dev `[fe]` tail without blocking the UI.
+Errors propagate: `writeText` and `readText` reject when the underlying CEF IPC call fails (e.g. missing clipboard helpers on Linux, IPC token expired).
+
+Callers that don't want to surface the failure to the user should `.catch()` and log.
+
+See the reference implementation in [`termwrap.ts`](https://github.com/agentmuxai/agentmux/blob/main/frontend/app/view/term/termwrap.ts) which logs to `console.log` so the failure shows up in the dev `[fe]` tail without blocking the UI.
 
 ### Rule: never call `navigator.clipboard.*` directly
 
@@ -45,7 +49,16 @@ The terminal pane ([`termwrap.ts`](https://github.com/agentmuxai/agentmux/blob/m
 2. **`attachCustomKeyEventHandler`** — intercept `Ctrl+Shift+C` and write the selection to clipboard. Return `false` to stop xterm from also routing the keystroke as terminal input.
 3. **`onContextMenu` on the container** — show Copy / Copy All via `ContextMenuModel.showContextMenu`.
 
-A program in the terminal can also write the clipboard, with OSC 52 (`ESC ] 52 ; c ; <base64 text> BEL`), which is how tmux's copy mode reaches it. [`term-osc52.ts`](https://github.com/agentmuxai/agentmux/blob/main/frontend/app/view/term/term-osc52.ts) parses it and `termwrap.ts` registers it (xterm.js leaves OSC 52 unhandled). The terminal writes and nothing more: a query (`?`) is never answered, so no program reads what the person copied elsewhere; a sequence is obeyed only as it arrives live, not when the pane replays saved output; only the pane the person is typing in, in a window that has the keyboard, may write; and text over 1 MiB of base64 (about 768 KiB) is dropped. The text goes through the same wrapper as every other copy.
+A program in the terminal can also write the clipboard, with OSC 52 (`ESC ] 52 ; c ; <base64 text> BEL`), which is how tmux's copy mode reaches it. [`term-osc52.ts`](https://github.com/agentmuxai/agentmux/blob/main/frontend/app/view/term/term-osc52.ts) parses it and `termwrap.ts` registers it (xterm.js leaves OSC 52 unhandled).
+
+The terminal writes and nothing more:
+
+- a query (`?`) is never answered, so no program reads what the person copied elsewhere;
+- a sequence is obeyed only as it arrives live, not when the pane replays saved output;
+- only the pane the person is typing in, in a window that has the keyboard, may write;
+- text over 1 MiB of base64 (about 768 KiB) is dropped.
+
+The text goes through the same wrapper as every other copy.
 
 Selection within xterm is managed by xterm.js itself, not by the browser — `xterm.css` sets `user-select: none` on the canvas. Use `terminal.getSelection()` to read it; never `window.getSelection()` on a terminal pane.
 

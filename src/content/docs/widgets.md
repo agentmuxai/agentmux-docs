@@ -24,7 +24,11 @@ Installing a widget copies it in; it doesn't run yet. AgentMux first shows you w
 
 It runs once you approve it, and only the version you approved. If any of its files change later (an update, an edit), it stops running and asks you again, showing the new version.
 
-You approve a widget you install yourself, in AgentMux's own window. When one of your agents installs a widget it built, the request goes to the super agent, and you see a banner with a 30 second countdown that names the widget, its publisher and every permission; the widget is approved when the countdown ends, unless you press **Don't install** (see [When an agent builds one for you](#when-an-agent-builds-one-for-you)). You can also approve it or turn it off in **Settings → Widgets** at any time. No program that only talks to AgentMux's server can approve a widget by itself.
+You approve a widget you install yourself, in AgentMux's own window.
+
+When one of your agents installs a widget it built, the request goes to the super agent. You see a banner with a 30 second countdown that names the widget, its publisher and every permission. The widget is approved when the countdown ends, unless you press **Don't install** (see [When an agent builds one for you](#when-an-agent-builds-one-for-you)).
+
+You can also approve it or turn it off in **Settings → Widgets** at any time. No program that only talks to AgentMux's server can approve a widget by itself.
 
 ## Who made it: signed widgets
 
@@ -72,7 +76,13 @@ Once approved, the widget appears in the widget bar's **more** menu and in any p
 
 **Settings → Widgets → Browse the catalog** lists the widgets in the [AgentMux widget catalog](https://github.com/agentmuxai/widgets): sandboxed widgets, each signed by its publisher and reviewed before it's listed. Each shows its version, author, the key it was signed with, and what it may do, with **Install**, or **Update** when you have an older version.
 
-Installing one copies it in, and its approval prompt opens at once, with a line saying it's exactly what the catalog lists. It runs only once you approve it, like any widget: the catalog is a second check, never an approval. AgentMux checks the catalog's own signature, downloads only from the catalog's site, and checks each widget's files and its author's signature against the catalog before it asks you.
+Installing one copies it in, and its approval prompt opens at once, with a line saying it's exactly what the catalog lists. It runs only once you approve it, like any widget: the catalog is a second check, never an approval.
+
+Before it asks you, AgentMux:
+
+- checks the catalog's own signature;
+- downloads only from the catalog's site;
+- checks each widget's files and its author's signature against the catalog.
 
 ## From a bundle
 
@@ -80,7 +90,11 @@ An [agent bundle](/abf/#widgets-in-a-bundle) can carry the sandboxed widgets its
 
 ## When an agent builds one for you
 
-Ask an agent for a widget ("make me a pane that shows my open pull requests") and it can build one in its workspace and install it with its `Widget` tool (action `install`). The request goes to the [super agent](/security/trust-model/#sensitive-operations), which can look at the widget's files first. If it approves, a banner appears in the agent pane: "*agent* asked: install a widget (widget …, publisher …, permissions …). Approved by *name*. Starts in 30 s." The publisher part says whether the widget is signed and, if it is signed by a different key than that publisher's earlier widgets, says so. A trusted widget shows "TRUSTED: full access to AgentMux" where the permissions would be. It has two buttons:
+Ask an agent for a widget ("make me a pane that shows my open pull requests") and it can build one in its workspace and install it with its `Widget` tool (action `install`). The request goes to the [super agent](/security/trust-model/#sensitive-operations), which can look at the widget's files first.
+
+If it approves, a banner appears in the agent pane: "*agent* asked: install a widget (widget …, publisher …, permissions …). Approved by *name*. Starts in 30 s."
+
+The publisher part says whether the widget is signed and, if it is signed by a different key than that publisher's earlier widgets, says so. A trusted widget shows "TRUSTED: full access to AgentMux" where the permissions would be. The banner has two buttons:
 
 - **Don't install** stops it. The widget stays in Settings → Widgets, not approved, and the agent is told you vetoed it.
 - **Install now** skips the wait.
@@ -117,7 +131,11 @@ An entry in `widgets.json` that should appear only inside its group's flyout (no
 
 ### Sections
 
-Some panes have a row of sections: Connectors, Memory, Settings, Audit and the Vault. Each pane declares its sections on its manifest (`frontend/app/store/pane-sections.ts`; the Swarm's in `frontend/app/view/swarm/swarm-section.ts`). The section a pane shows is kept with the pane, under `<view>:section` (`vault:section`, for example). A `widgets.json` entry can open its pane on a section with `"section"` next to `blockdef`. Your `widgets.json` is next to `settings.json`; an entry with a new key adds one to **more** (pin it from there), and one with a built-in key replaces that one. This entry adds **Cards**, which opens the Vault on its Cards and banks section:
+Some panes have a row of sections: Connectors, Memory, Settings, Audit and the Vault. Each pane declares its sections on its manifest (`frontend/app/store/pane-sections.ts`; the Swarm's in `frontend/app/view/swarm/swarm-section.ts`). The section a pane shows is kept with the pane, under `<view>:section` (`vault:section`, for example).
+
+A `widgets.json` entry can open its pane on a section with `"section"` next to `blockdef`. Your `widgets.json` is next to `settings.json`; an entry with a new key adds one to **more** (pin it from there), and one with a built-in key replaces that one.
+
+This entry adds **Cards**, which opens the Vault on its Cards and banks section:
 
 ```json
 {
@@ -132,11 +150,20 @@ Some panes have a row of sections: Connectors, Memory, Settings, Audit and the V
 
 AgentMux turns `section` into the pane's section key (`"vault:section": "cards"`), and you can also write that key in `blockdef.meta` yourself.
 
-Clicking an entry for a management pane (Vault, Audit, Connectors, Memory, Settings, Swarm and the others listed under [Opening a widget again](/pane-types/#opening-a-widget-again)) brings back the pane you already have, on the entry's section, instead of opening a second one; Shift-click opens another. An entry says so with `"singleton": true` (it opens a new pane each time without it, or with `false`). Your own entry for one of these views keeps the behaviour of the view when it leaves `singleton` out.
+Clicking an entry for a management pane (Vault, Audit, Connectors, Memory, Settings, Swarm and the others listed under [Opening a widget again](/pane-types/#opening-a-widget-again)) brings back the pane you already have, on the entry's section, instead of opening a second one. Shift-click opens another.
 
-**Settings ▸ Widgets** flags an entry whose section its pane doesn't have (it would quietly open the pane's default section; the note lists the sections the pane has), a `section` with no `view`.
+An entry says so with `"singleton": true`. Without it, or with `false`, it opens a new pane each time. Your own entry for one of these views keeps the behaviour of the view when it leaves `singleton` out.
 
-**Pin a section from the pane** (`frontend/app/window/section-pins.ts`). Right-click the header of a pane with sections and choose **Pin “Cards and banks” to bar**, named after the section it shows. If an entry already opens exactly that section (like the built-in Kanban), AgentMux pins it. Otherwise it adds an entry keyed `section@<view>-<section>` (`section@vault-cards`, `section@connectors-mcp`) to your `widgets.json` and pins that. On a section that is pinned, the menu offers **Unpin “Cards and banks” from bar** instead; the entry stays in **more**.
+**Settings ▸ Widgets** flags two mistakes:
+
+- an entry whose section its pane doesn't have (it would quietly open the pane's default section; the note lists the sections the pane has);
+- a `section` with no `view`.
+
+**Pin a section from the pane** (`frontend/app/window/section-pins.ts`). Right-click the header of a pane with sections and choose **Pin “Cards and banks” to bar**, named after the section it shows.
+
+If an entry already opens exactly that section (like the built-in Kanban), AgentMux pins it. Otherwise it adds an entry keyed `section@<view>-<section>` (`section@vault-cards`, `section@connectors-mcp`) to your `widgets.json` and pins that.
+
+On a section that is pinned, the menu offers **Unpin “Cards and banks” from bar** instead; the entry stays in **more**.
 
 | Pane | View | Section key | Sections (default first) |
 |---|---|---|---|

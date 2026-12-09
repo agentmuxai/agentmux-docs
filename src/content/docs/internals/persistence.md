@@ -14,9 +14,15 @@ This page covers the per-version stores srv keeps session state in, how agents p
 | `sagas.db` | SQLite | sidecar | Saga step + lifecycle rows for the srv sagas (compensated after a crash) |
 | `launcher-events.log` | JSONL | launcher | Append-only Layer 1 reducer event log (durable, OS-level facts) |
 
-All four live under the **version-scoped** data dir at `<data-dir>/data/`. For installed/portable builds the data dir is version-scoped — `~/.agentmux/channels/<channel>/versions/<version>/data/` — so two concurrent release versions never share these files or their caches (they do share the machine-wide stores under `shared/`). Dev builds use `~/.agentmux/dev/<branch>/<clone-id>/data/`. SQLite files are inside `data/db/`; the JSONL log is directly in `data/`. See [Data layout](/internals/data-layout/) for how `<channel>` and `<version>` are derived.
+All four live under the **version-scoped** data dir at `<data-dir>/data/`. For installed/portable builds the data dir is version-scoped — `~/.agentmux/channels/<channel>/versions/<version>/data/` — so two concurrent release versions never share these files or their caches (they do share the machine-wide stores under `shared/`).
 
-> **Not everything is version-scoped.** Alongside `data/`, the version dir also holds `logs/`, `cef-cache/`, and an unused `runtime/` (the host's IPC port file is `data/ipc-port-<hash>`). But `config/` (settings, including shortcut overrides) lives one level **up**, at the **channel-wide** root `~/.agentmux/channels/<channel>/`, and agent working folders live at `~/.agentmux/agents/<slug>/`, shared by every channel — so settings and agent working folders survive version upgrades. Path resolution is in [`data_paths.rs`](https://github.com/agentmuxai/agentmux/blob/main/crates/common/src/data_paths.rs).
+Dev builds use `~/.agentmux/dev/<branch>/<clone-id>/data/`. SQLite files are inside `data/db/`; the JSONL log is directly in `data/`. See [Data layout](/internals/data-layout/) for how `<channel>` and `<version>` are derived.
+
+> **Not everything is version-scoped.** Alongside `data/`, the version dir also holds `logs/`, `cef-cache/`, and an unused `runtime/` (the host's IPC port file is `data/ipc-port-<hash>`).
+>
+> But `config/` (settings, including shortcut overrides) lives one level **up**, at the **channel-wide** root `~/.agentmux/channels/<channel>/`. Agent working folders live at `~/.agentmux/agents/<slug>/`, shared by every channel. So settings and agent working folders survive version upgrades.
+>
+> Path resolution is in [`data_paths.rs`](https://github.com/agentmuxai/agentmux/blob/main/crates/common/src/data_paths.rs).
 
 Resolution is centralized in [`agentmux-common::DataPaths`](https://github.com/agentmuxai/agentmux/blob/main/crates/common/src/data_paths.rs) — the launcher resolves once and exports `AGENTMUX_DATA_DIR`; host + sidecar read it from env.
 
@@ -46,23 +52,66 @@ and columns every time the file is opened. Data changes go through numbered
 migrations (`crates/srv-core/src/migrations/`), recorded in `db_migrations`. A
 `PRAGMA user_version` stamp (currently 45) acts as a downgrade tripwire.
 
-This is where "I closed the app and reopened it; my tabs are back" comes from. If you delete `objects.db`, the next launch copies it forward again from the newest older version of the same channel, if there is one, and otherwise comes up with a single window showing the starting panes, in a new Default Workspace.
+This is where "I closed the app and reopened it; my tabs are back" comes from.
+
+If you delete `objects.db`, the next launch copies it forward again from the newest older version of the same channel, if there is one. Otherwise it comes up with a single window showing the starting panes, in a new Default Workspace.
 
 ### Workspaces (`db_workspaces`)
 
-A [workspace](/workspaces/), the named set of windows the user works in, is one row of `db_workspaces`: its id and name, `record` (its windows as last saved), `previous` (the last record that loaded cleanly), `pre_upgrade` (the record this version copied from the one before it), and when it was created, updated and last opened. A record holds, for each window, its tabs, its panes with their settings, its split trees, its placement, name, theme and opacity, and its `state`: `open` or `closed`. An agent pane's settings name its agent and session, so the agent resumes. The open workspace is named in the client record's meta (`workspace:current`, `workspace:name`).
+A [workspace](/workspaces/), the named set of windows the user works in, is one row of `db_workspaces`. The row holds:
 
-**Saving as you go.** srv counts its own writes to windows, window contents, tabs, layouts and blocks, and saves the open workspace when they change: about 1 s after the last change to the arrangement, at least every 15 s while changes keep coming, and 30 s after the first change when only blocks' settings changed (an agent pane writes them as it works). Closing a window, switching workspace, quitting, an OS shutdown and a window losing focus save at once. A save that would store what is stored already is skipped, and each save is one transaction. While a quit closes its windows one by one, saves wait, so the quit's record of every window isn't replaced by the windows still open. A quit-time session record (`session:last_topology` in the client's meta) is also written; a cold start restores whichever of the two is newer.
+- its id and name;
+- `record` (its windows as last saved);
+- `previous` (the last record that loaded cleanly);
+- `pre_upgrade` (the record this version copied from the one before it);
+- when it was created, updated and last opened.
+
+A record holds, for each window, its tabs, its panes with their settings, its split trees, its placement, name, theme and opacity, and its `state`: `open` or `closed`. An agent pane's settings name its agent and session, so the agent resumes.
+
+The open workspace is named in the client record's meta (`workspace:current`, `workspace:name`).
+
+**Saving as you go.** srv counts its own writes to windows, window contents, tabs, layouts and blocks, and saves the open workspace when they change:
+
+- about 1 s after the last change to the arrangement;
+- at least every 15 s while changes keep coming;
+- 30 s after the first change when only blocks' settings changed (an agent pane writes them as it works).
+
+Closing a window, switching workspace, quitting, an OS shutdown and a window losing focus save at once. A save that would store what is stored already is skipped, and each save is one transaction.
+
+While a quit closes its windows one by one, saves wait, so the quit's record of every window isn't replaced by the windows still open. A quit-time session record (`session:last_topology` in the client's meta) is also written. A cold start restores whichever of the two is newer.
 
 **Loading falls back.** A cold start restores the open workspace's `record`; if it doesn't load, `previous`, then `pre_upgrade`, then a fresh window with the starting panes. When it used a fallback, a notice says so ("Default Workspace opened from an older copy").
 
-**After a host crash, each window comes back on its own contents.** The launcher starts a new host, which recreates the windows that were open. A recreated window's page is told in its address which window it replaces, takes that window's workspace object, name and appearance, and srv then closes the old window row without adding it to `workspace:closed_windows`. srv keeps running through a host crash, so agents keep their turns.
+**After a host crash, each window comes back on its own contents.** The launcher starts a new host, which recreates the windows that were open.
 
-**Closing a window keeps its contents.** srv keeps its tabs, its panes (same ids and settings) and their layout, stops the window's shells, and parks its agents so they keep running with no window (`agent:parked`, `agent:parkedFromTab`; with `agents:always_available` off it stops them instead), and lists the window in the client's meta (`workspace:closed_windows`, newest first, with when it closed, its placement, name and appearance; no cap). Reopening it reuses the same panes and attaches each parked agent back to the tab it came from, so its agents are back as they were. Three closes don't keep a window: the last window's (closing it quits, and the window stays `open`), each close during a quit, and the close of a window with nothing of the user's in it (no panes, or only the untouched starting panes). **Remove from workspace** deletes the window's contents. Contents a record names that are no longer in the database are rebuilt from the record, with new ids.
+A recreated window's page is told in its address which window it replaces. It takes that window's workspace object, name and appearance, and srv then closes the old window row without adding it to `workspace:closed_windows`.
 
-**Switching workspaces** saves the open one and holds further saves until the switch is done, so no save mixes the two. Its other windows close without their contents being deleted, the other workspace's record is restored as a cold start restores one (contents still here are reused, the rest rebuilt from the record), and the closed workspace's agents and shells are then stopped.
+srv keeps running through a host crash, so agents keep their turns.
 
-**Upgrades and instances.** A new version's first start copies `objects.db` forward from the newest older version of the same channel (see [Data structure](/internals/data-structure/)), so its workspaces come with it; after that each version's are its own. Workspaces are never shared between two running instances.
+**Closing a window keeps its contents.** srv:
+
+- keeps its tabs, its panes (same ids and settings) and their layout;
+- stops the window's shells;
+- parks its agents so they keep running with no window (`agent:parked`, `agent:parkedFromTab`; with `agents:always_available` off it stops them instead);
+- lists the window in the client's meta (`workspace:closed_windows`, newest first, with when it closed, its placement, name and appearance; no cap).
+
+Reopening it reuses the same panes and attaches each parked agent back to the tab it came from, so its agents are back as they were.
+
+Three closes don't keep a window:
+
+- the last window's (closing it quits, and the window stays `open`);
+- each close during a quit;
+- the close of a window with nothing of the user's in it (no panes, or only the untouched starting panes).
+
+**Remove from workspace** deletes the window's contents. Contents a record names that are no longer in the database are rebuilt from the record, with new ids.
+
+**Switching workspaces** saves the open one and holds further saves until the switch is done, so no save mixes the two.
+
+Its other windows close without their contents being deleted. The other workspace's record is restored as a cold start restores one (contents still here are reused, the rest rebuilt from the record). The closed workspace's agents and shells are then stopped.
+
+**Upgrades and instances.** A new version's first start copies `objects.db` forward from the newest older version of the same channel (see [Data structure](/internals/data-structure/)), so its workspaces come with it. After that each version's are its own.
+
+Workspaces are never shared between two running instances.
 
 **Exports** are files the user chooses: `*.agentmux-workspace.json`, by default in `~/.agentmux/shared/workspaces/`. One is an `agentmux.layout` document, version 1, with `scope: "workspace"`, the workspace's `name`, and each window's optional `name` and `state`. An older build ignores the fields it doesn't know, and a file without them reads as open, unnamed windows. AgentMux never reads an export back on its own: only **Import…** does, as a new workspace.
 
@@ -97,10 +146,11 @@ version-independent), as siblings resolved in
 
 ### What travels with the definition
 
-A global definition record is not just the row from `db_agents`. The
-mirror (`agent_definition_to_record`) folds the agent's **content blobs** (e.g.
-instructions, the per-agent `ui:zoom`) and its **skills** into the same record,
-because both live in separate local tables and must travel together for a
+A global definition record is not just the row from `db_agents`.
+
+The mirror (`agent_definition_to_record`) folds the agent's **content blobs** (e.g.
+instructions, the per-agent `ui:zoom`) and its **skills** into the same record.
+Both live in separate local tables and must travel together for a
 cross-channel agent to launch with its instructions intact.
 
 ### Authority and read direction
@@ -152,9 +202,18 @@ per-channel UI state — so the mirror skips any definition with `is_seeded != 0
 
 ## `filestore.db` — content blobs
 
-Same writer (`agentmux-srv`), opened via `FileStore::open(<data-dir>/db/filestore.db)`. It holds per-block files, addressed by zone (the block's oid) and name, stored in 64 KB parts: terminal scrollback (`term`), agent output (`output`) and its index and state files. A defined agent's conversation is written once, to the agent's own zone in a machine-wide transcripts store at `~/.agentmux/shared/agents/transcripts/filestore.db`, with the same schema, so it opens from any channel or version (see [Data structure](/internals/data-structure/#filestoredb-per-version-and-shared-transcripts)). While a reply streams, its fragments go to a live file (`output.live`) in that zone, not into the conversation; a finished reply is stored as complete lines, and a reply cut off by a crash or kill is kept as one interrupted line at the next start.
+Same writer (`agentmux-srv`), opened via `FileStore::open(<data-dir>/db/filestore.db)`. It holds per-block files, addressed by zone (the block's oid) and name, stored in 64 KB parts: terminal scrollback (`term`), agent output (`output`) and its index and state files.
 
-The transcripts store is the only copy of a conversation, so it is held to a stricter standard than the other stores: its folder and every file in it are owner-only at every start (mode 0700 and 0600 on Linux and macOS, an access list of the user and the system on Windows), a commit waits for a full fsync, deletes overwrite the freed pages, and its structure is checked at start and every 30 minutes.
+A defined agent's conversation is written once, to the agent's own zone in a machine-wide transcripts store at `~/.agentmux/shared/agents/transcripts/filestore.db`. It has the same schema, so it opens from any channel or version (see [Data structure](/internals/data-structure/#filestoredb-per-version-and-shared-transcripts)).
+
+While a reply streams, its fragments go to a live file (`output.live`) in that zone, not into the conversation. A finished reply is stored as complete lines, and a reply cut off by a crash or kill is kept as one interrupted line at the next start.
+
+The transcripts store is the only copy of a conversation, so it is held to a stricter standard than the other stores:
+
+- its folder and every file in it are owner-only at every start (mode 0700 and 0600 on Linux and macOS, an access list of the user and the system on Windows);
+- a commit waits for a full fsync;
+- deletes overwrite the freed pages;
+- its structure is checked at start and every 30 minutes.
 
 Deleting `filestore.db` keeps your workspace structure, which is in `objects.db`, but loses each block's scrollback and output history in this version; agent conversations remain in the shared transcripts store.
 
@@ -201,7 +260,10 @@ Things that are NOT stored in these four files:
 - **Provider sign-ins** — provider login folders under `~/.agentmux/shared/providers/` and `shared/identities/`; MuxBus tokens in the OS keychain
 - **Cookies and spell-check dictionaries** — Chromium's version-scoped `versions/<version>/cef-cache/`, copied forward to a new version on its first start
 - **Global agent registry** — user-agent definitions + named instances live account-wide under `~/.agentmux/shared/agents/` (see [Cross-channel agent persistence](#cross-channel-agent-persistence))
-- **Cross-process session-ownership leases** — `~/.agentmux/shared/agents/registry/leases/<instance_id>.lease.json`, a sibling directory of the instances registry above, **not** part of any per-channel/per-version `<data-dir>/data/` tree at all. One JSON file per agent `instance_id`: TTL-based (renewed every 5s, reclaimable once ~3 renewals are missed — `LEASE_TTL_MS`/`RENEW_INTERVAL_MS`) and scoped to a `boot_id`, so at most one process can hold the right to drive a given agent's turns at a time in host-mode. Guarded by a real OS advisory lock (`flock`/`LockFileEx`) for the claim/renew/release critical section, not the atomic-rename-only pattern `Registry::upsert` uses elsewhere. See [`crates/srv-core/src/registry/leases.rs`](https://github.com/agentmuxai/agentmux/blob/main/crates/srv-core/src/registry/leases.rs).
+- **Cross-process session-ownership leases** — `~/.agentmux/shared/agents/registry/leases/<instance_id>.lease.json`, a sibling directory of the instances registry above, **not** part of any per-channel/per-version `<data-dir>/data/` tree at all.
+  - One JSON file per agent `instance_id`: TTL-based (renewed every 5s, reclaimable once ~3 renewals are missed — `LEASE_TTL_MS`/`RENEW_INTERVAL_MS`) and scoped to a `boot_id`, so at most one process can hold the right to drive a given agent's turns at a time in host-mode.
+  - Guarded by a real OS advisory lock (`flock`/`LockFileEx`) for the claim/renew/release critical section, not the atomic-rename-only pattern `Registry::upsert` uses elsewhere.
+  - See [`crates/srv-core/src/registry/leases.rs`](https://github.com/agentmuxai/agentmux/blob/main/crates/srv-core/src/registry/leases.rs).
 - **Chromium cache** — version-scoped `~/.agentmux/channels/<channel>/versions/<version>/cef-cache/`
 - **CLI provider configs** — each provider CLI's own config folder, which AgentMux points at `~/.agentmux/shared/providers/<provider>/` or `shared/identities/<id>/<provider>/`
 

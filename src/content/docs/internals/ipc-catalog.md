@@ -659,7 +659,13 @@ Chromium DevTools Protocol over HTTP and WebSocket:
 - `http://127.0.0.1:9222/json` — list targets (prod)
 - `ws://127.0.0.1:9222/devtools/page/<target>` — CDP per-target session
 
-**On by default only in dev builds.** A release build starts it only when `AGENTMUX_CDP_PORT` is set to a port or to `1`/`on`/`true`/`yes`/`auto`; `0`/`off`/`false`/`no` turns it off in a dev build too (`crates/cef/src/cdp_port.rs`). The preferred port is 9222 in production and 9223 in dev builds, with an OS-assigned fallback when it is taken; the port in use is published in `authkey.dev`. `--remote-allow-origins` is limited to `http://127.0.0.1:<port>` and `http://localhost:<port>` (`crates/cef/src/app/mod.rs`, `remote_allow_origins`), so web pages can't open a DevTools WebSocket; clients that send no `Origin` are not affected. No CSP header is configured.
+**On by default only in dev builds.** A release build starts it only when `AGENTMUX_CDP_PORT` is set to a port or to `1`/`on`/`true`/`yes`/`auto`; `0`/`off`/`false`/`no` turns it off in a dev build too (`crates/cef/src/cdp_port.rs`).
+
+The preferred port is 9222 in production and 9223 in dev builds, with an OS-assigned fallback when it is taken; the port in use is published in `authkey.dev`.
+
+`--remote-allow-origins` is limited to `http://127.0.0.1:<port>` and `http://localhost:<port>` (`crates/cef/src/app/mod.rs`, `remote_allow_origins`), so web pages can't open a DevTools WebSocket. Clients that send no `Origin` are not affected.
+
+No CSP header is configured.
 
 ### Authentication
 
@@ -783,7 +789,9 @@ There is no sub-module or feature-flag separation between launcher-domain and sr
 
 ## 15. Environment Variable Contract
 
-The variables srv puts in a pane's environment, who sets them and which are kept from the instance's own environment are in [Environment variables](/internals/env-vars/): the pane allow-list (`PANE_ENV_KEEP` in `crates/srv-core/src/backend/pane_env.rs`) decides which `AGENTMUX_*` variables reach a pane, and `AGENTMUX` is always set to `1`. The OSC 16162 `E` command can still write keys into a block's `cmd:env` (section 10).
+The variables srv puts in a pane's environment, who sets them and which are kept from the instance's own environment are in [Environment variables](/internals/env-vars/).
+
+The pane allow-list (`PANE_ENV_KEEP` in `crates/srv-core/src/backend/pane_env.rs`) decides which `AGENTMUX_*` variables reach a pane, and `AGENTMUX` is always set to `1`. The OSC 16162 `E` command can still write keys into a block's `cmd:env` (section 10).
 
 `AGENTMUX_AGENT_COLOR` and `AGENTMUX_AGENT_TEXT_COLOR` are decommissioned: nothing injects or reads them, and the pane border uses the agent's persisted `ui:color`.
 

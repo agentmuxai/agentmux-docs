@@ -4,10 +4,24 @@ description: How AgentMux keeps its model of windows in sync with what Win32 act
 ---
 
 :::note[Windows-only by design]
-WRR observes Win32 through the host's `SetWinEventHook` hooks (object create, show, hide, destroy, location change and foreground events) and the window procedure. A full macOS/Linux WRR observation layer is **not planned** — its drift classes are largely Windows-specific defenses, and Wayland exposes no portable per-window / monitor-topology event API. The cross-platform safety net is instead the host's **orphan reconciler**; the one genuinely cross-platform gap (detecting a window that dies without `on_before_close`) is tracked in [#1569](https://github.com/agentmuxai/agentmux/issues/1569), not as a WRR port. On macOS and Linux, `task dev` runs without WRR drift detection. See [Platform support](/internals/platform-support/).
+WRR observes Win32 through the host's `SetWinEventHook` hooks (object create, show, hide, destroy, location change and foreground events) and the window procedure.
+
+A full macOS/Linux WRR observation layer is **not planned** — its drift classes are largely Windows-specific defenses, and Wayland exposes no portable per-window / monitor-topology event API.
+
+The cross-platform safety net is instead the host's **orphan reconciler**; the one genuinely cross-platform gap (detecting a window that dies without `on_before_close`) is tracked in [#1569](https://github.com/agentmuxai/agentmux/issues/1569), not as a WRR port. On macOS and Linux, `task dev` runs without WRR drift detection. See [Platform support](/internals/platform-support/).
 :::
 
-WRR — Window Reality Reconciliation — is the layer that keeps AgentMux's launcher reducer in sync with the OS. Win32 has a thousand quiet ways for window state to mutate without telling us: a different process steals focus, a monitor goes to sleep, the user drags a window across DPI boundaries, an OEM utility minimizes everything to clear the desktop, an Alt+Tab cycle reorders things mid-paint. WRR notices and corrects.
+WRR — Window Reality Reconciliation — is the layer that keeps AgentMux's launcher reducer in sync with the OS.
+
+Win32 has a thousand quiet ways for window state to mutate without telling us:
+
+- a different process steals focus;
+- a monitor goes to sleep;
+- the user drags a window across DPI boundaries;
+- an OEM utility minimizes everything to clear the desktop;
+- an Alt+Tab cycle reorders things mid-paint.
+
+WRR notices and corrects.
 
 This page is the model + glossary. The day-to-day "how do I find the WRR record for a specific event?" recipes live in [Debugging](/internals/debugging/#wrr-drift-diagnostics).
 

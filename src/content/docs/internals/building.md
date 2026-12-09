@@ -106,7 +106,9 @@ By default `task dev` runs on a data home of its own, not on your real `~/.agent
 | `task package:installer` | Windows `.exe` installer (Inno Setup) built from a portable |
 | `task clean` | Clean build artifacts |
 
-Run `task --list` to see every task. Each `package` task runs only on its own platform. `package`, `package:macos` and the `package:linux` tasks each have a `package:release` twin that bakes the `stable` channel and refuses to run unless `HEAD` is a merged release commit; published release artifacts are built by the release pipeline.
+Run `task --list` to see every task. Each `package` task runs only on its own platform.
+
+`package`, `package:macos` and the `package:linux` tasks each have a `package:release` twin that bakes the `stable` channel and refuses to run unless `HEAD` is a merged release commit. Published release artifacts are built by the release pipeline.
 
 ### Local build labels
 
@@ -116,7 +118,19 @@ Run `task --list` to see every task. Each `package` task runs only on its own pl
 agentmux-<version>+g<sha>[.dirty].<stamp>-x64-portable
 ```
 
-Everything after `+` is [semver build metadata](https://semver.org/#spec-item-10) — ignored for version precedence, so a local label can never collide with or reorder a release version. The `<sha>` ties the build back to its source commit, `.dirty` marks a build made from uncommitted changes, and `<stamp>` (a UTC build timestamp) makes every build's folder unique — so a running instance can never lock the next build's output folder. The data dir is keyed on a per-build channel `local-<branch>-<hash>-<build-id>` baked at compile time, so **each build is its own isolated instance** (its own data dir, cef-cache, and single-instance pipe) — two rebuilds of one branch do **not** share a data dir or session. Agents and auth are account-wide (under `~/.agentmux/shared/`), so a fresh per-build data dir still shows every agent and stays logged in; only pane layout and memories start fresh. Full rationale: [`SPEC_LOCAL_BUILD_VERSIONING_2026_05_28.md`](https://github.com/agentmuxai/agentmux/blob/main/docs/specs/SPEC_LOCAL_BUILD_VERSIONING_2026_05_28.md).
+Everything after `+` is [semver build metadata](https://semver.org/#spec-item-10) — ignored for version precedence, so a local label can never collide with or reorder a release version.
+
+- The `<sha>` ties the build back to its source commit.
+- `.dirty` marks a build made from uncommitted changes.
+- `<stamp>` (a UTC build timestamp) makes every build's folder unique — so a running instance can never lock the next build's output folder.
+
+The data dir is keyed on a per-build channel `local-<branch>-<hash>-<build-id>` baked at compile time.
+
+**Each build is therefore its own isolated instance** (its own data dir, cef-cache, and single-instance pipe) — two rebuilds of one branch do **not** share a data dir or session.
+
+Agents and auth are account-wide (under `~/.agentmux/shared/`), so a fresh per-build data dir still shows every agent and stays logged in; only pane layout and memories start fresh.
+
+Full rationale: [`SPEC_LOCAL_BUILD_VERSIONING_2026_05_28.md`](https://github.com/agentmuxai/agentmux/blob/main/docs/specs/SPEC_LOCAL_BUILD_VERSIONING_2026_05_28.md).
 
 ## Tests
 

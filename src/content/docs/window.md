@@ -22,7 +22,9 @@ From left to right:
 - **Widget bar:** one icon per pinned widget; click one to open it. Widgets that aren't pinned are under **more** at the end of the bar. Right-click a pinned icon to unpin it.
 - **Window buttons:** minimize, maximize and close.
 
-The main window reopens where you left it, and maximized if it was, after a quit, a crash or an upgrade, on Windows, macOS and Linux. On macOS the other windows of the workspace reopen where they were too. A window saved on a display that has since been unplugged isn't placed there. On Linux under native Wayland only the size and the maximized state come back, because the compositor decides where windows go.
+The main window reopens where you left it, and maximized if it was, after a quit, a crash or an upgrade, on Windows, macOS and Linux. On macOS the other windows of the workspace reopen where they were too.
+
+A window saved on a display that has since been unplugged isn't placed there. On Linux under native Wayland only the size and the maximized state come back, because the compositor decides where windows go.
 
 ### The widget bar's More list
 
@@ -32,35 +34,77 @@ Hover **more** (or click it) to list the widgets that aren't pinned to the bar. 
 
 ### A tab's menu
 
-Right-click a window tab to colour it or rename it: pick one of the 14 palette colours (12 hues, Black and White: the same ones panes, widgets and browser profiles use), **Clear color** to remove it, or **Rename**. The colour is stored with the tab (`tab:color`).
+Right-click a window tab to colour it or rename it:
 
-No two tabs in a window share a name, ignoring case. A new, renamed or moved tab whose name is taken gets a counter: "Tab 4 (2)", "Report (2)". A new tab is named with the next free "Tab N". A name that ends in a year, such as "Report (2024)", keeps it, and the counter goes after it: "Report (2024) (2)".
+- Pick one of the 14 palette colours (12 hues, Black and White: the same ones panes, widgets and browser profiles use).
+- **Clear color** removes it.
+- **Rename** renames the tab.
+
+The colour is stored with the tab (`tab:color`).
+
+No two tabs in a window share a name, ignoring case. A new, renamed or moved tab whose name is taken gets a counter: "Tab 4 (2)", "Report (2)". A new tab is named with the next free "Tab N".
+
+A name that ends in a year, such as "Report (2024)", keeps it, and the counter goes after it: "Report (2024) (2)".
 
 ![A window tab's menu: tab colours, Clear color, Rename and Close menu](../../assets/screenshots/chrome/chrome-tab-menu.png)
 
 ### Closing a tab
 
-A tab's close button (×) closes the tab at once. To have it ask first, because the tab's panes close with it, turn on **Confirm before closing a tab** in [Settings → Window & Panes](/settings/#window--panes); the question's **Don't ask again** turns that back off.
+A tab's close button (×) closes the tab at once. To have it ask first, because the tab's panes close with it, turn on **Confirm before closing a tab** in [Settings → Window & Panes](/settings/#window--panes).
+
+The question's **Don't ask again** turns that back off.
 
 ![The Close tab dialog: "This tab and all its panes will be closed", with Don't ask again, Cancel and Close tab](../../assets/screenshots/chrome/chrome-close-tab-confirm.png)
 
 ## Panes
 
-Each pane has a header that is also its tab strip: a pane can hold several tabs of any widget type. The buttons at the right of the header minimize the pane, maximize it to fill the tab, and close it. Minimizing a pane in a split puts its tabs into the other open panes as background tabs (hold `Shift` to keep a header chip instead); drag the tab's pill out onto a pane's body to bring it back as a pane of its own. Right-click the header for the pane's menu. See [Pane Management](/pane-types/#pane-management) for splitting, pane tabs, moving panes and floating them.
+### The pane header
 
-Clicking an agent (in the [Swarm](/subagent-watcher/), say) shows its pane, in whichever window holds it. When the pane is in a [workspace](/workspaces/) that no window has open, AgentMux opens a window on that workspace and shows the pane there; if it can't open one, a notice says the pane is in a workspace no window has open.
+Each pane has a header that is also its tab strip: a pane can hold several tabs of any widget type. The buttons at the right of the header minimize the pane, maximize it to fill the tab, and close it. Right-click the header for the pane's menu.
+
+Minimizing a pane in a split puts its tabs into the other open panes as background tabs (hold `Shift` to keep a header chip instead). Drag the tab's pill out onto a pane's body to bring it back as a pane of its own.
+
+See [Pane Management](/pane-types/#pane-management) for splitting, pane tabs, moving panes and floating them.
+
+### Finding a pane
+
+Clicking an agent (in the [Swarm](/subagent-watcher/), say) shows its pane, in whichever window holds it. When the pane is in a [workspace](/workspaces/) that no window has open, AgentMux opens a window on that workspace and shows the pane there. If it can't open one, a notice says the pane is in a workspace no window has open.
 
 The mouse's Back and Forward side buttons re-select the panes you had selected before and after, in any tab (see [Pane selection history](/pane-types/#pane-selection-history)).
 
-**A window that stopped switching tabs.** If a window shows nothing or stops following its tabs, AgentMux first tries to repair it, and if that doesn't work, a notice at the bottom of the window says "This window stopped switching tabs." with a **Reload** button. **Reload Window** is also in the AgentMux logo menu and the command palette, for a window that shows nothing for another reason.
+**A window that stopped switching tabs.** If a window shows nothing or stops following its tabs, AgentMux first tries to repair it. If that doesn't work, a notice at the bottom of the window says "This window stopped switching tabs." with a **Reload** button.
+
+**Reload Window** is also in the AgentMux logo menu and the command palette, for a window that shows nothing for another reason.
+
+### Tooltips, dates and times
 
 **Hover tooltips** show once the pointer has rested on a button, pill or truncated label for 40 ms, and at once when you move along a row of them.
 
-**Dates and times.** Relative times ("5 min. ago", "now") and dates follow your language and regional format, not fixed English wording or a US date order. This covers the update check's last-checked time, the input-history search, notifications (which show their date once they are over a week old), the history size panel's "measured" time and a LAN peer's last-seen time.
+**Dates and times.** Relative times ("5 min. ago", "now") and dates follow your language and regional format, not fixed English wording or a US date order. This covers:
 
-**Zoom.** `Ctrl`+scroll over a pane zooms that pane; over the title bar, the status bar or a pane header it zooms the interface itself, which starts again at 100% when AgentMux restarts. `Ctrl+Shift`+scroll zooms every pane in the window. See [Keybindings](/keybindings/#find--zoom) and [Zoom system](/internals/zoom/). An agent can read and set the same zooms with the `Zoom` tool; every change it makes shows a notice with **Undo** (see [MuxAPI](/internals/muxapi/)).
+- the update check's last-checked time
+- the input-history search
+- notifications (which show their date once they are over a week old)
+- the history size panel's "measured" time
+- a LAN peer's last-seen time
 
-**Pinned panes.** Pin a pane to keep it on screen, in the same place, in every tab of its window: click the thumbtack in the pane's header, choose **Pin to window** in the pane's menu, or press `Ctrl+Shift+J` (`Cmd+Shift+J` on macOS). A pinned pane moves into a band along an edge of the window, and the panes of each tab make room beside it; the band holds up to 3 pinned panes and takes at most half the window. A pinned pane is one pane, so switching tabs does not reload it. **Unpin from window** (the same menu and shortcut) leaves it as an ordinary pane in the tab it is in. While it is pinned, it is opaque over the other tabs. An agent pins and unpins with the `Pane` tool's `pin` and `unpin` actions.
+### Zoom
+
+`Ctrl`+scroll over a pane zooms that pane. Over the title bar, the status bar or a pane header it zooms the interface itself, which starts again at 100% when AgentMux restarts. `Ctrl+Shift`+scroll zooms every pane in the window. See [Keybindings](/keybindings/#find--zoom) and [Zoom system](/internals/zoom/).
+
+An agent can read and set the same zooms with the `Zoom` tool; every change it makes shows a notice with **Undo** (see [MuxAPI](/internals/muxapi/)).
+
+### Pinned panes
+
+Pin a pane to keep it on screen, in the same place, in every tab of its window. Do any one of these:
+
+- Click the thumbtack in the pane's header.
+- Choose **Pin to window** in the pane's menu.
+- Press `Ctrl+Shift+J` (`Cmd+Shift+J` on macOS).
+
+A pinned pane moves into a band along an edge of the window, and the panes of each tab make room beside it. The band holds up to 3 pinned panes and takes at most half the window. A pinned pane is one pane, so switching tabs does not reload it.
+
+**Unpin from window** (the same menu and shortcut) leaves it as an ordinary pane in the tab it is in. While it is pinned, it is opaque over the other tabs. An agent pins and unpins with the `Pane` tool's `pin` and `unpin` actions.
 
 ## Status bar
 
@@ -90,13 +134,30 @@ On AgentMux Web, a hosted workspace that is about to stop shows **Stops in** and
 
 Hover an item for a short description. Each panel closes with `Esc` or a click outside it. A panel taller than the room in the window scrolls inside itself.
 
-**A narrow window.** The bar takes as little room as it can, and gives up as little as it must, in this order: long figures get short forms (memory in whole units such as `11G/32G`, no **R** and **W** letters, no **GFX** label); then items that only show now and then are hidden; then the bar goes onto up to three rows, the items on the left and the group on the right sharing the same rows (the right group sits on the last row of the left items when it fits there); and only a bar still too tall hides items, the least needed first. A separator never ends or starts a row. While something waits on you, **Waiting on you** is never hidden.
+**A narrow window.** The bar takes as little room as it can, and gives up as little as it must, in this order:
 
-AgentMux watches MuxBus and the model API of each provider your agents use: the **Anthropic API** (Claude), the **OpenAI API** (Codex) and the **Google AI API** (Gemini). Codex and Gemini join once one of their turns has reported. If an agent's CLI is pointed at a proxy or gateway, that address is watched as a service of its own, named with its host. On Windows, a change of network (a Wi-Fi switch, a VPN) is checked at once. Messages you type to an agent while its model API is out are held and sent when it answers; the agent's row in the [Swarm](/subagent-watcher/) says how many are held.
+1. Long figures get short forms (memory in whole units such as `11G/32G`, no **R** and **W** letters, no **GFX** label).
+2. Items that only show now and then are hidden.
+3. The bar goes onto up to three rows, the items on the left and the group on the right sharing the same rows (the right group sits on the last row of the left items when it fits there).
+4. Only a bar still too tall hides items, the least needed first.
+
+A separator never ends or starts a row. While something waits on you, **Waiting on you** is never hidden.
+
+AgentMux watches MuxBus and the model API of each provider your agents use:
+
+- the **Anthropic API** (Claude)
+- the **OpenAI API** (Codex)
+- the **Google AI API** (Gemini)
+
+Codex and Gemini join once one of their turns has reported. If an agent's CLI is pointed at a proxy or gateway, that address is watched as a service of its own, named with its host.
+
+On Windows, a change of network (a Wi-Fi switch, a VPN) is checked at once. Messages you type to an agent while its model API is out are held and sent when it answers; the agent's row in the [Swarm](/subagent-watcher/) says how many are held.
 
 ### The token pill
 
-The token count at the right of the status bar (the **↑ ↓ (right)** row above) opens a popover with the tokens agents have used. Its **AgentMux internal** row counts the model requests AgentMux makes on its own (session titles, subagent and workflow names, prompt suggestions, agent previews, narration, running summaries and Supervisor verdicts), not your agents' turns. Open it for one line per purpose with a count of failures; open a purpose for how its requests ended:
+The token count at the right of the status bar (the **↑ ↓ (right)** row above) opens a popover with the tokens agents have used.
+
+Its **AgentMux internal** row counts the model requests AgentMux makes on its own (session titles, subagent and workflow names, prompt suggestions, agent previews, narration, running summaries and Supervisor verdicts), not your agents' turns. Open it for one line per purpose with a count of failures; open a purpose for how its requests ended:
 
 | Column | Meaning |
 |---|---|
@@ -107,7 +168,9 @@ The token count at the right of the status bar (the **↑ ↓ (right)** row abov
 | **Skipped** | No answer was needed: there was nothing to send, or a newer request replaced this one |
 | **Failed** | The model's CLI couldn't run, failed, timed out, or the request was dropped before it ran |
 
-A purpose is failing when its refused and failed requests together outnumber the accepted and kept ones, and the token indicator then shows a small red dot. The counts start again when AgentMux's server restarts.
+A purpose is failing when its refused and failed requests together outnumber the accepted and kept ones. The token indicator then shows a small red dot.
+
+The counts start again when AgentMux's server restarts.
 
 These requests write the line under each agent in the [Swarm](/subagent-watcher/) and in the pane tab's tooltip, so this is where you see whether that line is working.
 
@@ -115,7 +178,15 @@ These requests write the line under each agent in the [Swarm](/subagent-watcher/
 
 The backend's status, process id, uptime and endpoint, and how the window is drawn: whether graphics are hardware accelerated, the WebGL version, and the graphics driver.
 
-The dot in the status bar turns to the warning colour while the backend is connecting or has a performance signal active. The panel lists each signal at its top, worst first, with how long it has lasted and what to do: **Low RAM**, **Low page file**, **Slow backend**, **Low disk space** and **srv panics**. **srv panics** appears when the backend's server is panicking repeatedly, which can leave agents unable to hear each other; restarting AgentMux clears a stuck messaging path. It goes away when the backend restarts.
+The dot in the status bar turns to the warning colour while the backend is connecting or has a performance signal active. The panel lists each signal at its top, worst first, with how long it has lasted and what to do:
+
+- **Low RAM**
+- **Low page file**
+- **Slow backend**
+- **Low disk space**
+- **srv panics**
+
+**srv panics** appears when the backend's server is panicking repeatedly, which can leave agents unable to hear each other; restarting AgentMux clears a stuck messaging path. It goes away when the backend restarts.
 
 ![The backend panel: status running, PID, uptime and endpoint, and the GPU section with WebGL and driver](../../assets/screenshots/chrome/chrome-status-backend.png)
 
@@ -139,7 +210,18 @@ Tokens sent and received since the time shown, by service. **Reset counter** sta
 
 ### Graphics
 
-**GPU** and **GFX** open the same panel, titled **Graphics**. Its first line says how this window is drawn: "Drawn by the GPU", "Software rendering: no GPU is in use" or "GPU disabled: WebGL is unavailable". Under it, each graphics adapter with its kind (**Integrated**, **Discrete** or **Software**), its use, and its memory in two parts: **Dedicated**, the memory on the graphics card itself (for a built-in GPU, a small slice set aside for it), and **Shared**, the computer's own memory that the GPU may use. Hover either for what it means.
+**GPU** and **GFX** open the same panel, titled **Graphics**. Its first line says how this window is drawn:
+
+- "Drawn by the GPU"
+- "Software rendering: no GPU is in use"
+- "GPU disabled: WebGL is unavailable"
+
+Under it, each graphics adapter with its kind (**Integrated**, **Discrete** or **Software**), its use, and its memory in two parts:
+
+- **Dedicated:** the memory on the graphics card itself (for a built-in GPU, a small slice set aside for it).
+- **Shared:** the computer's own memory that the GPU may use.
+
+Hover either for what it means.
 
 **Processes using the GPU** lists the processes that use it, in three columns:
 
@@ -149,11 +231,19 @@ Tokens sent and received since the time shown, by service. **Reset counter** sta
 | **GPU time** | The share of the last few seconds (the interval shown at the bottom) that the GPU spent working for this process. A process can hold memory and still show 0% |
 | **GPU memory** | The video memory the process holds, drawing or not, on the card plus in the computer's memory (hover for the split). It stays held while the process is idle, so it is not a measure of work |
 
-Further processes are counted in one row ("3 other processes"). A system that does not say which process uses the GPU shows only the adapter's figures, and a computer with no GPU counters, or an operating system whose figures AgentMux does not read yet, says so. At the bottom the panel says how often the figures are read ("Every 2 s", longer when a read was slow) and **UI busy**, the share of the last second this window's page spent drawing slow frames (the same figure that turns **GFX** red; it shows only while this window is in front).
+Further processes are counted in one row ("3 other processes"). A system that does not say which process uses the GPU shows only the adapter's figures. A computer with no GPU counters, or an operating system whose figures AgentMux does not read yet, says so.
+
+At the bottom the panel says how often the figures are read ("Every 2 s", longer when a read was slow).
+
+It also shows **UI busy**: the share of the last second this window's page spent drawing slow frames. It is the same figure that turns **GFX** red, and it shows only while this window is in front.
 
 ### History size
 
-The figure in the status bar is the **Conversation history**: the compacted conversation history AgentMux keeps on this computer, the same for every agent. Click it to see its size and the **Largest pane histories**. The CLI's own session files, archived sessions and the jekt audit trail are listed too, under **Not in the total**, with the free space inside the history file as **Reclaimable free space** when there is some, so nothing is hidden. AgentMux keeps history forever, so the total only grows. The panel says when it was measured. **Measure again** measures anew, and **Open Storage** opens the [Audit](/audit/) pane on its **Storage** section, where the free space can be given back.
+The figure in the status bar is the **Conversation history**: the compacted conversation history AgentMux keeps on this computer, the same for every agent. Click it to see its size and the **Largest pane histories**.
+
+The CLI's own session files, archived sessions and the jekt audit trail are listed too, under **Not in the total**, so nothing is hidden. The free space inside the history file is listed as **Reclaimable free space** when there is some.
+
+AgentMux keeps history forever, so the total only grows. The panel says when it was measured. **Measure again** measures anew, and **Open Storage** opens the [Audit](/audit/) pane on its **Storage** section, where the free space can be given back.
 
 ### Host
 
@@ -172,22 +262,60 @@ Below that, on the computer that runs AgentMux, the local endpoints (IPC, backen
 
 ### Instance panel
 
-This AgentMux instance: its version, channel, commit, CEF version, runtime and build time (each with a copy button), how AgentMux was installed, what the last update check found, the update settings and the data folder, with **Copy details** to copy all of it for a bug report (see [The version panel](/installation/#the-version-panel)), the windows of the open [workspace](/workspaces/), its floating panes, and maintenance (whether this version is up to date, with **Check for update**). **Open another window** opens a new window in the workspace.
+This AgentMux instance. The panel shows:
+
+- its version, channel, commit, CEF version, runtime and build time (each with a copy button)
+- how AgentMux was installed
+- what the last update check found
+- the update settings and the data folder, with **Copy details** to copy all of it for a bug report (see [The version panel](/installation/#the-version-panel))
+- the windows of the open [workspace](/workspaces/)
+- its floating panes
+- maintenance (whether this version is up to date, with **Check for update**)
+
+**Open another window** opens a new window in the workspace.
 
 The window list is headed by the workspace's name and how many windows it has ("Default Workspace — 3 windows"); double-click the heading, or press `F2` on it, to rename the workspace. Below it is one list of the workspace's windows, open and closed together:
 
 - **Open windows** (● this window, ○ the others): click one to focus it, double-click (or `F2`) to rename it. Each has an opacity slider and **Remove from workspace**, which closes the window and deletes its tabs and panes (disabled on the only open window).
 - **Closed windows**, greyed (◌), with when they closed: click one, or its **Reopen** button, to open it where it was, its agents resuming. Right-click one for **Remove from workspace**.
 
-Every window keeps its place in the list for good. Closing a window greys its row where it is, reopening it brings it back to the same row, and a window opened for the first time goes at the end. Only removing a window closes its gap. The order is kept by AgentMux, so it is the same in every window, and it comes back after a restart and an upgrade. When you close a window from another window, its row stays where it is and greys, instead of disappearing and coming back.
+Every window keeps its place in the list for good. Closing a window greys its row where it is, reopening it brings it back to the same row, and a window opened for the first time goes at the end. Only removing a window closes its gap.
+
+The order is kept by AgentMux, so it is the same in every window, and it comes back after a restart and an upgrade. When you close a window from another window, its row stays where it is and greys, instead of disappearing and coming back.
 
 #### Maintenance and updating
 
-The **Maintenance** part of the panel shows whether a newer release is out. AgentMux checks in the background (a minute after start and about every six hours, unless `update:auto` is off), and **Check for update** (or **Check again**) asks at once. When one is out, the row reads "v*x* is out" with **What's new**, which opens that release's page on GitHub in your browser (the list of releases when the version isn't known), and **Download**. **Download** works for the Windows installer and portable builds, the AppImage, the Linux portable build, a `.deb` or `.rpm`, and the macOS app when it sits in a folder you can write to. For any other install it opens the release page, and you install the release yourself. On the Microsoft Store build the button reads **Update in the Store** and asks the Store to install the update, or opens the Store page when it can't; the Store gets each release after GitHub does, so it may not be there yet. When your version is older than the oldest one a release upgrades from, the row says to install that version first.
+The **Maintenance** part of the panel shows whether a newer release is out. AgentMux checks in the background (a minute after start and about every six hours, unless `update:auto` is off), and **Check for update** (or **Check again**) asks at once.
 
-After **Download** the row shows the progress ("Downloading v*x*… 40%", then "Unpacking"). AgentMux checks the file against the release's signed manifest before it keeps it, and refuses a file that doesn't match. Then the row reads "v*x* is ready" with **Show folder** or **Show installer** (**Show file** for an AppImage) and **Upgrade & restart**. The first only reveals the file in your file manager and never runs it; **Upgrade & restart** is what installs it. A failed download says why, with **Try again** and **Release page**.
+When one is out, the row reads "v*x* is out" with **What's new**, which opens that release's page on GitHub in your browser (the list of releases when the version isn't known), and **Download**.
 
-**Upgrade & restart** doesn't interrupt an agent. The row reads "Waiting for 3 agents to finish…" and keeps waiting for as long as it takes, reading the count again each time; an agent whose process has ended doesn't count. The exception is an agent on an ACP harness such as the DeepSeek Harness, whose turn cannot be asked to pause: the row says "Waiting for *name*, an ACP harness that can't be asked to pause. Its turn is cancelled in *n* s unless it ends first.", and after 2 minutes the restart cancels that turn. A harness that has not ended it 30 seconds later is stopped as **Stop** stops it, and your next message to the agent picks the session up again. It lists what the restart would also stop, such as commands agents left running. **Restart now** skips the wait, and **Cancel** stops the upgrade. When the agents are done, the launcher asks you in a dialog: "Restarting: answer the AgentMux dialog (No cancels)". Your agents resume after the restart, and an agent whose turn was cut off is told to carry on. The cut-off turn ends with "This turn was cut off mid-tool, so it didn't finish." instead of an error.
+**Download** works for:
+
+- the Windows installer and portable builds
+- the AppImage
+- the Linux portable build
+- a `.deb` or `.rpm`
+- the macOS app, when it sits in a folder you can write to
+
+For any other install it opens the release page, and you install the release yourself.
+
+On the Microsoft Store build the button reads **Update in the Store** and asks the Store to install the update, or opens the Store page when it can't. The Store gets each release after GitHub does, so it may not be there yet.
+
+When your version is older than the oldest one a release upgrades from, the row says to install that version first.
+
+After **Download** the row shows the progress ("Downloading v*x*… 40%", then "Unpacking"). AgentMux checks the file against the release's signed manifest before it keeps it, and refuses a file that doesn't match.
+
+Then the row reads "v*x* is ready" with **Show folder** or **Show installer** (**Show file** for an AppImage) and **Upgrade & restart**. The first only reveals the file in your file manager and never runs it; **Upgrade & restart** is what installs it. A failed download says why, with **Try again** and **Release page**.
+
+**Upgrade & restart** doesn't interrupt an agent. The row reads "Waiting for 3 agents to finish…" and keeps waiting for as long as it takes, reading the count again each time; an agent whose process has ended doesn't count.
+
+The exception is an agent on an ACP harness such as the DeepSeek Harness, whose turn cannot be asked to pause.
+
+The row says "Waiting for *name*, an ACP harness that can't be asked to pause. Its turn is cancelled in *n* s unless it ends first.", and after 2 minutes the restart cancels that turn. A harness that has not ended it 30 seconds later is stopped as **Stop** stops it, and your next message to the agent picks the session up again.
+
+It lists what the restart would also stop, such as commands agents left running. **Restart now** skips the wait, and **Cancel** stops the upgrade.
+
+When the agents are done, the launcher asks you in a dialog: "Restarting: answer the AgentMux dialog (No cancels)". Your agents resume after the restart, and an agent whose turn was cut off is told to carry on. The cut-off turn ends with "This turn was cut off mid-tool, so it didn't finish." instead of an error.
 
 A `.deb` or `.rpm` upgrade asks for your password in your desktop's own prompt. If the new version can't be kept running, AgentMux offers, for 7 days after the upgrade, to go back to the version before it; that asks for your password too.
 

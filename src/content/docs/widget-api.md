@@ -231,7 +231,21 @@ A widget runs only while one of its panes is open, so an item it updates shows l
 
 `{ mode, vars }`: `mode` is `dark` or `light`. `vars` are CSS custom properties, set on the document by `connect()`:
 
-`--am-bg`, `--am-fg`, `--am-fg-faint`, `--am-muted`, `--am-accent`, `--am-border`, `--am-surface-raised`, `--am-error`, `--am-warning`, `--am-success`, `--am-info`, `--am-font`, `--am-font-mono`, `--am-radius`, and the pane's hue as `--am-pane-hue`.
+- `--am-bg`
+- `--am-fg`
+- `--am-fg-faint`
+- `--am-muted`
+- `--am-accent`
+- `--am-border`
+- `--am-surface-raised`
+- `--am-error`
+- `--am-warning`
+- `--am-success`
+- `--am-info`
+- `--am-font`
+- `--am-font-mono`
+- `--am-radius`
+- the pane's hue as `--am-pane-hue`
 
 In a pane you gave a [backdrop](/pane-types/#pane-and-tab-colors), the colours are the backdrop's, `mode` is its side, and the variables are sent again when the backdrop changes. `--am-fg` and `--am-muted` are for text. `--am-fg-faint` is for hints, placeholders and large text, and `--am-surface-raised` is for a surface that stands above `--am-bg`.
 

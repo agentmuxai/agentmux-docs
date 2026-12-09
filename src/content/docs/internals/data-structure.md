@@ -174,9 +174,18 @@ Triggers keep a revision counter and an incarnation id per file, so readers can 
 | Per version | One zone per block (its oid): `term` (terminal scrollback), `output` (agent output), and per-block state and index files |
 | Shared transcripts | `agent:<id>:current` and `agent:<id>:archive:<time>` (conversations), `agent-uid:<uid>:memory` (memory record), `agent-uid:<uid>:bundle`, `global-memory:<scope>` |
 
-The shared store has the same schema but is stamped version 2 rather than 1, and 3 or 4 once compressed history is written to it. The number is a lock: builds that bundle SQLite older than 3.51.3, whose WAL-reset bug can corrupt a database several processes write, or that can't read the stored frame format, refuse to open it and run without it.
+The shared store has the same schema but is stamped version 2 rather than 1, and 3 or 4 once compressed history is written to it.
 
-A defined agent's conversation is written once, to `agent:<id>:current` in the shared store, so it survives a new version and opens from any channel; the streaming fragments of a reply in progress are held in `output.live` beside it, not in the conversation. A quick-launch provider's pane, which several panes share, keeps its conversation in its block's `output` in the per-version store. The shared file is used by every srv on the computer; one of them, the holder of `filestore.db.owner`, truncates its WAL.
+The number is a lock. Two kinds of build refuse to open the store and run without it:
+
+- builds that bundle SQLite older than 3.51.3, whose WAL-reset bug can corrupt a database several processes write;
+- builds that can't read the stored frame format.
+
+A defined agent's conversation is written once, to `agent:<id>:current` in the shared store, so it survives a new version and opens from any channel. The streaming fragments of a reply in progress are held in `output.live` beside it, not in the conversation.
+
+A quick-launch provider's pane, which several panes share, keeps its conversation in its block's `output` in the per-version store.
+
+The shared file is used by every srv on the computer; one of them, the holder of `filestore.db.owner`, truncates its WAL.
 
 ## `sagas.db`
 
@@ -248,7 +257,13 @@ Source: [`wan_identity.rs`](https://github.com/agentmuxai/agentmux/blob/main/cra
 
 ### Outside `~/.agentmux`
 
-The launcher's single-instance pipe (`\\.\pipe\agentmux-<hash>` on Windows) or socket (`$XDG_RUNTIME_DIR/agentmux/<hash>.sock`), crash dumps (`CrashDumps\agentmuxsrv`, `CrashDumps\agentmux-host-hang`), `~/.ssh/config.agentmux-backup` when AgentMux edits your SSH config, `~/.agentmux-remote/` on remote hosts, and the portable marker and recorded channel inside a portable install's folder.
+These live outside that folder:
+
+- the launcher's single-instance pipe (`\\.\pipe\agentmux-<hash>` on Windows) or socket (`$XDG_RUNTIME_DIR/agentmux/<hash>.sock`);
+- crash dumps (`CrashDumps\agentmuxsrv`, `CrashDumps\agentmux-host-hang`);
+- `~/.ssh/config.agentmux-backup` when AgentMux edits your SSH config;
+- `~/.agentmux-remote/` on remote hosts;
+- the portable marker and recorded channel inside a portable install's folder.
 
 ## Shared across builds
 
@@ -263,9 +278,13 @@ The launcher's single-instance pipe (`\\.\pipe\agentmux-<hash>` on Windows) or s
 | Browser profiles (`cef-cache`) | Copied once, then separate | Separate | Separate |
 | Settings | Shared within the channel | Stable has its own; each other channel has its own | Separate |
 
-Because the shared databases are opened read-write by every running AgentMux at once, a schema change there reaches older builds too. A build that raises a shared database's schema version locks older builds out of it (see below), so shared tables only ever gain columns and tables, without a version bump where older builds must keep working.
+Because the shared databases are opened read-write by every running AgentMux at once, a schema change there reaches older builds too.
+
+A build that raises a shared database's schema version locks older builds out of it (see below). Shared tables therefore only ever gain columns and tables, without a version bump where older builds must keep working.
 
 ## How data reaches a new version
+
+### When data needs preparing
 
 srv never changes its data while it starts. When the launcher starts srv, srv first checks, read-only, whether this version's data needs preparing:
 
@@ -277,11 +296,15 @@ srv never changes its data while it starts. When the launcher starts srv, srv fi
 
 If so, srv exits before writing anything (`AGENTMUXSRV-NEEDS-PREPARE`, exit code 4). The launcher then runs one upgrade step, `agentmux-srv migrate --prepare`, which the splash shows as **Updating data** with a row for each part:
 
-1. **Copy forward.** If this version has no `data/db/objects.db`, it copies `filestore.db`, `sagas.db` and then `objects.db` from the newest older version of the same channel, with SQLite's `VACUUM INTO`. The older version may still be running; its folder is left as it was. If the copy fails, the step fails: the new version doesn't start on empty data, and the next start tries again.
+1. **Copy forward.** If this version has no `data/db/objects.db`, it copies `filestore.db`, `sagas.db` and then `objects.db` from the newest older version of the same channel, with SQLite's `VACUUM INTO`.
+   - The older version may still be running; its folder is left as it was.
+   - If the copy fails, the step fails: the new version doesn't start on empty data, and the next start tries again.
 2. **Back up** the stores the migrations may write (see below).
 3. **Migrate**: bring each database's schema up to this build's and run the migrations this data hasn't had.
 
 The launcher then starts srv again. Every later start of that version finds nothing to prepare and goes straight to opening its stores: no copy, no backup, no migration lock.
+
+### Browser sign-ins and other data
 
 Separately, on a version's first start the host copies browser sign-ins (cookies, local storage, IndexedDB, saved logins and `Local State`) from the previous version's `cef-cache`, unless that version is still running.
 
@@ -295,10 +318,17 @@ Everything else under `data/` starts empty: attachments, event logs, update down
 
 Two mechanisms change the schema:
 
-- **Schema setup** runs every time a database is opened: it creates missing tables and indexes and adds missing columns. It then stamps `PRAGMA user_version`. A build that finds a **higher** version than its own refuses to open the file (`SchemaTooNew`), so an older build never writes to a newer schema. `wan.db` has no such guard.
-- **Migrations** are numbered data changes, the files `mNNNN_*.rs`, starting at `m0002` ([`crates/srv-core/src/migrations/`](https://github.com/agentmuxai/agentmux/tree/main/crates/srv-core/src/migrations)). Each runs once and is recorded in a `db_migrations` table: global-scope migrations in `shared/store.db`, channel-scope ones in `objects.db`. Rows travel with `objects.db` when it's copied forward, so a migration doesn't run twice on the same data.
+- **Schema setup** runs every time a database is opened: it creates missing tables and indexes and adds missing columns. It then stamps `PRAGMA user_version`.
+  - A build that finds a **higher** version than its own refuses to open the file (`SchemaTooNew`), so an older build never writes to a newer schema.
+  - `wan.db` has no such guard.
+- **Migrations** are numbered data changes, the files `mNNNN_*.rs`, starting at `m0002` ([`crates/srv-core/src/migrations/`](https://github.com/agentmuxai/agentmux/tree/main/crates/srv-core/src/migrations)). Each runs once and is recorded in a `db_migrations` table: global-scope migrations in `shared/store.db`, channel-scope ones in `objects.db`.
+  - Rows travel with `objects.db` when it's copied forward, so a migration doesn't run twice on the same data.
 
-Before a batch of migrations, `migrate --prepare` takes `migrations.lock.db` (shared first, then the version's), so only one AgentMux on the computer migrates at a time; the splash shows a row while it waits. It then copies `store.db`, `identity-store.db` and `objects.db` to `shared/backups/pre-migration-<version>-<time>/` with `VACUUM INTO`, leaving out `objects.db` when it was just copied forward. A failed step stops srv from starting: the launcher shows the error, and the next start retries, running only the migrations that haven't completed. Nothing is restored automatically.
+Before a batch of migrations, `migrate --prepare` takes `migrations.lock.db` (shared first, then the version's), so only one AgentMux on the computer migrates at a time; the splash shows a row while it waits.
+
+It then copies `store.db`, `identity-store.db` and `objects.db` to `shared/backups/pre-migration-<version>-<time>/` with `VACUUM INTO`, leaving out `objects.db` when it was just copied forward.
+
+A failed step stops srv from starting: the launcher shows the error, and the next start retries, running only the migrations that haven't completed. Nothing is restored automatically.
 
 The oldest version that can upgrade directly is in the release notes as `min-upgrade-from` (currently 0.55.0). Older installs upgrade in two steps.
 
