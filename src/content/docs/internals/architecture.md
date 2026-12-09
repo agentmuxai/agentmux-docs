@@ -69,9 +69,9 @@ Pool browsers don't count as user windows — they're excluded by type from the 
 
 ## Window lifecycle
 
-Closing the **last** user window quits the instance cleanly. `count_live_user_windows()` counts only top-level, non-pool browsers ([`crates/cef/src/reducer/quit.rs`](https://github.com/agentmuxai/agentmux/blob/main/crates/cef/src/reducer/quit.rs)).
+Closing the **last** user window quits the instance cleanly. `count_live_user_windows()` counts only top-level, non-pool browsers ([`crates/cef/src/reducer/quit.rs`](https://github.com/agentmuxai/agentmux/blob/main/crates/cef/src/reducer/quit.rs)). When it reaches zero the host closes the pool browsers and calls `quit_message_loop` → `exit(0)`.
 
-When it reaches zero the host closes the pool browsers and calls `quit_message_loop` → `exit(0)`. The launcher's Job Object (`crates/launcher/src/job_object.rs`, kill on close) reaps the rest of the process tree — no orphaned trees, no spurious relaunch.
+The launcher's Job Object (`crates/launcher/src/job_object.rs`, kill on close) then reaps the rest of the process tree — no orphaned trees, no spurious relaunch.
 
 Two CEF Views quirks shape this.
 
