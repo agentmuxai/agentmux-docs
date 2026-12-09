@@ -40,7 +40,7 @@ Each gateway has its own sign-in. Switching to another gateway:
 A gateway of your own is a service that speaks the same relay protocol as AgentMux Cloud. What AgentMux checks:
 
 - The setting is `https://` followed by a **host name** only: no port, path, query, user name or password, and not an IP address. Anything else is refused with the reason, and production stays in use.
-- The gateway serves a JSON **discovery document** at `/.well-known/agentmux-cloud.json`, over https, from that host.
+- The gateway serves a JSON **discovery document** at `https://<its host>/.well-known/agentmux-cloud.json`.
 
 ### The discovery document
 
