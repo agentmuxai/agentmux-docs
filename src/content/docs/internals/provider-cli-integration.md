@@ -22,7 +22,8 @@ AgentMux does not call AI provider APIs directly. Instead, it manages a provider
 | Grok Build | `grok` | — (the pinned release, downloaded by AgentMux) | `acp` | ACP |
 | DeepSeek Harness | `dsh` | `@deepseek-ai/dsh` | `acp` | ACP |
 | Muse Code | `muse` | — (the pinned release, downloaded by AgentMux) | `msp` | MSP: JSON-RPC 2.0 over stdio (`muse serve`), with its own translator |
-| Hermes Agent | `hermes` | — (PyPI `hermes-agent`, installed by AgentMux with a pinned `uv` from a hash-locked file) | `acp` | ACP (`hermes acp`) |
+
+Hermes Agent is the tenth provider: its CLI is `hermes`, started as `hermes acp` (ACP), and AgentMux installs it from PyPI (`hermes-agent`) with a pinned `uv` from a hash-locked file.
 
 The **controller type** determines the spawn strategy:
 
