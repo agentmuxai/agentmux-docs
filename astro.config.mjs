@@ -94,6 +94,7 @@ export default defineConfig({
 								{ label: 'Workspaces', slug: 'workspaces' },
 								{ label: 'Closing and shutting down', slug: 'closing-and-shutting-down' },
 								{ label: 'Pane Types', slug: 'pane-types' },{ label: 'Floating panes for agents', slug: 'floating-panes-for-agents' },
+								{ label: 'tmux', slug: 'tmux' },
 								{ label: 'What the agent pane shows', slug: 'agent-pane-messages' },
 								{ label: 'Deep links', slug: 'deep-links' },
 								{ label: 'Container agents', slug: 'container-agents' },
