@@ -163,9 +163,13 @@ The operator's direction (2026-11-05): AgentMux is in alpha, so the docs describ
 
 A deploy builds `main` as it is, and a release deploys at its own time, so a page change goes to `main` only when the code it describes is in the release that deploys next (the release's cut, not agentmux `main`). A change for a later release waits as a PR with the `hold` label (which also stops the approved-PR reminders) and is merged after the deploy of the release before it has finished (`gh-agent run list -R agentmuxai/agentmux-docs --workflow deploy.yml`). The PR names the release it waits for.
 
+## The pin follows each release, in a pull request
+
+`src/agentmux` is the code the pages were written against, and the deploy never moves it. When a release is published, `.github/workflows/pin-bump.yml` (logic in `scripts/pin-bump.mjs`, started by the same release dispatch as the deploy; by hand it follows the latest release) opens one pull request, `pin-X.Y.Z`, that changes only the pin and a changeset, with a token from the actions broker. Its checks say what the release drifted from the pages: green merges itself once reviewed; red is a drift pass (below), fixed in that branch or a PR into it. The pin only moves forward, and a release whose pull request already exists opens nothing.
+
 ## Weekly drift pass (Mondays)
 
-The docs describe the app as it is today. Each Monday one agent compares them with the week's changes to agentmux `main` and fixes the drift in one PR. The comparison is the same one every time, so any agent can run it.
+The docs describe the app as it is today. Each Monday one agent compares them with the week's changes to agentmux `main` and fixes the drift in one PR. The comparison is the same one every time, so any agent can run it. When the pin-bump pull request of a release is open and red, that is the pass for that release: start from it instead of moving the pin yourself.
 
 1. **Find the window.** The last pass is the last commit that moved the `src/agentmux` pin (`git log -1 --format=%cs -- src/agentmux`). Fetch agentmux and note its `main` commit and the version in its `VERSION_HISTORY.md`.
 2. **List what merged.** `VERSION_HISTORY.md` entries above the pin's version are the hint; the merged PRs and their changesets are the source: `gh-agent pr list --repo agentmuxai/agentmux --state merged --search "merged:>=<last pass date>" --limit 200 --json number,title,files`. Keep what a user or an agent can see or call: panes, menus, settings, keys, tools and their actions, commands, defaults, limits, removed features and renames. Skip internal work (refactors, CI, tests, UI-kit changes with no visible effect).
