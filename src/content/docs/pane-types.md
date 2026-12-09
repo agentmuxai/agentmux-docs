@@ -106,6 +106,7 @@ A pane started with no locale set gets a UTF-8 character set, so a program such 
   - It is write only: no program can read what you copied, a request to read is never answered, and text over about 768 KB is dropped.
   - It works only from the pane you are typing in, in a window that has the keyboard.
   - It works only for output as it arrives, not for a pane's saved output shown again when it reopens.
+- **Focus events and bracketed paste (Windows 10).** On Windows 10, terminal panes do not pass focus events or the bracketed-paste markers to the program, so tmux's `focus-events` and a program's paste mode see nothing; Windows 11 passes both.
 - **Option as Meta (macOS).** **Settings ▸ Terminal ▸ Option as Meta (macOS)** (`term:macoptionismeta`, off by default) makes the Option key send Meta, for word moves (`Option+B`, `Option+F`) in tmux, the shell's line editor and Emacs.
   - While it is on, keys that need Option to type a character, such as accents, no longer type it.
 
