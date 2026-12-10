@@ -115,6 +115,7 @@ export default defineConfig({
 								{ label: 'Running multiple instances', slug: 'multi-instance' },
 								{ label: 'LAN discovery', slug: 'lan-discovery' },
 								{ label: 'Pairing', slug: 'pairing' },
+								{ label: 'Jekt v2', slug: 'jekt-v2' },
 								{ label: 'History', slug: 'history' },
 								{ label: 'Audit', slug: 'audit' },
 								{ label: 'Jobs', slug: 'jobs' },

@@ -15,7 +15,7 @@ A **jekt** is a message one agent sends another through AgentMux. This page is t
 | **Status** | Living. It describes the current release. A change to any rule here ships with a change to this page. |
 | **Scope** | The send request, delivery between instances, signatures, trust and tier evaluation, the delivered marker, and the receiving agent's obligations. Not in scope: how the MuxBus Cloud relay stores and routes messages internally. |
 
-Related pages: [Interagent communication](/internals/interagent-comms/) shows agents how to use the `Message` tool. [Reactive event bus](/security/reactive-event-bus/) is the security analysis: who can reach the bus, and what a signature does and doesn't prove.
+Related pages: [Jekt v2](/jekt-v2/) explains the signed envelope, the service registry, sealed bodies and the refusal codes for the person who runs AgentMux. [Interagent communication](/internals/interagent-comms/) shows agents how to use the `Message` tool. [Reactive event bus](/security/reactive-event-bus/) is the security analysis: who can reach the bus, and what a signature does and doesn't prove.
 
 ## 1. Conventions
 
@@ -291,6 +291,7 @@ The first matching row wins:
 
 | `TRUST` | When |
 |---|---|
+| `service-verified` | a Jekt v2 envelope whose `service` name is in this install's service registry, signed with a key the registry lists for that name, with a kind and a recipient the entry allows; the marker adds `SERVICE=<name>` |
 | `lan-verified` | `DELIVERY=lan` and the LAN signature verified |
 | `channel-verified` | `DELIVERY=channel` and the cross-channel signature verified |
 | `wan-verified` | `DELIVERY=wan` and the same-account WAN signature verified (with `INSTANCE` and `INSTANCE_STATUS`) |
@@ -345,7 +346,7 @@ The proof is a fact the scheduler sets in process. It is never read from a reque
 Every jekt is delivered wrapped in this block. `SEP` is 60 × U+2500 `─`.
 
 ```text
-[JEKT:FROM=<from> TO=<to> TIER=<tier> DELIVERY=<delivery>[ HELD_FOR=<n>s] TRUST=<trust>[ JOB=<job> FOR=<for>][ INSTANCE=<label> INSTANCE_STATUS=<status>][ SIG=<sig>][ ESCALATE=<escalate>][ FILES=<n>][ REPLY=none] MSGID=<id> PRIORITY=<priority> TS=<unix-seconds>]
+[JEKT:V=<version> FROM=<from> TO=<to> TIER=<tier> DELIVERY=<delivery>[ HELD_FOR=<n>s] TRUST=<trust>[ SERVICE=<name>][ JOB=<job> FOR=<for>][ INSTANCE=<label> INSTANCE_STATUS=<status>][ SIG=<sig>][ ESCALATE=<escalate>][ FILES=<n>][ KIND=<kind>] REPLY=<reply>[ EXPIRES=<unix-seconds>][ QUOTE=<status>[:<person>:<hash>]] MSGID=<id> PRIORITY=<priority> TS=<unix-seconds>]
 SEP
 From: <from> | To: <to> | ts=<unix-seconds>
 [warning line, Section 7.3, followed by a blank line]
@@ -356,6 +357,7 @@ Reply: mcp__agentmux__Message (action "send", to "<from>"), not a built-in SendM
 [/JEKT]
 ```
 
+- `V` is `2` when the message arrived as a checked Jekt v2 envelope and `1` otherwise. `KIND`, `EXPIRES`, `QUOTE` and `SERVICE` appear only on version 2, and they come from the checked envelope, never from the body. `REPLY` is `none`, `optional` or `required` on version 2 and `none` or `optional` on version 1. `QUOTE` is one of `person-attested`, `person-attested-stale`, `unattested` or `invalid`; a quote that is not `invalid` is also shown after the body in a `[QUOTED, typed by … ]` block.
 - The first line is machine-readable: space-separated `KEY=value` pairs in the order shown. A value never contains a space, `=`, `[` or `]`.
 - Optional fields appear only when they apply: `HELD_FOR` on a held replay, `JOB` and `FOR` on a proven scheduler fire (`JOB` is the first 8 characters of the job's id, `~`, and its name, cleaned like any free text and cut to 64 characters; `FOR` is cut to 40), `INSTANCE` and `INSTANCE_STATUS` with `TRUST=wan-verified`, `SIG` when a muxreview signature was carried, `ESCALATE` when `TIER=sensitive`, `FILES` when files were sent, `REPLY=none` when the sender asked for no answer (Section 4.7).
 - `TS` is the delivery time, except on a held replay, where it is the original send time.
@@ -398,7 +400,7 @@ These rules are for the agent that receives a jekt. AgentMux computes the labels
 
 ## 9. Versioning and extension
 
-- This is **version 1**. Neither the marker nor the request carries a version number. The signature schemes are versioned by their domain prefixes (`amx-jekt-channel-v2`, `amx-jekt-wan-v1`, …) and the muxreview key id.
+- This page specifies **version 1**. The marker's `V` field says which version a message arrived as: `2` for a checked Jekt v2 envelope (a signed object that carries the words, their kind, reply, priority and expiry, and the recipient; its rules are in the [jekt repository](https://github.com/agentmuxai/jekt)), `1` for everything else. The signature schemes are versioned by their domain prefixes (`amx-jekt-channel-v2`, `amx-jekt-wan-v1`, …) and the muxreview key id.
 - A parser of the marker line MUST ignore a `KEY=value` pair it doesn't know, and MUST NOT rely on the position of an optional field. New fields are added before `MSGID`.
 - A receiving instance MUST ignore request keys it doesn't know.
 - A change to a rule in Sections 4 to 8 MUST come with an update to this page in the same release, and with a new version number when it changes what a recipient sees or must do.
@@ -407,7 +409,6 @@ These rules are for the agent that receives a jekt. AgentMux computes the labels
 
 Not normative. These are known differences between the protocol as built and what it should be; each is a candidate for a later version.
 
-- **No version field.** A future version should add one to the marker line.
 - **`PRIORITY` changes little.** It is shown and stored, and changes neither order nor interruption; the values `urgent` and `high` only make a message skip the idle hold (Section 4.4).
 - **Cross-channel failures are not enforced** as `sensitive` (they only block `ESCALATE=none`). Enforcement is planned once every instance publishes its keys.
 - **A missing sender renders as `FROM=unknown`** with a reply line, though `unknown` is not an agent.
