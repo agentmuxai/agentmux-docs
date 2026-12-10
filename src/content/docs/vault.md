@@ -278,12 +278,20 @@ Because the Vault keeps no value, a rotation, a `capture` or an `import` into it
 
 ## Reveal and Copy
 
-The eye button on an entry opens **Show or copy**, with **Reveal** and **Copy** for each part that is set. Each one asks Windows Hello (your PIN, fingerprint or face) on Windows, or Touch ID or your Mac's password on macOS, to confirm it's you, every time; nothing stays unlocked.
+The eye button on an entry opens **Show or copy**, with **Reveal** and **Copy** for each part that is set. Each one asks Windows Hello (your PIN, fingerprint or face) on Windows, or Touch ID or your Mac's password on macOS, to confirm it's you, every time; nothing stays unlocked. [On Linux](#confirming-it-is-you-on-linux) it is your desktop's password prompt, your login password or a Vault passphrase.
 
 - **Reveal** shows the value for 15 seconds. It hides sooner on **Hide**, when the AgentMux window loses focus, when you close the dialog, and when you leave the Vault section.
 - **Copy** puts the value on the clipboard without showing it, and clears it 30 seconds later if the clipboard still holds it. On Windows and macOS the copy is kept out of clipboard history.
 
-On Linux, Reveal and Copy are off for now: there is no standard way to confirm it is you without administrator rights, which the Vault never asks for.
+### Confirming it is you on Linux
+
+Reveal and Copy try three ways, in this order, and use the first that is available and answers. None asks for administrator rights, and none stays unlocked: each Reveal and each Copy asks again.
+
+1. **Your desktop's password prompt.** The desktop shows its own dialog, and your password goes to the desktop, never to AgentMux. A fingerprint works wherever the desktop has one set up. The prompt needs a policy file that the `.deb`, `.rpm` and Arch packages install. With the AppImage or the tarball, the Vault note shows **Copy the command**, which installs the policy once with `sudo`. A desktop with no authentication agent has no prompt to show, so the same press goes on to the next way.
+2. **Your login password.** The Vault asks for it in a box in the card, and your system checks it (PAM). AgentMux keeps nothing. If your login also uses a fingerprint reader, the box shows the system's line (for example "Place your finger on the reader") and may wait up to the system's own time before the password is asked. At most two wrong passwords in 15 minutes (fewer where your system locks an account sooner) pause this way for 15 minutes, so that the Vault cannot lock your own account; if the system reports a lockout, it stops at once. The packages install `/etc/pam.d/agentmux`, which includes your login rules and which you can edit; without it the system's `login` rules are used.
+3. **A Vault passphrase.** Used where the first two are not available, or, once you have set one, when you pick **Use my Vault passphrase instead**. You choose it (at least 8 characters) the first time it is asked, and it only confirms it is you: it does not lock the Vault or encrypt anything. Three wrong answers are free; after that the wait doubles up to 15 minutes, and ten wrong answers in a row pause this way for an hour. **Change passphrase** needs the old one. **Forgot it** starts a 24-hour wait, after which you choose a new one; nothing is lost, because nothing is encrypted by it.
+
+The Vault note says which way is in use on your computer and why a way is not available.
 
 The Vault opens with a note, **What the Vault may ask you**, listing what your OS may ask and when. Dismiss it with **Got it**; the ⓘ button beside Import and Export brings it back.
 
