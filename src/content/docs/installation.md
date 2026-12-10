@@ -284,7 +284,7 @@ The **AgentMux logo menu** has these items (`frontend/app/window/logo-menu-state
 - New Window
 - Theme
 - Opacity
-- Workspaces (**New Workspace…**, **Open Workspace**, **Import…**, **Export…**, **Rename workspace…**, **Delete workspace…**; see [Workspaces](/workspaces/))
+- Workspaces (**New Workspace…**, **Open Workspace**, **Rename workspace…**, **Delete workspace…**; see [Workspaces](/workspaces/))
 - Command Palette
 - DevTools (only while Dev mode is on, `app:devmode`, off by default in an installed app)
 - Online Docs

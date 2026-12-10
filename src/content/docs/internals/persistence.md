@@ -113,7 +113,7 @@ Its other windows close without their contents being deleted. The other workspac
 
 Workspaces are never shared between two running instances.
 
-**Exports** are files the user chooses: `*.agentmux-workspace.json`, by default in `~/.agentmux/shared/workspaces/`. One is an `agentmux.layout` document, version 1, with `scope: "workspace"`, the workspace's `name`, and each window's optional `name` and `state`. An older build ignores the fields it doesn't know, and a file without them reads as open, unnamed windows. AgentMux never reads an export back on its own: only **Import…** does, as a new workspace.
+**Exports** are files the user chooses: `*.agentmux-workspace.json`, by default in `~/.agentmux/shared/workspaces/`. One is an `agentmux.layout` document, version 1, with `scope: "workspace"`, the workspace's `name`, and each window's optional `name` and `state`. An older build ignores the fields it doesn't know, and a file without them reads as open, unnamed windows. AgentMux never reads an export back on its own: only **Import a workspace** (in Settings) does, as a new workspace.
 
 ### Bootstrap + persist subscriber
 
