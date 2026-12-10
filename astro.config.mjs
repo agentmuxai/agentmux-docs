@@ -54,6 +54,8 @@ export default defineConfig({
 			},
 			head: [
 				{ tag: 'meta', attrs: { name: 'color-scheme', content: 'dark light' } },
+				// The header wordmark's font (public/fonts), fetched with the page and not after the CSS names it.
+				{ tag: 'link', attrs: { rel: 'preload', href: '/fonts/archivo-latin-wdth-normal.woff2', as: 'font', type: 'font/woff2', crossorigin: '' } },
 				{ tag: 'style', content: ':root{background:#0a0a0f}@media(prefers-color-scheme:light){:root{background:#f1f5f9}}' },
 				{ tag: 'link', attrs: { rel: 'icon', href: '/favicon.ico?v=3', sizes: '32x32' } },
 				{ tag: 'link', attrs: { rel: 'icon', href: '/favicon.svg?v=3', type: 'image/svg+xml' } },
