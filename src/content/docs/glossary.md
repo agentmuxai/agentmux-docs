@@ -91,7 +91,7 @@ Each launch of `agentmux-launcher` creates a new instance. Multiple instances ru
 
 <a id="jekt"></a>**jekt** — A message one agent sends another through AgentMux, and the verb for sending one. AgentMux checks the sender's signatures, wraps the text in a `[JEKT:…]` marker that says how far the sender's identity was proven, and puts it into the recipient's conversation at once, even mid-turn. A message for an agent that isn't running is held for up to 24 hours.
 
-Sent with the `Message` MCP tool (action `send`). See [Jekt protocol](/internals/jekt-protocol/).
+Sent with the `Message` MCP tool (action `send`). See [Jekt in AgentMux](/internals/jekt-protocol/).
 
 <a id="kanban"></a>**Kanban** — A pane of its own: one card per task in the shared task queue ([Muxqueue](#muxqueue)), in the columns Backlog, In Research, Spec'd, In progress, Needs you, Review, Merged and Released. Agents file and update tasks with their `Tasks` tool; you start, answer, accept or send back. In the widget bar's **more** menu and opened by **Open Kanban** (`open:kanban`). See [Kanban](/kanban/).
 
@@ -116,7 +116,7 @@ A spawned worker with no seat of its own has the agent that spawned it as its le
 - **LAN** (instances found by [LAN discovery](/lan-discovery/))
 - **WAN** (MuxBus Cloud, AgentMux's hosted relay, after you sign in)
 
-It carries [jekts](#jekt) and powers the `Agents` `list` and `Message` `send` tools. See [Interagent communication](/internals/interagent-comms/) and [Jekt protocol](/internals/jekt-protocol/).
+It carries [jekts](#jekt) and powers the `Agents` `list` and `Message` `send` tools. See [Interagent communication](/internals/interagent-comms/) and [Jekt in AgentMux](/internals/jekt-protocol/).
 
 <a id="mcp"></a>**MCP** — Model Context Protocol. A JSON-RPC protocol that AI agents use to talk to external tools and data sources. Agents subscribe to MCP servers; MCP servers expose tools, resources, and prompts.
 

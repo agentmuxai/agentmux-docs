@@ -406,5 +406,5 @@ Changing a switch also clears the folds and holds you made by hand on the rows i
 
 - [Agent pane](/pane-types/#agent): composer, drawers, the activity dock and the other parts of the pane
 - [Windows, tabs, panes and renderers](/internals/renderers/): what runs where
-- [Jekt protocol](/internals/jekt-protocol/) and [Interagent communication](/internals/interagent-comms/)
+- [Jekt in AgentMux](/internals/jekt-protocol/) and [Interagent communication](/internals/interagent-comms/)
 - [Swarm](/subagent-watcher/): subagents and agents at a glance

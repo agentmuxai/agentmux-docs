@@ -5,7 +5,7 @@ description: "How agent-to-agent messages (jekts) are routed, authenticated, mar
 
 The **reactive event bus** carries agent-to-agent messages ("jekts") between panes, between AgentMux instances on one machine, across the LAN, and through MuxBus Cloud. This page covers the security side: who may send, how a message is routed, what the trust marker on every delivered message means, and what it does not prove.
 
-The exact rules (the request, the signature schemes, how `TRUST`, `TIER` and `ESCALATE` are decided, the marker format, and what a receiving agent must do) are specified in [Jekt protocol](/internals/jekt-protocol/). For the agent-facing overview (`Message` `send`, `Agents` `list`, return values), see [Interagent communication](/internals/interagent-comms/).
+The rules AgentMux applies (delivery, how the sender is proven, how `TRUST`, `TIER` and `ESCALATE` are decided, the marker format, and what a receiving agent must do) are described in [Jekt in AgentMux](/internals/jekt-protocol/); the message format and signatures are the open [Jekt specification](https://github.com/agentmuxai/jekt/tree/main/spec). For the agent-facing overview (`Message` `send`, `Agents` `list`, return values), see [Interagent communication](/internals/interagent-comms/).
 
 ## How a message enters the bus
 
@@ -120,14 +120,14 @@ Every delivered message is wrapped in a marker that the receiving server compute
 [JEKT:FROM=<sender> TO=<target> TIER=<tier> DELIVERY=<delivery> TRUST=<trust> MSGID=<id> PRIORITY=<priority> TS=<unix-seconds>]
 ```
 
-with `HELD_FOR`, `INSTANCE`, `INSTANCE_STATUS`, `SIG`, `ESCALATE` and `FILES` added when they apply. The format, the escaping, and every rule below are specified in [Jekt protocol](/internals/jekt-protocol/#7-the-marker). For security, what matters is this:
+with `HELD_FOR`, `INSTANCE`, `INSTANCE_STATUS`, `SIG`, `ESCALATE` and `FILES` added when they apply. The format, the escaping, and every rule below are described in [Jekt in AgentMux](/internals/jekt-protocol/#the-marker). For security, what matters is this:
 
 - **`FROM` is a claim. `TRUST` says whether anything proved it.**
   - `host-verified`, `channel-verified`, `lan-verified` and `wan-verified` mean a check passed (or, on the host tier, that the request carried the sending agent's own identity token).
   - `unverified` means a check was possible and failed.
   - `self-declared` and `network-claimed` mean nothing was checked.
-  - See [TRUST](/internals/jekt-protocol/#61-trust).
-- **Sender text can't forge the marker.** Marker fields are limited to printable ASCII without spaces, `=`, `[` or `]`. The body is stripped of escape sequences and invisible characters, and anything in it that looks like a marker delimiter is rewritten to a `-QUOTED` form. See [Escaping and sanitizing](/internals/jekt-protocol/#72-escaping-and-sanitizing).
+  - See [TRUST](/internals/jekt-protocol/#trust).
+- **Sender text can't forge the marker.** Marker fields are limited to printable ASCII without spaces, `=`, `[` or `]`. The body is stripped of escape sequences and invisible characters, and anything in it that looks like a marker delimiter is rewritten to a `-QUOTED` form. See [Escaping and sanitizing](/internals/jekt-protocol/#escaping-and-sanitizing).
 - **`TIER=sensitive` is forced** when:
   - a signature check failed (host on any tier, LAN, WAN or muxreview);
   - the sending install is revoked;
@@ -135,9 +135,9 @@ with `HELD_FOR`, `INSTANCE`, `INSTANCE_STATUS`, `SIG`, `ESCALATE` and `FILES` ad
   - the sender declared it;
   - the body or a file name contains a credential or destructive keyword;
   - the message is a transcript request.
-- Lack of proof alone does not force the sensitive tier. See [TIER](/internals/jekt-protocol/#62-tier).
+- Lack of proof alone does not force the sensitive tier. See [TIER](/internals/jekt-protocol/#tier).
 - **`ESCALATE=required`** tells the receiving agent to stop and ask a human, and that a confirming reply from another agent is not enough.
-- **`ESCALATE=none`** appears only when no check failed and at least one verified. See [ESCALATE](/internals/jekt-protocol/#63-escalate).
+- **`ESCALATE=none`** appears only when no check failed and at least one verified. See [ESCALATE](/internals/jekt-protocol/#escalate).
 - A failed cross-channel signature (`DELIVERY=channel`) is logged and prevents `ESCALATE=none`, but does **not yet** force the sensitive tier.
 
 The marker is instruction text for the receiving agent. `ESCALATE=required` does not stop the agent from acting; whether it pauses depends on the agent following the instruction.
@@ -268,7 +268,7 @@ After sign-in, the instance:
 - fetches pending messages from `https://muxbus.agentmux.ai`;
 - relays outbound messages there.
 
-The relay stores message bodies and sender names so that it can forward them. Everything travels over TLS, and a message body to an agent whose AgentMux advertises sealing is also sealed end to end: only that AgentMux can read it (see [Jekt protocol, WAN signatures](/internals/jekt-protocol/#54-wan-same-account-ed25519)).
+The relay stores message bodies and sender names so that it can forward them. Everything travels over TLS, and a message body to an agent whose AgentMux advertises sealing is also sealed end to end: only that AgentMux can read it (see [Jekt in AgentMux, how each tier is proven](/internals/jekt-protocol/#how-each-tier-is-proven)).
 
 Signed out, the instance makes no MuxBus connections. There is no setting to point the desktop app at a different relay.
 

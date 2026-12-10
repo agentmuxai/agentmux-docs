@@ -24,7 +24,7 @@ A message for a known agent of this instance that can't take it now (it isn't ru
 
 The steps below give the exact order.
 
-Beyond messages, an agent can [act on another machine](/internals/muxapi/#acting-on-another-machine) on the LAN with a `host` argument, and post a short [bulletin](/internals/jekt-protocol/#48-bulletins) that agents read at their next turn without being woken.
+Beyond messages, an agent can [act on another machine](/internals/muxapi/#acting-on-another-machine) on the LAN with a `host` argument, and post a short [bulletin](/internals/jekt-protocol/#bulletins) that agents read at their next turn without being woken.
 
 ## How agents use it
 
@@ -113,7 +113,7 @@ srv also refuses a bare acknowledgement ("ok", "thanks", "got it", "on it"; at m
 - how many replies were refused for saying nothing;
 - how many were sent.
 
-For what every agent should know and nobody needs to answer, `Message` `bulletin` posts a short note that agents read at their next turn and that never starts one. See [Jekt protocol](/internals/jekt-protocol/#48-bulletins).
+For what every agent should know and nobody needs to answer, `Message` `bulletin` posts a short note that agents read at their next turn and that never starts one. See [Jekt in AgentMux](/internals/jekt-protocol/#bulletins).
 
 #### Sending files
 
@@ -144,7 +144,7 @@ Parameters: none besides `action`.
 
 A message whose marker says `ESCALATE=required` is never released here. You get its marker with a fixed line in place of the body and the status "waiting for the person", and only the person can release it.
 
-Waiting messages expire after 24 hours, and an empty inbox says so. See [Jekt protocol](/internals/jekt-protocol/#410-pulling-messages-inbox-and-peek).
+Waiting messages expire after 24 hours, and an empty inbox says so. See [Jekt in AgentMux](/internals/jekt-protocol/#pulling-messages-inbox-and-peek).
 
 ### From a script: `agentmux jekt`
 
@@ -162,7 +162,7 @@ Without one it goes as an **unproven** message from "a local program". It carrie
 
 **Let a local program send messages without a token** in Settings > Devices (`jekt:tokenless_sends`) turns them off.
 
-The inbox always needs a token. The command ignores `AGENTMUX_*` variables: it takes an identity only from the token you pass. See [Jekt protocol](/internals/jekt-protocol/#411-messages-from-a-local-program).
+The inbox always needs a token. The command ignores `AGENTMUX_*` variables: it takes an identity only from the token you pass. See [Jekt in AgentMux](/internals/jekt-protocol/#messages-from-a-local-program).
 
 ## Host and Channel tiers
 
@@ -184,7 +184,7 @@ The WAN tier is **MuxBus Cloud**, AgentMux's hosted relay. It is off until you s
 
 Once signed in, the instance holds a WebSocket to `wss://muxbus-ws.agentmux.ai` for wake signals and exchanges messages with `https://muxbus.agentmux.ai`. A message is relayed only when no local, same-machine or LAN tier could take it.
 
-A message body to an agent whose AgentMux advertises sealing is sealed end to end: only that AgentMux can read it. A body that is still too long for the relay once compressed is refused, with its size, before anything is sent ([Jekt protocol](/internals/jekt-protocol/#54-wan-same-account-ed25519)).
+A message body to an agent whose AgentMux advertises sealing is sealed end to end: only that AgentMux can read it. A body that is still too long for the relay once compressed is refused, with its size, before anything is sent ([Jekt in AgentMux](/internals/jekt-protocol/#how-each-tier-is-proven)).
 
 There is no setting to use a different relay.
 
@@ -260,11 +260,11 @@ with `HELD_FOR=`, `SERVICE=`, `PERSON=`, `INSTANCE=`, `INSTANCE_STATUS=`, `SIG=`
 - **`TIER=sensitive`** is forced by the server when a signature check fails, when the sender declares it, when the text or a file name contains a credential or destructive keyword, or when the message is a transcript request.
 - **`ESCALATE=required`** on a sensitive message tells the receiving agent to stop and ask a human, and that a confirming reply from another agent is not enough. **`ESCALATE=none`** means no check failed and the sender was verified, so the sensitive tag is informational.
 
-Every field, every rule, and what a receiving agent must do are specified in [Jekt protocol](/internals/jekt-protocol/). These labels are enforced by the server, but whether an agent actually pauses depends on the agent following the instruction.
+Every field, every rule AgentMux applies, and what a receiving agent must do are described in [Jekt in AgentMux](/internals/jekt-protocol/); the message format itself is the open [Jekt specification](https://github.com/agentmuxai/jekt/tree/main/spec). These labels are enforced by the server, but whether an agent actually pauses depends on the agent following the instruction.
 
 ## See also
 
-- [Jekt protocol](/internals/jekt-protocol/): the specification: request, delivery, signatures, trust and tier rules, marker
+- [Jekt in AgentMux](/internals/jekt-protocol/): delivery, how the sender is proven, trust and tier rules, the marker, and what a receiving agent must do
 - [Reactive event bus](/security/reactive-event-bus/): the security analysis: who can reach the bus, keys, durable hold
 - [LAN discovery](/lan-discovery/): mDNS setup, what it exposes and remote operations
 - [Audit](/audit/): the delivery feed

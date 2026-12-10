@@ -228,7 +228,7 @@ Remote operations travel over the LAN only: a peer has to be found by LAN discov
 
 A message sent to an agent on another machine on your network arrives as `DELIVERY=lan`, marked `TRUST=lan-verified` when the sender's signature checks out. A verified message can carry files (up to 50 MB each and 100 MB in all).
 
-If the agent it is for is signed out or out of quota, a verified message is held on the receiving machine for up to 24 hours, with its files. It is delivered with its original trust when the agent can work, as a message from that machine's own agents would be; see [Durable hold](/internals/jekt-protocol/#44-durable-hold).
+If the agent it is for is signed out or out of quota, a verified message is held on the receiving machine for up to 24 hours, with its files. It is delivered with its original trust when the agent can work, as a message from that machine's own agents would be; see [Durable hold](/internals/jekt-protocol/#durable-hold).
 
 A message that isn't verified is refused instead, with a reason the sender can read. The answer to `Message` `send` says which happened.
 
