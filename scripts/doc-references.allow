@@ -17,3 +17,14 @@ HERMES_HOME
 HERMES_MODEL
 HERMES_DISABLE_LAZY_INSTALLS
 hermes
+# Jekt v2 (release 0.60.69): in the agentmux code from the pin that carries it; drop the action and field names below when the pin moves past it. The refusal codes are written in the open jekt reference crate, which agentmux uses, so they stay.
+QUOTE
+ask_service
+install_card
+not_certified
+not_permitted
+signature_invalid
+unknown_recipient
+unsupported_body
+unsupported_critical
+jekt:require_sealed
