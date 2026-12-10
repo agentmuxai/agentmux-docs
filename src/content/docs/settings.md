@@ -123,6 +123,7 @@ This tab holds:
 - **Show the status bar**
 - whether closing a tab asks first
 - **Warn before closing a window with working agents** (see [Workspaces](/workspaces/#when-an-agent-is-working))
+- **Export this workspace** and **Import a workspace**, under **Workspaces** (see [Export and import](/workspaces/#export-and-import))
 
 ![Settings, Window & Panes tab](../../assets/screenshots/settings/settings-window-panes.png)
 
