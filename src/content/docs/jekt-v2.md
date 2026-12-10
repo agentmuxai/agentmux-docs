@@ -78,6 +78,7 @@ A sealed body is a message body only the receiving install can read. When a mess
 
 - **You do nothing.** An install opens the sealed bodies addressed to it with its own key; the agent sees the words as usual.
 - **A body that is not for this install, or that was changed, is refused**: `unknown_recipient` for a body sealed to another install, `signature_invalid` for one altered after signing, and `unsupported_body` for a form this install cannot open.
+- **A message is never sent unsealed by accident.** When the install a v2 message is for offers no key to seal it to, AgentMux refuses the message at the sender: the agent is told in a sentence and nothing is sent. This is the setting `jekt:require_sealed`, on unless you set it to `false` in `settings.json` (only you change it; an agent cannot). Off, the message goes as an envelope with its words in it.
 - **A message sent directly to a computer on your network** is signed and checked, and travels without a relay in between, so it is not sealed at this layer.
 
 ## What a refusal means

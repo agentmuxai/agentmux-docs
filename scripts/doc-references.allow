@@ -27,3 +27,4 @@ signature_invalid
 unknown_recipient
 unsupported_body
 unsupported_critical
+jekt:require_sealed

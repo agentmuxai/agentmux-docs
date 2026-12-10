@@ -662,6 +662,7 @@ These drive the local Sysinfo pane. Nothing is sent off your computer. See [Syst
 | `network:lan_discovery` | boolean | `false` | Advertise this instance + browse for peer AgentMux instances via mDNS. Off by default. On Windows, turning it on shows the firewall setup in the status bar's host panel (the **Set up** button). See [LAN discovery](/lan-discovery/) for the toggle in the HostPopover (preferred over editing this file directly, since the UI flips the daemon live without a restart). |
 | `network:remote_ops` | boolean | `true` | Carry out typed requests from agents on other proven machines on your network (moving accounts, reading a version or health, starting and stopping agents). `false` refuses every one. |
 | `jekt:tokenless_sends` | boolean | `true` | Let a program on this computer send an agent a message without a token (`agentmux jekt send` with no `--token-file`), as a shell script or a tmux helper does. AgentMux labels the message unproven, at the info tier, and never starts a stopped agent for it. `false` refuses those sends; a send carrying an agent's own token still works. Settings ▸ Paired devices has the switch. |
+| `jekt:require_sealed` | boolean | `true` | Refuse, at the sender, a [Jekt v2](/jekt-v2/#sealed-bodies) message that would cross the cloud relay with no key to seal it to. The sending agent is told in a sentence and nothing is sent. Set `false` to send such a message as an envelope with its words in it. Only you change it; an agent cannot. |
 
 ## Paired Devices and Cloud Settings
 
