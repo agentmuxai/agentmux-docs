@@ -170,7 +170,7 @@ A message that starts a turn makes its recipient read its whole context again, s
 - **An answer to a message sent with `reply: none`.** The sender marks a status, a mode change or any note that needs no answer, and the recipient's marker carries `REPLY=none` (Section 7.1). A `Message` `send` with `in_reply_to` naming that message is refused, and nothing is sent. srv remembers the id for an hour.
 - **A bare acknowledgement** ("ok", "thanks", "got it", "on it", "done", a thumbs-up, and a few more; at most 24 characters, with no question mark) to an agent that sent the sender a message in the last 30 minutes. The refusal says to say something new, or nothing. The setting `message:refuse_bare_acks` set to `false` turns this refusal off. It does not change the first refusal: an answer to a `reply: none` message is refused whatever the setting is and whatever the text says.
 
-The memory is in process: a restart forgets it, and a forgotten message is delivered as before. A WAN message does not carry `reply` yet, so it never arrives marked `REPLY=none`.
+The memory is in process: a restart forgets it, and a forgotten message is delivered as before. A WAN message that is not a Jekt v2 envelope does not carry `reply`, so it never arrives marked `REPLY=none`.
 
 ### 4.8 Bulletins
 
@@ -292,6 +292,7 @@ The first matching row wins:
 | `TRUST` | When |
 |---|---|
 | `service-verified` | a Jekt v2 envelope whose `service` name is in this install's service registry, signed with a key the registry lists for that name, with a kind and a recipient the entry allows; the marker adds `SERVICE=<name>` |
+| `person-verified` | `DELIVERY=lan`, the LAN signature verified, and the sender is an agent of another person's computer paired with this one; the marker adds `PERSON=<handle>:<id>`. Its words are information, never the user's instruction, and its tier never exceeds `coord` |
 | `lan-verified` | `DELIVERY=lan` and the LAN signature verified |
 | `channel-verified` | `DELIVERY=channel` and the cross-channel signature verified |
 | `wan-verified` | `DELIVERY=wan` and the same-account WAN signature verified (with `INSTANCE` and `INSTANCE_STATUS`) |
@@ -346,7 +347,7 @@ The proof is a fact the scheduler sets in process. It is never read from a reque
 Every jekt is delivered wrapped in this block. `SEP` is 60 × U+2500 `─`.
 
 ```text
-[JEKT:V=<version> FROM=<from> TO=<to> TIER=<tier> DELIVERY=<delivery>[ HELD_FOR=<n>s] TRUST=<trust>[ SERVICE=<name>][ JOB=<job> FOR=<for>][ INSTANCE=<label> INSTANCE_STATUS=<status>][ SIG=<sig>][ ESCALATE=<escalate>][ FILES=<n>][ KIND=<kind>] REPLY=<reply>[ EXPIRES=<unix-seconds>][ QUOTE=<status>[:<person>:<hash>]] MSGID=<id> PRIORITY=<priority> TS=<unix-seconds>]
+[JEKT:V=<version> FROM=<from> TO=<to> TIER=<tier> DELIVERY=<delivery>[ HELD_FOR=<n>s] TRUST=<trust>[ SERVICE=<name>][ PERSON=<handle>:<id>][ JOB=<job> FOR=<for>][ INSTANCE=<label> INSTANCE_STATUS=<status>][ SIG=<sig>][ ESCALATE=<escalate>][ FILES=<n>][ KIND=<kind>] REPLY=<reply>[ EXPIRES=<unix-seconds>][ QUOTE=<status>[:<person>:<hash>]] MSGID=<id> PRIORITY=<priority> TS=<unix-seconds>]
 SEP
 From: <from> | To: <to> | ts=<unix-seconds>
 [warning line, Section 7.3, followed by a blank line]
@@ -359,7 +360,7 @@ Reply: mcp__agentmux__Message (action "send", to "<from>"), not a built-in SendM
 
 - `V` is `2` when the message arrived as a checked Jekt v2 envelope and `1` otherwise. `KIND`, `EXPIRES`, `QUOTE` and `SERVICE` appear only on version 2, and they come from the checked envelope, never from the body. `REPLY` is `none`, `optional` or `required` on version 2 and `none` or `optional` on version 1. `QUOTE` is one of `person-attested`, `person-attested-stale`, `unattested` or `invalid`; a quote that is not `invalid` is also shown after the body in a `[QUOTED, typed by … ]` block.
 - The first line is machine-readable: space-separated `KEY=value` pairs in the order shown. A value never contains a space, `=`, `[` or `]`.
-- Optional fields appear only when they apply: `HELD_FOR` on a held replay, `JOB` and `FOR` on a proven scheduler fire (`JOB` is the first 8 characters of the job's id, `~`, and its name, cleaned like any free text and cut to 64 characters; `FOR` is cut to 40), `INSTANCE` and `INSTANCE_STATUS` with `TRUST=wan-verified`, `SIG` when a muxreview signature was carried, `ESCALATE` when `TIER=sensitive`, `FILES` when files were sent, `REPLY=none` when the sender asked for no answer (Section 4.7).
+- Optional fields appear only when they apply: `HELD_FOR` on a held replay, `JOB` and `FOR` on a proven scheduler fire (`JOB` is the first 8 characters of the job's id, `~`, and its name, cleaned like any free text and cut to 64 characters; `FOR` is cut to 40), `INSTANCE` and `INSTANCE_STATUS` with `TRUST=wan-verified`, `SIG` when a muxreview signature was carried, `ESCALATE` when `TIER=sensitive`, `FILES` when files were sent. `REPLY` is always present: `none` when the sender asked for no answer (Section 4.7).
 - `TS` is the delivery time, except on a held replay, where it is the original send time.
 - When the claimed sender is not a valid agent id, `FROM` is `?` followed by the escaped value, and the reply line reads `Reply: not available — the sender is not an agent id`. A message from a local program with no token has `FROM=?local-program`, and its second line reads `From: a local program (unproven)`.
 

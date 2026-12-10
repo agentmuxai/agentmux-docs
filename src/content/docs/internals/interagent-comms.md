@@ -244,13 +244,13 @@ The full model is in [Reactive event bus](/security/reactive-event-bus/). In sho
 Every delivered message is wrapped in a marker the receiving server computes. The first line looks like this:
 
 ```
-[JEKT:FROM=<sender> TO=<target> TIER=<info|coord|sensitive> DELIVERY=<host|channel|lan|wan> TRUST=<trust> MSGID=<id> PRIORITY=<priority> TS=<unix-seconds>]
+[JEKT:V=<1|2> FROM=<sender> TO=<target> TIER=<info|coord|sensitive> DELIVERY=<host|channel|lan|wan> TRUST=<trust> REPLY=<none|optional|required> MSGID=<id> PRIORITY=<priority> TS=<unix-seconds>]
 ```
 
-with `HELD_FOR=`, `INSTANCE=`, `INSTANCE_STATUS=`, `SIG=`, `ESCALATE=`, `FILES=` and `REPLY=none` added when they apply. In short:
+with `HELD_FOR=`, `SERVICE=`, `PERSON=`, `INSTANCE=`, `INSTANCE_STATUS=`, `SIG=`, `ESCALATE=`, `FILES=`, and on a Jekt v2 message `KIND=`, `EXPIRES=` and `QUOTE=`, added when they apply. `V=2` marks a message that arrived as a checked [Jekt v2](/jekt-v2/) envelope. In short:
 
 - **`TRUST`** says whether the sender's identity was proven:
-  - `host-verified`, `channel-verified`, `lan-verified` or `wan-verified` (a check passed);
+  - `host-verified`, `channel-verified`, `lan-verified`, `wan-verified`, `person-verified` (another person's paired agent) or `service-verified` (a service you allowed) (a check passed);
   - `unverified` (a check was possible and failed);
   - `self-declared` (nothing to check against);
   - `network-claimed` (arrived over LAN or WAN without proof).
