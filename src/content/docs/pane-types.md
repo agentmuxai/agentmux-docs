@@ -706,7 +706,7 @@ The agent pane has no drawer of its own. What belongs to one agent is reached fr
 
 **The pane's right-click menu** has **Find** (the conversation's find bar), **Agent History**, **Quick Fork** and **Shut down**, then **Copy**, **Split Right** and **Split Down**, **Minimize to Header** and **Pin to window tab**. An agent pane's header has no thumbtack, so the pin is here. **Magnify Pane** and **Close Pane** are not in this menu: they are in the pane's header. **More** is the last row. For an agent with a saved definition it holds **Seat…**, **Personal memory** and the checkbox **Starts agents without asking** (and **Uses Google without asking** once you have given that). A container agent also has **Container limits…**.
 
-It ends with **Shut down**, the one act that ends the agent (closing the pane keeps it running). What the pane shows is chosen with the eye button in the composer's control row.
+**Shut down** is the one act that ends the agent (closing the pane keeps it running). What the pane shows is chosen with the eye button in the composer's control row.
 
 A quick-launch pane, which has no saved agent, has none of the saved-agent items, and neither does an agent's History tab.
 
