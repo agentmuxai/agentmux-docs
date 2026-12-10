@@ -162,6 +162,7 @@ This tab holds:
 - the default shell, font size and family, and the terminal colour theme
 - scrollback, copy on select, Shift+Enter, and **Option as Meta (macOS)**
 - keeping SSH sessions alive, falling back to tmux and where tmux is, and installing AgentMux's helper on new SSH hosts
+- **Mirror tmux sessions as tabs** (`tmux:control`, off by default): lets you attach a tmux session (3.2 or newer, on this computer, in WSL or over SSH) so each of its windows becomes a tab and each pane a terminal (see [tmux](/tmux/))
 - bracketed paste, transparency, scroll speed, the CPU/memory badge, and predictive echo
 - the agent pane watchdog limits
 
@@ -406,6 +407,7 @@ A key you don't set uses the default shown below. "Unset" in the Default column 
 | `term:showstatsbadge` | boolean | `true` | The live CPU and memory badge in the top-right corner of terminal panes. See [CPU and memory badge](/pane-types/#cpu-and-memory-badge). |
 | `term:durable` | boolean | unset | Whether SSH terminals keep their shell on the host, in AgentMux's helper, so they survive a dropped link. Unset: durable, asking before installing the helper on a host without it, and tmux (see `term:tmuxfallback`), else a plain terminal, there if it isn't installed. `true`: always durable (the helper, else tmux). `false`: never. A host can override it in Connectors ▸ Remotes. See [SSH terminals that survive a dropped link](/connectors/#ssh-terminals-that-survive-a-dropped-link). |
 | `term:tmuxfallback` | boolean | `true` | When AgentMux's helper can't be used on an SSH host but the host has tmux 2.1 or newer, keep the session in tmux instead of ending it when the link drops. Off when `false`. Nothing is installed on the host and your own tmux configuration is not used. A host can override it in Connectors ▸ Remotes. See [SSH sessions that survive a dropped link](/pane-types/#ssh-sessions-that-survive-a-dropped-link). |
+| `tmux:control` | boolean | `false` | Shown in Settings ▸ Terminal as **Mirror tmux sessions as tabs**. Lets you attach a tmux session (3.2 or newer, on this computer, in WSL or over SSH): each of its windows becomes a tab and each pane a terminal. Typing, output and resizing go through tmux, and the session keeps running when you detach or close AgentMux. Off by default while it is new. See [tmux](/tmux/). |
 | `tmux:path` | string | unset | Where tmux is, when a connection's login shell doesn't find it: a program name or a full path (`/opt/homebrew/bin/tmux`). Unset: AgentMux asks the login shell, then tries `/opt/homebrew/bin`, `/usr/local/bin` and `/usr/bin`. A host can set its own in Connectors ▸ Remotes. |
 | `term:predictiveecho` | boolean | `true` | Show typed characters locally before PTY echo confirms them. Disable for strict server-echo-only behavior. |
 | `term:predictiveecho:thresholdms` | number | `0` | Only predict when rolling p50 round-trip ≥ this value (ms). `0` = always predict once armed. |
