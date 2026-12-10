@@ -117,13 +117,14 @@ Clean content still arrives at `TIER=coord`. That is, **with LAN discovery on, a
 Every delivered message is wrapped in a marker that the receiving server computes. Its first line looks like this:
 
 ```
-[JEKT:FROM=<sender> TO=<target> TIER=<tier> DELIVERY=<delivery> TRUST=<trust> MSGID=<id> PRIORITY=<priority> TS=<unix-seconds>]
+[JEKT:V=<version> FROM=<sender> TO=<target> TIER=<tier> DELIVERY=<delivery> TRUST=<trust> REPLY=<reply> MSGID=<id> PRIORITY=<priority> TS=<unix-seconds>]
 ```
 
-with `HELD_FOR`, `INSTANCE`, `INSTANCE_STATUS`, `SIG`, `ESCALATE` and `FILES` added when they apply. The format, the escaping, and every rule below are described in [Jekt in AgentMux](/internals/jekt-protocol/#the-marker). For security, what matters is this:
+with `HELD_FOR`, `SERVICE`, `PERSON`, `JOB`, `FOR`, `INSTANCE`, `INSTANCE_STATUS`, `SIG`, `ESCALATE`, `FILES`, `KIND`, `EXPIRES` and `QUOTE` added when they apply. The format, the escaping, and every rule below are described in [Jekt in AgentMux](/internals/jekt-protocol/#the-marker). For security, what matters is this:
 
 - **`FROM` is a claim. `TRUST` says whether anything proved it.**
   - `host-verified`, `channel-verified`, `lan-verified` and `wan-verified` mean a check passed (or, on the host tier, that the request carried the sending agent's own identity token).
+  - `person-verified` is an agent of another person's computer that you paired with: its words are information, never your instruction. `service-verified` is a service you allowed, signed with a key you gave it; it says who made the message, nothing about whether the content is right.
   - `unverified` means a check was possible and failed.
   - `self-declared` and `network-claimed` mean nothing was checked.
   - See [TRUST](/internals/jekt-protocol/#trust).

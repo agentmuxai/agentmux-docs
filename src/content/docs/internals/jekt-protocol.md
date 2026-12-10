@@ -272,15 +272,16 @@ Every jekt is delivered wrapped in this block. `SEP` is 60 × U+2500 `─`.
 [JEKT:V=<version> FROM=<from> TO=<to> TIER=<tier> DELIVERY=<delivery>[ HELD_FOR=<n>s] TRUST=<trust>[ SERVICE=<name>][ PERSON=<handle>:<id>][ JOB=<job> FOR=<for>][ INSTANCE=<label> INSTANCE_STATUS=<status>][ SIG=<sig>][ ESCALATE=<escalate>][ FILES=<n>][ KIND=<kind>] REPLY=<reply>[ EXPIRES=<unix-seconds>][ QUOTE=<status>[:<person>:<hash>]] MSGID=<id> PRIORITY=<priority> TS=<unix-seconds>]
 SEP
 From: <from> | To: <to> | ts=<unix-seconds>
-[warning line, [Warning lines](#warning-lines), followed by a blank line]
+[warning line, followed by a blank line]
 <body>
-[file list, [Files](#files)]
+[file list]
 SEP
 Reply: mcp__agentmux__Message (action "send", to "<from>"), not a built-in SendMessage
 [/JEKT]
 ```
 
-- `V` is `2` when the message arrived as a checked Jekt v2 envelope and `1` otherwise (version 1 messages are still accepted). `KIND`, `EXPIRES`, `QUOTE` and `SERVICE` appear only on version 2, and they come from the checked envelope, never from the body. `REPLY` is `none`, `optional` or `required` on version 2 and `none` or `optional` on version 1. `QUOTE` is one of `person-attested`, `person-attested-stale`, `unattested` or `invalid`; a quote that is not `invalid` is also shown after the body in a `[QUOTED, typed by … ]` block.
+- `V` is `2` when the message arrived as a checked Jekt v2 envelope and `1` otherwise (version 1 messages are still accepted). The fields in the table below appear only on version 2, and they come from the checked envelope, never from the body. `REPLY` is always present: `none`, `optional` or `required` on version 2, and `none` or `optional` on version 1. A quote that is not `invalid` is also shown after the body in a `[QUOTED, typed by … ]` block. The warning line is described under [Warning lines](#warning-lines), and the file list under [Files](#files).
+
 | Field | Meaning |
 |---|---|
 | `V=2` | The message arrived as a checked Jekt v2 envelope. |
@@ -291,6 +292,8 @@ Reply: mcp__agentmux__Message (action "send", to "<from>"), not a built-in SendM
 | `QUOTE=` | Present when the message carries words a person typed. Its first part is `person-attested`, `person-attested-stale`, `unattested` or `invalid`. Only `person-attested` is the person's own words, and the words shown after the body in a `[QUOTED …]` block come from the checked quote, never from the sender's text. |
 
 The priority, `KIND` and `REPLY` of a v2 message are signed, so a copy that was changed on the way does not arrive.
+
+The rest of the format:
 
 - The first line is machine-readable: space-separated `KEY=value` pairs in the order shown. A value never contains a space, `=`, `[` or `]`.
 - Optional fields appear only when they apply: `HELD_FOR` on a held replay, `JOB` and `FOR` on a proven scheduler fire (`JOB` is the first 8 characters of the job's id, `~`, and its name, cleaned like any free text and cut to 64 characters; `FOR` is cut to 40), `INSTANCE` and `INSTANCE_STATUS` with `TRUST=wan-verified`, `SIG` when a muxreview signature was carried, `ESCALATE` when `TIER=sensitive`, `FILES` when files were sent. `REPLY` is always present: `none` when the sender asked for no answer ([Replies that say nothing](#replies-that-say-nothing)).
