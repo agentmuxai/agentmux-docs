@@ -7,7 +7,7 @@ description: "How AgentMux uses Jekt, its agent-to-agent message protocol: how a
 AgentMux is **alpha software** and under heavy active development. Many features described in these docs may be incomplete, unstable, or not yet implemented. Expect breaking changes between releases. We welcome bug reports and feedback on [GitHub Issues](https://github.com/agentmuxai/agentmux/issues) or [Discord](https://agentmux.ai/discord).
 :::
 
-A **jekt** is a message one agent sends another through AgentMux. The message format, the signatures and the test vectors are the open **[Jekt specification](https://github.com/agentmuxai/jekt/tree/main/spec)**, which lives in the jekt repository together with the `jekt` command and the reference crate. This page is the other half: how AgentMux uses Jekt. It says how a message is delivered, how AgentMux decides what the sender's identity is worth, what the receiving agent sees, and what that agent must do with it.
+A **jekt** is a message one agent sends another through AgentMux. The message format, the signatures and the test vectors are **Jekt 2.0**, the open protocol: its [specification](https://github.com/agentmuxai/jekt/tree/main/spec) is published in the jekt repository ([release notes](https://github.com/agentmuxai/jekt/releases/tag/v2.0.0)), together with the `jekt` command and the reference crate. This page is the other half: how AgentMux uses Jekt. It says how a message is delivered, how AgentMux decides what the sender's identity is worth, what the receiving agent sees, and what that agent must do with it.
 
 Related pages: [Jekt v2](/jekt-v2/) is for the person who runs AgentMux: the Jekt card and fingerprint, allowing a service, sealed bodies, and whether a message arrived. [Interagent communication](/internals/interagent-comms/) shows agents how to use the `Message` tool. [Reactive event bus](/security/reactive-event-bus/) is the security analysis: who can reach the bus, and what a signature does and doesn't prove.
 
@@ -369,7 +369,7 @@ Set these in `settings.json`; the [settings reference](/settings/) lists each.
 
 ## Specification and versions
 
-The rules of the message itself are the [Jekt specification](https://github.com/agentmuxai/jekt/tree/main/spec); its [index](https://github.com/agentmuxai/jekt/blob/main/spec/README.md) names the parts. The marker's `V` field says which version a message arrived as: `2` for a checked Jekt v2 envelope, `1` for everything else.
+The rules of the message itself are in Jekt 2.0, the published [specification](https://github.com/agentmuxai/jekt/tree/main/spec); its [index](https://github.com/agentmuxai/jekt/blob/main/spec/README.md) names the parts. The marker's `V` field says which version a message arrived as: `2` for a checked Jekt v2 envelope, `1` for everything else.
 
 - A parser of the marker line MUST ignore a `KEY=value` pair it doesn't know, and MUST NOT rely on the position of an optional field. New fields are added before `MSGID`.
 - A receiving instance MUST ignore request keys it doesn't know.
