@@ -255,6 +255,7 @@ This tab holds:
 - whether to share what your agents are working on
 - whether a program on this computer may send an agent a message without a token (**Let a local program send messages without a token**)
 - whether the status bar shows MuxBus Cloud
+- **AgentMux Cloud gateway** (below)
 
 See [What a paired device can see](/lan-discovery/#what-a-paired-device-can-see).
 
@@ -284,6 +285,12 @@ An agent can ask AgentMux to accept a key it was refused, and AgentMux does so o
 An agent can also ask you to move or forget one pin. A card in that agent's own pane shows who is trusted now and who would be trusted instead, with the agent's reason, and **Allow** or **Don't allow**.
 
 The pin changes only for exactly what the card shows, and only when you click **Allow**; no answer in 10 minutes is a no. A second agent that asks for the same change gets its own card in its own pane.
+
+#### AgentMux Cloud gateway
+
+**AgentMux Cloud gateway** (`cloud:gateway`) picks which AgentMux Cloud gateway this computer signs in to and gets messages from: **Production** (the default, AgentMux's own), **Staging**, or **Your own**. A gateway of your own is an `https` host address such as `https://gateway.example.org` that serves the AgentMux Cloud settings document, with no port, path, user name, password or IP address.
+
+Each gateway keeps its own sign-in: switching never sends one gateway's sign-in to another, and switching back finds the old one. A change applies the next time AgentMux starts. A line under the setting shows which gateway is in use and where it came from, and the status bar names any gateway other than production or a change waiting for a restart. The `AGENTMUX_MUXBUS_REST_URL` environment variable wins over this setting when set.
 
 ![Settings, Paired devices tab](../../assets/screenshots/settings/settings-paired-devices.png)
 
@@ -675,6 +682,7 @@ See [What a paired device can see](/lan-discovery/#what-a-paired-device-can-see)
 |---------|------|---------|-------------|
 | `viewer:shareterminals` | boolean | `false` | Paired devices can watch this computer's terminals, read-only. Off by default, since terminal scrollback often holds secrets. The shell of an agent hidden from paired devices stays hidden. Turning it off closes feeds already open. |
 | `cloud:publishpresence` | boolean | `true` | While you're signed in to MuxBus Cloud, tell the cloud this computer is online, so your signed-in devices can list it from anywhere. `false` stops it, and tells the cloud this computer went offline. Dev builds, headless installs and isolated homes never publish. |
+| `cloud:gateway` | string | `"production"` | Which AgentMux Cloud gateway this computer signs in to and gets messages from: `"production"` (the default, also when empty or unset), `"staging"`, or an `https` host address of your own (no port, path, user name, password or IP address) that serves the AgentMux Cloud settings document. Each gateway keeps its own sign-in, and switching back finds the old one. Applies the next time AgentMux starts; the status bar names any gateway other than production. `AGENTMUX_MUXBUS_REST_URL` wins over this setting when set. |
 | `swarm:sharesummaries` | boolean | `true` | Other AgentMux instances on this computer and on your local network show each of your agents' summary lines in their Swarm. `false` shares status only. |
 | `tower:sharewithpaired` | boolean | `false` | Paired devices see this computer's processes in their [Tower](/tower/#other-machines): names only, never a command line, and without the processes of an agent hidden from paired devices. Off by default. Also in the Tower pane's settings menu as **Share this computer's processes with paired devices**. |
 | `statusbar:showmuxbuscloud` | boolean | `true` | Show MuxBus Cloud in the status bar: the dot after the host name and the sign-in block in the host menu. `false` hides both. LAN discovery isn't affected. |
