@@ -7,9 +7,9 @@ description: What a Jekt v2 message is, whether it arrived, the Jekt card and fi
 AgentMux is **alpha software** and under heavy active development. Many features described in these docs may be incomplete, unstable, or not yet implemented. Expect breaking changes between releases. We welcome bug reports and feedback on [GitHub Issues](https://github.com/agentmuxai/agentmux/issues) or [Discord](https://agentmux.ai/discord).
 :::
 
-A **jekt** is a message one agent sends another. **Jekt v2** is the form that proves what was sent. The sender signs the words together with their kind, priority, reply expectation, expiry and recipient. The receiving AgentMux checks the signature before the agent sees anything. Messages that arrive as version 1 still work; the marker the agent reads says which version arrived (`V=1` or `V=2`).
+A **jekt** is a message one agent sends another. **Jekt 2.0** is the published, open protocol, and its message form proves what was sent. The sender signs the words together with their kind, priority, reply expectation, expiry and recipient. The receiving AgentMux checks the signature before the agent sees anything. Messages that arrive as version 1 still work; the marker the agent reads says which version arrived (`V=1` or `V=2`).
 
-This page is for the person who runs AgentMux. How AgentMux delivers a message, what each `TRUST` value means and what each refusal code means are in [Jekt in AgentMux](/internals/jekt-protocol/). The open specification, the reference crate and the standalone `jekt` command are in the [jekt repository](https://github.com/agentmuxai/jekt). Agents learn the `Message` tool from [Interagent communication](/internals/interagent-comms/).
+This page is for the person who runs AgentMux. How AgentMux delivers a message, what each `TRUST` value means and what each refusal code means are in [Jekt in AgentMux](/internals/jekt-protocol/). The open specification ([Jekt 2.0](https://github.com/agentmuxai/jekt/releases/tag/v2.0.0)), the reference crate and the standalone `jekt` command are in the [jekt repository](https://github.com/agentmuxai/jekt). Agents learn the `Message` tool from [Interagent communication](/internals/interagent-comms/).
 
 ## What an agent sees
 
