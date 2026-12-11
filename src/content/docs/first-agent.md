@@ -123,7 +123,7 @@ A chip's count is how many cards you would see with it selected, and a line says
 
 ### Using a provider with a free sign-in
 
-For GitHub Copilot CLI and OpenCode, the panel under the card starts with a guide, **Use *name* for free**, when you have no account for that provider. The guide gives:
+For GitHub Copilot CLI and OpenCode, the panel under the card ends with a guide, **Use *name* for free**, just above **Cancel** and **Create and start**, when you have no account for that provider. The guide gives:
 
 - what is free and its limits
 - **Open the sign-up page** (which opens in your browser, not in a pane)
@@ -157,6 +157,8 @@ Fields, top to bottom:
    - You can change it later, and the effort, from the pane's runtime picker.
 5. **Model Vendor / Custom Endpoint**: shown only for Claude Code. It redirects the harness to another API endpoint through `ANTHROPIC_BASE_URL`. Leave it blank to use the default.
 6. **Bundles**: the [bundles](#bundles) the agent starts with, in order. It starts empty. **Add a bundle…** adds one; each has **Move up**, **Move down** and **Remove**. The order matters: when two bundles name the same skill, the first wins.
+
+Below the fields, directly above **Cancel** and **Create and start**, comes the free sign-up guide when it applies (see [Using a provider with a free sign-in](#using-a-provider-with-a-free-sign-in)).
 
 There's no account field. The agent takes the provider's first account from [Connectors → Accounts](/connectors/#accounts), and you can change it later from the login email in the agent's composer strip (see [Changing an agent's account](/identity/#changing-an-agents-account)). If you have none, a provider that needs an account (see [Sign in](#sign-in)) asks you to sign in when the agent starts.
 
