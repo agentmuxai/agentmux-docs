@@ -704,7 +704,7 @@ A pane header's menu also has a **Backdrop** submenu (and the command palette ha
 
 The agent pane has no drawer of its own. What belongs to one agent is reached from the agent's **My Agents** row and from the pane's right-click menu, and the rest lives in the app-wide panes.
 
-**The pane's right-click menu** has **Find** (the conversation's find bar), **Agent History**, **Quick Fork** and **Shut down**, then **Copy**, **Split Right** and **Split Down**, **Minimize to Header** and **Pin to window tab**. An agent pane's header has no thumbtack, so the pin is here. **Magnify Pane** and **Close Pane** are not in this menu: they are in the pane's header. **More** is the last row. For an agent with a saved definition it holds **Seat…**, **Personal memory** and the checkbox **Starts agents without asking** (and **Uses Google without asking** once you have given that). A container agent also has **Container limits…**.
+**The pane's right-click menu** has **Find** (the conversation's find bar), **Agent History**, **Quick Fork** and **Shut down**, then **Copy**, **Split Right** and **Split Down**, **Minimize to Header** and **Pin to window tab**. No pane's header has a thumbtack: the pin is in the menu. **Magnify Pane** and **Close Pane** are not in this menu: they are in the pane's header. **More** is the last row. For an agent with a saved definition it holds **Seat…**, **Personal memory** and the checkbox **Starts agents without asking** (and **Uses Google without asking** once you have given that). A container agent also has **Container limits…**.
 
 **Shut down** is the one act that ends the agent (closing the pane keeps it running). What the pane shows is chosen with the eye button in the composer's control row.
 
@@ -1019,7 +1019,7 @@ Drag a tab below the tab bar to move it into a **new window** of its own, in a n
 | Drag the floating title bar | Move the floating window freely across monitors |
 | Drag near a target window (slow to ≤400 px/s) | Dock indicator appears after 300 ms at that speed; release to dock |
 | Maximize button in floater title bar | Expands the floater to the monitor work area; click again to restore. **Restore** is the same hard-cornered glyph as a docked pane's. A restored floating window has square corners, as a maximized one does (on Windows 11 too, which would round them otherwise). |
-| Tack button (thumbtack, "Always on top"), next to Maximize — **Windows only** | Keeps the floater above every AgentMux window. The button lights up in the theme colour while on. It applies only while AgentMux is the active app, so switching to another app lets that app cover it, and two tacked floaters behave normally toward each other. The tack survives a reload of the pane and is dropped when the pane is redocked (`frontend/app/block/floating-ontop.tsx`). |
+| **Always on Top** in the pane's right-click menu — **Windows only** | Keeps the floater above every AgentMux window. The row is checked while it is on. It applies only while AgentMux is the active app, so switching to another app lets that app cover it, and two tacked floaters behave normally toward each other. The tack survives a reload of the pane and is dropped when the pane is redocked (`frontend/app/block/floating-ontop.tsx`). |
 | Close button in floater title bar | Closes the pane (same as closing a docked pane) |
 
 An agent can also open, place, resize, dock and float these windows: see [Floating panes for agents](/floating-panes-for-agents/).

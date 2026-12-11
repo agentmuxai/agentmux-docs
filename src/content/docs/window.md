@@ -96,15 +96,14 @@ An agent can read and set the same zooms with the `Zoom` tool; every change it m
 
 ### Pinned panes
 
-Pin a pane to keep it on screen, in the same place, in every tab of its window. Do any one of these:
+Pin a pane to keep it on screen, in the same place, in every tab of its window. Do one of these:
 
-- Click the thumbtack in the pane's header (an agent pane has none: use its menu).
 - Choose **Pin to window tab** in the pane's menu.
 - Press `Ctrl+Shift+J` (`Cmd+Shift+J` on macOS).
 
-A pinned pane moves into a band along an edge of the window, and the panes of each tab make room beside it. The band holds up to 3 pinned panes and takes at most half the window. A pinned pane is one pane, so switching tabs does not reload it.
+A pinned pane stays where it is and is drawn over the other tabs of its window, so switching tabs does not reload it.
 
-**Unpin from window tab** (the same menu and shortcut) leaves it as an ordinary pane in the tab it is in. While it is pinned, it is opaque over the other tabs. An agent pins and unpins with the `Pane` tool's `pin` and `unpin` actions.
+**Unpin from window tab** (the same menu and shortcut) leaves it as an ordinary pane in the tab it is in. An agent pins and unpins with the `Pane` tool's `pin` and `unpin` actions.
 
 ## Status bar
 
