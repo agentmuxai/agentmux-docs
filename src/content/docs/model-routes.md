@@ -30,6 +30,22 @@ AgentMux counts what each agent uses, in dollars, and stops an agent that reache
 | **Kimi K3** | 1M | yes |
 | **Kimi K3.1 Pro** | 1M | yes |
 
+#### Free models
+
+OpenRouter also serves five `:free` models after the paid list, under **Free models: no charge, limited requests per minute and per day**. All five call tools and think, and each counts as $0 so it never moves an agent's or OpenRouter's daily [spend cap](#spend-caps).
+
+| Model | Context | Reads images |
+|---|---|---|
+| **Muse Ember 1.1 (free)** | 1M | yes |
+| **Nemotron 3 Ultra (free)** | 1M | no |
+| **Nemotron 3.5 Super VL (free)** | 1M | yes |
+| **Flint 1.1 (free)** | 262K | no |
+| **Nemotron 3.5 Lightning (free)** | 1M | no |
+
+OpenRouter caps free models at 20 requests a minute. It also caps them at 50 requests a day when your OpenRouter key has under $10 of credits ever bought, or 1,000 a day from $10 up.
+
+When OpenRouter returns a rate limit on a free model, AgentMux gives the agent one rate-limit sentence instead of a sign-in prompt. For the per-minute limit, it says how many seconds remain. For the daily limit, it names the UTC reset hour and notes that buying $10 of credits raises the cap to 1,000 requests a day. Without a reset header, it states both limits and suggests waiting or picking a paid model.
+
 ### Bedrock
 
 | Model | Context | Reads images |
