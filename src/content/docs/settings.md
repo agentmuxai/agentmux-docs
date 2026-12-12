@@ -36,7 +36,7 @@ It's registered as `defwidget@settings` in the widget bar. Each of these opens (
 - Press `Ctrl+,` (`⌘,` on macOS).
 - Run **Settings** from the command palette.
 
-Editing `settings.json` directly still works and is reflected in the pane — use the command palette ("Open Settings File"), or **Open raw settings.json** at the bottom of the pane, if you want the raw file instead of the UI.
+Editing `settings.json` directly still works and updates the pane. To open the raw file instead of using the UI, run "Open Settings File" from the command palette or click **Open raw settings.json** at the bottom of the pane.
 
 A wide pane shows the settings in several columns of readable width; a narrow pane shows one.
 
@@ -102,7 +102,7 @@ A **Preview** plays a card that slides and fades in, a switch and button press, 
 - **Hover and fade polish (%)**: the length of hover and focus fades and hover lifts, in the same range. `0` turns them off.
 - **Reduce movement**: replace slides, zooms and bounces with fades.
 
-A number you type that is out of range is corrected (1 to 24 becomes 25, more than 300 becomes 300, anything else snaps to a step of 5) and a line under the numbers says what it used.
+Any out-of-range number you type is corrected: 1 to 24 becomes 25, more than 300 becomes 300, and anything else snaps to a step of 5. A line under the numbers says what value it used.
 
 Editing a number switches the choice to **Custom**. Choosing a preset again keeps your numbers stored, and **Use my custom values** brings them back.
 
@@ -133,9 +133,9 @@ This tab holds:
 
 Turn it off to keep suggestions to this computer (your history and the addresses you typed). Incognito tabs never ask, as in Chrome. See [Suggestions as you type](/browser-pane/#suggestions-as-you-type).
 
-**Hibernate hidden browser panes** (with **Minutes hidden before it sleeps** and **Sites that never sleep**): a browser pane out of sight for a while frees its memory and loads again when you are about to look at it. See [Browser settings](#browser-settings).
+**Hibernate hidden browser panes** works with **Minutes hidden before it sleeps** and **Sites that never sleep**. A browser pane out of sight for a while frees its memory and loads again when you are about to look at it. See [Browser settings](#browser-settings).
 
-**Browser profiles**: each keeps its own sign-ins, cookies and site data, so one site can be open as two accounts side by side. **Personal** is the profile every tab starts with and can't be removed; add others by name.
+**Browser profiles**: each keeps its own sign-ins, cookies and site data, so one site can be open as two accounts side by side. The **Personal** profile is the one every tab starts with and can't be removed; add others by name.
 
 For each profile you can:
 
@@ -152,7 +152,7 @@ See [Browser pane](/browser-pane/#profiles-and-incognito).
 
 Under it, add a row with an agent, a site and **Allow**, or use the **Google Cloud Shell** and **Azure Cloud Shell** presets.
 
-Under that, **Page permissions** lists the sites where a page may use the camera, the microphone, the location or notifications in a pane an agent drives; add one with an agent, a site and **Allow on this site**. See [Standing powers](/browser-pane/#standing-powers).
+Under that, **Page permissions** lists the sites where a page may use the camera, microphone, location or notifications in a pane an agent drives. Add one with an agent, a site and **Allow on this site**. See [Standing powers](/browser-pane/#standing-powers).
 
 ![Settings, Browser tab: browser profiles, Pause all agent browsing and Agents on sites](../../assets/screenshots/settings/settings-browser.png)
 
@@ -179,7 +179,7 @@ The first row of the Terminal tab picks the shell new local terminals open with.
 - **The shells installed on this machine**, each with its name and version, for example PowerShell, Command Prompt, Git Bash, zsh or fish.
 - **Custom…**, for a full path or a name on your PATH (`nu`, `pwsh`), with an optional field for its arguments, separated by spaces.
 
-The line under the list says which shell new terminals open with, and why. If the shell you chose can't be found, terminals open with the automatic one instead, and the line says so as a warning. **Open a terminal with it** opens a terminal in the current tab so you can try it.
+The line under the list says which shell new terminals open with, and why. If the shell you chose can't be found, terminals open with the automatic one instead, and the line says so as a warning. Click **Open a terminal with it** to open a terminal in the current tab and try it.
 
 The choice is saved as `term:localshellpath` (and `term:localshellopts` for Custom… arguments). It applies to new terminals; open ones keep their shell.
 
@@ -187,7 +187,7 @@ It doesn't change agents' shells or SSH and WSL terminals, which keep their own.
 
 ### Keyboard shortcuts
 
-Every command with its keys and its default, in a list you can filter. **Search by action or key** finds a command by name or by its keys, the category list narrows it to one group, and **Changed only** shows what you've changed. To find a shortcut by pressing it, use the key filter and press the keys to look for.
+Every command appears with its keys and its default, in a list you can filter. Use **Search by action or key** to find a command by name or by its keys, narrow the list with the category filter, or toggle **Changed only**. To find a shortcut by pressing it, use the key filter and press the keys to look for.
 
 To set a command's shortcut, choose its **Set the shortcut** button and press the new keys. AgentMux names anything the keys would clash with.
 
@@ -261,7 +261,7 @@ See [What a paired device can see](/lan-discovery/#what-a-paired-device-can-see)
 
 #### Pinned senders
 
-**Pinned senders** lists the keys and installs AgentMux has pinned to the names of agents that speak to it from elsewhere: the first key seen for a name on your network, and the first of your installs seen speaking for a name through your cloud account.
+**Pinned senders** lists the keys and installs AgentMux has pinned to the names of agents speaking to it from elsewhere. Each entry records either the first key seen for a name on your network, or the first of your installs seen speaking for a name through your cloud account.
 
 A message from anything else for a pinned name still arrives, but it fails verification: it is marked sensitive and the receiving agent is told to stop and ask you. Beside each pin it shows what failed (a different key or install, how many times, when).
 
@@ -325,11 +325,11 @@ Turn the switch on to skip the card for every agent; the pane still shows a one-
 
 The [Swarm](/subagent-watcher/) Supervisor's switch and its settings. **Supervisor** turns it on; each agent still needs its own mode, **Steady** or **Drive**, set from its row in the Swarm.
 
-Under **Limits** are the continuations in a row and the time cap for each mode, how many turns in a row without a tool stop it, the wait before a continuation, and the **Fleet budget** of continuations per hour. Under **Notices** are the four notifications. See [Supervisor Settings](#supervisor-settings) for the keys.
+Under **Limits** are the continuations in a row and the time cap for each mode, plus how many turns in a row without a tool stop it. It also sets the wait before a continuation and the **Fleet budget** of continuations per hour. Under **Notices** are the four notifications. See [Supervisor Settings](#supervisor-settings) for the keys.
 
 ### Kanban
 
-**Section heading size** (`kanban:headingsize`, 18 pixels by default, 12 to 32): how large a section's name is when the Kanban pane shows one list of sections, as a narrow pane does; the board's other views keep their own size.
+**Section heading size** (`kanban:headingsize`, 18 pixels by default, 12 to 32) sets how large a section's name is when the Kanban pane shows one list of sections, as a narrow pane does. The board's other views keep their own size.
 
 **Kanban stages**: the columns of a board (choose the **Board** first): how many there are (2 to 8), what each is called, its colour and which of the built-in columns it shows. See [Stages](/kanban/#stages).
 
@@ -381,7 +381,7 @@ AgentMux generates that file from its settings schema, so it names every setting
 
 ### When the file doesn't parse
 
-If `settings.json` doesn't parse when AgentMux starts (a half-finished edit, a bad paste), AgentMux leaves the file exactly as it is and runs on the last settings that read cleanly, or on the defaults when there are none.
+If `settings.json` doesn't parse when AgentMux starts (such as from a half-finished edit or bad paste), AgentMux leaves the file untouched. It runs on the last settings that read cleanly, or on the defaults when there are none.
 
 A banner at the top of the Settings pane gives the error, with its line, and says when it is running on the last settings that worked; **Fix in editor** opens the file. AgentMux keeps that copy as `settings.json.lastgood` beside `settings.json`, updated each time the file loads cleanly.
 
