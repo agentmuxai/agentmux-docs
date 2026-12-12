@@ -45,9 +45,9 @@ Open a new PowerShell window so the PATH is read, then run `agentmux setup`.
 
 The package's five programs are signed with AgentMux Corp's certificate, so Windows names AgentMux Corp as the publisher. Nothing is written outside your profile.
 
-**Optional: run it as a Windows service.** At the end the installer asks whether you also want AgentMux Headless to run as a Windows service, so that it starts when the computer does, with nobody signed in.
+**Optional: run it as a Windows service.** At the end, the installer asks whether to also run AgentMux Headless as a Windows service. A service starts when the computer does, with nobody signed in.
 
-The answer is **no** unless you say yes: the installer never sets it up by itself, and if you decline, AgentMux Headless stays as above and starts at sign-in, as a Scheduled Task once you run `agentmux setup`.
+The answer is **no** unless you say yes, because the installer never sets it up by itself. If you decline, AgentMux Headless stays as above and starts at sign-in as a Scheduled Task once you run `agentmux setup`.
 
 The question says what the service does, that Windows asks you to allow an administrator step, and how to remove it. It is offered by this installer only: the desktop app and its installer do not have it.
 
@@ -103,13 +103,13 @@ Exit codes:
 
 `start` and `run` take `--port` (1024 to 65534), `--secret-store`, `--public-origin`, `--srv-bin` and `--web-dir`; their defaults are what `setup` kept. When a login service is installed, `start` and `restart` refuse these flags, because the service starts the server from the saved settings: change them with `agentmux setup` instead.
 
-`agentmux logs` shows the last 50 lines. `--lines <n>` changes how many, `--since <age>` shows only what was written in the last while (a number and `s`, `m`, `h` or `d`, such as `30m`), and `-f` keeps showing new lines until you interrupt it.
+`agentmux logs` shows the last 50 lines, and `--lines <n>` changes how many. `--since <age>` shows only what was written in the last while (a number and `s`, `m`, `h` or `d`, such as `30m`). `-f` keeps showing new lines until you interrupt it.
 
 ## Update
 
 AgentMux Headless upgrades itself, from the terminal or from its page in the browser.
 
-It checks for a new release like the desktop app (a minute after it starts, then about every six hours; the settings `update:auto` and `update:autodownload` and `AGENTMUX_NO_AUTO_UPDATE` apply the same way) and downloads it, but it installs nothing until you say so. The download is checked against the release's signed manifest first (see [Update model](/security/update-model/#signed-releases)).
+It checks for a new release like the desktop app and downloads it, but it installs nothing until you say so. It checks a minute after start and then about every six hours, and the settings `update:auto`, `update:autodownload` and `AGENTMUX_NO_AUTO_UPDATE` apply the same way. The download is checked against the release's signed manifest first (see [Update model](/security/update-model/#signed-releases)).
 
 ### From the terminal
 
@@ -128,7 +128,7 @@ agentmux update [--check] [--yes] [--now] [--version <x.y.z>] [--rollback]
 - Run it in your own terminal. A terminal inside an AgentMux agent does not upgrade the server: it asks for the upgrade (or, with `--rollback`, the rollback) instead, and says so.
   - The request goes the way an agent's other [sensitive operations](/security/trust-model/#sensitive-operations) go: the super agent reviews it, and a banner counts down 2 minutes with **Don't upgrade** and **Upgrade now** (**Don't roll back** and **Roll back now** for a rollback) before it happens.
   - You can run the command yourself in your own terminal instead.
-- The upgrade is carried out by a helper program that is not part of the server, so it goes on while the server stops and starts. The helper switches the install to the new version, watches that it answers, and puts the old version back when it does not.
+- A helper program outside the server carries out the upgrade, so it continues while the server stops and starts. The helper switches to the new version, checks that it answers, and restores the old version if it does not.
 
 ### From the browser
 
@@ -150,7 +150,7 @@ Your agents, accounts and history live in a folder every AgentMux on your accoun
 
 When another AgentMux of another version is running (a desktop app, or another Headless install), `agentmux update` and **Upgrade & restart** refuse before anything stops. The message names that AgentMux and says to update it to the same version or close it, then try again.
 
-When that other AgentMux is a desktop, updating the desktop first works too: a desktop that starts beside an older Headless asks that server to upgrade to the desktop's own version, the way `agentmux update --yes` does.
+When that other AgentMux is a desktop, updating the desktop first works too. A desktop that starts beside an older Headless asks that server to upgrade to the desktop's own version, like `agentmux update --yes`.
 
 ### What it keeps
 
@@ -216,7 +216,7 @@ agentmux setup --check --goal container
 
 It prints one line per step, `ok` or `todo`, with what to do under each step that is not done. The steps are `git`, `node`, `npm`, `container_engine` and `disk`, and each is `ok`, `missing`, `too_old`, `not_working` or `low_disk`. The exit code is 0 when every step is done and 1 when one is left.
 
-With `--json` it prints one line of JSON instead, with `ok`, the version, the system, the goals, the `steps` (`id`, `goal`, `status`, `detail`, `fix`) and a flat `statuses` map from step to status, for a script on a computer that has no JSON tool.
+With `--json` it prints one line of JSON instead, with `ok`, the version, the system, the goals and the `steps` (`id`, `goal`, `status`, `detail`, `fix`). It also includes a flat `statuses` map from step to status, for a script on a computer with no JSON tool.
 
 ## AgentMux account
 
@@ -239,7 +239,7 @@ This turns on the same setting as the desktop app's **LAN discovery** switch, `n
 
 `agentmux status` says whether the setting is on, in a line that starts `local network:`.
 
-In a browser signed in to the server, the host panel (click the computer's name in the status bar) has the same **LAN discovery** switch, a **Publish to my devices** switch and a link to **All network settings**; see [What the popover says about this computer](/lan-discovery/#what-the-popover-says-about-this-computer).
+In a browser signed in to the server, click the computer's name in the status bar to open the host panel. It has the same **LAN discovery** switch, a **Publish to my devices** switch and a link to **All network settings**; see [What the popover says about this computer](/lan-discovery/#what-the-popover-says-about-this-computer).
 
 **On macOS** the setting alone is not enough. AgentMux Headless runs as a background program, and macOS's Local Network privacy keeps it from announcing itself on your network until you allow it.
 
@@ -262,7 +262,8 @@ It starts the server at every login and starts it again if it stops with an erro
 
 On Windows there are two choices:
 
-- `setup` registers a **per-user Scheduled Task** that starts Headless when you sign in. It runs as you, with no administrator rights and no stored password, through a small program that shows no console window, and it shares your `shared` folder with the desktop app, so it shows the same agents.
+- `setup` registers a **per-user Scheduled Task** that starts Headless when you sign in, as you, with no administrator rights and no stored password.
+  - It runs through a small program that shows no console window, and it shares your `shared` folder with the desktop app so it shows the same agents.
 - Or you say yes when the Headless installer offers a **Windows service**, which starts when the computer does, with nobody signed in, and keeps running after you sign out: see [Run as a Windows service](#run-as-a-windows-service).
 
 `agentmux setup --no-service` removes the task. `setup` refuses to register it when the program folder or the channel's data folder can be opened by other accounts, and says which folder and what to change.
@@ -314,7 +315,7 @@ These commands are for the service. `install`, `update` and `uninstall` need the
 
 ### Signing in, updating and removing the service
 
-**Sign a browser in.** Run `agentmux open` in a normal terminal, as the person who ran `service install`; the service gives that account, and only it, read access to its key, so the check phrase works as [below](#sign-a-browser-in).
+**Sign a browser in.** Run `agentmux open` in a normal terminal, as the person who ran `service install`. The service gives only that account read access to its key, so the check phrase works as [below](#sign-a-browser-in).
 
 A browser that signed in stays signed in across a restart of the service or of the computer, as for any AgentMux Headless (see [below](#sign-a-browser-in)). `agentmux logout` signs every browser out.
 
@@ -326,7 +327,7 @@ The page of a service shows that a newer release is ready and says to run `agent
 
 **Logs.** The service's `server.log` is in its data folder.
 
-The Windows Event Log has one entry when it is running, when Windows asks it to stop, when it has stopped, and when the server ends by itself or does not start: Event Viewer, Windows Logs, Application, source "AgentMux Headless". `agentmux doctor` has a **windows service** line: the state, the account, the program, the version and the time of its last start.
+Look in Event Viewer under Windows Logs > Application for source "AgentMux Headless". The Windows Event Log writes an entry when the service starts running, when Windows asks it to stop, when it stops, and when the server exits on its own or fails to start. `agentmux doctor` has a **windows service** line: the state, the account, the program, the version and the time of its last start.
 
 ## Sign a browser in
 
@@ -373,9 +374,11 @@ The server keeps its browsers' sign-ins across a restart in an owner-only file i
 - **libraries** (Linux): `libdbus-1.so.3` and `libxcb.so.1`, which the agent tools use.
 - **shared folder**: the last start was refused because another AgentMux of a different version holds the folder this version's data needs, and the check names it. Close that AgentMux and run `agentmux start`, or update one of the two so both are the same version.
 - **version**: the running server is not the installed version; `agentmux restart` runs the installed one.
-- **versions** (an install made by the install command): how many version folders the install keeps, their total size, and the previous version, which `agentmux update --rollback` goes back to. It warns when another instance of the install still runs an older version (`work runs 0.60.54`), with the command that moves it, `agentmux --channel work restart`.
+- **versions** (an install made by the install command): how many version folders the install keeps, their total size, and the previous version, which `agentmux update --rollback` goes back to.
+  - It warns when another instance of the install still runs an older version (`work runs 0.60.54`), with the command that moves it, `agentmux --channel work restart`.
 - **service**: whether a login service (on Windows, the per-user Scheduled Task) is installed and runs this install of the command.
-- **windows service** (Windows): when a [Windows service](#run-as-a-windows-service) is installed, its state, its account, the program it runs, its version and the time of its last start. It warns when the service is stopped, runs as another account, or is an older version than this install (`agentmux service update` puts this one in).
+- **windows service** (Windows): when a [Windows service](#run-as-a-windows-service) is installed, its state, its account, the program it runs, its version and the time of its last start.
+  - It warns when the service is stopped, runs as another account, or is an older version than this install (`agentmux service update` puts this one in).
 
 ## Troubleshooting
 
@@ -393,7 +396,7 @@ The server's data, settings and agents are in `~/.agentmux/channels/headless/` (
 
 Agent definitions, accounts and the rest of the account-wide data are in `shared/` under `~/.agentmux`, the same folder the desktop app uses, so a headless server on the same account shows the same agents.
 
-To run it fully apart from the desktop app, give it a folder of its own with `--home <folder>`: its own data and the agents, accounts and history that servers on that folder share all live there, and it shares nothing with the AgentMux on this machine. The login service that `setup` makes carries the same folder.
+To run it fully apart from the desktop app, give it a folder of its own with `--home <folder>`. Its own data, plus the agents, accounts and history shared by servers in that folder, all live there. It shares nothing with the AgentMux on this machine, and the login service `setup` creates uses the same folder.
 
 The server's log is `server.log` in the channel's folder, which `agentmux logs` reads.
 
