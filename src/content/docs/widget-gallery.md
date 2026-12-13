@@ -11,7 +11,7 @@ Each widget as it looks the first time it opens in a new install: a pane of its 
 
 ## Agent
 
-Start and resume agents. **My Agents** lists yours; **New Agent** offers the harnesses you can start one with (Claude Code, Codex, Gemini and others), installing any that are missing.
+Start and resume agents. **My Agents** lists yours; **New Agent** offers the harnesses you can start one with (Claude Code, Codex, Antigravity and others), installing any that are missing.
 
 ![The Agent widget when it first opens](../../assets/screenshots/widgets/widget-agent-small.png)
 
