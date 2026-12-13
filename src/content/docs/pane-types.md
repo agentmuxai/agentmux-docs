@@ -56,6 +56,7 @@ To see what each one looks like, see the [widget gallery](/widget-gallery/).
 | **Help** | circle-question | `help` | Built-in documentation |
 | **Audit** | list-check | `audit` | Four sections: Events (messages between agents, fleet and pane actions, agent registrations, and what agents did with your secrets), Conversations (every agent's kept conversation), Typed (what was typed to each agent) and Storage (where the history is stored) — see [Audit](/audit/) |
 | **Kanban** | table-columns | `kanban` | The tasks agents are working on, what waits for them and what needs you — see [Kanban](/kanban/) |
+| **People** | users | `people` | The people you work with: conversations with them and with your agents |
 | **Vault** | lock | `vault` | Your secrets, which agents use by name without seeing them — see [The Vault](/vault/) |
 | **Tower** | tower-observation | `tower` | Read-only task manager: the CPU and memory each agent and everything it started uses, and every process on the machine — see [Tower](/tower/) |
 | **Toolchain** | wrench | `toolchain` | The CLIs and system tools AgentMux uses, with their versions, where they're installed and how to install what's missing — see [First Agent Setup](/first-agent/#system-prerequisites) |

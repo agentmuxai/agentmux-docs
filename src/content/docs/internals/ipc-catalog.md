@@ -221,6 +221,7 @@ This catalog is generated from the `match cmd` of `route_command` and from `is_s
 | `vault_export` | `commands::vault_files::export` | async | yes |  |
 | `vault_import` | `commands::vault_files::import` | async | yes |  |
 | `vault_import_delete` | `commands::vault_files::delete_picked` | async | yes |  |
+| `vault_confirm_begin`, `vault_confirm_answer`, `vault_confirm_status`, `vault_confirm_passphrase` | `commands::vault_confirm::route` | async | yes | Confirming the person before Reveal and Copy: `begin` starts the system's prompt or the Vault's panel, `answer` takes it, `status` says what confirms the person here, `passphrase` is Settings' change, forgot and reset. |
 
 #### Clipboard (CEF can't use navigator.clipboard without permission policy)
 
@@ -239,7 +240,6 @@ This catalog is generated from the `match cmd` of `route_command` and from `is_s
 | `run_cli_login` | `commands::cli_login::run_cli_login` | async | yes |  |
 | `cancel_cli_login` | `commands::cli_login::cancel_cli_login` | inline | — |  |
 | `get_cli_login_status` | `commands::cli_login::get_cli_login_status` | inline | — |  |
-| `open_login_terminal` | `commands::cli_login::open_login_terminal` | inline | yes |  |
 | `ensure_settings_file` | `commands::platform::ensure_settings_file` | inline | — |  |
 | `open_in_editor` | `commands::platform::open_in_editor` | inline | yes |  |
 | `open_in_file_manager` | `commands::platform::open_in_file_manager` | inline | yes |  |
@@ -290,6 +290,7 @@ This catalog is generated from the `match cmd` of `route_command` and from `is_s
 | `browser_pause_set` | `client::backend_browser_pause` | blocking | yes |  |
 | `widget_approval_decide` | `client::backend_widget_approval` | blocking | yes |  |
 | `vault_op` | `client::backend_vault` | blocking | yes |  |
+| `lan_pairing_op` | in the arm | async | yes | A pairing panel's action, relayed to srv as the host: srv refuses it without this host's IPC token, so an agent can't pair a machine or answer a request to. |
 | `google_op` | `client::backend_google` | blocking | yes |  |
 | `app_update_action` | `client::backend_app_update` | blocking | yes |  |
 | `store_update_install`, `store_update_check`, `store_update_came_back`, `store_update_restart`, `store_update_working`, `store_update_raise` | `commands::store_update::run` | async | yes |  |
@@ -303,8 +304,11 @@ This catalog is generated from the `match cmd` of `route_command` and from `is_s
 | `browser_pane_auth_submit` | `browser_pane::auth::take` | inline | yes |  |
 | `browser_pane_auth_cancel` | `browser_pane::auth::take` | inline | yes |  |
 | `browser_pane_auth_save` | `credential_broker::save_credential` | async | yes |  |
+| `credential_remembered` | `credential_broker::remembered_from_ipc` | async | yes |  |
 | `ssh_approval_decide` | `ssh_approval::decide` | inline | yes |  |
+| `ssh_approval_pending` | `ssh_approval::pending_panels` | inline | yes |  |
 | `credential_approval_decide` | `credential_broker::approval::take` | async | yes |  |
+| `credential_approval_pending` | `credential_broker::pending` | inline | yes |  |
 | `browser_panes_set_overlay_clip` | in the arm | inline | yes |  |
 | `pane_media_revoke` | `browser_panes::media_prompt::cancel_pane_any_thread` | inline | yes |  |
 | `pane_media_permission_respond` | `browser_panes::media_prompt::RespondTask::new` | inline | yes |  |
