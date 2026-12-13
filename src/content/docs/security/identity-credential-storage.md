@@ -245,4 +245,3 @@ These follow from running agents as you. If you need stronger isolation, use OS-
 - `crates/cef/src/app/mod.rs` — Chromium password-store switches
 
 **Related**: [Identity & Accounts](/identity/) (the feature), [Data sovereignty](/security/data-sovereignty/), [Trust model](/security/trust-model/).
-
