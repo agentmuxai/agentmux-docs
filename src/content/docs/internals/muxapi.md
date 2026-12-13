@@ -989,7 +989,7 @@ What decides what an agent runs, where its traffic goes or which project files i
 
 Returns {agent_id, changed, audit_id}.
 
-`bundles`: the instruction sets picked for the agent in agent, in order: without bundle_ids it reads them, with bundle_ids (the whole list) it replaces them. Their instructions go into the agent's startup file after Global Memory at its next launch and their skills are added; an instruction set id is from Identity presets. Returns {agent_id, bundle_ids, audit_id}.
+`bundles`: the bundles picked for the agent in agent, in order: without bundle_ids it reads them, with bundle_ids (the whole list) it replaces them. Their instructions go into the agent's startup file after Global Memory at its next launch and their skills are added; a bundle id is from Identity presets. Returns {agent_id, bundle_ids, audit_id}.
 
 `hide`, `unhide`: take a seeded picker template (template: its id or slug) out of the new-agent picker or bring it back; an agent you made is removed with delete. model and effort change what a Claude agent not on a model route runs, the way its pane's picker does: its panes and its remembered runtime are set, and its persistent panes restart at the end of their turn with their conversation (no fresh session); a model its definition's provider flags fix, or one an agent with a model server of its own asks for (ANTHROPIC_MODEL), is refused by name.
 
@@ -1082,7 +1082,7 @@ The answer lists what it carries, what was not taken, blockers and warnings. A c
 | `route` | `string` | spawn, create: the model route the new agent runs on, from routes (openrouter); anthropic is the harness's own sign-in (default: your route for spawn, else the sign-in). A route is billed to its key in the Vault, not to a plan, and the person is asked first. update: "" takes the agent off its route |
 | `effort` | `string` | spawn: the worker's effort: low, medium, high, xhigh or max (default: yours; Claude agents only). update: the effort of a Claude agent not on a model route (low, medium, high, xhigh or max), or of an agent on an ACP harness (one the harness lists; see update) |
 | `template` | `string` | create: the seeded template to make the agent from, by id, slug or name (required). hide, unhide: the template, by id or slug (required) |
-| `bundle_ids` | `array of string` | bundles: the agent's whole list of picked instruction sets, in order; leave it out to read the list |
+| `bundle_ids` | `array of string` | bundles: the agent's whole list of picked bundles, in order; leave it out to read the list |
 | `description` | `string` | update: the agent's description |
 | `icon` | `string` | update: its icon |
 | `auto_start` | `boolean` | update: start it when AgentMux starts |
@@ -1836,7 +1836,7 @@ To keep a value a command prints (gh auth token, aws iam create-access-key), run
 
 Your presets and linked provider accounts. Every call takes an action.
 
-`presets`: the presets available to you, summary fields only (a preset is a provider-agnostic set of instructions, context files and skills).
+`presets`: the presets available to you, summary fields only (a preset is a provider-agnostic bundle of instructions, context files and skills).
 
 `preset`: one preset in full, by id or name; with neither, your own bound preset.
 
