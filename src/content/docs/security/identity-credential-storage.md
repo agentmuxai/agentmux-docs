@@ -11,7 +11,7 @@ Everything lives under one root, `~/.agentmux` (`%USERPROFILE%\.agentmux` on Win
 
 | Path | Contents |
 |---|---|
-| `channels/<channel>/versions/<version>/data/db/objects.db` | Panes and their settings, agents' HMAC and LAN signing keys and identity tokens, held messages |
+| `channels/<channel>/versions/<version>/data/db/objects.db` | Panes and their settings, agents' HMAC and LAN signing keys and identity tokens, sealed Codex sign-ins, held messages |
 | `channels/<channel>/versions/<version>/data/db/filestore.db`, `sagas.db` | Pane output and terminal scrollback; the operation log |
 | `channels/<channel>/versions/<version>/data/authkey.dev`, `ipc-port-<hash>` | The current launch's auth key and host IPC token (see below) |
 | `channels/<channel>/versions/<version>/cef-cache/` | Chromium profile for browser panes: cookies, site storage, cache |
@@ -73,13 +73,15 @@ AgentMux stores only the variable name and reads the value at launch from **the 
 
 ### `OAuthConfigDir`: provider CLI logins
 
-For Claude Code, Codex, Gemini and Copilot logins, AgentMux stores only a directory path, and points the CLI at it with the CLI's config-directory variable (`CLAUDE_CONFIG_DIR`, `CODEX_HOME`, `GEMINI_CLI_HOME`, `COPILOT_HOME`).
+For Claude Code, Codex, Gemini and Copilot logins, AgentMux stores a directory path and points the CLI at it with the CLI's config-directory variable (`CLAUDE_CONFIG_DIR`, `CODEX_HOME`, `GEMINI_CLI_HOME`, `COPILOT_HOME`). Where the CLI keeps its sign-in in that directory, AgentMux may also keep a sealed copy of it (Codex today, below).
 
-The CLI writes and refreshes its own tokens there, in its own format; AgentMux does not encrypt them. The directories are:
+The CLI writes and refreshes its own tokens there, in its own format. The directories are:
 
 - `shared/providers/<provider>/`, the default login shared by every agent of that provider, on every channel;
 - `shared/identities/<account>/<provider>/`, one per account;
 - the CLI's usual location in your home directory (for example `~/.claude`), for an agent set to use the ambient login.
+
+**Codex is sealed at rest.** The account's `auth.json` is sealed with the Vault key into AgentMux's own store; it is written into `CODEX_HOME` only while an agent of that account runs, every refresh is sealed back, the file is removed when the last run ends, and a startup sweep seals and removes anything a crash left behind. The CLI stays on its own file store (`cli_auth_credentials_store = "file"`), so no OS keychain is opened and no prompt is added. The limits: while an agent of the account runs, the file is readable, and a process running as you can reach the Vault key, exactly as it can reach the Vault. Claude Code, Gemini and Copilot keep their sign-in in the CLI's own file, which AgentMux does not encrypt.
 
 AgentMux reads one of these tokens itself: at each launch it uses the Claude login from `shared/providers/claude/` to fetch the current model list from Anthropic. See [Data sovereignty](/security/data-sovereignty/).
 
