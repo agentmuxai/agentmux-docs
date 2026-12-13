@@ -73,7 +73,7 @@ AgentMux stores only the variable name and reads the value at launch from **the 
 
 ### `OAuthConfigDir`: provider CLI logins
 
-For Claude Code, Codex, Gemini and Copilot logins, AgentMux stores only a directory path, and points the CLI at it with the CLI's config-directory variable (`CLAUDE_CONFIG_DIR`, `CODEX_HOME`, `GEMINI_CLI_HOME`, `COPILOT_HOME`).
+For Claude Code, Codex, Gemini and Copilot logins, AgentMux stores a directory path and points the CLI at it with the CLI's config-directory variable (`CLAUDE_CONFIG_DIR`, `CODEX_HOME`, `GEMINI_CLI_HOME`, `COPILOT_HOME`). Where the CLI keeps its sign-in in that directory, AgentMux may also keep a sealed copy of it (Codex today, below).
 
 The CLI writes and refreshes its own tokens there, in its own format. The directories are:
 
