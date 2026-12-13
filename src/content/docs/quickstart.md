@@ -54,7 +54,6 @@ A panel opens under the card with the steps below; it shows only the ones that a
    - If they're missing, the panel lists them first with an install option; click **Check again** once they're installed.
 2. **Fill in the new agent's fields.** Give it a **Name**, for example Reviewer.
    - For **Runtime**, choose **Native (runs on this computer)**; the Claude template preselects the container runtime when Docker is running.
-   - Leave **Bundles** empty for now.
    - There's no account field: the agent takes your first Claude account, or signs in when it starts if you have none.
    - Click **Create and start**.
 3. **Sign in.** Claude Code only starts with an account bound to the agent. Without one, the pane shows **Not signed in** or **No account linked**.
@@ -96,14 +95,6 @@ To start a second agent, click **Agent** in the widget bar (or run **Open Agent*
 Agent names must be unique, so give a second agent from the same template a new name.
 
 Each agent is independent. Agents don't share context unless they message each other (see [Interagent Comms](/internals/interagent-comms/)).
-
-## 5. Add instructions with a bundle (optional)
-
-A bundle is a reusable set of instructions and skills. Create one from **Memory → Bundles → + New Bundle** (click **Memory** in the widget bar). Enter a **Name**, add **Instructions**, then click **Save**.
-
-A bundle works with any agent, whatever harness it runs. Add it under **Bundles** when you create an agent, or later from **Bundles…** in the agent's **My Agents** panel. See [Bundles](/bundles/).
-
-![Memory → Bundles: New Bundle and Import Bundle, then every bundle: the Global Memory entries (marked GLOBAL), your own bundles, and the blank vanilla-CLI bundle](../../assets/screenshots/memory/memory-bundles.png)
 
 ## Next Steps
 

@@ -66,7 +66,7 @@ Registered commands are grouped by category:
 
 After the commands the palette lists your agents, found by name, seat or state, each marked in the agent's colour with its provider's logo. Choosing one brings its pane forward, in whichever tab or window it is, or opens it if it has none.
 
-Searching for "accounts", "mcp" or "remotes" also finds **Connectors**, and "skills" or "bundles" finds **Memory**.
+Searching for "accounts", "mcp" or "remotes" also finds **Connectors**, and "skills" finds **Memory**.
 
 The palette is **not exhaustive** — most navigation shortcuts (Connect Remote, Focus Block N, raw tab-switching, etc.) are reachable only via [keybindings](/keybindings/), not from the palette.
 

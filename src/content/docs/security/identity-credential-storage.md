@@ -16,7 +16,7 @@ Everything lives under one root, `~/.agentmux` (`%USERPROFILE%\.agentmux` on Win
 | `channels/<channel>/versions/<version>/data/authkey.dev`, `ipc-port-<hash>` | The current launch's auth key and host IPC token (see below) |
 | `channels/<channel>/versions/<version>/cef-cache/` | Chromium profile for browser panes: cookies, site storage, cache |
 | `channels/<channel>/wan-identity/wan.db` | The install's WAN instance keypair, agents' WAN signing keys, and WAN verification state. Shared by every version of the channel, so upgrades keep them |
-| `shared/store.db` | Accounts, bundles, drone definitions, MuxBus credential metadata, per-agent MuxBus machine credentials |
+| `shared/store.db` | Accounts, instruction sets, drone definitions, MuxBus credential metadata, per-agent MuxBus machine credentials |
 | `shared/identity-store.db` | Agent-to-account links, skills, MCP servers, the task queue behind the [Kanban](/kanban/), and the [Vault](/vault/)'s entries, with their secret parts encrypted |
 | `shared/agents/transcripts/filestore.db` | Agent conversation transcripts, continuity summaries, and AgentMux's record of agents' memory and of Global Memory. The folder and every file in it are owner-only (see below) |
 | `shared/providers/<provider>/`, `shared/identities/<account>/<provider>/` | Agent CLIs' own login directories (see [provider CLI logins](#oauthconfigdir-provider-cli-logins)) |

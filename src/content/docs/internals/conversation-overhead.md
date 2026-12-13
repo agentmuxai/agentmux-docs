@@ -19,8 +19,8 @@ Before the provider CLI process starts, AgentMux assembles and writes a `CLAUDE.
 |---|---|---|
 | Soul | Agent definition | Core identity and behaviour instructions |
 | Agent MD | Agent definition | Per-agent task instructions |
-| Global Memory | Global bundles (ordered) | `# [Workspace] <name>` sections every agent gets, after Operator Config's `# [AgentMux System]` ones |
-| The agent's bundles | Bundles picked for the agent (ordered) | `# [Bundle] <name>` sections, after Global Memory ([An agent's bundles](/bundles/#an-agents-bundles)) |
+| Global Memory | Global entries (ordered) | `# [Workspace] <name>` sections every agent gets, after Operator Config's `# [AgentMux System]` ones |
+| The agent's instruction sets | Instruction sets picked for the agent (ordered) | `# [Bundle] <name>` sections, after Global Memory ([Give an agent instruction sets](/instruction-sets/#give-an-agent-instruction-sets)) |
 | Skills index | Installed skills | `# Available Skills` section listing callable skills |
 | Template vars | Runtime | `{{AGENT}}`, `{{AGENT_DISPLAY}}`, `{{AGENT_SLUG}}`, `{{AGENT_ID}}`, `{{DATE}}`, `{{WORKING_DIR}}` substituted at write time. |
 
@@ -77,7 +77,7 @@ Gemini supports context caching via a separate explicit API call (not an in-requ
 
 ## What makes AgentMux's system prompt larger than a bare CLI session
 
-A standard `claude` CLI session uses whatever CLAUDE.md files it finds in the project directory hierarchy. AgentMux replaces that with its assembled file, which combines soul + Global Memory + the agent's bundles + skills index on top of the agent's own instructions. The assembled file is typically larger than a bare project's CLAUDE.md.
+A standard `claude` CLI session uses whatever CLAUDE.md files it finds in the project directory hierarchy. AgentMux replaces that with its assembled file, which combines soul + Global Memory + the agent's instruction sets + skills index on top of the agent's own instructions. The assembled file is typically larger than a bare project's CLAUDE.md.
 
 Practical implications:
 
@@ -89,8 +89,8 @@ Practical implications:
 
 The provider's cached system prompt entry is invalidated whenever the system prompt content changes. For AgentMux agents, this happens when:
 
-- The agent's soul or agentmd is edited, or a bundle's instructions or Global Memory change
-- A bundle is added to or removed from the agent's Bundles list
+- The agent's soul or agentmd is edited, or an instruction set's instructions or Global Memory change
+- An instruction set is added to or removed from the agent's list
 - The skills index changes (skill installed/removed)
 - The agent's working directory changes, when its soul or agentmd uses `{{WORKING_DIR}}` (the launch writes the instructions file with the directory substituted)
 - A new session is started without `--resume` (the session ID changes, and the CLI opens a fresh context)
@@ -144,6 +144,6 @@ AgentMux makes zero direct HTTP calls to any AI provider API. All provider inter
 ## See also
 
 - [Provider CLI integration](/internals/provider-cli-integration/) — how the CLI subprocess is spawned, PTY mechanics, and per-provider launch arguments
-- [Bundles](/bundles/) — how an agent's bundles are picked and ordered
+- [Instruction sets](/instruction-sets/) — how an agent's instruction sets are picked and ordered
 - [MuxAPI](/internals/muxapi/) — the API surface available to running agents
 - [Environment variable contract](/internals/env-vars/) — env vars injected into the agent PTY at launch

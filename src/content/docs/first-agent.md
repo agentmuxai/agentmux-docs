@@ -155,13 +155,10 @@ Fields, top to bottom:
    - An ACP harness's list starts with **Harness default**, which leaves the model to the harness, and goes on with the models the harness itself lists.
    - You can change it later, and the effort, from the pane's runtime picker.
 5. **Model Vendor / Custom Endpoint**: shown only for Claude Code. It redirects the harness to another API endpoint through `ANTHROPIC_BASE_URL`. Leave it blank to use the default.
-6. **Bundles**: the [bundles](#bundles) the agent starts with, in order. It starts empty. **Add a bundle…** adds one; each has **Move up**, **Move down** and **Remove**. The order matters: when two bundles name the same skill, the first wins.
 
 Below the fields, directly above **Cancel** and **Create and start**, comes the free sign-up guide when it applies (see [Using a provider with a free sign-in](#using-a-provider-with-a-free-sign-in)).
 
 There's no account field. The agent takes the provider's first account from [Connectors → Accounts](/connectors/#accounts), and you can change it later from the login email in the agent's composer strip (see [Changing an agent's account](/identity/#changing-an-agents-account)). If you have none, a provider that needs an account (see [Sign in](#sign-in)) asks you to sign in when the agent starts.
-
-![The panel under the Claude Code card, with Runtime set to Container: Name, Runtime, Container image, Model, Model Vendor / Custom Endpoint and Bundles, with Cancel and Create and start](../../assets/screenshots/agent/agent-create.png)
 
 Click **Create and start** (or press `Enter`). The agent is created and launched in the pane.
 
@@ -226,13 +223,13 @@ The chevron at the right of a tile opens the same panel. Besides the choices abo
 | **Duplicate** | Makes a copy: the same prompt as **Fork…**. Not shown for an agent that is open in a pane or running with none. |
 | **View History** | Opens the agent's whole recorded conversation, read-only. See [Agent History](/pane-types/#agent-history). |
 | **Seat…** | Opens the seat editor. See [Seats](#seats). |
-| **Bundles…** | Picks the bundles the agent starts with, in order. See [An agent's bundles](/bundles/#an-agents-bundles). |
+| **Advanced → Instruction sets…** | Picks the instruction sets the agent starts with, in order. See [Give an agent instruction sets](/instruction-sets/#give-an-agent-instruction-sets). |
 | **Environment…** | Edits the agent's extra environment variables (below). |
 | **Spend cap…** | Sets how many dollars a day the agent may use through its model route or API key. See [Spend caps](/model-routes/#spend-caps). |
 | **Shut down** | Shuts the agent down. Shown for a running agent, with a pane or without one. See [Closing and shutting down](/closing-and-shutting-down/). |
 | **Delete** | Deletes the agent, after asking. |
 
-The pane's own right-click menu has **Seat…** and **Personal memory** for the agent in that pane (the bundles it starts with are picked with **Bundles…** in its **My Agents** panel). See [Pane types → Subsections](/pane-types/#subsections).
+The pane's own right-click menu has **Seat…** and **Personal memory** for the agent in that pane (the instruction sets it starts with are picked under **Advanced** in its **My Agents** panel). See [Pane types → Subsections](/pane-types/#subsections).
 
 ### Environment variables
 
@@ -291,22 +288,9 @@ The logins of OpenCode, DeepSeek Harness, Muse Code and Hermes Agent are interac
 
 Grok Build's **Log in** opens your browser on its device-code sign-in with the code filled in. The pane finishes the sign-in by itself, with no code to paste; **Login via terminal** runs the same command in a terminal window.
 
-## Bundles
+## MCP servers and the startup file
 
-A **bundle** is a reusable set of instructions and tools that you give to agents. Bundles are optional: an agent with none runs the harness as it comes. Create bundles in [Memory](/memory/#bundles): **Memory → Bundles → + New Bundle**.
-
-| Field | Description |
-|-------|-------------|
-| **Name** | Required. |
-| **Description** | Optional. |
-| **Suggested for** | Optional: the provider the bundle was made with in mind. A hint only. |
-| **Suggested vendor** | Optional, and shown only when that provider supports more than one vendor. |
-| **Instructions** | Text AgentMux delivers through the provider's startup instructions file, such as `CLAUDE.md`, `AGENTS.md` or `GEMINI.md`. Antigravity CLI, OpenCode, Grok Build, DeepSeek Harness, Muse Code and Hermes Agent use `AGENTS.md`. Grok Build and Muse Code read project rules only in a trusted folder, so AgentMux trusts the agent's own folder for them. |
-| **Per-provider instruction overrides** | Alternative instructions for particular providers. |
-
-Click **Save**. After saving, a bundle's detail view also links **skills** from the catalog in Memory, or adds skills private to the bundle.
-
-An agent's MCP servers come from [Connectors](/connectors/#mcp-servers), not from a bundle. AgentMux writes an agent's MCP servers, plus its own `agentmux` server, to `.mcp.json` in the agent's working directory, the file Claude Code reads.
+An agent's MCP servers come from [Connectors](/connectors/#mcp-servers), not from an [instruction set](/instruction-sets/). AgentMux writes an agent's MCP servers, plus its own `agentmux` server, to `.mcp.json` in the agent's working directory, the file Claude Code reads.
 
 If you launch an agent in your own project and it already has a `.mcp.json`, AgentMux merges its servers into that file instead of replacing it:
 
@@ -320,7 +304,7 @@ The file holds the agent's message-signing key, so on Linux and macOS it's writt
 
 The startup file AgentMux writes for an agent (`CLAUDE.md`, `AGENTS.md` and the like, or `AGENTMUX_MEMORY.md` in the agent's `.claude` folder) is kept out of your commits. Each time AgentMux writes one in a git repository it adds the file to that repository's own `.git/info/exclude`, which is never committed or pushed. A file your project already tracks stays tracked.
 
-A bundle works with any agent: the agent's own provider decides which harness it launches with, and an agent's provider is fixed once it's created (fork the agent to run it on another). A bundle's instructions go into the agent's startup file after Global Memory. See [Bundles](/bundles/) for the full configuration surface.
+An instruction set works with any agent: the agent's own provider decides which harness it launches with, and an agent's provider is fixed once it's created (fork the agent to run it on another). An instruction set's instructions go into the agent's startup file after Global Memory. See [Instruction sets](/instruction-sets/).
 
 ## The agent pane
 
@@ -571,6 +555,6 @@ Agents on other computers on your LAN show the seat that computer reports: [Swar
 ## Next Steps
 
 - [Auth flows](/auth/): sign-in and credential storage per provider
-- [Bundles](/bundles/): the full bundle reference
+- [Instruction sets](/instruction-sets/): reusable starting instructions and skills
 - [Pane Types](/pane-types/): all pane types, including agent panes
 - [Configuration](/config/): global and per-agent settings

@@ -152,7 +152,7 @@ The backend also registers a large set of management RPCs that the frontend (and
 | Import / export / seed | `importagentfromclaw`, `importagents`, `exportagents`, `reseedagents` |
 | Identity accounts | `listidentityaccounts`, `getidentityaccount`, `upsertidentityaccount`, `deleteidentityaccount`, `account.key.verify`, `account.oauth.start`, `account.oauth.poll`, `account.oauth.cancel` |
 | Agent ↔ identity junction | `linkagentidentity`, `unlinkagentidentity`, `listagentidentities` |
-| Bundles | `listmemories`, `getmemory`, `upsertmemory`, `deletememory`, `reorderglobalbrain` |
+| Instruction sets and Global Memory | `listmemories`, `getmemory`, `upsertmemory`, `deletememory`, `reorderglobalbrain` |
 | Agent instances | `listagentinstances`, `getagentinstance`, `createagentinstance`, `updateagentinstance`, `deleteagentinstance`, `listnamedagents`, `hidenamedagent`, `listrecentsessions` |
 | Container runtime | `containerruntimeavailable` |
 | Drones | `listdrones`, `getdrone`, `upsertdrone`, `deletedrone`, `rundrone`, `listdroneruns` |
@@ -178,7 +178,7 @@ Five higher-level, agent-scoped namespaces wrap the low-level handlers above beh
 | `memory.read` | Read one file's content | `agent_id`, `filename` |
 | `memory.write` | Write/overwrite one file (atomic tmp+rename), 10 MB cap | `agent_id`, `filename`, `content` |
 
-This is Personal Memory (stored as "native memory") — see [Memory → Personal](/memory/#personal). It's distinct from a Bundle (below).
+This is Personal Memory (stored as "native memory") — see [Memory → Personal](/memory/#personal). It's distinct from an instruction set (below).
 
 #### `mcp.*`
 
@@ -212,24 +212,24 @@ Same shape as `mcp.*`:
 
 #### `bundle.*`
 
-The reusable agent-definition primitive (see [Bundles](/bundles/)):
+The reusable agent-definition primitive, called an instruction set in the app (see [Instruction sets](/instruction-sets/)):
 
 | Command | Purpose | Params |
 |---|---|---|
-| `bundle.list` | List all bundles | — |
-| `bundle.get` | Fetch one bundle by `id` or `name` | `id` or `name` |
-| `bundle.upsert` | Create/update a bundle (provider, model, instructions, `instructions_by_provider`, `context_files`, `skills`) | bundle fields |
-| `bundle.delete` | Delete a bundle | `id` |
-| `bundle.self.get` | Resolve the calling agent's currently-bound bundle (or the blank singleton) | `agent_id` |
-| `bundle.validate` | Check a bundle draft for unsafe paths and malformed JSON, without saving it | bundle fields |
-| `bundle.export` | Serialize one bundle to an [ABF](/abf/) archive. `format: "zip"` returns it base64-encoded; `widgets` adds installed sandboxed widgets | `id`, `format`, `widgets` |
+| `bundle.list` | List all instruction sets | — |
+| `bundle.get` | Fetch one instruction set by `id` or `name` | `id` or `name` |
+| `bundle.upsert` | Create/update an instruction set (provider, model, instructions, `instructions_by_provider`, `context_files`, `skills`) | bundle fields |
+| `bundle.delete` | Delete an instruction set | `id` |
+| `bundle.self.get` | Resolve the calling agent's currently-bound instruction set (or the blank singleton) | `agent_id` |
+| `bundle.validate` | Check an instruction set draft for unsafe paths and malformed JSON, without saving it | bundle fields |
+| `bundle.export` | Serialize one instruction set to an [ABF](/abf/) archive. `format: "zip"` returns it base64-encoded; `widgets` adds installed sandboxed widgets | `id`, `format`, `widgets` |
 | `bundle.export_for_agent` | `bundle.export` plus one agent's Personal Memory and project instructions | `bundle_id`, `agent_id`, `format` |
 | `bundle.export_for_agent_with_history` | The same, plus the agent's session transcripts; always a zip | `bundle_id`, `agent_id` |
-| `bundle.import` | Create a bundle and its skills from a zip or a file list | `zip_base64` or `files` |
+| `bundle.import` | Create an instruction set and its skills from a zip or a file list | `zip_base64` or `files` |
 | `bundle.import.preview`, `bundle.import.commit` | The import review: parse an archive without writing, then write only what was chosen | |
 | `bundle.import_for_agent` | Write an archive's Personal Memory into one agent that has none | |
 
-`bundle.*` is backed by `crates/srv-core/src/backend/storage/bundles.rs` (table `db_bundles`). The `Identity` tool's `presets` and `preset` actions reach bundles through the REST routes `/api/v1/agent/preset/list` and `/api/v1/agent/preset/get`.
+`bundle.*` is backed by `crates/srv-core/src/backend/storage/bundles.rs` (table `db_bundles`). The `Identity` tool's `presets` and `preset` actions reach instruction sets through the REST routes `/api/v1/agent/preset/list` and `/api/v1/agent/preset/get`.
 
 Prerequisite these all share: `RpcContext` carries an `agent_id` field populated from `bus_agent_id` in `websocket.rs`, enforcing per-agent scope (an agent can only read/write its own links, private primitives, and bindings — not another agent's).
 
@@ -989,7 +989,7 @@ What decides what an agent runs, where its traffic goes or which project files i
 
 Returns {agent_id, changed, audit_id}.
 
-`bundles`: the bundles picked for the agent in agent, in order: without bundle_ids it reads them, with bundle_ids (the whole list) it replaces them. Their instructions go into the agent's startup file after Global Memory at its next launch and their skills are added; a bundle id is from Identity presets. Returns {agent_id, bundle_ids, audit_id}.
+`bundles`: the instruction sets picked for the agent in agent, in order: without bundle_ids it reads them, with bundle_ids (the whole list) it replaces them. Their instructions go into the agent's startup file after Global Memory at its next launch and their skills are added; an instruction set id is from Identity presets. Returns {agent_id, bundle_ids, audit_id}.
 
 `hide`, `unhide`: take a seeded picker template (template: its id or slug) out of the new-agent picker or bring it back; an agent you made is removed with delete. model and effort change what a Claude agent not on a model route runs, the way its pane's picker does: its panes and its remembered runtime are set, and its persistent panes restart at the end of their turn with their conversation (no fresh session); a model its definition's provider flags fix, or one an agent with a model server of its own asks for (ANTHROPIC_MODEL), is refused by name.
 
@@ -1082,7 +1082,7 @@ The answer lists what it carries, what was not taken, blockers and warnings. A c
 | `route` | `string` | spawn, create: the model route the new agent runs on, from routes (openrouter); anthropic is the harness's own sign-in (default: your route for spawn, else the sign-in). A route is billed to its key in the Vault, not to a plan, and the person is asked first. update: "" takes the agent off its route |
 | `effort` | `string` | spawn: the worker's effort: low, medium, high, xhigh or max (default: yours; Claude agents only). update: the effort of a Claude agent not on a model route (low, medium, high, xhigh or max), or of an agent on an ACP harness (one the harness lists; see update) |
 | `template` | `string` | create: the seeded template to make the agent from, by id, slug or name (required). hide, unhide: the template, by id or slug (required) |
-| `bundle_ids` | `array of string` | bundles: the agent's whole list of picked bundles, in order; leave it out to read the list |
+| `bundle_ids` | `array of string` | bundles: the agent's whole list of picked instruction sets, in order; leave it out to read the list |
 | `description` | `string` | update: the agent's description |
 | `icon` | `string` | update: its icon |
 | `auto_start` | `boolean` | update: start it when AgentMux starts |
@@ -1836,7 +1836,7 @@ To keep a value a command prints (gh auth token, aws iam create-access-key), run
 
 Your presets and linked provider accounts. Every call takes an action.
 
-`presets`: the presets available to you, summary fields only (a preset is a provider-agnostic bundle of instructions, context files and skills).
+`presets`: the presets available to you, summary fields only (a preset is a provider-agnostic set of instructions, context files and skills).
 
 `preset`: one preset in full, by id or name; with neither, your own bound preset.
 
@@ -2295,5 +2295,5 @@ On another machine it can do what it can do on its own, once that machine has pr
 
 - [Trust model](/security/trust-model/) — full trust boundary description
 - [Reactive event bus](/security/reactive-event-bus/) — auth model and endpoint reference for the messaging layer
-- [Connectors](/connectors/) and [Memory](/memory/) — the app-wide UI for Accounts and MCP servers, and for Global and Personal memory, Skills and Bundles
+- [Connectors](/connectors/) and [Memory](/memory/) — the app-wide UI for Accounts and MCP servers, and for Global and Personal memory and Skills
 - [Pane Types](/pane-types/) — pane types `Pane` `open` can create

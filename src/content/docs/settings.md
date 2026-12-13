@@ -321,6 +321,8 @@ Below are the switches, one row per kind of row: **Thinking**, **Tool calls**, *
 
 Turn the switch on to skip the card for every agent; the pane still shows a one-line notice (`agent:maystartagents`).
 
+**Advanced → Instruction sets** is where you create, edit, import and delete reusable starting instructions and skills you can give any agent. See [Instruction sets](/instruction-sets/).
+
 ### Supervisor
 
 The [Swarm](/subagent-watcher/) Supervisor's switch and its settings. **Supervisor** turns it on; each agent still needs its own mode, **Steady** or **Drive**, set from its row in the Swarm.
@@ -890,5 +892,5 @@ See [Data layout](/internals/data-layout/) and [Multi-instance & dev mode](/mult
 
 - [Configuration](/config) — Settings overview with examples
 - [Keybindings](/keybindings) — Keyboard shortcuts
-- [Bundles](/bundles/) — Per-agent configuration
+- [Instruction sets](/instruction-sets/) — Reusable starting instructions and skills
 - [System Metrics](/system-metrics) — The Sysinfo settings explained

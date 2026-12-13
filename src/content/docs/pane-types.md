@@ -48,7 +48,7 @@ To see what each one looks like, see the [widget gallery](/widget-gallery/).
 | **Sysinfo** | chart-line | `sysinfo` | Live system metrics graphs |
 | **Connectors** | plug | `connectors` | Accounts (sign-ins to providers and services), MCP servers and Remotes — see [Connectors](/connectors/) |
 | **Files** | folder-open | `files` | File browser with places, drives, remote hosts, previews and drag and drop — see [Files](#files) |
-| **Memory** | brain | `memory` | Global and Personal Memory, Skills and Bundles — see [Memory](/memory/). |
+| **Memory** | brain | `memory` | Global and Personal Memory, Dreams and Skills — see [Memory](/memory/). |
 | **Editor** | file-code | `editor` | CodeMirror 6 editor with syntax highlighting + LSP diagnostics (TypeScript / JavaScript) + a file-tree explorer rooted at $HOME (with drives and mounts), and viewers for images, PDFs, audio and video — see [Editor](#editor) and [Media](#media) |
 | **Swarm** | people-group | `swarm` | Live tree of your agents, with or without a pane, with their subagents, todos and background commands, the agents of other instances and of your account's other machines, selection controls and a Broadcast box — see [Swarm](/subagent-watcher/) |
 | **Atlas** | map | `atlas` | Every agent on every machine as a map, with who reports to whom and the messages and tasks passing between them — see [Atlas](/atlas/) |
@@ -68,8 +68,8 @@ These views exist in the codebase but are **not** opened directly from the widge
 | Surface | How it's reached |
 |---|---|
 | **Identity** | App-wide: **Connectors** → **Accounts**. An agent's own account is the login email in its composer strip (see [Composer strip](#composer-strip)). View registration (`view: "identity"`, the pane tab `identityPaneTab`) exists for `pane.open` RPC and right-click menu paths. |
-| **Global and Personal Memory** | App-wide: **Memory** → **Global** and **Personal**. For one agent, right-click its pane and choose **Personal memory** to open Memory → Personal on that agent. These are notes, not the Bundle editor. |
-| **Bundles** | App-wide: **Memory** → **Bundles**. Per agent, **Bundles…** (in its My Agents panel) picks which bundles it starts with, in order; it doesn't edit bundles. |
+| **Global and Personal Memory** | App-wide: **Memory** → **Global** and **Personal**. For one agent, right-click its pane and choose **Personal memory** to open Memory → Personal on that agent. These are notes, not instruction sets. |
+| **Instruction sets** | App-wide: **Settings** → **Agents** → **Advanced** → **Instruction sets**. Per agent, **Instruction sets…** under **Advanced** (in its My Agents panel) picks which ones it starts with, in order; it doesn't edit them. |
 | **MCP Servers** | App-wide: **Connectors** → **MCP servers**, where each server lists the agents it is bound to. |
 | **Skills** | App-wide: **Memory** → **Skills**, where each skill lists the agents it is bound to. |
 | **DevTools** | AgentMux logo menu in the top tab bar → DevTools (only while Dev mode is on). Toggles Chromium DevTools — does not open a pane. |
@@ -474,7 +474,7 @@ The file opens in the Editor with **Follow newer files in this folder** on. It i
 
 ## Agent
 
-The agent pane is the first-class resident unit of AgentMux. Each agent gets a structured pane — not a terminal wrapper — with its own accounts and bundles, streaming parser, lifecycle management, and direct access to MuxAPI. It displays:
+The agent pane is the first-class resident unit of AgentMux. Each agent gets a structured pane — not a terminal wrapper — with its own accounts, streaming parser, lifecycle management, and direct access to MuxAPI. It displays:
 
 ![The Agent widget when it first opens: the agent picker](../../assets/screenshots/widgets/widget-agent-small.png)
 
@@ -490,7 +490,7 @@ The agent pane is the first-class resident unit of AgentMux. Each agent gets a s
 
 An agent that runs in a Docker container shows a **CONTAINER** tag by the model selector; see [Container agents](/container-agents/).
 
-Agent panes are configured through [Bundles](/bundles/), picked when the agent is created; **Bundles…** changes them for an existing agent (see Subsections below).
+Agents can start with [instruction sets](/instruction-sets/), which you pick under **Advanced** in the agent's My Agents row (see Subsections below).
 
 ### Activity indicator
 
@@ -710,12 +710,12 @@ The agent pane has no drawer of its own. What belongs to one agent is reached fr
 
 A quick-launch pane, which has no saved agent, has none of the saved-agent items, and neither does an agent's History tab.
 
-**My Agents** (the agent picker): each row's menu (the chevron at the right of the row) has **Rename**, **Duplicate**, **View History**, **Seat…**, **Bundles…**, **Environment…**, **Spend cap…**, **Shut down** (while the agent is running) and **Delete**. See [My Agents](/first-agent/#my-agents).
+**My Agents** (the agent picker): each row's menu (the chevron at the right of the row) has **Rename**, **Duplicate**, **View History**, **Seat…**, **Environment…**, **Spend cap…**, **Advanced** (which holds **Instruction sets…**), **Shut down** (while the agent is running) and **Delete**. See [My Agents](/first-agent/#my-agents).
 
 | What | Where |
 |---|---|
 | **Seat** (role, lead and area, and **Import roster…**) | **Seat…**, from the My Agents panel or the pane's right-click menu. See [Seats](/first-agent/#seats). |
-| **Bundles** the agent starts with, in order | **Bundles…** in the My Agents panel; saved on each change. See [An agent's bundles](/bundles/#an-agents-bundles). |
+| **Instruction sets** the agent starts with, in order | **Advanced → Instruction sets…** in the My Agents panel; saved on each change. See [Give an agent instruction sets](/instruction-sets/#give-an-agent-instruction-sets). |
 | **Environment** variables it starts with | **Environment…** in the My Agents panel. See [Environment variables](/first-agent/#environment-variables). |
 | **Personal Memory** | **Personal memory** in the pane's right-click menu opens [Memory → Personal](/memory/#personal) on this agent. There you can browse its files, see history and diffs, revert, and add a **New file** or **Create MEMORY.md**. |
 | **Account** | The login email in the composer strip (see [Composer strip](#composer-strip)). Which agents use an account is in [Connectors → Accounts](/connectors/#accounts). |
@@ -723,7 +723,7 @@ A quick-launch pane, which has no saved agent, has none of the saved-agent items
 | **Message-delivery registration** | A badge on the agent's row in the [Swarm](/subagent-watcher/#registration-badge), only when something is wrong. |
 | **Hiding an agent from paired devices** | **Settings ▸ Paired devices ▸ Hidden from devices**. See [Paired devices](/lan-discovery/#what-a-paired-device-can-see). |
 
-Bundles themselves are edited only in [Memory → Bundles](/memory/#bundles). The `view: "identity"` registration exists so `pane.open` RPC and right-click menus can still reach that view, but nothing in the app opens it.
+Instruction sets themselves are edited only in [Settings → Agents → Advanced → Instruction sets](/instruction-sets/#where-they-are). The `view: "identity"` registration exists so `pane.open` RPC and right-click menus can still reach that view, but nothing in the app opens it.
 
 ## Swarm
 

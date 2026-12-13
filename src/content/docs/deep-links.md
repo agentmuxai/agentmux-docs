@@ -70,7 +70,7 @@ Agents: yes.
 | Link | Opens |
 |---|---|
 | `agentmux://memory` | Memory |
-| `agentmux://memory/<section>?agent=<id>` | `global`, `personal`, `dreams`, `skills` or `bundles`. An agent may name only itself |
+| `agentmux://memory/<section>?agent=<id>` | `global`, `personal`, `dreams` or `skills`. An agent may name only itself |
 
 ## Kanban
 
