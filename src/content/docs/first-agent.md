@@ -12,7 +12,7 @@ This guide walks through creating and running an agent. In AgentMux an agent is 
 
 A **harness** is the CLI tool that runs an agent, such as Claude Code or Codex CLI. The UI and the code mostly call it a "provider". A harness is distinct from the **model vendor**, the LLM backend that actually serves its responses.
 
-AgentMux knows ten providers: Claude Code, Codex CLI, Gemini CLI, Pi, GitHub Copilot CLI, OpenCode, Grok Build, DeepSeek Harness, Muse Code and Hermes Agent. They're defined in `frontend/app/view/agent/providers/catalog.ts` (`PROVIDERS`) and `crates/srv-core/src/backend/providers.rs`. The agent picker has a template for each.
+AgentMux knows ten providers: Claude Code, Codex CLI, Antigravity CLI, Pi, GitHub Copilot CLI, OpenCode, Grok Build, DeepSeek Harness, Muse Code and Hermes Agent. They're defined in `frontend/app/view/agent/providers/catalog.ts` (`PROVIDERS`) and `crates/srv-core/src/backend/providers.rs`. The agent picker has a template for each. Gemini CLI is no longer offered for a new agent: Antigravity CLI replaces it. An agent already on Gemini CLI keeps working, and its card offers to move it to Antigravity CLI (a fresh session).
 
 Every harness runs in the agent pane: AgentMux reads the CLI's structured output and shows the conversation, tool calls and edits itself. AgentMux drives Muse Code over its own protocol, MSP.
 
@@ -20,7 +20,7 @@ Every harness runs in the agent pane: AgentMux reads the CLI's structured output
 |---|---|---|---|
 | **Claude Code** | `claude --input-format stream-json --output-format stream-json …`, one long-running process. Container agents run `claude -p …` once per turn instead. | npm `@anthropic-ai/claude-code` | OAuth |
 | **Codex CLI** | `codex exec --json --dangerously-bypass-approvals-and-sandbox -`, once per turn | npm `@openai/codex` | OAuth |
-| **Gemini CLI** | `gemini --output-format stream-json --yolo -p ""`, once per turn | npm `@google/gemini-cli` | OAuth |
+| **Antigravity CLI** | `agy acp --disable-telemetry` (ACP) | Google's own installer, run from the card at your click: AgentMux does not bundle it | Your Google account (the sign-in panel runs `agy acp --login`; paste the code it shows), or Google Cloud credentials found on this computer |
 | **GitHub Copilot CLI** | `copilot --acp` (ACP) | npm `@github/copilot` | OAuth |
 | **Pi** | `pi-acp` (ACP), an adapter that runs the `pi` CLI installed beside it | npm `pi-acp` and `@earendil-works/pi-coding-agent` | The CLI's own sign-in |
 | **OpenCode** | `opencode acp` (ACP) | npm `opencode-ai` | The CLI's own sign-in (`opencode auth login`). It runs signed out on OpenCode's free models. |
@@ -43,7 +43,7 @@ A card's caption starts with how its harness is paid for, by how it signs in, th
 |---|---|---|
 | Claude Code, Codex CLI, GitHub Copilot CLI | The lab's own account | The plan: "Your Claude plan", "Your ChatGPT plan" or "Your Copilot plan" |
 | Grok Build, Muse Code | An xAI or Meta account | How it signs in ("xAI sign-in", "Meta sign-in"), nothing about a plan: AgentMux has not confirmed what the account's plan covers |
-| Gemini CLI | A Gemini API key. Its Google sign-in (the `oauth` row above) works only where Google still allows it, which it no longer does for personal Google accounts | That the key is the bill: "Your Gemini key" |
+| Antigravity CLI | A Google account, a Gemini API key or a Google Cloud project | How it signs in (the create form says which) |
 
 A lab's flat-rate plan usually applies only through the lab's own harness. A different harness signed in to the same plan can be billed per token, as extra usage, instead of from the flat allowance. So a harness signed in to a subscription is not free even when no key is involved.
 
@@ -83,7 +83,6 @@ The Toolchain pane lists each agent CLI with its version, where it runs from and
 
 The npm-based CLIs need **Node.js** and **npm**. Some need a recent Node.js:
 
-- Gemini CLI 20 or later
 - Claude Code 22
 - Pi 22.19
 - DeepSeek Harness 24.9
@@ -108,7 +107,7 @@ Open an Agent pane. The starter layout already has one; you can also click **Age
 
 ### Free and Local tags
 
-A **Free** tag on a card means the harness has a way to use it at no cost: Gemini CLI (with a free AI Studio key), GitHub Copilot CLI, OpenCode and Grok Build.
+A **Free** tag on a card means the harness has a way to use it at no cost: GitHub Copilot CLI, OpenCode and Grok Build.
 
 A **Local** tag means the CLI's own documentation describes using a model that runs on this computer, through Ollama or LM Studio for example. Hover a tag for its tooltip:
 
@@ -140,7 +139,7 @@ Grok Build's panel assumes you have an account: the guide is closed behind **Get
 
 It also has **See plans**, the steps to follow and when it was checked. The steps are to sign in when the browser opens, or use the device code on a computer with no browser, then pick a model with `/model`.
 
-Grok Build has no sign-in check AgentMux can run, so the guide stays until you have an account for it. Gemini CLI's free route is an API key, which has no guide.
+Grok Build has no sign-in check AgentMux can run, so the guide stays until you have an account for it.
 
 Clicking a card opens a panel under it, pushing the cards below it down; click the card again, or press `Esc`, to close it.
 
@@ -272,7 +271,7 @@ The archive is signed by the computer that wrote it, but the key that proves the
 
 ## Sign in
 
-Claude Code, Codex CLI, Gemini CLI, GitHub Copilot CLI, Grok Build and Muse Code need an account bound to the agent (see [Connectors → Accounts](/connectors/#accounts)). AgentMux refuses to start them without one; it doesn't fall back to a login in a shared folder. The other providers use AgentMux's shared login for that provider.
+Claude Code, Codex CLI, GitHub Copilot CLI, Grok Build and Muse Code (and an agent still on Gemini CLI) need an account bound to the agent (see [Connectors → Accounts](/connectors/#accounts)). AgentMux refuses to start them without one; it doesn't fall back to a login in a shared folder. The other providers use AgentMux's shared login for that provider. Antigravity CLI uses agy's own sign-in on this computer; an agent can also use a Google account of its own, added from the login email in its composer strip (**Sign in with another account…**), which keeps that sign-in in a folder of its own.
 
 When an agent pane launches, AgentMux runs the CLI's own auth check. If the CLI isn't signed in, the pane shows **Not signed in**. If the provider needs an account and none is bound, it shows **No account linked**. Both rows have these actions:
 
@@ -302,7 +301,7 @@ A **bundle** is a reusable set of instructions and tools that you give to agents
 | **Description** | Optional. |
 | **Suggested for** | Optional: the provider the bundle was made with in mind. A hint only. |
 | **Suggested vendor** | Optional, and shown only when that provider supports more than one vendor. |
-| **Instructions** | Text AgentMux delivers through the provider's startup instructions file, such as `CLAUDE.md`, `AGENTS.md` or `GEMINI.md`. OpenCode, Grok Build, DeepSeek Harness, Muse Code and Hermes Agent use `AGENTS.md`. Grok Build and Muse Code read project rules only in a trusted folder, so AgentMux trusts the agent's own folder for them. |
+| **Instructions** | Text AgentMux delivers through the provider's startup instructions file, such as `CLAUDE.md`, `AGENTS.md` or `GEMINI.md`. Antigravity CLI, OpenCode, Grok Build, DeepSeek Harness, Muse Code and Hermes Agent use `AGENTS.md`. Grok Build and Muse Code read project rules only in a trusted folder, so AgentMux trusts the agent's own folder for them. |
 | **Per-provider instruction overrides** | Alternative instructions for particular providers. |
 
 Click **Save**. After saving, a bundle's detail view also links **skills** from the catalog in Memory, or adds skills private to the bundle.

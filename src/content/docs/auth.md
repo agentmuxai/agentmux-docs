@@ -7,7 +7,7 @@ description: Per-provider sign-in (OAuth vs API key), how AgentMux runs each CLI
 AgentMux is **alpha software** and under heavy active development. Many features described in these docs may be incomplete, unstable, or not yet implemented. Expect breaking changes between releases. We welcome bug reports and feedback on [GitHub Issues](https://github.com/agentmuxai/agentmux/issues) or [Discord](https://agentmux.ai/discord).
 :::
 
-AgentMux supports ten providers: `claude`, `codex`, `gemini`, `pi`, `copilot`, `opencode`, `grok`, `dsh`, `muse` and `hermes`. Each provider's CLI does its own sign-in and keeps its own credentials. AgentMux doesn't implement those logins: it runs the CLI's own login command and points the CLI at a config directory AgentMux manages, through the environment variable that CLI already supports (for example `CLAUDE_CONFIG_DIR` or `CODEX_HOME`).
+AgentMux supports ten providers: `claude`, `codex`, `agy`, `pi`, `copilot`, `opencode`, `grok`, `dsh`, `muse` and `hermes`. Each provider's CLI does its own sign-in and keeps its own credentials. AgentMux doesn't implement those logins: it runs the CLI's own login command and points the CLI at a config directory AgentMux manages, through the environment variable that CLI already supports (for example `CLAUDE_CONFIG_DIR` or `CODEX_HOME`).
 
 The per-provider values come from `frontend/app/view/agent/providers/catalog.ts` (`PROVIDERS`: `authType`, `authCheckCommand`, `authLoginCommand`, `authConfigDirEnvVar`, `authExtraEnv`) and `crates/srv-core/src/backend/providers.rs`.
 
@@ -17,7 +17,8 @@ The per-provider values come from `frontend/app/view/agent/providers/catalog.ts`
 |---|---|---|---|
 | Claude Code | `oauth` | `claude auth login` | `CLAUDE_CONFIG_DIR` |
 | Codex CLI | `oauth` | `codex login` | `CODEX_HOME` |
-| Gemini CLI | `oauth` | `gemini auth login` | `GEMINI_CLI_HOME` (plus `GEMINI_FORCE_FILE_STORAGE=true`) |
+| Antigravity CLI | `cli-managed` | `agy acp --login` (a link, then a code pasted back) | `AGENTMUX_AGY_HOME` (an account's folder, given to agy as `--gemini-dir`, with `AGY_CLI_FORCE_FILE_TOKEN_STORAGE=1`) |
+| Gemini CLI (an agent made before Antigravity CLI replaced it) | `oauth` | `gemini auth login` | `GEMINI_CLI_HOME` (plus `GEMINI_FORCE_FILE_STORAGE=true`) |
 | GitHub Copilot CLI | `oauth` | `copilot auth login` | `COPILOT_HOME` |
 | Pi | `cli-managed` | `pi-acp --terminal-login` | `PI_CODING_AGENT_DIR` |
 | OpenCode | `cli-managed` | `opencode auth login` | `XDG_DATA_HOME` |

@@ -20,7 +20,7 @@ AgentMux supports these harnesses (the CLI tools that run agents):
 
 - Claude Code
 - Codex CLI
-- Gemini CLI
+- Antigravity CLI
 - Pi
 - GitHub Copilot CLI
 - OpenCode
@@ -49,7 +49,7 @@ Agents can also operate the environment itself through AgentMux's own tools: ope
   - The other providers can run on AgentMux's shared login folder for the provider instead.
   - See [Auth flows](/auth/).
 - **Bundles**: reusable sets of instructions and skills that work with any agent. Manage them in [Memory → Bundles](/memory/#bundles). An agent takes several, in order, picked in its **Bundles** field.
-- **Harness vs. model vendor**: the *harness* is the CLI driving a session (Claude Code, Codex CLI, Gemini CLI, …); the *model vendor* is the LLM backend serving its responses.
+- **Harness vs. model vendor**: the *harness* is the CLI driving a session (Claude Code, Codex CLI, Antigravity CLI, …); the *model vendor* is the LLM backend serving its responses.
   - A harness talks to its default vendor unless you redirect it; today only Claude Code can be pointed at a custom endpoint.
   - See [First Agent Setup](/first-agent/#create-an-agent).
 
