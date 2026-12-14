@@ -31,7 +31,7 @@ On channels other than `stable`, `shared/store.db` and `shared/identities/` are 
 
 The subdirectories and most files inside are still created with your umask, but other users can't reach them through the closed root.
 
-This is best effort: if the mode can't be changed (for example, the directory belongs to another user or sits on a read-only mount), AgentMux logs a warning and starts anyway. It is also skipped when the data root has been pointed at your home directory itself.
+This is best effort: if the mode can't be changed (for example, the directory belongs to another user or sits on a read-only mount), AgentMux logs a warning and starts anyway. Changing the root's permissions is also skipped when the data root has been pointed at your home directory itself.
 
 These are restricted on their own as well:
 
@@ -122,7 +122,7 @@ The [Vault](/vault/) holds the secrets you keep for agents to use: ID numbers, c
   - The desktop app keeps it in the OS secret store.
   - A [headless server](/headless-server/) keeps it in a file of its own under `shared/secrets/` that only the server's account can read (mode `0600`, in a `0700` folder), unless the server was set up with `--secret-store keychain`.
   - It is one item rather than one per value: Windows Credential Manager caps an item's size, and macOS asks about each item separately.
-  - If the key goes missing while entries exist, AgentMux says so and doesn't make a new one, which couldn't open them.
+  - If the key goes missing while entries exist, AgentMux says so and doesn't make a new one, because a new key couldn't decrypt the existing entries.
 - **Each entry is one row** in `shared/identity-store.db`, which every AgentMux on the computer shares, whatever its channel.
   - The row holds the id, kind, label, plain details and tags as they are, and the secret parts sealed together with the Vault key: ChaCha20-Poly1305, a random nonce each time, and the entry's id as associated data, so sealed parts copied to another row don't open.
   - No column holds a value.
@@ -172,11 +172,11 @@ A value that AgentMux itself keeps secret is never written into the stored conve
 - a messaging bridge's token;
 - a key in an agent's environment lines.
 
-A line that holds one is stored with `[withheld]` in its place, whatever form the value is spelled in (as it is, base64, URL-encoded, hex or as JSON holds it).
+A line that holds one is stored with `[withheld]` in its place, however the value is written — verbatim, base64, URL-encoded, hex, or escaped inside JSON.
 
 A value stays hidden while it can still be used, including after a newer one replaced it, until it expires or is revoked. The same holds for a conversation read back from the record and for a session exported with an agent.
 
-The list of hidden values is bounded and never turns hiding off. A value too large for it is matched by an exact search, and if the list can't be used every line is shown as `[withheld]`. Tokens under 8 characters aren't hidden. A value that isn't in AgentMux's list isn't hidden.
+The list of hidden values is size-bounded; if that list can't be used, every line is withheld. A value too large for the list is still matched by an exact search. Tokens under 8 characters aren't hidden. A value that isn't in AgentMux's list isn't hidden.
 
 ## How credentials reach agent processes
 
@@ -190,10 +190,10 @@ At each agent launch (`inject_identity_env` in `crates/srv-core/src/identity/res
 
 AgentMux adds its own variables to every agent process as well:
 
-- `AGENTMUX_AUTH_KEY`:
-  - in a host agent's processes, the agent's own credential, which names the agent and is refused on the app's own socket and on routes that act for you;
-  - a container agent gets a narrower per-agent token in it instead;
-  - a terminal you type in holds the instance key, which has full control of the local AgentMux server.
+- `AGENTMUX_AUTH_KEY` holds different things depending on the process:
+  - in a host agent's process, it is the agent's own credential, which names the agent and is refused on the app's own socket and on routes that act for you;
+  - in a container agent, it is a narrower per-agent token instead;
+  - in a terminal you type in, it is the instance key, which has full control of the local AgentMux server.
 - `AGENTMUX_AGENT_TOKEN`.
 
 Your MuxBus Cloud login is not passed to agents: `MUXBUS_TOKEN` and the variable that names the sign-in service's domain are removed from every agent's environment. See the [trust model](/security/trust-model/#the-auth-key-and-an-agents-credential).
