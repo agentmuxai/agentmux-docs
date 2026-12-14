@@ -175,7 +175,7 @@ The [Vault](/vault/) holds the secrets you keep for agents to use: ID numbers, c
 - **One Vault key**, 256 random bits made when AgentMux first has something to seal: your first Vault entry, or, while the Vault is still empty, a start that has an agent identity token or an agent environment to seal.
   - The desktop app keeps it in the OS secret store.
   - A [headless server](/headless-server/) keeps it in a file of its own under `shared/secrets/` that only the server's account can read (mode `0600`, in a `0700` folder), unless the server was set up with `--secret-store keychain`.
-  - On Linux with an OS keyring, the key is not made at a start, where a locked keyring could wait on you: the first Vault operation, or the first agent that needs a signing key or token, makes it.
+  - On Linux with an OS keyring, the key is not made at a start, where a locked keyring could wait on you: the first Vault operation, or the first agent that needs a signing key or token, makes it. If the keyring is locked at that moment, AgentMux does not unlock it: it says to unlock the keyring or open the Vault once, and creates no key.
   - It is one item rather than one per value: Windows Credential Manager caps an item's size, and macOS asks about each item separately.
   - If the key goes missing while entries or agent data sealed with it (identity tokens, environments, sealed signing keys) exist, AgentMux says so and doesn't make a new one, because a new key couldn't decrypt the existing values. Restore the key; nothing in AgentMux discards sealed data.
 - **Each entry is one row** in `shared/identity-store.db`, which every AgentMux on the computer shares, whatever its channel.
