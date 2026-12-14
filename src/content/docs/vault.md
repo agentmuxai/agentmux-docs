@@ -353,9 +353,9 @@ An action that makes or changes an entry takes a `reason`: one line of 8 to 300 
 - **Signing in:** the `Browser` tool's `signin` types a Login you saved for the site of the sign-in form the page shows, in that browser tab's profile, into the form.
   - The agent never sees the user name or the password, and gets back only which entry was used and on which site.
   - If more than one saved sign-in fits the page, it names one by its id.
-  - The prompt reads "*agent* wants to sign in to *site* as *al\*\*\**", and **Always for *agent* on *site*** lets that agent sign in there without asking.
-  - Before it types, the pane shows a notice with a **Stop** button for 5 seconds.
-  - An Incognito tab keeps no sign-ins of its own: it may use Personal's, asked each time.
+  - It goes ahead on the agent's reason, with no question, when the form is of a site the login is saved for (see [Uses that need no question](#uses-that-need-no-question)).
+  - It still asks, with **Deny**, **Allow once** and **Always for *agent* on *site***, for a login tagged `person-only` or `master`, for a site an agent chose that you have not looked at, and in an Incognito tab, which keeps no sign-ins of its own and may use Personal's, asked each time. The prompt reads "*agent* wants to sign in to *site* as *al\*\*\**".
+  - Where you already gave an **Always**, the pane shows a notice with a **Stop** button for 5 seconds before it types.
   - An agent can also fill a password, a one-time code, a card, bank or taxpayer ID field with a value you gave it for the task, only in a pane limited to sites: that doesn't use the Vault. See [Secrets on a page](/browser-pane/#secrets-on-a-page).
 - **A password for an account the agent signs up for:** the `Browser` tool's `generate_password`, on a sign-up form's new-password field.
   - The question reads "*agent* wants to create an account on *site*", with **Deny**, **Allow once** and **Always for *agent* on *site***, and no answer is a no. The pane then shows a notice with a **Stop** button for 10 seconds.
