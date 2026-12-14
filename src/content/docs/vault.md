@@ -164,7 +164,7 @@ The entry's history line is the record. It names:
 - where the value came from (the AWS secret's name, the page's address, the start of the command; never a value),
 - and the version the value is on.
 
-What an agent later does with a value (fills it into a page, runs a command with it, shares it into a browser profile) is a use. It asks as described under [How agents use entries](#how-agents-use-entries).
+What an agent later does with a value (fills it into a page, runs a command with it, shares it into a browser profile) is a use. It goes ahead or asks as described under [How agents use entries](#how-agents-use-entries).
 
 ### The pace
 
@@ -188,9 +188,9 @@ Each agent has a pace over an hour: 30 changes, of which at most 6 replace an ex
       - An entry's own **History** shows **Undo** on the same changes.
     - **Seen**, which marks the change as looked at on this computer. **Seen all** marks every change.
 
-This applies to a value an agent set with `import` or `capture`, and to a site an agent chose for a login. Until you have looked at it, a use of it never goes ahead on its own after 30 seconds. It also offers no **Always**.
+This applies to a value an agent set with `import` or `capture`, and to a site an agent chose for a login. A use of a value alone goes ahead on the agent's reason, and its History line says the value was not yet seen (see [Uses that need no question](#uses-that-need-no-question)). Until you have looked at a site an agent chose, a use at it (with or without a value) never goes ahead on its own after 30 seconds. Neither offers an **Always**.
 
-The question says "*agent* set this value *when*. You have not looked at it, so this waits for your yes."
+For a site an agent chose, the question says "*agent* set this site *when*. You have not looked at it, so this waits for your yes."
 
 **Seen**, or answering a use question for the entry once, ends that.
 
@@ -213,7 +213,7 @@ A proposed site is shown whole, as the exact address, with any warning in words:
 - it looks almost like the login's own site, or like a word in the login's label, but is a different address (names under a shared host such as `github.io` are compared as different sites);
 - it is an address on this computer or network, including one written inside an IPv6 address.
 
-Who may use a login is never an edit: sharing it with a browser profile is a use and asks you.
+Who may use a login is never an edit: sharing it with a browser profile is a use: it goes ahead on the agent's reason for a login saved for an exact site, and asks you for a sign-in that a site's own prompt is answered with.
 
 ### Archived entries
 
@@ -403,7 +403,7 @@ An action that makes or changes an entry takes a `reason`: one line of 8 to 300 
   - It gives a `kind` and `label` to make a new entry, or an `id` to replace an entry's value; the old value is kept as an earlier value for 7 days.
   - Nobody is asked: the Vault makes the copy, and the entry's history line names the agent, its reason, the secret, the key, the region and the Vault.
   - A value it copied is unseen until you have looked (see [Changes by agents](#changes-by-agents)).
-  - For a new login saved for a site, the agent can add `share: true` to ask for it to be shared with its own browser profile; that is a use and asks you, **Allow once** or **Deny**, never **Always**.
+  - For a new login saved for a site, the agent can add `share: true` to ask for it to be shared with its own browser profile; the share goes ahead with the copy, on the agent's reason (see [Uses that need no question](#uses-that-need-no-question)).
   - The agent gets back the entry's id, label and Vault, never the value.
 - **Many secrets from AWS at once:** the `Vault` tool's `import_batch` copies up to 20 secrets from AWS Secrets Manager into one Vault, instead of one `import` for each.
   - The agent names the list (`batch`), the one `source` (region and profile) every secret is read under, and the Vault.
@@ -465,7 +465,6 @@ An agent's use of an API key, a login or a secret note goes ahead with no questi
 - **A login is used only on the site it was saved for** (its site and its **Also used on** origins), and an API key whose **Service** names a host (such as `api.example.com`) only on that host and its subdomains; a service that is only a name asks. On another site, you are asked as below.
 - **Entries you keep behind a question.** Tag an entry `person-only` and every use of it asks you, whatever its kind. The `master` tag does the same.
 - **To bring every question back,** start AgentMux with `AGENTMUX_VAULT_ASK_EVERY_USE` set.
-
 - **Sharing a login with the agent's own browser profile** goes ahead the same way, when the login is saved for an exact site. Copying a secret in from another service already needed no question, and the share of the login it makes goes ahead with the copy. A sign-in that a site's own prompt (HTTP or proxy) is answered with is still asked.
 - **A value an agent set and you have not looked at** is used on the agent's reason, and its History line says so. A web page gets it only where the entry is bound to a site (a login's saved site, an API key's service host). If the agent also chose the site, realm or proxy, you are still asked.
 
