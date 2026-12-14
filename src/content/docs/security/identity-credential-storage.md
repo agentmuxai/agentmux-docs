@@ -116,19 +116,29 @@ The token is still readable by design where it is needed: it is handed to the ag
 
 ### An agent's environment
 
-The `KEY=VALUE` lines of an agent definition's environment, which may hold a key you typed into My Agents, are not kept as text either. The whole environment is sealed with the Vault key as one value, tied to the agent: ChaCha20-Poly1305, a fresh nonce each time, and associated data naming the agent, so a sealed environment copied to another agent's row does not open. It is sealed wherever the definition is kept, `objects.db` and the shared agent definition record that every channel reads. An empty environment stays empty.
+The `KEY=VALUE` lines of an agent definition's environment, which may hold a key you typed into My Agents, are not kept as text either. The whole environment is sealed with the Vault key as one value, tied to the agent. The seal is ChaCha20-Poly1305 with a fresh nonce each time and associated data naming the agent, so a sealed environment copied to another agent's row does not open. It is sealed wherever the definition is kept: `objects.db` and the shared agent definition record that every channel reads. An empty environment stays empty.
 
 Opening an agent copies that environment into the pane's settings, where the pane keeps it for as long as it exists. There every non-empty value is sealed on its own, whatever the variable is called, tied to the pane and the variable. Everything that reads or writes an environment still sees the plain text: My Agents, the launch, copying a definition and the pane's process.
 
-At every start, before anything reads an environment, AgentMux seals any environment and any pane value that is still plain: it opens the sealed copy back and compares it with the original before replacing it, and a row it cannot seal is left exactly as it was. The database is rewritten afterwards, in the same pass that rewrites it for the identity tokens, so the old text does not survive in a free page or a write-ahead log frame. A value written before the Vault key could be read stays plain until the next start that can seal it, and on Linux with an OS keyring that is the first start after the first Vault operation made the key.
+At every start, before anything reads an environment, AgentMux seals any environment and any pane value that is still plain. It opens the sealed copy back and compares it with the original before replacing it, and a row it cannot seal is left exactly as it was.
 
-**When the Vault key can't be read**, nothing is replaced and nothing is guessed:
+The database is rewritten afterwards, in the same pass that rewrites it for the identity tokens, so the old text does not survive in a free page or a write-ahead log frame. A value written before the Vault key could be read stays plain until the next start that can seal it. On Linux with an OS keyring, that is the first start after the first Vault operation made the key.
+
+#### When the Vault key can't be read
+
+Nothing is replaced and nothing is guessed:
 
 - the agent is not started, and the message names the agent and the Vault key; a pane that is already open is not started or sent a message either, and says why in the pane;
 - My Agents shows a note that the environment is sealed in place of its text; saving the note unchanged keeps the sealed environment, and typing over it is refused;
 - exporting agents stops with the reason, instead of writing agents without their environment.
 
-**Limits.** The process an agent starts receives the values in its environment, so the agent and anything it runs can read them. An agent export writes each environment as text, so the exported file holds the values in the clear. A copy of the data folder, a backup or a crash dump made before an environment was sealed can still hold it. An older build, or another channel that does not have this Vault key, reads a sealed environment as text it cannot use, and saving in its My Agents would replace the environment with that text, so keep one build on a data folder once it has sealed; there is no way back to the plain text.
+#### Limits
+
+- The process an agent starts receives the values in its environment, so the agent and anything it runs can read them.
+- An agent export writes each environment as text, so the exported file holds the values in the clear.
+- A copy of the data folder, a backup or a crash dump made before an environment was sealed can still hold it.
+- An older build, or another channel that does not have this Vault key, reads a sealed environment as text it cannot use. Saving in its My Agents would replace the environment with that text, so keep one build on a data folder once it has sealed. There is no way back to the plain text.
+
 
 ### The agent's `.mcp.json`
 
