@@ -98,6 +98,30 @@ It needs two things on the computer the agent runs on: Google Cloud's Applicatio
 
 The panel's **Add account** button signs in another account for the agent. Agents with a Workspace account on Gemini Enterprise through an identity provider such as Okta or Entra ID sign in with `agy`'s "use advanced SSO config" option in a terminal.
 
+### Which route is billed where
+
+Each way of running an Antigravity agent is paid from a different place, and a credit only pays the route it belongs to:
+
+| Route | Billed to |
+|---|---|
+| `agy`'s own Google sign-in, personal account | The account's Antigravity plan (the free plan, or Google AI Pro or Ultra) |
+| `agy`'s own Google sign-in, Workspace account | The free starter quota; there are no AI credits on a Workspace plan |
+| A Gemini API key (`GEMINI_API_KEY=vault:<entry id>`) | Google AI Studio's own prepaid balance. A Google Cloud credit, such as a free-trial credit, does not pay it: with no balance the key answers HTTP 402 ("prepayment credits are depleted") |
+| A Google Cloud project, with your own Application Default Credentials (above) | The project, on Vertex AI: its credit, a Gemini Enterprise license, or pay-as-you-go |
+| A service account kept in the Vault (below) | The project, on Vertex AI, as the line above, with no `gcloud` sign-in needed |
+
+When an agent on a Gemini API key gets that 402, the notice says so and points at the two Vertex routes.
+
+### Using a service account from the Vault
+
+For an agent that should run on a Google Cloud project's credit without your own `gcloud` sign-in, give it a service account whose key stays in the Vault:
+
+1. In the project, make a service account with only the **Agent Platform User** role (`roles/aiplatform.user`), and a key for it. An organisation may forbid service account keys (the `iam.disableServiceAccountKeyCreation` policy): the policy is changed by whoever administers the organisation, for the project or the whole organisation, and that is outside AgentMux.
+2. Keep the key file in the Vault as an **API key** entry (the whole JSON file as its value; its `type` must be `service_account`). The Vault pane or **Terminal** `run` with `capture` does that without the file touching the disk or the chat.
+3. Write one line in the agent's Environment: `AGY_VERTEX_CREDENTIALS_ENTRY=vault:<entry id>`, and start the agent again. The other lines (the project, `AGY_ADC_AUTH`, the location) are filled in from the key file unless you wrote them.
+
+The agent never holds the key. AgentMux reads it, gets a one-hour access token from Google, and serves that token to the agent's Google libraries through a credentials file made for the launch, which names a local address that answers only the agent that file belongs to. Every exchange of the key for a token, and every refusal by Google, is a line in the entry's history in the Vault, under the agent's name. The Vault's say is asked again at every token: close the Vault to the agent, archive or delete the entry, or tag it `person-only`, and the agent gets no more tokens (the one it has lives out its hour). An entry tagged `person-only` or `master` is never used for a launch. The route doesn't run for a container agent, and a Gemini API key next to it is refused: pick one route. A process of your own user on the same computer can read the launch's credentials file, as it can read anything of yours.
+
 ## Signing in from an agent pane
 
 When an agent pane launches, AgentMux runs the CLI's auth check. If the agent can't take a turn for want of an account or a sign-in, the pane shows the [can't-run panel](/agent-pane-messages/#the-cant-run-panel) with **Sign in** (**Sign in again** after a turn has been refused), **Sign in via terminal** and **Open Connectors → Accounts**. When an existing account for the provider can be used instead, **Use an existing account…** is offered. See [First Agent Setup](/first-agent/#sign-in).
