@@ -23,7 +23,7 @@ A `task dev` build has no version level: its per-version folders are at `~/.agen
 ```text
 ~/.agentmux/
 ├── shared/                      machine-wide
-│   ├── store.db                 accounts, bundles and Global Memory, drones, cron, credentials metadata
+│   ├── store.db                 accounts, instruction sets and Global Memory, drones, cron, credentials metadata
 │   ├── identity-store.db        agent ↔ account links, Skills and MCP catalogs, work queue, vault
 │   ├── migrations.lock.db       serializes migration runs across every AgentMux
 │   ├── agents/
@@ -61,7 +61,7 @@ A `task dev` build has no version level: its per-version folders are at `~/.agen
 | `objects.db` | `versions/<v>/data/db/` | Per version | 45 | Windows, workspaces, tabs, blocks, layouts; agents and their per-agent rows and keys |
 | `filestore.db` | `versions/<v>/data/db/` | Per version | 1 | Per-block files: terminal scrollback, agent output and its index |
 | `sagas.db` | `versions/<v>/data/db/` | Per version | 1 | Multi-step commands, for undo after a crash |
-| `store.db` | `shared/` | Machine-wide | 12 | Accounts, bundles and Global Memory, drones, cron jobs, MuxBus sign-in metadata, native memory |
+| `store.db` | `shared/` | Machine-wide | 12 | Accounts, instruction sets and Global Memory, drones, cron jobs, MuxBus sign-in metadata, native memory |
 | `identity-store.db` | `shared/` | Machine-wide | 11 | Agent ↔ account links, Skills and MCP catalogs, work queue, coordination posts, vault |
 | transcripts `filestore.db` | `shared/agents/transcripts/` | Machine-wide | 2 | Every agent's conversation, the Global Memory record, per-agent memory records |
 | `wan.db` | `channels/<ch>/wan-identity/` | Channel-wide | — (own counter, 6) | WAN instance and agent keys, peer records, replay guard |
@@ -96,11 +96,11 @@ Objects point at each other by oid inside the JSON (client → windows → works
 
 | Table | Holds |
 |---|---|
-| `db_agents` | One row per agent (keyed by its uid): definition, template links, account, bundle, last launch state, session id |
+| `db_agents` | One row per agent (keyed by its uid): definition, template links, account, instruction set, last launch state, session id |
 | `db_agent_content` | Per-agent content: instructions, MCP config, environment, UI settings |
 | `db_agent_skills`, `db_agent_skills_ref`, `db_agent_mcp_ref` | Inline skills, and the agent's picks from the Skills and MCP catalogs |
-| `db_agent_bundles` | The bundles picked for an agent, in order |
-| `db_bundle_skills_ref` | Skills a bundle brings |
+| `db_agent_bundles` | The instruction sets picked for an agent, in order |
+| `db_bundle_skills_ref` | Skills an instruction set brings |
 | `db_agent_history`, `db_agent_former_names` | History journal; every name the agent has had (written by trigger) |
 | `db_agent_input_history`, `db_agent_input_drafts` | What the user typed to each agent; the unsent draft |
 | `db_agent_project_instructions` | Hash and time of project instruction files an agent read (never their content) |
@@ -133,7 +133,7 @@ Source: `run_shared_store_schema` in [`migrations.rs`](https://github.com/agentm
 | Table | Holds |
 |---|---|
 | `db_accounts` | Provider accounts. Secrets are referenced, not stored: they live in the OS keychain or the account's login folder |
-| `db_bundles`, `db_bundle_versions` | Bundles, including Global Memory, and their history |
+| `db_bundles`, `db_bundle_versions` | Instruction sets, including Global Memory, and their history |
 | `db_drone_definitions` | Drone graphs |
 | `db_cron_jobs` | Scheduled prompts |
 | `db_muxbus_credentials` | MuxBus sign-in metadata; the tokens themselves are in the OS keychain |
@@ -158,7 +158,7 @@ Source: `run_identity_store_schema` in [`migrations.rs`](https://github.com/agen
 | `db_dreams`, `db_dream_ops` | The record of Dreams, the memory organizer's passes, and the file changes each one proposes |
 | `db_sync_log`, `db_sync_chain`, `db_sync_collections`, `db_sync_keys`, `db_sync_lock` | The sync layer: its signed change log, each collection's membership chain and keys, and the computer-wide lock that lets one install act as the computer's member |
 
-It also defines the bundle, drone, cron, credential and native-memory tables for schema parity with `store.db`; they stay empty.
+It also defines the instruction set, drone, cron, credential and native-memory tables for schema parity with `store.db`; they stay empty.
 
 ## `filestore.db` (per version and shared transcripts)
 

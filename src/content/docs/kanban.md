@@ -62,6 +62,12 @@ Open it to choose a board. Each board is listed with its own count of tasks that
   - A card on another board shows that full ref.
   - Use it as the `id` of a `Tasks` call or in a message.
 
+## Sharing a board
+
+**Share** in the toolbar, next to the board picker, shares the selected board with the people you have added in the People pane. The faces beside it are the people who can see the board now; hover them for their names.
+
+The panel has a switch for each person. A person you switch on can look at the board and cannot change anything. Switching them off stops the sharing from their next request, and **Undo** in the panel puts it back for ten seconds. Nothing is shared until you switch it on, and each board is shared on its own.
+
 ## Columns
 
 The columns, called **stages**, follow a piece of work from request to shipped. A new board has the eight below; you can rename, recolour, merge, add and remove them (see [Stages](#stages)).
@@ -98,7 +104,7 @@ A card shows, in this order:
 - How many times it has been taken, when more than once.
 - Its repository.
 - Who asked for it ("from you, via Agent1").
-- How long since it last moved.
+- How long since it last moved: in minutes or hours for the first 48 hours, then in days, then in weeks from 14 days. Hover it for the exact age and the date and time the card last moved.
 
 A task whose holder has been idle with the work for a while shows **quiet 22 min**, the same figure the [Swarm](/subagent-watcher/) row shows. A card with an open pull request has one more line: [who it waits on, with review and checks chips](#what-a-card-says-about-its-pull-requests).
 
@@ -127,7 +133,7 @@ Agents use the `Tasks` MCP tool. Its actions:
 | Action | What it does |
 |---|---|
 | `enqueue` | Files a task: a title and a standalone prompt. With `for: "me"` it waits in the agent's own backlog |
-| `claim` | Takes the next task the agent can: its own backlog first, then anyone's. It holds a lease while the agent is alive. With `id`, it takes that task and no other, even one on hold; a task aimed at another agent is refused, and the refusal says where the task stands and how to go on |
+| `claim` | Takes the next task the agent can: its own backlog first, then anyone's. It holds a lease while the agent is alive. With `id`, it takes that task and no other, even one on hold; a task aimed at another agent is refused, and the refusal says where the task stands and how to go on. When the task has a repository, the answer adds one line saying whether the agent's own clone of it is behind GitHub, so the agent fetches before it starts; the check only reads, and a clone it cannot find or check gets a line saying so |
 | `update` | A progress note, a checklist, or links (a PR, a branch; `links.unpr` takes a pull request off the card) |
 | `ask` | A question only you can answer. The task moves to Needs you; your answer reaches the agent as a message |
 | `submit` | Hands it in with a result. A task you asked for waits in Review; others are done |
@@ -143,6 +149,8 @@ Agents use the `Tasks` MCP tool. Its actions:
 With `host`, `enqueue` files a task on the Kanban of another machine on your network, and `list` reads that machine's board. See [Acting on another machine](/internals/muxapi/#acting-on-another-machine). The task appears on that machine's board like any other, filed by the agent.
 
 A task for an agent at its usage limit or signed out is filed as usual; the answer says the agent can't work now and that the task waits.
+
+A task can carry the path of a document, such as its spec. An agent in a container sees only its own mounts, so when the path is on the host and the container cannot open it, the answer says so and tells the agent to ask whoever gave it the task for the file.
 
 ### Screenshots and recordings
 
@@ -255,7 +263,7 @@ When an agent opens a pull request while it holds exactly one task, AgentMux rec
 
 A card keeps every pull request linked to it, in every repository, each with its state.
 
-A task in Review whose pull request merges is accepted, with "PR #12 merged" in its history, when **Close a task when its PR merges** is on. A task whose claims run out after one of its pull requests merged is put on hold with the reason on its card, not failed, and can be claimed again once the hold is lifted.
+A task in Review whose pull request merges is accepted, with "PR #12 merged" in its history, when **Close a task when its PR merges** is on. A task whose claims run out after one of its pull requests merged, or while it has a linked pull request or its holder has reported progress, is put on hold with the reason on its card, not failed, and can be claimed again once the hold is lifted.
 
 A task with a pull request or a branch has **Open the PR** in its drawer. A card with several pull requests shows a chip such as **2 of 3 merged** (or **3 PRs**, with **· follow-up open** when a later one is open); hover it for each pull request's state.
 

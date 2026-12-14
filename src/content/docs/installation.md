@@ -288,7 +288,6 @@ The **AgentMux logo menu** has these items (`frontend/app/window/logo-menu-state
 - Command Palette
 - DevTools (only while Dev mode is on, `app:devmode`, off by default in an installed app)
 - Online Docs
-- Reload Window
 - Exit
 
 Settings, Connectors, Memory and Toolchain open from the widget bar and the command palette.
