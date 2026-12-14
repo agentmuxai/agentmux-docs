@@ -894,7 +894,6 @@ Right-click a pane's header for its menu:
 
 - **Paste** (in a pane that takes typed input)
 - **Split Right** and **Split Down**
-- **Magnify Pane**
 - **Minimize to Header** (when the tab has more than one pane)
 - **Pin to window tab** (see [Window](/window/))
 - **Close Pane**
@@ -904,7 +903,7 @@ Right-click a pane's header for its menu:
 
 ![A pane's right-click menu](../../assets/screenshots/chrome/chrome-pane-context-menu.png)
 
-**Magnify Pane** (`⌘M` / `Ctrl+Shift+M`, the maximize button in the header, or a double-click on the header) enlarges the pane to fill the tab, hiding the others behind it. The header's maximize button becomes **Restore**. Do it again, or click **Restore**, to put it back.
+**Magnify Pane** (`⌘M` / `Ctrl+Shift+M`, the maximize button in the header, or a double-click on the header; it is not in the right-click menu) enlarges the pane to fill the tab, hiding the others behind it. The header's maximize button becomes **Restore**. Do it again, or click **Restore**, to put it back.
 
 **Minimizing a pane merges its tabs into a neighbour.** When you minimize a pane in a split, its tabs join a minimized pane next to it, if there is one. That is the nearest one before it (above or to the left) with no expanded pane in between, else the nearest after it, with a landing animation on the tabs that arrive. In a row, minimized panes stacked over the same pane count as next to each other.
 

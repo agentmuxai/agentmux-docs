@@ -323,7 +323,7 @@ Right-clicking inside a page shows AgentMux's menu instead of Chromium's (`front
 3. **Copy Link Address** and **Save link as…**, over a link; **Save image as…**, over an image. Both start a download of that address in the pane, which asks where to save it like any other
 4. **Print**
 5. **View Page Source** and **Inspect Element**, only with **Dev mode** on (**Settings ▸ Advanced**; on by default in a development build, off in the installed app)
-6. The standard pane items: **Copy**, **Split Right**, **Split Down**, **Magnify Pane**, **Minimize to Header** (when the tab has other panes), **Close Pane**, and, with Dev mode on, a second **Inspect Element**
+6. The standard pane items: **Copy**, **Split Right**, **Split Down**, **Minimize to Header** (when the tab has other panes), **Close Pane**, and, with Dev mode on, a second **Inspect Element**
 
 With Dev mode on, the first **Inspect Element** opens Chromium DevTools for the page at the element you clicked. The second, from the standard pane items, inspects AgentMux's own interface instead. **View Page Source** shows the source in the same pane, as a normal history entry.
 
