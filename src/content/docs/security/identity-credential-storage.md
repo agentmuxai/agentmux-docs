@@ -57,7 +57,7 @@ A credential attached to an identity account is stored as a `SecretRef`, a point
 
 ### `Keychain`: OS secret store
 
-Accounts whose key is kept in the OS secret store (a key or token that an account keeps outside the Vault, such as the key of an account connected with OAuth) are stored through the `keyring` crate, which uses the macOS Keychain, Windows Credential Manager, or Linux Secret Service. The entry uses service `agentmux` and account `acct:<account id>`; the database holds only this pointer and non-secret metadata (`crates/srv-core/src/identity/secret_store.rs`). The value is read at agent launch.
+Accounts whose key is kept in the OS secret store (a key an account keeps outside the Vault) are stored through the `keyring` crate, which uses the macOS Keychain, Windows Credential Manager, or Linux Secret Service. The entry uses service `agentmux` and account `acct:<account id>`; the database holds only this pointer and non-secret metadata (`crates/srv-core/src/identity/secret_store.rs`). The value is read at agent launch. Connector accounts' OAuth tokens and saved BYO clients are not kept here: they are sealed in `shared/identity-store.db` (see [Connector OAuth tokens](#connector-oauth-tokens)).
 
 On Linux you need a running Secret Service (GNOME Keyring, KWallet or similar). Without one, saving the key fails with an error; AgentMux has no plaintext fallback.
 
@@ -105,6 +105,7 @@ AgentMux stores the secret's name or ARN and, for a JSON secret, the path of one
 | Agents' signing keys: HMAC key, LAN and WAN Ed25519 private keys | `objects.db` (HMAC, LAN, and WAN keys minted before `wan.db` existed), `wan.db` (WAN), and `shared/identity-store.db` (the host's shared LAN keys). They are in no file of the agent's working directory | **Sealed** with the Vault key, tied to the row (see [the machine's signing keys](#the-machines-signing-keys)) |
 | The install's WAN instance private key, which certifies its agents' WAN keys | `wan.db` | **Sealed** with the Vault key, tied to the row |
 | Agents' identity tokens (`AGENTMUX_AGENT_TOKEN`) | `objects.db`, the `sealed` column of `db_agent_tokens` | **Sealed** with the Vault key, tied to the agent's row |
+| Connector OAuth tokens (Google, Microsoft, GitHub, Slack) and saved BYO clients | `shared/identity-store.db`, in a table of its own (a row per account, and a `client:<provider>` row per saved client) | **Sealed** with the Vault key, tied to the account or provider (see [Connector OAuth tokens](#connector-oauth-tokens)) |
 | `KEY=VALUE` lines in an agent definition's environment | `objects.db`, and copied into the pane's settings | **Plaintext** |
 | Instance auth key and host IPC token | `authkey.dev` (`0600`), `ipc-port-<hash>` (default permissions, inside the owner-only data root on Unix), registry files (`0600`) | Plaintext; regenerated at every launch |
 
@@ -134,6 +135,16 @@ At every start, before agents spawn and before LAN discovery, the LAN listeners 
 
 **Limits.** The rewrite covers the live database files. A copy of the data folder, an older backup, a crash dump, or a write-ahead-log or shared-memory file kept from before a row was sealed can still hold the old plaintext, and AgentMux cannot reach those. And once a row is sealed, a build that does not seal these keys must not run beside this one: it reads the key as empty, and for the host's shared table it can overwrite the pair.
 
+### Connector OAuth tokens
+
+A connector account's token blob (access token, refresh token, expiry and any client secret) and a saved BYO OAuth client are sealed with the Vault key too, in `shared/identity-store.db`, in a table of its own. Each row is ChaCha20-Poly1305 with a fresh nonce and associated data naming the account (a token row) or the provider (a saved-client row), so a row copied elsewhere does not open. The table is in no sync collection: these secrets never leave the machine. The access token is sealed with the rest: two srv processes can share a row, and a refresh at each start would race a refresh token that is single use.
+
+An account whose blob is still in the OS secret store is moved on its first read: the value is sealed into the row, read back, and only then is the OS entry deleted. A start also moves every such entry it can reach without asking (the file store, Windows, the installed macOS build); on Linux with the OS keyring, and in a development macOS build, entries move when read, so a locked keyring is never prompted at startup. A sealed row wins over an OS entry beside it, and the leftover entry is removed; a sealed row that does not open is an error (restore the Vault key), never "no token".
+
+A refreshed pair is sealed and read back before the new access token is used. If neither the sealed store nor the OS store can take the pair, it is kept in memory for the rest of the process and retried on the next read; the connect flow reports a failure when its first write can only be kept in memory. If a launch's refresh fails for a reason other than a refused grant (offline, a provider outage), AgentMux uses the stored access token; a refused grant marks the account as needing to be reconnected.
+
+**Limits.** A build that does not seal connector tokens (or a rollback) reads only the OS entry; once it has been moved, that build shows the account as not connected and you connect it again. A copy of the data folder or of the OS secret store made before the move can still hold the old blob. And a build that does not seal connector tokens running beside this one that writes the OS entry after a sealed row exists is ignored: the sealed row wins and the leftover OS entry is removed.
+
 ### The agent's `.mcp.json`
 
 An agent's MCP server fetches its HMAC key and LAN private key from AgentMux with its identity token (`GET /agentmux/agents/self/keys`, served only to the agent the token names). It asks again when the HMAC key expires or a signature is rejected. The WAN key stays in `wan.db`: AgentMux signs WAN messages itself.
@@ -162,7 +173,7 @@ The [Vault](/vault/) holds the secrets you keep for agents to use: ID numbers, c
   - The CSV and JSON exports are not encrypted.
   - Only you export or import, from the Vault; no agent route starts either or chooses the file.
 
-**A headless server's other secrets use the same file store:** the MuxBus sign-in, the connector OAuth tokens and an older account key. Each file is sealed by the machine where that is possible — `systemd-creds` on Linux, DPAPI on Windows, with the user scope and the machine scope as its fallback — and otherwise with the Vault key once that key has been read. The Vault key's own file is sealed by the same machine protection. Where there is none, it stays a plain owner-only file, because it is what opens the others.
+**A headless server's other secrets use the same file store:** the MuxBus sign-in and an older account key. Each file is sealed by the machine where that is possible — `systemd-creds` on Linux, DPAPI on Windows, with the user scope and the machine scope as its fallback — and otherwise with the Vault key once that key has been read. Connector OAuth tokens are in the shared identity store sealed with the Vault key, as on a desktop. The Vault key's own file is sealed by the same machine protection. Where there is none, it stays a plain owner-only file, because it is what opens the others.
 
 ### What agents can do with it
 
