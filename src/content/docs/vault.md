@@ -545,7 +545,7 @@ Folders and groups become tags, and notes and custom fields come in as secret no
 
 ## Where it is stored
 
-- **One Vault key**, made with your first entry.
+- **One Vault key**, made when AgentMux first has something to seal: your first entry, or an agent's identity token while the Vault is still empty.
   - The desktop app keeps it in the OS credential store: Windows Credential Manager, the macOS Keychain, or your desktop's keyring.
   - A [headless server](/headless-server/) keeps it in a file only the server's own account can read, unless you set the server up to use the machine's keychain.
 - **Each entry** is one row in `shared/identity-store.db`. Its secret parts are encrypted together with that key (ChaCha20-Poly1305, tied to the entry's id); its id, kind, label, plain details and tags are stored as they are. No column holds a value, and Activity never records one.

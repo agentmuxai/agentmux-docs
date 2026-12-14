@@ -110,7 +110,7 @@ Objects point at each other by oid inside the JSON (client → windows → works
 
 | Table | Holds |
 |---|---|
-| `db_agent_tokens` | Each agent's identity token |
+| `db_agent_tokens` | Each agent's identity token, sealed with the Vault key |
 | `db_agent_jekt_keys` | Per-agent key for signing host-tier messages |
 | `db_agent_lan_keys_by_uid`, `db_agent_wan_keys_by_uid` | Per-agent signing keys, keyed by uid |
 | `db_agent_key_tombstones` | Names of deleted agents, so a name can't silently inherit an old key |
