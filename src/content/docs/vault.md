@@ -457,9 +457,20 @@ An action that makes or changes an entry takes a `reason`: one line of 8 to 300 
   - An agent that asks again for an entry (the `Vault` tool's `request`, for the same kind and label), for example after its session restarted while you were away, doesn't open a second form.
   - It waits on the open one, or gets the entry you already saved.
 
+### Uses that need no question
+
+An agent's use of an API key, a login or a secret note goes ahead with no question: a sign-in, a value filled into a page, or a value put in a command's environment. The agent gives a **reason** (a call without one is refused, and the agent is told to give one), and AgentMux writes a line in the entry's **History** before the value moves: which agent, when, what for, the site or the command, and the computer. The agent never sees the value.
+
+- **A pace.** One agent may make 120 uses an hour, at most 60 of one entry, and use at most 20 different entries. Over it, the agent is refused and told in how many minutes it has room again. The first refusals an hour are recorded as lines.
+- **A login is used only on the site it was saved for** (its site and its **Also used on** origins), and an API key whose **Service** names a host (such as `api.example.com`) only on that host and its subdomains; a service that is only a name asks. On another site, you are asked as below.
+- **Entries you keep behind a question.** Tag an entry `person-only` and every use of it asks you, whatever its kind. The `master` tag does the same.
+- **To bring every question back,** start AgentMux with `AGENTMUX_VAULT_ASK_EVERY_USE` set.
+
+These still ask you: IDs, cards and bank accounts; a value an agent changes or makes (rotating a key, capturing one, a new account or a password change); copying a secret in from another service; sharing a login with a browser profile; a one-time code; a drone's call; a value an agent set and you have not looked at; a payment frame on another site; and a sign-in in an Incognito tab.
+
 ### Questions you answer
 
-The first time an agent uses an entry on a site, in a sign-in or in a command, every AgentMux window asks you. The question also shows as a card in the asking agent's own pane.
+Where a use still asks, as listed above, every AgentMux window asks you. The question also shows as a card in the asking agent's own pane.
 
 The prompt names the agent, the entry, and the site and field, or the command and where it runs, with **Deny**, **Allow once** and an Always choice:
 
