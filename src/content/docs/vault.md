@@ -466,7 +466,10 @@ An agent's use of an API key, a login or a secret note goes ahead with no questi
 - **Entries you keep behind a question.** Tag an entry `person-only` and every use of it asks you, whatever its kind. The `master` tag does the same.
 - **To bring every question back,** start AgentMux with `AGENTMUX_VAULT_ASK_EVERY_USE` set.
 
-These still ask you: IDs, cards and bank accounts; a value an agent changes or makes (rotating a key, capturing one, a new account or a password change); copying a secret in from another service; sharing a login with a browser profile; a one-time code; a drone's call; a value an agent set and you have not looked at; a payment frame on another site; and a sign-in in an Incognito tab.
+- **Sharing a login with the agent's own browser profile** goes ahead the same way, when the login is saved for an exact site. Copying a secret in from another service already needed no question, and the share of the login it makes goes ahead with the copy. A sign-in that a site's own prompt (HTTP or proxy) is answered with is still asked.
+- **A value an agent set and you have not looked at** is used on the agent's reason, and its History line says so. A web page gets it only where the entry is bound to a site (a login's saved site, an API key's service host). If the agent also chose the site, realm or proxy, you are still asked.
+
+These still ask you: IDs, cards and bank accounts; a value an agent changes or makes (rotating a key, capturing one, a new account or a password change); a one-time code; a drone's call; a site an agent chose for a login; a payment frame on another site; and a sign-in in an Incognito tab.
 
 ### Questions you answer
 
