@@ -187,8 +187,6 @@ The sign-ins a browser pane saves, from a page's sign-in form or an HTTP sign-in
 
 A login's one-time code seed (its `totp` part) is sealed like any other secret part. AgentMux makes a code from it only at the moment a `Browser` `signin` with `part` `totp` types it into the login's own site, and never gives the agent the seed or the digits.
 
-A [lease](/vault/#leases-sign-ins-without-asking) on a login, which lets one agent sign in with it without asking, is kept on this computer in `shared/identity-store.db`, apart from the entry's value, and ends at its time or when you turn it off. It holds the agent, the sites, the limits and today's count, never a value.
-
 Each sign-in an agent makes in a browser pane also leaves a picture in the entry's History: one screenshot of the pane after the step, with password fields blacked out before it is stored. It is kept under `audit/signin-shots/` for 30 days and is read back only by the Vault. No agent route returns it. If AgentMux can't check the screenshot for secret fields, nothing is stored.
 
 ### Kept off agents' screens
