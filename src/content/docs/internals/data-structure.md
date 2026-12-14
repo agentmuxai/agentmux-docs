@@ -201,7 +201,7 @@ Source: [`wan_identity.rs`](https://github.com/agentmuxai/agentmux/blob/main/cra
 | `wan_agent_keys`, `wan_agent_key_publications` | Agent WAN keys and where each is published |
 | `wan_peer_records`, `wan_known_instances` | Cached records of peers and instances seen |
 | `wan_seen_sigs` | Replay guard |
-| `wan_meta` | Its own schema counter (6); the schema only ever grows |
+| `wan_meta` | Its own schema counter (7); the schema only ever grows |
 
 ## Files that aren't databases
 
