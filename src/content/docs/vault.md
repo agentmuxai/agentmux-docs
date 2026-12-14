@@ -323,7 +323,7 @@ The Vault opens with a note, **What the Vault may ask you**, listing what your O
 
 ## How agents use entries
 
-Agents have a `Vault` MCP tool with sixteen actions. None of them returns a value.
+Agents have a `Vault` MCP tool with fifteen actions. None of them returns a value.
 
 - `list`: each entry's id, label, kind, section, Vault, expiry date and machine copy, no values.
 - `request`: ask you for an entry, as above.
