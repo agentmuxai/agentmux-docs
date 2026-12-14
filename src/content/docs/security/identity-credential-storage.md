@@ -16,10 +16,11 @@ Everything lives under one root, `~/.agentmux` (`%USERPROFILE%\.agentmux` on Win
 | `channels/<channel>/versions/<version>/data/authkey.dev`, `ipc-port-<hash>` | The current launch's auth key and host IPC token (see below) |
 | `channels/<channel>/versions/<version>/cef-cache/` | Chromium profile for browser panes: cookies, site storage, cache |
 | `channels/<channel>/wan-identity/wan.db` | The install's WAN instance keypair, agents' WAN signing keys, and WAN verification state. Shared by every version of the channel, so upgrades keep them |
-| `shared/store.db` | Accounts, bundles, drone definitions, MuxBus credential metadata, per-agent MuxBus machine credentials |
+| `shared/store.db` | Accounts, instruction sets, drone definitions, MuxBus credential metadata, per-agent MuxBus machine credentials |
 | `shared/identity-store.db` | Agent-to-account links, skills, MCP servers, the task queue behind the [Kanban](/kanban/), and the [Vault](/vault/)'s entries, with their secret parts encrypted |
 | `shared/agents/transcripts/filestore.db` | Agent conversation transcripts, continuity summaries, and AgentMux's record of agents' memory and of Global Memory. The folder and every file in it are owner-only (see below) |
 | `shared/providers/<provider>/`, `shared/identities/<account>/<provider>/` | Agent CLIs' own login directories (see [provider CLI logins](#oauthconfigdir-provider-cli-logins)) |
+| `audit/signin-shots/` | The picture of a sign-in an agent made in a browser pane: one masked PNG named by its SHA-256, kept 30 days (see [The Vault](#the-vault)) |
 | `agents/<slug>/` | Default agent working directories, each with an `.mcp.json` listing the agent's MCP servers |
 | `agents/<name>.json`, `shared/agents/reactive/` | Registries of running agents, each entry including its instance's auth key |
 
@@ -178,11 +179,17 @@ An agent can add an entry or change one, through the Vault tool, `Browser` `capt
 
 Each agent is held to a pace of 30 changes an hour.
 
-Only you delete an entry, reveal or copy a value, or export, and no route returns a value to an agent. A value reaches a web page or a command only after you allow it for that site, or for that agent's commands.
+Only you reveal or copy a value, export, or delete an entry for good, and no route returns a value to an agent. An agent can archive an entry or merge duplicate logins: the Vault keeps the archived entry sealed for 30 days, and you can restore it or delete it from **Recently archived**. A value reaches a web page or a command only after you allow it for that site, or for that agent's commands.
 
-Reveal and Copy confirm it's you each time: with Windows Hello on Windows, and with Touch ID or your Mac's password on macOS. On Linux they are off for now.
+Reveal and Copy confirm it's you each time: with Windows Hello on Windows, with Touch ID or your Mac's password on macOS, and on Linux with your desktop's password prompt, your login password or a Vault passphrase (see [Confirming it is you on Linux](/vault/#confirming-it-is-you-on-linux)).
 
 The sign-ins a browser pane saves, from a page's sign-in form or an HTTP sign-in prompt, are Login entries of the Vault too, kept for the browser profile that saved them.
+
+A login's one-time code seed (its `totp` part) is sealed like any other secret part. AgentMux makes a code from it only at the moment a `Browser` `signin` with `part` `totp` types it into the login's own site, and never gives the agent the seed or the digits.
+
+A [lease](/vault/#leases-sign-ins-without-asking) on a login, which lets one agent sign in with it without asking, is kept on this computer in `shared/identity-store.db`, apart from the entry's value, and ends at its time or when you turn it off. It holds the agent, the sites, the limits and today's count, never a value.
+
+Each sign-in an agent makes in a browser pane also leaves a picture in the entry's History: one screenshot of the pane after the step, with password fields blacked out before it is stored. It is kept under `audit/signin-shots/` for 30 days and is read back only by the Vault. No agent route returns it. If AgentMux can't check the screenshot for secret fields, nothing is stored.
 
 ### Kept off agents' screens
 

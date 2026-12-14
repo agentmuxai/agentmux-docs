@@ -7,9 +7,22 @@ description: "Run an agent on another model through a model route: which models 
 AgentMux is **alpha software** and under heavy active development. Many features described in these docs may be incomplete, unstable, or not yet implemented. Expect breaking changes between releases. We welcome bug reports and feedback on [GitHub Issues](https://github.com/agentmuxai/agentmux/issues).
 :::
 
-A **model route** lets a Claude Code agent run on a different model than your plan's, and pay for it with a key of yours instead of a plan. The agent is the same agent: same pane, same conversation, same tools. Only the model that answers, and who pays for it, change.
+A **model route** lets an agent run on a different model than its own sign-in's, and pay for it with a key of yours instead of a plan. The agent is the same agent: same pane, same conversation, same tools. Only the model that answers, and who pays for it, change.
 
-AgentMux offers two routes, **OpenRouter** and **Bedrock**. Both serve Claude Code agents only.
+AgentMux offers two routes, **OpenRouter** and **Bedrock**. Which harnesses a route serves depends on the route:
+
+| Harness | OpenRouter | Bedrock |
+|---|---|---|
+| Claude Code | yes | yes |
+| Grok Build | yes | yes |
+| OpenCode | yes | yes |
+| Pi | yes | yes |
+| Hermes Agent | yes | no |
+| Codex CLI (a Native agent) | yes | no |
+
+Other harnesses run only on their own sign-in or key. A Codex agent that runs in a container can't use a route; run it as a Native agent, or take it off the route.
+
+An agent on a route is never asked to sign in to its harness. The model popup of Grok Build, OpenCode, Pi and Hermes Agent offers the routes before the agent has ever run.
 
 ## How it works
 
@@ -84,7 +97,7 @@ Without it, the route's models in the **Model** popup are greyed with **key miss
 
 ## Put an agent on a route
 
-- **In the agent's pane:** open the **Model** popup in the composer strip and pick a model under the route's name (see [Pane Types](/pane-types/#composer-strip)). The agent keeps its conversation and restarts after its turn.
+- **In the agent's pane:** open the **Model** popup in the composer strip and pick a model under the route's name (see [Pane Types](/pane-types/#composer-strip)). The agent keeps its conversation and restarts after its turn. Grok Build is the exception: moving onto or off a route starts a new session.
 
   Your pick is your approval: that agent now spends your OpenRouter key. A **Back to *model*** row returns it to where it was.
 

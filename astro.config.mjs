@@ -108,7 +108,7 @@ export default defineConfig({
 								{ label: 'Connectors', slug: 'connectors' },
 								{ label: 'AgentMux Cloud', slug: 'agentmux-cloud' },
 								{ label: 'Memory', slug: 'memory' },
-								{ label: 'Bundles', slug: 'bundles' },
+								{ label: 'Instruction sets', slug: 'bundles' },
 								{ label: 'Bundle Format (ABF)', slug: 'abf' },
 								{ label: 'Identity & Accounts', slug: 'identity' },
 								{ label: 'Subagent Watcher', slug: 'subagent-watcher' },

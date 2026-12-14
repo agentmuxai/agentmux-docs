@@ -23,6 +23,8 @@ A tab holds one Vault: each of these brings back the Vault already open in the t
 
 The Vault reads its entries only while it is shown. Opening the Audit or any other pane never reads them.
 
+The whole pane scrolls as one. The entry sections flow into as many columns as the pane has room for (about 22 rem each) and each stays whole in its column. **Kept by AgentMux**, **Activity** and **Recently archived** are folded until you open them and take the full width under the columns.
+
 ## What it holds
 
 The Vault has its own row of sections:
@@ -32,10 +34,11 @@ The Vault has its own row of sections:
 | **Personal data** | Social Security number, ITIN, Taxpayer ID, EIN, Date of birth, Passport, Driver's licence, Other ID number | The number or date | Whose; for an ID document also issued by and expiry; notes |
 | **Cards and banks** | Payment card, Bank account | Card number, expiry month and year, security code, name on card, billing ZIP or postal code; account and routing numbers | Whose; for a card its brand (worked out from the number) and **Default card**; for an account the bank; notes |
 | **API keys** | API key or token | The key | Service, environment variable (`STRIPE_API_KEY`), expiry, notes |
-| **Logins** | Login | Password, one-time code seed | Site, username, browser profile, expiry, notes |
+| **Logins** | Login | Password, one-time code seed (see [One-time codes](#one-time-codes)) | Site, username, browser profile, expiry, notes |
 | **Notes** | Secret note | The text | Expiry |
 | **Kept by AgentMux** | Read-only: secrets AgentMux keeps for itself (account keys, the MuxBus sign-in), with where each is managed. They are kept where the Vault key is: in the OS credential store in the desktop app, and on a headless server in files only the server's own account can read (see [Where it is stored](#where-it-is-stored)) | | |
 | **Activity** | Every change to the Vault and every use of an entry: when, who, what, which entry, where. Never a value | | |
+| **Recently archived** | Entries an agent archived or merged away, kept sealed for 30 days (see [Archived entries](#archived-entries)). Shown only while there are some | | |
 
 ### Payment cards
 
@@ -102,11 +105,23 @@ The form keeps a login's **Realm** under **Advanced**, out of the main rows. Age
 
 Deleting a browser profile in **Settings ▸ Browser** asks whether to move its sign-ins to Personal or delete them with it. See [Sign-in prompts](/browser-pane/#sign-in-prompts-http-authentication).
 
-An agent can ask you for an entry it needs. Every AgentMux window then shows its request, naming the agent, the kind, the label and why, with **Fill it in** and **Not now**. The Vault lists it at the top with **Fill in** and **Dismiss**.
+An agent can ask you for an entry it needs. Before it asks you, `request` searches the entries the agent may already use (a login by its site, and by user name when the agent gives one; anything else by the words of its label and tags). When one fits, the agent gets the matches and nobody is asked. Only when nothing fits does every AgentMux window show its request, naming the agent, the kind, the label and why, with **Fill it in** and **Not now**. The Vault lists it at the top with **Fill in** and **Dismiss**.
 
 **Fill it in** opens the Vault on a new entry of that kind. For a login the agent can start the form with the site (one exact address) and the user name it expects: you keep or change them.
 
 The agent gets the new entry's id, never its value. The same request shows as a card in the asking agent's own pane.
+
+## One-time codes
+
+A login's **One-time code seed** (its `totp` part) lets the Vault make the login's six-digit codes, the ones your authenticator app shows. Type it into the login's form as `otpauth://` link or as the base32 key a site shows under "can't scan it". A bare key makes 6-digit codes with SHA-1 every 30 seconds, as authenticator apps read it. A link keeps its own algorithm (SHA-1, SHA-256 or SHA-512), its digits (6 to 8) and its period.
+
+**One-time code** (the QR-code button beside Import and Export, an icon in a narrow pane) opens **Add one-time code**, a panel in the pane, to bring the codes of your authenticator in without typing them:
+
+1. Paste a screenshot of the QR code (`Ctrl+V`), drop an image on the panel, or choose images. A screen with several QR codes is read in one go. The image is read in this pane and is never saved. You can also paste an `otpauth://` link, an authenticator's export link, or a key as text.
+2. Press **Continue**. Each account found is a row: tick the accounts to keep and choose the login each one belongs to. The logins that fit the account come first in the list, and a login you flagged `master` is left out. A login that has a code already shows "This login has a code already: it is replaced." An account that can't be added says why ("Not added: …").
+3. Press **Add**, then **Done**.
+
+Nothing here goes through an agent, and no agent tool returns a seed or a code. An agent uses the code with the `Browser` tool's `signin` with `part` `totp`: AgentMux makes the code at that moment and types it into the code field of the sign-in page, only in the page's own frame and only when the page is of exactly the site the login is saved for. You are asked each time, with **Deny** and **Allow once**, no **Always**, and no answer is a no, unless the agent holds a [lease](#leases-sign-ins-without-asking) on the login for that site. A second code in the same time step in a pane is refused. The agent never sees the seed or the digits, and submits the page's own button itself.
 
 ## Expiry dates and reminders
 
@@ -140,6 +155,7 @@ An agent adds or changes an entry without asking you first. These are the calls:
 - `Browser` `capture`.
 - `Terminal` `run` with `capture` (a new entry, or a new value for an existing one).
 - `update`.
+- `archive` and `merge`, which you can undo for 30 days.
 
 The entry's history line is the record. It names:
 
@@ -198,6 +214,16 @@ A proposed site is shown whole, as the exact address, with any warning in words:
 - it is an address on this computer or network, including one written inside an IPv6 address.
 
 Who may use a login is never an edit: sharing it with a browser profile is a use and asks you.
+
+### Archived entries
+
+An agent that finds a dead or stray entry, a test entry or a superseded value tidies it:
+
+- `archive` (with the entry's `id` and a `reason`) takes the entry out of every list, use and share. The Vault keeps it sealed for 30 days.
+- `merge` joins logins for the same site, user name, browser profile and Vault into one (`ids`, 2 to 10, and `keep` for the one that stays, else the most recently used). The others are archived, and their tags and shares are added to the one kept. Logins with different user names are different accounts and never merge. No value is compared or shown.
+- An entry that other agents share, or that a model route or a drone reads, is refused with who uses it, unless the agent passes `force` with a reason that says why it is safe.
+
+The strip of agent changes says "*agent* archived *label*. It is kept 30 days; Undo puts it back." **Undo** restores it. **Recently archived** in the list shows every entry still kept: who archived it, when, the agent's reason, and "Deleted for good on *date*". **Restore** brings one back. **Delete** asks in the row (**Delete** or **Keep**) and then deletes its value from this computer at once, for good.
 
 ## Machine copies and linked entries
 
@@ -297,7 +323,7 @@ The Vault opens with a note, **What the Vault may ask you**, listing what your O
 
 ## How agents use entries
 
-Agents have a `Vault` MCP tool with thirteen actions. None of them returns a value.
+Agents have a `Vault` MCP tool with sixteen actions. None of them returns a value.
 
 - `list`: each entry's id, label, kind, section, Vault, expiry date and machine copy, no values.
 - `request`: ask you for an entry, as above.
@@ -307,6 +333,7 @@ Agents have a `Vault` MCP tool with thirteen actions. None of them returns a val
   - Sharing with another agent is yours to do from the login's card.
 - `rotate`, `import` and `import_batch` (below).
 - `history`, `check`, `show`, `update`, `verify` and `health` (below).
+- `archive` and `merge` (see [Archived entries](#archived-entries)) and `lease` (see [Leases](#leases-sign-ins-without-asking)).
 
 An action that makes or changes an entry takes a `reason`: one line of 8 to 300 characters saying what and why. You see it on the approval, and it is kept in the entry's history. To use an entry they name its id.
 
@@ -456,6 +483,24 @@ An ID, card or bank entry never goes ahead on its own: the prompt reads **Waitin
 
 Cleaning a command's output is a guard, not a boundary: a command can transform a value and print it, or send it wherever the command line says. Read the command before you allow it, and prefer keys scoped to the task.
 
+## Leases: sign-ins without asking
+
+A **lease** lets one agent sign in with one login, on the sites you list, without asking you each time, until a time and for at most so many sign-ins a day. It only takes away the question: the browser still types the user name and password or the one-time code, and the agent never sees them. A lease covers the `Browser` tool's `signin`, with the password or with `part` `totp`.
+
+An agent asks for one with the `Vault` tool's `lease` (the login's `id`, a `reason`, and the `sites` it wants: exact origins among the login's own, or all of them when it names none).
+
+- **A test account.** A login tagged `test-account` gives the agent its lease at once: 24 hours, 50 sign-ins a day, on the login's own sites. An agent can neither add nor remove this tag.
+- **Any other login** is a real account, and the lease waits for you. A card appears in the Vault pane: "Let *agent* sign in with *label* without asking?" It names the sites and the agent's reason ("*agent* says: …"), and has **Hours** (1 hour to 7 days, starting at 8) and **Sign-ins a day** (up to 200, starting at 10) for you to change, with **Allow** and **Decline**. A request waits 15 minutes; after that the agent asks again. The agent is told that you decide, and signs in with the usual question meanwhile.
+- **A login tagged `master` is never leased.** Every sign-in with it is your step.
+
+A lease is for a login, in a Vault open to the agent, on the login's own sites (its site and its **Also used on** origins). It is refused for a login an agent set and you have not looked at yet, and for a login that changed after the agent asked. Asking again for more sites widens the lease and keeps its time, its limit and today's count; for a real account that asks you again.
+
+Under a lease the sign-in goes ahead without a question, after the pane's notice with **Stop** for 5 seconds. Once the day's sign-ins are used up, or the time runs out, you are asked as before. A test account's lease stops when the tag comes off.
+
+**Accounts agents can use without asking** lists the leases that hold now, above the entries (the section is absent while none does). Each row has the login, **Test account** for a test account, "*agent* on *sites*", how long is left ("3 hours left"), "Used 2 of 10 sign-ins today." and **Turn off**, which ends the lease at once.
+
+Each lease is recorded in the login's History, with the lease's id: started, widened, ended, signed in under a lease, refused, and for a real account asked, allowed and declined.
+
 ## Several Vaults
 
 The Vault pane can hold several Vaults. Each entry is in one Vault, and a Vault says which agents may use its entries.
@@ -486,7 +531,9 @@ A setting that names a Vault entry (Voice input's Groq key, chosen in Settings) 
 
 The right to make accounts on a site is kept in **Settings ▸ Browser**, not on an entry (see [Standing powers](/browser-pane/#standing-powers)).
 
-The Vault's **Activity** records every change and every use: saving, revealing, copying, generating, capturing, rotating and restoring, each fill, sign-in and command with its outcome, expiry reminders, imports and exports. The section lists the newest 200 lines. **History** (the book button) on an entry lists that entry's own lines, newest first, with **All**, **Changes** and **Uses** to choose from.
+The Vault's **Activity** records every change and every use: saving, revealing, copying, generating, capturing, rotating, archiving and restoring, each lease, each one-time code typed, each fill, sign-in and command with its outcome, expiry reminders, imports and exports. The section lists the newest 200 lines. **History** (the book button) on an entry lists that entry's own lines, newest first, with **All**, **Changes** and **Uses** to choose from.
+
+A sign-in an agent makes (a password or a one-time code typed into a page) leaves a **Picture** on its line in the entry's History. **Picture** shows one screenshot of the pane after the step, with password fields blacked out, and **Hide picture** closes it. AgentMux takes the picture itself, keeps it on this computer for 30 days and shows it only here. When the host can't check the pane for secret fields, no picture is kept and the sign-in goes on. After 30 days the row says the picture is gone. A sign-in you pick yourself in the page's key menu leaves none.
 
 **See agents' use in the Audit** opens the [Audit](/audit/) pane, which ends with **Secrets**. It lists the 50 most recent times an agent filled a web form from an entry, ran a command with one, or had the Vault generate one. It also lists every standing permission with a way to stop it.
 

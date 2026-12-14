@@ -7,7 +7,7 @@ description: The Connectors pane — Accounts (sign-ins to providers and service
 AgentMux is **alpha software** and under heavy active development. Many features described in these docs may be incomplete, unstable, or not yet implemented. Expect breaking changes between releases. We welcome bug reports and feedback on [GitHub Issues](https://github.com/agentmuxai/agentmux/issues) or [Discord](https://agentmux.ai/discord).
 :::
 
-**Connectors** is the app-wide pane for what agents connect to outside AgentMux: the accounts they sign in with, the MCP servers they use, and the remote hosts they run on. Its companion pane, [Memory](/memory/), holds what agents know and carry: Global and Personal Memory, Skills and Bundles.
+**Connectors** is the app-wide pane for what agents connect to outside AgentMux: the accounts they sign in with, the MCP servers they use, and the remote hosts they run on. Its companion pane, [Memory](/memory/), holds what agents know and carry: Global and Personal Memory, Dreams and Skills.
 
 ![The Connectors widget when it first opens, on Accounts](../../assets/screenshots/widgets/widget-connectors-small.png)
 
@@ -133,6 +133,8 @@ Under **Agents** the details list the agents bound to the account, with a contro
 
 Mail, events and file text are written by other people, so the tools mark them as untrusted and the agent is told never to follow instructions found in them.
 
+A one-time sign-in code in a mail's subject or in a search result's snippet is shown to the agent as `[code hidden]`. The mail's own body is returned as written.
+
 **Activity** at the bottom lists what each agent did with the account: the action and the thread, draft or event ids, never the mail.
 
 An agent can also connect a Google account itself, with the `Google` tool's `connect`, `connect_status` and `cancel` actions. It names the services to turn on (and `read` or `write`), and AgentMux opens Google's consent page in a Browser pane the agent owns, on your own browser profile.
@@ -256,7 +258,7 @@ A terminal on a remote machine names the remote in its pane tab: the nickname yo
 
 ## See also
 
-- [Memory](/memory/) — Global and Personal Memory, Skills and Bundles
+- [Memory](/memory/) — Global and Personal Memory, Dreams and Skills
 - [Auth flows](/auth/) — per-provider OAuth flows, API key storage, and credential storage model
 - [Identity & Accounts](/identity/) — how agents and accounts are linked
 - [MuxAPI](/internals/muxapi/) — `mcp.*` and `identity.*` RPC catalogs

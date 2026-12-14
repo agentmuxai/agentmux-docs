@@ -112,11 +112,11 @@ Every AgentMux version and channel on the machine shares that folder.
 
 | Provider | npm package | Pinned version |
 |---|---|---|
-| Claude Code | `@anthropic-ai/claude-code` | 2.1.321 |
+| Claude Code | `@anthropic-ai/claude-code` | 2.1.337 |
 | Codex | `@openai/codex` | 0.154.0 |
-| Gemini | `@google/gemini-cli` | 0.71.1 |
-| Pi | `pi-acp`, with `@earendil-works/pi-coding-agent` | 0.0.35, with 1.0.4 |
-| Copilot | `@github/copilot` | 1.0.115 |
+| Gemini | `@google/gemini-cli` | 0.73.0 |
+| Pi | `pi-acp`, with `@earendil-works/pi-coding-agent` | 0.0.36, with 1.10.0 |
+| Copilot | `@github/copilot` | 1.0.122 |
 | OpenCode | `opencode-ai` | 1.19.6 |
 | DeepSeek Harness | `@deepseek-ai/dsh` | 0.2.2-rc.5 (a prerelease) |
 
@@ -128,7 +128,7 @@ What this does and doesn't guarantee:
 - **AgentMux checks no hash.** Integrity is whatever npm provides: TLS to the registry and the registry's own integrity metadata. AgentMux installs from the public registry, `https://registry.npmjs.org/`, with empty user and global npm configuration, so your own `.npmrc` and any mirror it names are ignored.
 - Packages' install scripts run. AgentMux removes its own `AGENTMUX_*` variables from their environment.
 - Node.js is not bundled. If npm is missing, AgentMux points you to nodejs.org, or offers a one-click install through winget (`OpenJS.NodeJS.LTS`), Homebrew, or your Linux package manager via `pkexec`. Those package managers do their own verification.
-- OpenCode can update itself. AgentMux turns that off when it launches it, so the pinned version is the one that runs.
+- OpenCode and GitHub Copilot CLI can update themselves. AgentMux turns that off when it launches them, so the pinned version is the one that runs.
 
 The Toolchain pane also asks the npm registry for each npm CLI's latest version, to show whether yours is behind. It only displays the result; nothing is installed.
 
@@ -140,7 +140,7 @@ Hermes Agent is a Python program. AgentMux downloads a pinned `uv` (checked agai
 
 | Provider | Published as | Pinned version |
 |---|---|---|
-| Grok Build | xAI's release of `grok` | 1.0.92 |
+| Grok Build | xAI's release of `grok` | 1.0.112 |
 | Muse Code | Meta's release of `muse` | 1.4.14-R7309.1 |
 | Hermes Agent | PyPI `hermes-agent`, with its hash-locked dependencies | 0.19.0 |
 
@@ -154,7 +154,7 @@ AgentMux's maintainers track every pin against its upstream releases on npm, Git
 
 ## Tool catalog
 
-The tool catalog (`crates/srv-core/src/config/tool-catalog.json`) holds jq 1.8.2 and ripgrep 15.2.0. Both ship bundled with AgentMux, and both can be reinstalled from their GitHub release URLs. Each download is checked against the SHA-256 in the catalog, and a mismatch aborts the install (`crates/srv-core/src/backend/tool_store.rs`). The catalog is part of the app; it is not fetched at runtime.
+The tool catalog (`crates/srv-core/src/config/tool-catalog.json`) holds jq 1.8.2 and ripgrep 16.0.0. Both ship bundled with AgentMux, and both can be reinstalled from their GitHub release URLs. Each download is checked against the SHA-256 in the catalog, and a mismatch aborts the install (`crates/srv-core/src/backend/tool_store.rs`). The catalog is part of the app; it is not fetched at runtime.
 
 ## Default MCP servers
 

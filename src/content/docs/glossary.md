@@ -9,7 +9,7 @@ AgentMux has its own vocabulary. This page is the authoritative source — when 
 
 ### ABF to area
 
-<a id="abf"></a>**ABF (Agent Bundle Format)** — The file format for moving a [bundle](#bundle) between AgentMux installs as a single `.abf` file: instructions, context files, skills and, if you choose, widgets, composing existing standards (Agent Skills, AGENTS.md). See [Agent Bundle Format (ABF)](/abf/).
+<a id="abf"></a>**ABF (Agent Bundle Format)** — The file format for moving an [instruction set](#instruction-set) between AgentMux installs as a single `.abf` file: instructions, context files, skills and, if you choose, widgets, composing existing standards (Agent Skills, AGENTS.md). See [Agent Bundle Format (ABF)](/abf/).
 
 <a id="muxapi"></a>**MuxAPI** — The typed RPC surface an agent uses to call back into AgentMux — spawn panes, set titles, render dashboards, update status. See [/internals/muxapi](/internals/muxapi/).
 
@@ -38,10 +38,6 @@ A label only: AgentMux doesn't refuse work outside it. See [Seats](/first-agent/
 <a id="block"></a>**block** — One view instance: an Agent, a Terminal, an Editor, a Browser and so on, with its own settings (its *meta*: the view type, the file or URL, zoom, colour) persisted by the [sidecar](#sidecar).
 
 Each [pane tab](#pane-tab) is one block. The layout records which blocks sit in which pane. Blocks are not pieces of output: a terminal's output or an agent's messages live inside their block. See [Persistence](/internals/persistence/) and [Pane types](/pane-types/).
-
-<a id="bundle"></a><a id="memory-bundle"></a>**bundle** — A reusable set of an agent's instructions and skills. An agent takes several, in order, picked in the new-agent form's **Bundles** field or later with **Bundles…** in My Agents. Each picked bundle's instructions go into the agent's startup file after [Global Memory](#global-memory).
-
-A bundle is *what an agent does*; its [Identity](#identity-bundle) is *who it does it as*. Managed in [Memory → Bundles](/memory/#bundles); imported from [ABF](#abf) files. See [Bundles](/bundles/).
 
 <a id="browser-pane"></a>**browser pane** — A [pane](#pane) of type `browser` — an embedded `CefBrowserView` (a child Chromium browser, not an iframe). Each browser pane's web page runs in its own [renderer](#renderer) process (more than one if the page has cross-site frames); opening more browser panes adds more renderer processes. See [Browser pane](/browser-pane/), [Pane types](/pane-types/) and [Windows, tabs, panes and renderers](/internals/renderers/).
 
@@ -79,7 +75,7 @@ Owns the OS [windows](#window), the [browser panes](#browser-pane), the JS bridg
 
 ### Identity to Kanban
 
-<a id="identity-bundle"></a><a id="identity"></a>**Identity** — An agent's directly-bound [accounts](/connectors/#accounts), at most one per provider: *who an agent acts as*, as its [bundles](#bundle) are *what it does*. A new agent takes the provider's first account; the account chip in its composer strip changes it. See [Identity & Accounts](/identity/).
+<a id="identity-bundle"></a><a id="identity"></a>**Identity** — An agent's directly-bound [accounts](/connectors/#accounts), at most one per provider: *who an agent acts as*, as its [instruction sets](#instruction-set) are *what it does*. A new agent takes the provider's first account; the account chip in its composer strip changes it. See [Identity & Accounts](/identity/).
 
 <a id="instance"></a>**instance** — One AgentMux **process tree**, rooted at one [launcher](#launcher), with its own [sidecar](#sidecar), [host](#host), [renderer](#renderer)(s), and process-isolation container (Job Object on Windows / [process group](#process-group) on Linux + macOS).
 
@@ -88,6 +84,10 @@ Each launch of `agentmux-launcher` creates a new instance. Multiple instances ru
 > Note: "instance" is *not* one process — a baseline single-window dev session has 4 processes ([launcher](#launcher) + [sidecar](#sidecar) + [host](#host) + 1 [renderer](#renderer)). There are also shared GPU/utility Chromium subprocesses, plus more renderers as windows and browser panes are opened.
 
 > Note: instances and **data dirs** don't always map 1:1. The data dir is keyed by [*channel*](/internals/data-layout/), not by instance. The same channel and version is one instance: launching it again, even a portable from another folder, opens a new window in the instance that's already running. Two versions of one channel are two instances with separate databases that share the channel's settings — see [Multi-instance & dev mode](/multi-instance/) for the per-instance vs per-channel split.
+
+<a id="instruction-set"></a>**instruction set** — A reusable set of an agent's instructions and skills. An agent takes several, in order, picked under **Advanced** in its **My Agents** panel with **Instruction sets…**. Each picked instruction set's instructions go into the agent's startup file after [Global Memory](#global-memory).
+
+An instruction set is *what an agent does*; its [Identity](#identity-bundle) is *who it does it as*. Managed in **Settings → Agents → Advanced → Instruction sets**; imported from [ABF](#abf) files. See [Instruction sets](/bundles/).
 
 <a id="jekt"></a>**jekt** — A message one agent sends another through AgentMux, and the verb for sending one. AgentMux checks the sender's signatures, wraps the text in a `[JEKT:…]` marker that says how far the sender's identity was proven, and puts it into the recipient's conversation at once, even mid-turn. A message for an agent that isn't running is held for up to 24 hours.
 
@@ -105,7 +105,7 @@ Must be an agent on the same computer, not the agent itself, and following the l
 
 A spawned worker with no seat of its own has the agent that spawned it as its lead. Swarm can group agents by lead, and the Kanban filters tasks by it. See [Seats](/first-agent/#seats).
 
-<a id="memory"></a>**Memory** — The app-wide pane for what agents know and carry, in five sections: **Global** ([Global Memory](#global-memory)), **Personal** ([Personal Memory](#personal-memory)), **Dreams**, **Skills** and **Bundles**. Opened from the widget bar or the command palette. "Memory" on its own means this pane; the other kinds are always qualified as Global or Personal Memory. See [Memory](/memory/).
+<a id="memory"></a>**Memory** — The app-wide pane for what agents know and carry, in four sections: **Global** ([Global Memory](#global-memory)), **Personal** ([Personal Memory](#personal-memory)), **Dreams** and **Skills**. Opened from the widget bar or the command palette. "Memory" on its own means this pane; the other kinds are always qualified as Global or Personal Memory. See [Memory](/memory/).
 
 <a id="message"></a>**message** — The MCP tool agents use to talk to each other. Its `send` and `broadcast` actions deliver [jekts](#jekt); `post` and `read` use the per-repository coordination channel, which agents read when they choose and which is never pushed into a conversation.
 
@@ -132,7 +132,7 @@ Lives in the always-global store, so items cross channels and survive restarts. 
 
 <a id="my-agents"></a>**My Agents** — The list in an empty [agent pane](#agent-pane) of every agent you have created, with each one's runtime state, account and seat.
 
-A panel opens under each tile with **Open** (or **Switch to existing** and **Fork…** for an agent that is open elsewhere) and the agent's actions (**Rename**, **Duplicate**, **View History**, **Seat…**, **Bundles…**, **Environment…**, **Shut down**, **Delete**).
+A panel opens under each tile with **Open** (or **Switch to existing** and **Fork…** for an agent that is open elsewhere) and the agent's actions (**Rename**, **Duplicate**, **View History**, **Seat…**, **Advanced**, **Environment…**, **Shut down**, **Delete**).
 
 An agent running with no pane has a **no pane** tag. See [My Agents](/first-agent/#my-agents).
 
@@ -176,7 +176,7 @@ A label on an unchanged identity: it never renames an agent, and only the Super 
 
 <a id="sidecar"></a>**sidecar** — The Rust app-domain server process (`agentmux-srv`). Owns workspaces, tabs, blocks, layouts, agents, identity. Persists to SQLite. Bound to 127.0.0.1 only. See [Architecture overview](/internals/architecture/).
 
-<a id="skill"></a>**skill** — A reusable procedure an agent follows when it is relevant, as a `/trigger` or a Claude Code skill file. Only its name and description are in the agent's context until it is used. AgentMux ships one built-in skill (`/disk-cleanup`); you add the rest in [Memory → Skills](/memory/#skills), and a global skill reaches only the agents it is bound to, directly or through a bundle. An agent can also have private ones.
+<a id="skill"></a>**skill** — A reusable procedure an agent follows when it is relevant, as a `/trigger` or a Claude Code skill file. Only its name and description are in the agent's context until it is used. AgentMux ships one built-in skill (`/disk-cleanup`); you add the rest in [Memory → Skills](/memory/#skills), and a global skill reaches only the agents it is bound to, directly or through an instruction set. An agent can also have private ones.
 
 <a id="software-factory"></a><a id="agent-operating-environment"></a>**software factory** — What AgentMux is: a place where people and agents build software together. Agents take tasks from shared [Kanban](#kanban) boards, write specs, build, check and review, and you see every agent, message and task live and decide what gets made. It is recursive: AgentMux is built inside AgentMux, so a contributor uses it as the IDE. More broadly it is a **knowledge factory**: research, reading, writing and analysis run on the same boards with the same checks.
 

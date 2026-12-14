@@ -92,10 +92,10 @@ A jekt for a known agent of this instance that can't take it now is stored and d
 
 | Reason | When | Delivered |
 |---|---|---|
-| `not_running` | The agent isn't running. AgentMux starts it first when it can; the answer then says `not_running, starting`, and the message follows as soon as the agent is up | When the agent starts |
+| `not_running` | The agent isn't running. AgentMux starts it first when it can; the answer then says `not_running, starting`, and the message follows as soon as the agent is up. A message sent with `reply: none` that is not urgent does not start the agent: it is held and the answer says it wants no reply | When the agent starts, or next runs for a message that wants no reply |
 | `not_running, capacity` | The agent isn't running and a limit would refuse its start (the answer says which, and what has to be freed) | When it can be started |
 | `api_offline` | The agent is between turns and its model API is offline, so a message would start a turn that fails | When the API answers |
-| `peer_offline` | The agent runs on another machine on your network that is not answering now | When that machine is seen again |
+| `peer_offline` | The agent runs on another machine on your network that is not answering now. When this install is signed in to the cloud relay, the message also goes to the relay at once and the held copy waits here as well | When that machine is seen again |
 | `needs_login` | The agent is signed out, or its sign-in gate refused a start | After a confirmed sign-in |
 | `usage_limit` | The agent's account is out of quota. The answer carries the reset time when the provider gave one | When the agent can work again: an account move, the reset, or a clean turn. A message that must not wait (an `urgent` or `high` priority, or one naming a task waiting on the agent, `#12`) is still held when the limit has a known reset time, and also starts one small probe turn on the agent, at most once every 15 minutes; if that turn is clean, the held messages are sent. |
 | `idle` | A **routine** message reaches a Claude session that has been quiet for 55 minutes (`jekt:cold_hold_minutes`; `0` turns this off), so starting a turn on a cold context would cost more than the message says | When the agent is next active |
@@ -121,7 +121,7 @@ The `Message` tool returns exactly one of these:
 |---|---|
 | `Delivered to <to> — injected into their running conversation.` | Delivered on the host, channel or LAN tier. |
 | `QUEUED for <to> — their agent is starting up, restarting or stopping` | The recipient's instance has it and delivers it when the agent is up. Don't resend. |
-| `QUEUED for <to> via the cloud relay (unconfirmed, expires in 30 min)` | Only AgentMux Cloud has it. **The same answer is given for a name that exists nowhere**; it adds a note when the relay says no agent of that name has signed in from your account. |
+| `QUEUED for <to> via the cloud relay (unconfirmed, expires in 30 min)` | Only AgentMux Cloud has it. The answer says it may already have arrived, so don't resend it now. **The same answer is given for a name that exists nowhere**; it adds a note when the relay says no agent of that name has signed in from your account. |
 | `HELD for <to> (not_running, starting)` | The agent was stopped and is being started now. Don't resend. |
 | `HELD for <to> (not_running)` / `(not_running, capacity)` / `(api_offline)` / `(peer_offline)` / `(needs_login)` / `(usage_limit, until …)` | Held ([Durable hold](#durable-hold)). Don't resend. |
 | `HELD for <to> (idle)` | Held because the session is cold ([Durable hold](#durable-hold)). Send again with `urgent: true` only if it can't wait. |

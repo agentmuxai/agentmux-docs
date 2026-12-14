@@ -223,6 +223,8 @@ When AgentMux stops an agent with no pane to make room for another's start (see 
 
 An agent also starts when a message, a Job or a Kanban task is sent to it (see [Agents keep running without a pane](/first-agent/#agents-keep-running-without-a-pane)). A message to an agent that is stopped says it is being started and delivered, not that it is held.
 
+One kind of message does not start it: a note sent with `reply: "none"` that is not urgent. It is held for up to 24 hours and delivered when the agent next runs, so a status line does not pay for a session. Sending it `urgent` starts the agent.
+
 When a limit would refuse that start, the message is held instead, for up to 24 hours, and the answer says why (`HELD … (not_running, capacity)`). It is delivered when the agent starts, once you free the room or start it, or when the next message tries again.
 
 ### Agent states
@@ -247,6 +249,8 @@ After this instance's own agents, Swarm lists the agents of other AgentMux insta
 - **Other channels on this machine**, such as a dev build running next to the installed one. They come from the registry every instance on the machine shares.
 - **LAN peers**, while [LAN discovery](/lan-discovery/) is on. They come from its peer list.
 - **Your account's other machines that are not on this network**, while you are signed in to MuxBus Cloud: the cloud tier, badge **cloud**. Display only: Broadcast and Stop can't reach them. See [the cloud tier](/lan-discovery/#the-cloud-tier-in-the-swarm).
+
+When another computer is on your network, the Swarm shows a link, **Pair a computer: open the network panel**. It opens the status bar's network panel on **Pair a computer**; the Swarm itself does not pair computers (see [Pairing](/pairing/)).
 
 ### Ordering and refresh
 

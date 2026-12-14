@@ -94,7 +94,7 @@ Below the feed is **Secrets**. It lists the 50 most recent times an agent did on
 
 Each has the entry, where it went and the outcome. The block also lists every standing permission ("may be used without asking") with a × to stop it. It never shows a value.
 
-An agent's sign-ins, rotations, captures and imports are in the Vault's own Activity and in each entry's **History** there. So are your own saves, reveals and copies. **Open the Vault** goes to the Vault's Activity, which links back here.
+An agent's sign-ins (each with a picture of the pane), one-time codes typed, leases, rotations, captures and imports are in the Vault's own Activity and in each entry's **History** there. So are your own saves, reveals and copies. **Open the Vault** goes to the Vault's Activity, which links back here.
 
 Showing this block doesn't read the Vault's entries, so it never makes the OS ask for the Vault key.
 

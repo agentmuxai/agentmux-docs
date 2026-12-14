@@ -1,17 +1,17 @@
 ---
 title: "Memory"
-description: The Memory pane — Global Memory every agent starts with, each agent's Personal Memory, the Dreams record, Skills, and the Bundles that package them.
+description: The Memory pane — Global Memory every agent starts with, each agent's Personal Memory, the Dreams record and Skills.
 ---
 
 :::caution[Alpha Software]
 AgentMux is **alpha software** and under heavy active development. Many features described in these docs may be incomplete, unstable, or not yet implemented. Expect breaking changes between releases. We welcome bug reports and feedback on [GitHub Issues](https://github.com/agentmuxai/agentmux/issues) or [Discord](https://agentmux.ai/discord).
 :::
 
-**Memory** is the app-wide pane for what agents know and carry: the instructions every agent starts with, what each agent writes in its own memory, skills, and the bundles that package them. Its companion pane, [Connectors](/connectors/), holds what agents connect to outside AgentMux: accounts, MCP servers and remote hosts.
+**Memory** is the app-wide pane for what agents know and carry: the instructions every agent starts with, what each agent writes in its own memory, and skills. Its companion pane, [Connectors](/connectors/), holds what agents connect to outside AgentMux: accounts, MCP servers and remote hosts.
 
 ![The Memory widget when it first opens](../../assets/screenshots/widgets/widget-memory-small.png)
 
-Memory is a regular pane (icon: `brain`), opened from the widget bar like any other. It has five sections, as tabs along the top of the pane (`frontend/app/view/memory/memory.tsx`):
+Memory is a regular pane (icon: `brain`), opened from the widget bar like any other. It has four sections, as tabs along the top of the pane (`frontend/app/view/memory/memory.tsx`):
 
 | Section | What it manages |
 |---|---|
@@ -19,21 +19,20 @@ Memory is a regular pane (icon: `brain`), opened from the widget bar like any ot
 | **Personal** | Personal Memory: what each agent writes in its own memory files, with history |
 | **Dreams** | The record of the passes that tidy what agents remember |
 | **Skills** | The skills you add, and which agents each one reaches |
-| **Bundles** | Instructions and skills packaged to give to agents; imports [ABF](/abf/) (`.abf`) files |
 
 Memory opens on **Global**. The pane title names the section, for example "Memory · Skills". In a narrow pane the tabs show only their icons; in a wide one they stop growing and sit at the left. `Ctrl` + mouse wheel zooms the pane.
 
 ## Opening Memory
 
 - **Widget bar:** click **Memory**. It is pinned by default. If a Memory pane is already open in the tab, the click focuses it instead of opening another.
-- **Command palette:** run **Memory**. Searching for "skills" or "bundles" also finds it.
+- **Command palette:** run **Memory**. Searching for "skills" also finds it.
 - **macOS app menu:** **Memory…**.
 - **Keybinding:** `Ctrl+Shift+O` then `M` (`⌘⇧O` then `M`), or bind `app:memory` to your own keys.
 
 Links elsewhere in the app open Memory on the right section:
 
-- An agent pane's right-click menu has **Personal memory**, which opens **Personal** on that agent. The **Bundles…** dialog in its My Agents panel links to **Memory → Bundles**.
-- A deep link opens Memory on a section: `agentmux://memory/<section>`, with `global`, `personal`, `dreams`, `skills` or `bundles`.
+- An agent pane's right-click menu has **Personal memory**, which opens **Personal** on that agent.
+- A deep link opens Memory on a section: `agentmux://memory/<section>`, with `global`, `personal`, `dreams` or `skills`.
   - Add `?agent=<id>` to open **Personal** on one agent (an agent may name only itself).
   - A link, a button or a notice that points at Memory opens the Memory pane already in the window instead of a second one. See [Deep links](/deep-links/).
 
@@ -121,7 +120,7 @@ AgentMux's own system entries have no switch, because they never leave the machi
 
 ## Personal
 
-<a id="native-memory"></a>**Personal Memory** is the set of free-form `.md` files an agent reads and writes about itself: notes, running context, anything it wants to keep between turns. It is a different thing from a [bundle](/bundles/). A bundle is a reusable *definition* you give an agent; Personal Memory is a scratchpad an already-running agent keeps for itself. ("Native memory" is the name of its storage in the code.)
+<a id="native-memory"></a>**Personal Memory** is the set of free-form `.md` files an agent reads and writes about itself: notes, running context, anything it wants to keep between turns. It is a different thing from an [instruction set](/bundles/). An instruction set is a reusable *definition* you give an agent; Personal Memory is a scratchpad an already-running agent keeps for itself. ("Native memory" is the name of its storage in the code.)
 
 This section is the app-wide view of every agent's Personal Memory. Pick an agent, then a file, to see its content, history and diffs, and to revert to an earlier version.
 
@@ -236,7 +235,7 @@ A rule that only matters for one kind of task belongs in a skill. A rule that mu
 
 **AgentMux comes with one skill**, `disk-cleanup`: measure what AgentMux and builds leave on the disk first, say what is safe to remove, and ask before deleting anything. It is added once, reaches every agent, and is never overwritten: your edits stay, and a delete is final. You can switch off its reach as for any skill, below.
 
-**A global skill reaches the agents it is bound to**, directly or through a [bundle](/bundles/) that includes it, and the agents its **reach** covers. A skill bound to nobody, with no reach, reaches nobody: it stays in the catalog and no agent sees it. Binding or unbinding takes effect at the agent's next launch.
+**A global skill reaches the agents it is bound to**, directly or through an [instruction set](/bundles/) that includes it, and the agents its **reach** covers. A skill bound to nobody, with no reach, reaches nobody: it stays in the catalog and no agent sees it. Binding or unbinding takes effect at the agent's next launch.
 
 **Reach** is set per skill, under the skill's name in **Memory → Skills**, with two switches:
 
@@ -255,7 +254,7 @@ AgentMux then writes the skills the agent is bound to into its files. For a Clau
    - Write the description as *when to use the skill*: it is all the agent sees until it uses it.
 3. **Bind it**, or no agent will have it.
    - Open the skill, choose an agent under **Bind to agent** and click **Bind**.
-   - Or add the skill to a [bundle](/bundles/) and give the bundle to the agents that should have it.
+   - Or add the skill to an [instruction set](/bundles/) and give the instruction set to the agents that should have it.
 
 A skill's page says "Used by N agents" and lists them, each with **Unbind**.
 
@@ -274,7 +273,7 @@ The list ends with **+ New skill**, **Import a skill…** and **Agents and skill
 | Cell | Meaning | Click |
 |---|---|---|
 | **Bound** | You bound the skill to the agent. | **Unbind** |
-| **Via bundle** | One of the agent's bundles includes it. | Change it in the bundle. |
+| **Via bundle** | One of the agent's [instruction sets](/bundles/) includes it. | Change it in the instruction set. |
 | **Every agent** or **New agents** | The skill's reach covers the agent. | **Opt out**: the agent no longer gets it. Other agents keep it. |
 | **Opted out** | The agent opted out of a skill that reaches it. | **Opt back in** |
 | empty | The agent doesn't get the skill. | **Bind** |
@@ -300,38 +299,23 @@ Each shows **New**, **Differs from the catalog** (with a diff of what would chan
   - A note on the list says what was left out.
 - **Check for changes** on an imported skill, under its text, reads its source again and shows a diff against what you have. Nothing changes until you approve it.
 
-To bring in a whole set of skills at once, use **Memory → Bundles → Import Bundle** with an [ABF](/abf/) file. The review before the import shows **each skill's full text**, so you can read what an agent would be told to follow.
+To bring in a whole set of skills at once, use **Settings → Agents → Advanced → Instruction sets → Import instruction set** with an [ABF](/abf/) file. The review before the import shows **each skill's full text**, so you can read what an agent would be told to follow.
 
-A skill too long to show in full is marked "Not fully shown" and starts unticked: tick it to import the whole skill. An imported skill is bound only to the bundle it came in, so it reaches only the agents that take that bundle.
+A skill too long to show in full is marked "Not fully shown" and starts unticked: tick it to import the whole skill. An imported skill is bound only to the instruction set it came in, so it reaches only the agents that take that instruction set.
 
 Agents manage skills with the `skill.*` commands; see [MuxAPI](/internals/muxapi/#skill) for the RPC reference.
-
-## Bundles
-
-The app-wide view of all bundles. A bundle packages instructions and skills; an agent takes several, in order.
-
-**+ New Bundle** creates one; **Import Bundle** brings in an `.abf` file (its review shows each skill's full text before anything is imported). See [Bundles](/bundles/) for the full reference, including how an agent's bundles are picked, and [Agent Bundle Format (ABF)](/abf/) for the file format.
-
-![Memory → Bundles: New Bundle and Import Bundle, then every bundle: the Global Memory entries (marked GLOBAL), your own bundles, and the blank vanilla-CLI bundle](../../assets/screenshots/memory/memory-bundles.png)
-
-Bundles are created and edited here only. An agent's **Bundles…** dialog (in its **My Agents** panel) picks which bundles that agent starts with; it doesn't create or edit them.
 
 ## Per agent
 
 Memory is app-wide, and each of its sections has a way in for one agent:
 
 - **Personal Memory**: right-click an agent's pane and choose **Personal memory**. Memory opens on **Personal** with that agent selected.
-- **Skills** and **Bundles**: **Bundles…**, in an agent's **My Agents** panel, picks the bundles it starts with.
-  - A skill's page lists the agents it is bound to, each with **Unbind**, and binds another with **Bind to agent**, as an MCP server's page in [Connectors](/connectors/#mcp-servers) does.
-
-## Portable bundles
-
-**[Agent Bundle Format (ABF)](/abf/)** packages a bundle's instructions, context files, skills and, if you choose, widgets into one `.abf` file, composing existing standards (Agent Skills, AGENTS.md) rather than inventing new ones. The Bundles section has an **Import Bundle** button for bringing one in.
+- **Skills**: a skill's page lists the agents it is bound to, each with **Unbind**, and binds another with **Bind to agent**, as an MCP server's page in [Connectors](/connectors/#mcp-servers) does.
 
 ## See also
 
 - [Connectors](/connectors/) — Accounts, MCP servers and Remotes
-- [Bundles](/bundles/) — full bundle reference, and how an agent's bundles are picked
-- [Agent Bundle Format (ABF)](/abf/) — the file format for moving a bundle between installs
+- [Instruction sets](/bundles/) — reusable instructions and skills, and how an agent's are picked
+- [Agent Bundle Format (ABF)](/abf/) — the file format for moving an instruction set between installs
 - [MuxAPI](/internals/muxapi/) — `skill.*`, `bundle.*` and `memory.*` RPC catalogs
 - `docs/specs/SPEC_MEMORY_FOLLOWS_THE_AGENT_2026_09_24.md` in the main repo — the memory record, adoption and folder claims

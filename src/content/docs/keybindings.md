@@ -62,6 +62,7 @@ The same list is in the app: press F1, or open the Help pane. A terminal keeps e
 | Back to Previous Pane | ⌃- | Ctrl+Alt+- |
 | Forward to Next Pane | ⌃⇧- | Ctrl+Shift+- |
 | Swap pane with neighbour | ⌃⌥⇧↑/↓/←/→ | Ctrl+Alt+Shift+↑/↓/←/→ (Linux: Ctrl+Shift+S then Shift+↑/↓/←/→) |
+| Dock pane to the left or right side (full height) | ⌃⇧S then ⌥← or ⌥→ | Ctrl+Shift+S then Alt+← or Alt+→ |
 | Resize pane | ⌃⌥⌘↑/↓/←/→ | Alt+Shift+↑/↓/←/→ |
 | Refocus pane | ⌘I | — |
 | Focus the message box | ⌘L | Ctrl+L |

@@ -48,7 +48,7 @@ To see what each one looks like, see the [widget gallery](/widget-gallery/).
 | **Sysinfo** | chart-line | `sysinfo` | Live system metrics graphs |
 | **Connectors** | plug | `connectors` | Accounts (sign-ins to providers and services), MCP servers and Remotes — see [Connectors](/connectors/) |
 | **Files** | folder-open | `files` | File browser with places, drives, remote hosts, previews and drag and drop — see [Files](#files) |
-| **Memory** | brain | `memory` | Global and Personal Memory, Skills and Bundles — see [Memory](/memory/). |
+| **Memory** | brain | `memory` | Global and Personal Memory, Dreams and Skills — see [Memory](/memory/). |
 | **Editor** | file-code | `editor` | CodeMirror 6 editor with syntax highlighting + LSP diagnostics (TypeScript / JavaScript) + a file-tree explorer rooted at $HOME (with drives and mounts), and viewers for images, PDFs, audio and video — see [Editor](#editor) and [Media](#media) |
 | **Swarm** | people-group | `swarm` | Live tree of your agents, with or without a pane, with their subagents, todos and background commands, the agents of other instances and of your account's other machines, selection controls and a Broadcast box — see [Swarm](/subagent-watcher/) |
 | **Atlas** | map | `atlas` | Every agent on every machine as a map, with who reports to whom and the messages and tasks passing between them — see [Atlas](/atlas/) |
@@ -68,9 +68,10 @@ These views exist in the codebase but are **not** opened directly from the widge
 
 | Surface | How it's reached |
 |---|---|
+| **Bring your history in** | The command palette (**Open Bring your history in**) or the `agentmux://move-in` link. It is not on the widget bar. It reads the sessions the other agent tools on this computer kept and copies them into AgentMux's history, with no change to their files — see [Conversation history](/history/#bringing-your-history-in). |
 | **Identity** | App-wide: **Connectors** → **Accounts**. An agent's own account is the login email in its composer strip (see [Composer strip](#composer-strip)). View registration (`view: "identity"`, the pane tab `identityPaneTab`) exists for `pane.open` RPC and right-click menu paths. |
-| **Global and Personal Memory** | App-wide: **Memory** → **Global** and **Personal**. For one agent, right-click its pane and choose **Personal memory** to open Memory → Personal on that agent. These are notes, not the Bundle editor. |
-| **Bundles** | App-wide: **Memory** → **Bundles**. Per agent, **Bundles…** (in its My Agents panel) picks which bundles it starts with, in order; it doesn't edit bundles. |
+| **Global and Personal Memory** | App-wide: **Memory** → **Global** and **Personal**. For one agent, right-click its pane and choose **Personal memory** to open Memory → Personal on that agent. These are notes, not the instruction set editor. |
+| **Instruction sets** | App-wide: **Settings** → **Agents** → **Advanced** → **Instruction sets**. Per agent, **Instruction sets…** (under **Advanced** in its My Agents panel) picks which instruction sets it starts with, in order; it doesn't edit them. |
 | **MCP Servers** | App-wide: **Connectors** → **MCP servers**, where each server lists the agents it is bound to. |
 | **Skills** | App-wide: **Memory** → **Skills**, where each skill lists the agents it is bound to. |
 | **DevTools** | AgentMux logo menu in the top tab bar → DevTools (only while Dev mode is on). Toggles Chromium DevTools — does not open a pane. |
@@ -103,6 +104,7 @@ A pane started with no locale set gets a UTF-8 character set, so a program such 
 - **Right-click.** While a program in the terminal has asked for mouse reports (tmux with `mouse on`, vim), a right-click goes to that program, which may open its own menu.
   - `Shift`+right-click opens the pane menu (Copy, Paste, Split and the rest) instead.
   - With no program asking for the mouse, a right-click opens the pane menu as usual.
+- **Web addresses.** A web address in the output is a link that opens in your browser. It stays one link when a narrow pane wraps it over several rows, as a sign-in address often does, and no file link is drawn over any part of it.
 - **Copy from a program.** A program in the terminal can put text on your clipboard with the OSC 52 escape sequence, so tmux's copy mode and vim reach it, locally and over SSH.
   - It is write only: no program can read what you copied, a request to read is never answered, and text over about 768 KB is dropped.
   - It works only from the pane you are typing in, in a window that has the keyboard.
@@ -475,7 +477,7 @@ The file opens in the Editor with **Follow newer files in this folder** on. It i
 
 ## Agent
 
-The agent pane is the first-class resident unit of AgentMux. Each agent gets a structured pane — not a terminal wrapper — with its own accounts and bundles, streaming parser, lifecycle management, and direct access to MuxAPI. It displays:
+The agent pane is the first-class resident unit of AgentMux. Each agent gets a structured pane — not a terminal wrapper — with its own accounts and instruction sets, streaming parser, lifecycle management, and direct access to MuxAPI. It displays:
 
 ![The Agent widget when it first opens: the agent picker](../../assets/screenshots/widgets/widget-agent-small.png)
 
@@ -491,7 +493,7 @@ The agent pane is the first-class resident unit of AgentMux. Each agent gets a s
 
 An agent that runs in a Docker container shows a **CONTAINER** tag by the model selector; see [Container agents](/container-agents/).
 
-Agent panes are configured through [Bundles](/bundles/), picked when the agent is created; **Bundles…** changes them for an existing agent (see Subsections below).
+Agent panes are configured through [instruction sets](/bundles/), picked under **Advanced** in the agent's My Agents panel (see Subsections below).
 
 ### Activity indicator
 
@@ -617,7 +619,7 @@ A **Back to *model*** row returns the agent to where it was before its last chan
 
 A model too small for the conversation shows "Compact, then switch", and a model that can't read images is refused when the conversation holds some.
 
-An ACP harness pane's popup is shorter. It has **Model**, the models the harness itself reported, then **Effort**, the effort levels the running model takes (some harnesses list levels per model, so the list changes with the model). It has no **Mode** and no model routes.
+An ACP harness pane's popup is shorter. It has **Model**, the models the harness itself reported, then **Effort**, the effort levels the running model takes (some harnesses list levels per model, so the list changes with the model). It has no **Mode**. On Grok Build, OpenCode, Pi and Hermes Agent it also lists the [model routes](/model-routes/) that serve the harness, as a Claude pane does.
 
 A pick moves the harness's open session to it right away and is kept on the pane, so it applies again each time the harness opens a new session. The agent remembers the model and the effort you picked, so a pane opened on it later and a quick fork start on them. If no session is open yet it waits and applies when one opens. If the harness refuses the pick, the pane shows its reason.
 
@@ -705,18 +707,18 @@ A pane header's menu also has a **Backdrop** submenu (and the command palette ha
 
 The agent pane has no drawer of its own. What belongs to one agent is reached from the agent's **My Agents** row and from the pane's right-click menu, and the rest lives in the app-wide panes.
 
-**The pane's right-click menu** has **Find** (the conversation's find bar), **Agent History**, **Quick Fork** and **Shut down**, then **Copy**, **Split Right** and **Split Down**, **Minimize to Header** and **Pin to window tab**. No pane's header has a thumbtack: the pin is in the menu. **Magnify Pane** and **Close Pane** are not in this menu: they are in the pane's header. **More** is the last row. For an agent with a saved definition it holds **Seat…**, **Personal memory** and the checkbox **Starts agents without asking** (and **Uses Google without asking** once you have given that). A container agent also has **Container limits…**.
+**The pane's right-click menu** has **Find** (the conversation's find bar), **Agent History**, **Quick Fork** and **Shut down**, then **Copy**, **Split Right** and **Split Down**, **Minimize to Header** and **Pin to window tab**. The pin is in the menu, and a pinned pane shows a small pin mark in its header. **Magnify Pane** and **Close Pane** are not in this menu: they are in the pane's header. **More** is the last row. For an agent with a saved definition it holds **Seat…**, **Personal memory** and the checkbox **Starts agents without asking** (and **Uses Google without asking** once you have given that). A container agent also has **Container limits…**.
 
 **Shut down** is the one act that ends the agent (closing the pane keeps it running). What the pane shows is chosen with the eye button in the composer's control row.
 
 A quick-launch pane, which has no saved agent, has none of the saved-agent items, and neither does an agent's History tab.
 
-**My Agents** (the agent picker): each row's menu (the chevron at the right of the row) has **Rename**, **Duplicate**, **View History**, **Seat…**, **Bundles…**, **Environment…**, **Spend cap…**, **Shut down** (while the agent is running) and **Delete**. See [My Agents](/first-agent/#my-agents).
+**My Agents** (the agent picker): each row's menu (the chevron at the right of the row) has **Rename**, **Duplicate**, **View History**, **Seat…**, **Advanced**, **Environment…**, **Spend cap…**, **Shut down** (while the agent is running) and **Delete**. See [My Agents](/first-agent/#my-agents).
 
 | What | Where |
 |---|---|
 | **Seat** (role, lead and area, and **Import roster…**) | **Seat…**, from the My Agents panel or the pane's right-click menu. See [Seats](/first-agent/#seats). |
-| **Bundles** the agent starts with, in order | **Bundles…** in the My Agents panel; saved on each change. See [An agent's bundles](/bundles/#an-agents-bundles). |
+| **Instruction sets** the agent starts with, in order | **Advanced** → **Instruction sets…** in the My Agents panel; saved on each change. See [An agent's instruction sets](/bundles/#an-agents-instruction-sets). |
 | **Environment** variables it starts with | **Environment…** in the My Agents panel. See [Environment variables](/first-agent/#environment-variables). |
 | **Personal Memory** | **Personal memory** in the pane's right-click menu opens [Memory → Personal](/memory/#personal) on this agent. There you can browse its files, see history and diffs, revert, and add a **New file** or **Create MEMORY.md**. |
 | **Account** | The login email in the composer strip (see [Composer strip](#composer-strip)). Which agents use an account is in [Connectors → Accounts](/connectors/#accounts). |
@@ -724,7 +726,7 @@ A quick-launch pane, which has no saved agent, has none of the saved-agent items
 | **Message-delivery registration** | A badge on the agent's row in the [Swarm](/subagent-watcher/#registration-badge), only when something is wrong. |
 | **Hiding an agent from paired devices** | **Settings ▸ Paired devices ▸ Hidden from devices**. See [Paired devices](/lan-discovery/#what-a-paired-device-can-see). |
 
-Bundles themselves are edited only in [Memory → Bundles](/memory/#bundles). The `view: "identity"` registration exists so `pane.open` RPC and right-click menus can still reach that view, but nothing in the app opens it.
+Instruction sets themselves are edited only in **Settings → Agents → Advanced → Instruction sets**. The `view: "identity"` registration exists so `pane.open` RPC and right-click menus can still reach that view, but nothing in the app opens it.
 
 ## Swarm
 
@@ -876,6 +878,7 @@ A pane's right-click menu has the same splits, and the command palette has **Spl
 
 A Shortcuts pane is a grid of tiles, one for every pane type and every installed widget you've approved: Agent, Terminal, Editor, Files, Browser, Swarm, Memory, Connectors and the rest, with their icons and labels. The ones you opened most recently come first (from anywhere: a tile here, the widget bar, the **+** menu, a shortcut); the rest keep the order of the widget bar. Widgets you hid in **Settings → Widgets** are left out.
 
+- **The tiles fit the pane.** They shrink, and so do the gaps between them, until all of them fit with no scrolling, however small the pane is. A large pane leaves room around the grid instead of stretching it. The key hints (arrows, **Enter**, **Esc**) sit in a small row on the pane's bottom edge, on one line; in a pane too narrow or too short for them, they go and the tiles keep the room.
 - **Choose a tile** with a click, or with the arrow keys and **Enter**.
   - The Shortcuts pane is replaced in place by that pane, at the same size and position.
   - The **Agent** tile opens the agent picker.
@@ -894,9 +897,8 @@ Right-click a pane's header for its menu:
 
 - **Paste** (in a pane that takes typed input)
 - **Split Right** and **Split Down**
-- **Magnify Pane**
 - **Minimize to Header** (when the tab has more than one pane)
-- **Pin to window tab** (see [Window](/window/))
+- **Pin to window tab** (see [Window](/window/)); a pinned pane also shows a small pin mark in its header
 - **Close Pane**
 - **Inspect Element**, which opens DevTools on the pane (only with **Dev mode** on in **Settings ▸ Advanced**, on by default in a development build)
 - **Color** and **Backdrop**
@@ -904,7 +906,9 @@ Right-click a pane's header for its menu:
 
 ![A pane's right-click menu](../../assets/screenshots/chrome/chrome-pane-context-menu.png)
 
-**Magnify Pane** (`⌘M` / `Ctrl+Shift+M`, the maximize button in the header, or a double-click on the header) enlarges the pane to fill the tab, hiding the others behind it. The header's maximize button becomes **Restore**. Do it again, or click **Restore**, to put it back.
+A right-click menu taller than the room either side of the pointer slides up to show whole instead of scrolling.
+
+**Magnify Pane** isn't a row of this menu. Do it with `⌘M` / `Ctrl+Shift+M`, the maximize button in the header, or a double-click on the header. It enlarges the pane to fill the tab, hiding the others behind it. The header's maximize button becomes **Restore**. Do it again, or click **Restore**, to put it back.
 
 **Minimizing a pane merges its tabs into a neighbour.** When you minimize a pane in a split, its tabs join a minimized pane next to it, if there is one. That is the nearest one before it (above or to the left) with no expanded pane in between, else the nearest after it, with a landing animation on the tabs that arrive. In a row, minimized panes stacked over the same pane count as next to each other.
 
@@ -936,6 +940,7 @@ A maximized pane can be minimized directly. A click on the pill of a minimized p
 | Focus pane N | `Ctrl+Shift+1-9` |
 | Next / previous pane | `F6` / `Shift+F6` |
 | Swap with the pane in a direction | `Ctrl+Alt+Shift+Arrow` (`⌃⌥⇧Arrow`) |
+| Dock to the left or right side, full height | `Ctrl+Shift+S`, then `Alt+Left` / `Alt+Right` |
 | Resize: move a border | `Alt+Shift+Arrow` (`⌃⌥⌘Arrow`) |
 | Close pane | `⌘W` / `Ctrl+Shift+W` |
 | Magnify pane | `⌘M` / `Ctrl+Shift+M` |
@@ -966,6 +971,10 @@ Hold it over its own slot and the layout closes over the slot, to show that rele
 A browser pane in the tab moves with the other panes during the drag. A pane dropped on, or opened in, a tab whose panes are all minimized arrives expanded there.
 
 `layout:livereflow` set to `false` turns the live layout off and shows the landing rectangle instead (see [Animation settings](/settings/#animation-settings)).
+
+Besides the small targets on the pane under the pointer, a drag offers large drop targets across the whole tab when the pointer is near one of its edges. Near the left or the right edge they put the pane in a **full-height column** down that side, beside everything else. A target shows only when dropping there would give a layout that differs from the current one, and none shows in a tab with one pane. A pane torn off into a floating window, or pinned, can't be docked this way.
+
+**Dock a pane to a side without dragging.** Press `Ctrl+Shift+S` and then `Alt+Left` or `Alt+Right` (on macOS `⌃⇧S`, then `⌥←` or `⌥→`), or run **Dock Pane Left** or **Dock Pane Right** from the command palette. The focused pane becomes the full-height column on that side. Nothing happens in a pane that is pinned over another tab, or when the pane is already that column.
 
 Dragging a pane's **tab pill** works two ways, by where you hold it:
 
@@ -1020,7 +1029,7 @@ Drag a tab below the tab bar to move it into a **new window** of its own, in a n
 | Drag the floating title bar | Move the floating window freely across monitors |
 | Drag near a target window (slow to ≤400 px/s) | Dock indicator appears after 300 ms at that speed; release to dock |
 | Maximize button in floater title bar | Expands the floater to the monitor work area; click again to restore. **Restore** is the same hard-cornered glyph as a docked pane's. A restored floating window has square corners, as a maximized one does (on Windows 11 too, which would round them otherwise). |
-| **Always on Top** in the pane's right-click menu — **Windows only** | Keeps the floater above every AgentMux window. The row is checked while it is on. It applies only while AgentMux is the active app, so switching to another app lets that app cover it, and two tacked floaters behave normally toward each other. The tack survives a reload of the pane and is dropped when the pane is redocked (`frontend/app/block/floating-ontop.tsx`). |
+| **Always on Top**, the tack in the floater's title bar or the first row of its right-click menu — **Windows only** | Keeps the floater above every AgentMux window. The tack is highlighted and the row is checked while it is on. It applies only while AgentMux is the active app, so switching to another app lets that app cover it, and two tacked floaters behave normally toward each other. The tack survives a reload of the pane and is dropped when the pane is redocked (`frontend/app/block/floating-ontop.tsx`). |
 | Close button in floater title bar | Closes the pane (same as closing a docked pane) |
 
 An agent can also open, place, resize, dock and float these windows: see [Floating panes for agents](/floating-panes-for-agents/).
