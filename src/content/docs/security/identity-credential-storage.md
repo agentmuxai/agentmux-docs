@@ -7,7 +7,7 @@ The [Identity & Accounts](/identity/) page covers the *feature*: accounts and ho
 
 ## Where AgentMux keeps data
 
-Everything lives under one root, `~/.agentmux` (`%USERPROFILE%\.agentmux` on Windows); dev builds use `~/.agentmux/dev/<branch>/` for their per-channel part. See [Data layout](/internals/data-layout/) for the full tree. The parts that matter for security:
+Everything lives under one root, `~/.agentmux` (`%USERPROFILE%\.agentmux` on Windows). An installed or portable build keeps its channel's files under `channels/<channel>/`: the mutable runtime parts under `channels/<channel>/versions/<version>/` (the first rows in the table below), and channel-wide state such as `wan-identity/` under `channels/<channel>/` itself. A dev build's branch replaces both levels: its files sit directly under `~/.agentmux/dev/<branch>/`, so `channels/<channel>/versions/<version>/data/db/objects.db` is `dev/<branch>/data/db/objects.db` there, and `channels/<channel>/config/` is `dev/<branch>/config/`. `shared/` is the same for every build. See [Data layout](/internals/data-layout/) for the full tree. The parts that matter for security:
 
 | Path | Contents |
 |---|---|
@@ -23,7 +23,7 @@ Everything lives under one root, `~/.agentmux` (`%USERPROFILE%\.agentmux` on Win
 | `agents/<slug>/` | Default agent working directories, each with an `.mcp.json` listing the agent's MCP servers |
 | `agents/<name>.json`, `shared/agents/reactive/` | Registries of running agents, each entry including its instance's auth key |
 
-On channels other than `stable`, `shared/store.db` and `shared/identities/` are replaced by per-channel copies (`channels/<channel>/identity-store.db`, `channels/<channel>/identities/`) unless `AGENTMUX_ISOLATED_AUTH=0` is set (`isolated_auth_enabled` in `crates/common/src/data_paths.rs`).
+**Shared by default.** `shared/store.db`, `shared/identities/` and `shared/identity-store.db` are the same on every channel and every build: a new release, a rebuilt branch and a dev build all read them. `AGENTMUX_ISOLATED_AUTH=1` is the account-testing switch: it moves the accounts store and the CLI login roots into the channel — `channels/<channel>/identity-store.db` (the channel-scoped `store.db`, despite the name) and `channels/<channel>/identities/`, or `dev/<branch>/...` for a dev build. They are channel-scoped stores of their own, not copies of the shared data. The flag does not move `shared/identity-store.db`, which holds the [Vault](/vault/) and the agent-account links and is always global. Any other value, or no value, keeps everything shared (`isolated_auth_reason` in `crates/common/src/data_paths/isolation.rs`).
 
 ## File permissions
 
@@ -192,8 +192,8 @@ The list of hidden values is size-bounded; if that list can't be used, every lin
 At each agent launch (`inject_identity_env` in `crates/srv-core/src/identity/resolver/inject.rs`):
 
 1. AgentMux looks up the accounts linked to the agent's definition.
-2. For an **API-key** account it resolves the `SecretRef` and sets the provider's variables in the process environment: `GITHUB_TOKEN` and `GH_TOKEN` for GitHub, `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `AWS_ACCESS_KEY_ID`. A failed resolution is logged and skipped.
-3. For an **OAuth** account it sets the CLI's config-directory variable. If the account can't be resolved, the launch is refused, unless the agent is set to use the ambient login.
+2. For an **API-key** account it resolves the `SecretRef` and sets the provider's variables in the process environment: `GITHUB_TOKEN` and `GH_TOKEN` for GitHub, `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `AWS_ACCESS_KEY_ID`. A failed resolution is logged and the binding is skipped: the agent runs without that credential, and there is nothing it could fall back to (an agent's `GH_CONFIG_DIR` holds no login, and the other keys are read only from the account).
+3. For an **OAuth** account it sets the CLI's config-directory variable. A failure refuses the launch, unless the agent is set to use the ambient login: a config directory that could not be resolved would otherwise leave the CLI on the person's own login (`~/.claude` and the like), running the agent as the wrong account without saying so.
 4. Credentials go into the process environment, never onto the command line. Container agents receive them through the Docker API, not `docker exec -e`.
 5. The log records account ids, providers and the number of variables injected, not the values.
 
