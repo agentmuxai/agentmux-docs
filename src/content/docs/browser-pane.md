@@ -547,12 +547,12 @@ An agent fills a secret field in one of four ways:
   - On a form that also asks for the current password it changes the account's password, asks every time, and keeps the new password beside the saved one until the form is sent with it.
 - **With a saved sign-in.** `signin` types a Login you saved in the [Vault](/vault/) for this site and this tab's [profile](#profiles-and-incognito) into the sign-in form the page shows now.
   - The agent never sees the user name or the password.
-  - You are asked the first time, with **Deny**, **Allow once** and **Always for *agent* on *site***.
-  - Under an **Always**, the pane shows "*agent* is signing in to *site* as *al\*\*\** with your saved sign-in" with a **Stop** button for 5 seconds before it types.
+  - It goes ahead on the agent's reason, with no question, when the form is of a site the login is saved for (see [Uses that need no question](/vault/#uses-that-need-no-question)).
+  - It still asks, with **Deny**, **Allow once** and **Always for *agent* on *site***, for a login tagged `person-only` or `master`, for a site an agent chose that you have not looked at, and in an Incognito tab.
+  - Under an **Always** you already gave, the pane shows "*agent* is signing in to *site* as *al\*\*\** with your saved sign-in" with a **Stop** button for 5 seconds before it types.
   - The agent then submits the form itself, with the usual question for a click that submits.
   - A site that asks for the user name on one page and the password on the next (Google, Microsoft, AWS) is one `signin`: the agent types the user name, sends it, and types the password when the password page of the same site shows.
   - It stops with nothing typed at a captcha, a passkey, a code page, or a page of another site. A login can list further exact https origins it is also used on (up to 8, **Advanced ▸ Also used on** in its Vault form); an agent can only propose them, and you accept each (see [A login's site, realm and proxy](/vault/#a-logins-site-realm-and-proxy)).
-  - With a [lease](/vault/#leases-sign-ins-without-asking), the question is skipped and the pane shows the same notice with **Stop**.
   - With `part` `totp`, `signin` types the login's one-time code instead (see [One-time codes](/vault/#one-time-codes)).
   - An Incognito tab uses Personal's sign-in and asks each time.
 
