@@ -11,7 +11,7 @@ Everything lives under one root, `~/.agentmux` (`%USERPROFILE%\.agentmux` on Win
 
 | Path | Contents |
 |---|---|
-| `channels/<channel>/versions/<version>/data/db/objects.db` | Panes and their settings, agents' HMAC and LAN signing keys and identity tokens, sealed Codex sign-ins, held messages |
+| `channels/<channel>/versions/<version>/data/db/objects.db` | Panes and their settings, agents' HMAC and LAN signing keys, identity tokens sealed with the Vault key (see [the agent's identity token](#the-agents-identity-token)), sealed Codex sign-ins, held messages |
 | `channels/<channel>/versions/<version>/data/db/filestore.db`, `sagas.db` | Pane output and terminal scrollback; the operation log |
 | `channels/<channel>/versions/<version>/data/authkey.dev`, `ipc-port-<hash>` | The current launch's auth key and host IPC token (see below) |
 | `channels/<channel>/versions/<version>/cef-cache/` | Chromium profile for browser panes: cookies, site storage, cache |
@@ -102,9 +102,17 @@ AgentMux stores the secret's name or ARN and, for a JSON secret, the path of one
 | Browser-pane cookies and site storage | `cef-cache/` | Chromium is started with `--password-store=basic` (and, on macOS, `--use-mock-keychain`) so it never touches the OS keychain; by the code's own description the cookie store then has only obfuscation-level encryption. Treat it as plaintext. |
 | Agents' signing keys: HMAC key, LAN and WAN Ed25519 private keys | `objects.db` (HMAC, LAN, and WAN keys minted before `wan.db` existed) and `wan.db` (WAN). They are in no file of the agent's working directory | **Plaintext** |
 | The install's WAN instance private key, which certifies its agents' WAN keys | `wan.db` | **Plaintext** |
-| Agents' identity tokens (`AGENTMUX_AGENT_TOKEN`) | `objects.db` | **Plaintext** |
+| Agents' identity tokens (`AGENTMUX_AGENT_TOKEN`) | `objects.db`, the `sealed` column of `db_agent_tokens` | **Sealed** with the Vault key, tied to the agent's row |
 | `KEY=VALUE` lines in an agent definition's environment | `objects.db`, and copied into the pane's settings | **Plaintext** |
 | Instance auth key and host IPC token | `authkey.dev` (`0600`), `ipc-port-<hash>` (default permissions, inside the owner-only data root on Unix), registry files (`0600`) | Plaintext; regenerated at every launch |
+
+### The agent's identity token
+
+An agent's identity token is not kept as text. It is sealed with the Vault key: ChaCha20-Poly1305, a fresh nonce each time, and associated data naming the agent, so a sealed token copied to another agent's row does not open. The row's plaintext column is emptied, and the database is rewritten afterwards so the value does not survive in a free page or a write-ahead log frame.
+
+At every start, AgentMux seals any row that is still plaintext: it opens the sealed value back and compares it before clearing the plaintext, and a row it cannot seal is left exactly as it was. A token minted on a start whose key was not read stays plaintext until the next start that can seal it. A start with no token to seal or open never reads the OS secret store for this.
+
+The token is still readable by design where it is needed: it is handed to the agent in its environment, so the agent and anything it runs can read it, and a process running as you can read the Vault key (see [What's not protected](#whats-not-protected)).
 
 ### The agent's `.mcp.json`
 
@@ -118,9 +126,10 @@ An existing `.mcp.json` is merged, not replaced: MCP server entries AgentMux did
 
 The [Vault](/vault/) holds the secrets you keep for agents to use: ID numbers, cards and bank accounts, API keys, logins and notes. Its storage:
 
-- **One Vault key**, 256 random bits made with the first entry.
+- **One Vault key**, 256 random bits made when AgentMux first has something to seal: your first Vault entry, or, while the Vault is still empty, a start that has an agent identity token to seal.
   - The desktop app keeps it in the OS secret store.
   - A [headless server](/headless-server/) keeps it in a file of its own under `shared/secrets/` that only the server's account can read (mode `0600`, in a `0700` folder), unless the server was set up with `--secret-store keychain`.
+  - On Linux with an OS keyring, the key is not made at a start, where a locked keyring could wait on you: the first Vault operation makes it, and agent tokens are sealed at the next start after that.
   - It is one item rather than one per value: Windows Credential Manager caps an item's size, and macOS asks about each item separately.
   - If the key goes missing while entries exist, AgentMux says so and doesn't make a new one, because a new key couldn't decrypt the existing entries.
 - **Each entry is one row** in `shared/identity-store.db`, which every AgentMux on the computer shares, whatever its channel.
@@ -235,6 +244,7 @@ These follow from running agents as you. If you need stronger isolation, use OS-
 - `crates/srv-core/src/identity/resolver/secret.rs` (`resolve_secret`), `crates/srv-core/src/identity/resolver/inject.rs`, `crates/srv-core/src/identity/resolver/provider.rs` — resolution and injection
 - `crates/srv-core/src/identity/secret_store.rs`, `crates/srv-core/src/backend/storage/muxbus.rs` — OS secret store use
 - `crates/srv-core/src/backend/storage/agent_credentials.rs` — per-agent MuxBus machine credentials
+- `crates/srv-core/src/backend/storage/agent_tokens.rs` — the agent's identity token: sealing at mint, rotate and the startup pass
 - `crates/srv-core/src/backend/vault/` — the Vault: its key, sealing, export and import
 - `crates/srv-core/src/backend/agent_config.rs` (`inject_jekt_signing_keys_into_mcp_json`, `write_mcp_json_respecting_user_servers`) — the agent's `.mcp.json`
 - `crates/srv/src/server/agent_self_keys.rs` — the agent's signing keys, served to the agent itself
