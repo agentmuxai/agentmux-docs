@@ -121,7 +121,7 @@ A login's **One-time code seed** (its `totp` part) lets the Vault make the login
 2. Press **Continue**. Each account found is a row: tick the accounts to keep and choose the login each one belongs to. The logins that fit the account come first in the list, and a login you flagged `master` is left out. A login that has a code already shows "This login has a code already: it is replaced." An account that can't be added says why ("Not added: …").
 3. Press **Add**, then **Done**.
 
-Nothing here goes through an agent, and no agent tool returns a seed or a code. An agent uses the code with the `Browser` tool's `signin` with `part` `totp`: AgentMux makes the code at that moment and types it into the code field of the sign-in page, only in the page's own frame and only when the page is of exactly the site the login is saved for. You are asked each time, with **Deny** and **Allow once**, no **Always**, and no answer is a no, unless the agent holds a [lease](#leases-sign-ins-without-asking) on the login for that site. A second code in the same time step in a pane is refused. The agent never sees the seed or the digits, and submits the page's own button itself.
+Nothing here goes through an agent, and no agent tool returns a seed or a code. An agent uses the code with the `Browser` tool's `signin` with `part` `totp`: AgentMux makes the code at that moment and types it into the code field of the sign-in page, only in the page's own frame and only when the page is of exactly the site the login is saved for. You are asked each time, with **Deny** and **Allow once**, no **Always**, and no answer is a no. A second code in the same time step in a pane is refused. The agent never sees the seed or the digits, and submits the page's own button itself.
 
 ## Expiry dates and reminders
 
@@ -164,7 +164,7 @@ The entry's history line is the record. It names:
 - where the value came from (the AWS secret's name, the page's address, the start of the command; never a value),
 - and the version the value is on.
 
-What an agent later does with a value (fills it into a page, runs a command with it, shares it into a browser profile) is a use. It asks as described under [How agents use entries](#how-agents-use-entries).
+What an agent later does with a value (fills it into a page, runs a command with it, shares it into a browser profile) is a use. It goes ahead or asks as described under [How agents use entries](#how-agents-use-entries).
 
 ### The pace
 
@@ -188,9 +188,9 @@ Each agent has a pace over an hour: 30 changes, of which at most 6 replace an ex
       - An entry's own **History** shows **Undo** on the same changes.
     - **Seen**, which marks the change as looked at on this computer. **Seen all** marks every change.
 
-This applies to a value an agent set with `import` or `capture`, and to a site an agent chose for a login. Until you have looked at it, a use of it never goes ahead on its own after 30 seconds. It also offers no **Always**.
+This applies to a value an agent set with `import` or `capture`, and to a site an agent chose for a login. A use of a value alone goes ahead on the agent's reason, and its History line says the value was not yet seen (see [Uses that need no question](#uses-that-need-no-question)). Until you have looked at a site an agent chose, a use at it (with or without a value) never goes ahead on its own after 30 seconds. Neither offers an **Always**.
 
-The question says "*agent* set this value *when*. You have not looked at it, so this waits for your yes."
+For a site an agent chose, the question says "*agent* set this site *when*. You have not looked at it, so this waits for your yes."
 
 **Seen**, or answering a use question for the entry once, ends that.
 
@@ -213,7 +213,7 @@ A proposed site is shown whole, as the exact address, with any warning in words:
 - it looks almost like the login's own site, or like a word in the login's label, but is a different address (names under a shared host such as `github.io` are compared as different sites);
 - it is an address on this computer or network, including one written inside an IPv6 address.
 
-Who may use a login is never an edit: sharing it with a browser profile is a use and asks you.
+Who may use a login is never an edit: sharing it with a browser profile is a use: it goes ahead on the agent's reason for a login saved for an exact site, and asks you for a sign-in that a site's own prompt is answered with.
 
 ### Archived entries
 
@@ -323,7 +323,7 @@ The Vault opens with a note, **What the Vault may ask you**, listing what your O
 
 ## How agents use entries
 
-Agents have a `Vault` MCP tool with sixteen actions. None of them returns a value.
+Agents have a `Vault` MCP tool with fifteen actions. None of them returns a value.
 
 - `list`: each entry's id, label, kind, section, Vault, expiry date and machine copy, no values.
 - `request`: ask you for an entry, as above.
@@ -333,7 +333,7 @@ Agents have a `Vault` MCP tool with sixteen actions. None of them returns a valu
   - Sharing with another agent is yours to do from the login's card.
 - `rotate`, `import` and `import_batch` (below).
 - `history`, `check`, `show`, `update`, `verify` and `health` (below).
-- `archive` and `merge` (see [Archived entries](#archived-entries)) and `lease` (see [Leases](#leases-sign-ins-without-asking)).
+- `archive` and `merge` (see [Archived entries](#archived-entries)).
 
 An action that makes or changes an entry takes a `reason`: one line of 8 to 300 characters saying what and why. You see it on the approval, and it is kept in the entry's history. To use an entry they name its id.
 
@@ -353,9 +353,9 @@ An action that makes or changes an entry takes a `reason`: one line of 8 to 300 
 - **Signing in:** the `Browser` tool's `signin` types a Login you saved for the site of the sign-in form the page shows, in that browser tab's profile, into the form.
   - The agent never sees the user name or the password, and gets back only which entry was used and on which site.
   - If more than one saved sign-in fits the page, it names one by its id.
-  - The prompt reads "*agent* wants to sign in to *site* as *al\*\*\**", and **Always for *agent* on *site*** lets that agent sign in there without asking.
-  - Before it types, the pane shows a notice with a **Stop** button for 5 seconds.
-  - An Incognito tab keeps no sign-ins of its own: it may use Personal's, asked each time.
+  - It goes ahead on the agent's reason, with no question, when the form is of a site the login is saved for (see [Uses that need no question](#uses-that-need-no-question)).
+  - It still asks, with **Deny**, **Allow once** and **Always for *agent* on *site***, for a login tagged `person-only` or `master`, for a site an agent chose that you have not looked at, and in an Incognito tab, which keeps no sign-ins of its own and may use Personal's, asked each time. The prompt reads "*agent* wants to sign in to *site* as *al\*\*\**".
+  - Where you already gave an **Always**, the pane shows a notice with a **Stop** button for 5 seconds before it types.
   - An agent can also fill a password, a one-time code, a card, bank or taxpayer ID field with a value you gave it for the task, only in a pane limited to sites: that doesn't use the Vault. See [Secrets on a page](/browser-pane/#secrets-on-a-page).
 - **A password for an account the agent signs up for:** the `Browser` tool's `generate_password`, on a sign-up form's new-password field.
   - The question reads "*agent* wants to create an account on *site*", with **Deny**, **Allow once** and **Always for *agent* on *site***, and no answer is a no. The pane then shows a notice with a **Stop** button for 10 seconds.
@@ -403,7 +403,7 @@ An action that makes or changes an entry takes a `reason`: one line of 8 to 300 
   - It gives a `kind` and `label` to make a new entry, or an `id` to replace an entry's value; the old value is kept as an earlier value for 7 days.
   - Nobody is asked: the Vault makes the copy, and the entry's history line names the agent, its reason, the secret, the key, the region and the Vault.
   - A value it copied is unseen until you have looked (see [Changes by agents](#changes-by-agents)).
-  - For a new login saved for a site, the agent can add `share: true` to ask for it to be shared with its own browser profile; that is a use and asks you, **Allow once** or **Deny**, never **Always**.
+  - For a new login saved for a site, the agent can add `share: true` to ask for it to be shared with its own browser profile; the share goes ahead with the copy, on the agent's reason (see [Uses that need no question](#uses-that-need-no-question)).
   - The agent gets back the entry's id, label and Vault, never the value.
 - **Many secrets from AWS at once:** the `Vault` tool's `import_batch` copies up to 20 secrets from AWS Secrets Manager into one Vault, instead of one `import` for each.
   - The agent names the list (`batch`), the one `source` (region and profile) every secret is read under, and the Vault.
@@ -457,9 +457,23 @@ An action that makes or changes an entry takes a `reason`: one line of 8 to 300 
   - An agent that asks again for an entry (the `Vault` tool's `request`, for the same kind and label), for example after its session restarted while you were away, doesn't open a second form.
   - It waits on the open one, or gets the entry you already saved.
 
+### Uses that need no question
+
+An agent's use of an API key, a login or a secret note goes ahead with no question: a sign-in, a value filled into a page, or a value put in a command's environment. The agent gives a **reason** (a call without one is refused, and the agent is told to give one), and AgentMux writes a line in the entry's **History** before the value moves: which agent, when, what for, the site or the command, and the computer. The agent never sees the value.
+
+- **A pace.** One agent may make 120 uses an hour, at most 60 of one entry, and use at most 20 different entries. Over it, the agent is refused and told in how many minutes it has room again. The first refusals an hour are recorded as lines.
+- **A login is used only on the site it was saved for** (its site and its **Also used on** origins), and an API key whose **Service** names a host (such as `api.example.com`) only on that host and its subdomains; a service that is only a name asks. On another site, you are asked as below.
+- **Entries you keep behind a question.** Tag an entry `person-only` and every use of it asks you, whatever its kind. The `master` tag does the same.
+- **To bring every question back,** start AgentMux with `AGENTMUX_VAULT_ASK_EVERY_USE` set.
+- **A sign-in with a login** (the `Browser` tool's `signin`, with the password) goes ahead the same way, on the site the login is saved for. The browser types the user name and password; the agent never sees them. The one-time code step of a sign-in (`part` `totp`) still asks.
+- **Sharing a login with the agent's own browser profile** goes ahead the same way, when the login is saved for an exact site. Copying a secret in from another service already needed no question, and the share of the login it makes goes ahead with the copy. A sign-in that a site's own prompt (HTTP or proxy) is answered with is still asked.
+- **A value an agent set and you have not looked at** is used on the agent's reason, and its History line says so. A web page gets it only where the entry is bound to a site (a login's saved site, an API key's service host). If the agent also chose the site, realm or proxy, you are still asked.
+
+These still ask you: IDs, cards and bank accounts; a value an agent changes or makes (rotating a key, capturing one, a new account or a password change); a one-time code; a drone's call; a site an agent chose for a login; a payment frame on another site; and a sign-in in an Incognito tab.
+
 ### Questions you answer
 
-The first time an agent uses an entry on a site, in a sign-in or in a command, every AgentMux window asks you. The question also shows as a card in the asking agent's own pane.
+Where a use still asks, as listed above, every AgentMux window asks you. The question also shows as a card in the asking agent's own pane.
 
 The prompt names the agent, the entry, and the site and field, or the command and where it runs, with **Deny**, **Allow once** and an Always choice:
 
@@ -482,24 +496,6 @@ The agent is told that no one answered and it went ahead, and Activity records t
 An ID, card or bank entry never goes ahead on its own: the prompt reads **Waiting for you**, and without a yes the use is refused. A value only you can type (an agent's `request_value`) waits for you as well.
 
 Cleaning a command's output is a guard, not a boundary: a command can transform a value and print it, or send it wherever the command line says. Read the command before you allow it, and prefer keys scoped to the task.
-
-## Leases: sign-ins without asking
-
-A **lease** lets one agent sign in with one login, on the sites you list, without asking you each time, until a time and for at most so many sign-ins a day. It only takes away the question: the browser still types the user name and password or the one-time code, and the agent never sees them. A lease covers the `Browser` tool's `signin`, with the password or with `part` `totp`.
-
-An agent asks for one with the `Vault` tool's `lease` (the login's `id`, a `reason`, and the `sites` it wants: exact origins among the login's own, or all of them when it names none).
-
-- **A test account.** A login tagged `test-account` gives the agent its lease at once: 24 hours, 50 sign-ins a day, on the login's own sites. An agent can neither add nor remove this tag.
-- **Any other login** is a real account, and the lease waits for you. A card appears in the Vault pane: "Let *agent* sign in with *label* without asking?" It names the sites and the agent's reason ("*agent* says: …"), and has **Hours** (1 hour to 7 days, starting at 8) and **Sign-ins a day** (up to 200, starting at 10) for you to change, with **Allow** and **Decline**. A request waits 15 minutes; after that the agent asks again. The agent is told that you decide, and signs in with the usual question meanwhile.
-- **A login tagged `master` is never leased.** Every sign-in with it is your step.
-
-A lease is for a login, in a Vault open to the agent, on the login's own sites (its site and its **Also used on** origins). It is refused for a login an agent set and you have not looked at yet, and for a login that changed after the agent asked. Asking again for more sites widens the lease and keeps its time, its limit and today's count; for a real account that asks you again.
-
-Under a lease the sign-in goes ahead without a question, after the pane's notice with **Stop** for 5 seconds. Once the day's sign-ins are used up, or the time runs out, you are asked as before. A test account's lease stops when the tag comes off.
-
-**Accounts agents can use without asking** lists the leases that hold now, above the entries (the section is absent while none does). Each row has the login, **Test account** for a test account, "*agent* on *sites*", how long is left ("3 hours left"), "Used 2 of 10 sign-ins today." and **Turn off**, which ends the lease at once.
-
-Each lease is recorded in the login's History, with the lease's id: started, widened, ended, signed in under a lease, refused, and for a real account asked, allowed and declined.
 
 ## Several Vaults
 
@@ -531,7 +527,7 @@ A setting that names a Vault entry (Voice input's Groq key, chosen in Settings) 
 
 The right to make accounts on a site is kept in **Settings ▸ Browser**, not on an entry (see [Standing powers](/browser-pane/#standing-powers)).
 
-The Vault's **Activity** records every change and every use: saving, revealing, copying, generating, capturing, rotating, archiving and restoring, each lease, each one-time code typed, each fill, sign-in and command with its outcome, expiry reminders, imports and exports. The section lists the newest 200 lines. **History** (the book button) on an entry lists that entry's own lines, newest first, with **All**, **Changes** and **Uses** to choose from.
+The Vault's **Activity** records every change and every use: saving, revealing, copying, generating, capturing, rotating, archiving and restoring, each one-time code typed, each fill, sign-in and command with its outcome, expiry reminders, imports and exports. The section lists the newest 200 lines. **History** (the book button) on an entry lists that entry's own lines, newest first, with **All**, **Changes** and **Uses** to choose from.
 
 A sign-in an agent makes (a password or a one-time code typed into a page) leaves a **Picture** on its line in the entry's History. **Picture** shows one screenshot of the pane after the step, with password fields blacked out, and **Hide picture** closes it. AgentMux takes the picture itself, keeps it on this computer for 30 days and shows it only here. When the host can't check the pane for secret fields, no picture is kept and the sign-in goes on. After 30 days the row says the picture is gone. A sign-in you pick yourself in the page's key menu leaves none.
 
