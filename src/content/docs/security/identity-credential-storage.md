@@ -188,7 +188,7 @@ The [Vault](/vault/) holds the secrets you keep for agents to use: ID numbers, c
   - The CSV and JSON exports are not encrypted.
   - Only you export or import, from the Vault; no agent route starts either or chooses the file.
 
-**A headless server's other secrets use the same file store:** the MuxBus sign-in, the connector OAuth tokens and an older account key. Each file is sealed with `systemd-creds` where that is usable at startup; otherwise it is sealed with the Vault key once that key has been read. The Vault key's own file is the exception: it is what opens the others, so it stays plain, protected by the file permissions above.
+**A headless server's other secrets use the same file store:** the MuxBus sign-in, the connector OAuth tokens and an older account key. Each file is sealed by the machine where that is possible — `systemd-creds` on Linux, DPAPI on Windows, with the user scope and the machine scope as its fallback — and otherwise with the Vault key once that key has been read. The Vault key's own file is sealed by the same machine protection. Where there is none, it stays a plain owner-only file, because it is what opens the others.
 
 ### What agents can do with it
 
