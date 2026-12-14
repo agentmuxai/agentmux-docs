@@ -20,25 +20,41 @@ An agent is a container agent when you pick **Container (runs in Docker)** in th
     - on Linux, rootless Docker, rootless Podman, Docker Desktop, the system Docker and the system Podman;
     - on macOS, Docker Desktop, OrbStack, Colima and Rancher Desktop;
     - on Windows, Docker Desktop.
-  - Without one the option is greyed out as "Docker not detected"; start your runtime and the panel notices within a few seconds.
+  - Until the runtime has answered, the option is greyed out as "checking Docker…". With none running it stays greyed out as "Docker not detected"; start your runtime and the panel notices within a few seconds. One failed check doesn't give the answer: AgentMux asks the runtime once more before it says so.
   - If a container agent can't start for want of a runtime, the pane says where AgentMux looked and what to do.
   - For Podman, `systemctl --user enable --now podman.socket` starts its Docker-compatible socket.
-- **Only Claude Code has a container runtime.** Every other harness is Native-only, and its panel says so.
-- **The new-agent form preselects the container runtime** when Docker is running and the harness's image can be downloaded, and nothing in your last choice says otherwise.
+- **Six harnesses have a container build:** Claude Code, Pi, OpenCode, Grok Build, Hermes Agent and DeepSeek Harness.
+  - Codex CLI, GitHub Copilot CLI, Gemini CLI, Antigravity CLI and Muse Code run only as Native agents. Their option reads "Container (runs in Docker) — not available for *name*", the panel says "*name* can only run as a Native agent.", and changing the harness in the panel moves **Runtime** back to **Native (runs on this computer)**.
+  - Every other way of making one answers the same, whatever the harness: `Agents` `create`, `Agents` `spawn` and the New Agent command refuse a container agent of those harnesses with "*name* can only run as a Native agent.", and a turn for such an agent is refused in its pane with the same line.
+  - Claude Code's CLI is installed in the container on its first turn. The other five run from one shared, read-only copy of their CLI per computer, which AgentMux installs the first time one is needed; every container of that harness mounts it. A harness keeps its own files in a folder of the agent's own volume.
+- **The new-agent form preselects the container runtime** when the harness has a container build, Docker is running and the harness's image can be downloaded, and nothing in your last choice says otherwise. Grok Build and DeepSeek Harness are the exception: they start as Native agents unless you choose **Container (runs in Docker)**, because their usual sign-in isn't carried into a container (see [Harnesses in a container](#harnesses-in-a-container)).
   - With no earlier choice of yours it follows `agents:defaultruntime`, as `Agents` `spawn` and `create` do: anything but `native` preselects a container.
   - If you picked a runtime yourself before, AgentMux keeps your last choice instead.
 - The pane shows a **CONTAINER** tag next to the model selector.
-- **The new-agent panel skips the steps that are about your computer.** Checking the tools the agent's CLI needs and installing the CLI are for Native agents; a container agent's CLI is installed in its container on the first turn.
+- **The new-agent panel skips the steps that are about your computer.** Checking the tools the agent's CLI needs and installing the CLI are for Native agents; a container agent's CLI is installed in its container, or a shared copy of it, on the first turn.
   - With **Container (runs in Docker)** chosen, the panel goes straight to the form.
   - When a Native agent's panel is stuck on one of those steps and a container can run, it offers **Run it in a container instead**.
 
 ### Making one from an agent
 
-An agent can also make one. `Agents` `create` (a named agent from a template) and `Agents` `spawn` (a worker) take `runtime: container`, plus `container_image`, `memory_mb` and `cpus`; they are refused, with the reason, when Docker isn't available.
+An agent can also make one. `Agents` `create` (a named agent from a template) and `Agents` `spawn` (a worker) take `runtime: container`, plus `container_image`, `memory_mb` and `cpus`; they are refused, with the reason, when Docker isn't available or the harness has no container build.
 
-When the call does not say, a new agent runs in a container if its harness has a container image and Docker answers; set `agents:defaultruntime` to `native` to run them on the host instead.
+When the call does not say, a new agent runs in a container if its harness has a container image, runs in one by default and Docker answers; set `agents:defaultruntime` to `native` to run them on the host instead.
 
 An agent that is itself a container agent can start only container agents, and can't set limits. A container leader's workers use the leader's image, each with its own container and workspace.
+
+## Harnesses in a container
+
+A container agent of Pi, OpenCode, Grok Build, Hermes Agent or DeepSeek Harness runs its harness as one long-lived process in the agent's container, and the pane reads it as it reads any ACP harness.
+
+- **Sign-in.** An account's sign-in is never carried into a container, so Grok Build, which signs in with an account (`grok login`), starts signed out there. Give it a key, or put it on a [model route](/model-routes/).
+- **DeepSeek Harness** takes its key from the Vault: the **DeepSeek API key** entry is written to the harness's own credential file in the agent's volume when the agent starts and when you add the key. A pane with no key asks for one in a card.
+- **A fresh session.** `Agents` `fresh` starts a new session for a Hermes Agent in a container, and so does typing `/new` or `/reset` in its pane. The old sessions stay in the agent's own record.
+- **Tools.** The harness is given AgentMux's own tools from the config its launch wrote, the same as a Native agent's.
+
+### Why a harness stopped
+
+When a container harness's session ends, the pane gives the reason: the agent ran out of memory, the container stopped, the connection to the container failed, or the agent's output was too large. When none of these applies it shows the harness's exit code.
 
 ## Choosing the image
 
@@ -303,7 +319,6 @@ Everything a Native agent can do with AgentMux's tools, except what is listed be
 ### Compaction, shell and attachments
 
 - **Compaction.** The **Compact** button in a Claude container agent's message box compacts its conversation, and it gets the same running summary a Native agent does.
-  - Codex can't compact inside a container: `Agents` `compact` is refused for a Codex container agent ("a Codex agent in a container can't compact yet").
   - A Claude container agent can start a fresh session with `Agents` `fresh`, as a Native agent does.
 - **Shell.** The Shell button in its pane opens a shell inside its container, in `/workspace`, where the agent's own commands run, not on your computer.
   - If the container runtime or the container isn't there, the terminal says so; it never falls back to a shell on your computer.

@@ -146,6 +146,8 @@ For each profile you can:
 
 See [Browser pane](/browser-pane/#profiles-and-incognito).
 
+**Remembered sign-ins**: under each profile, the saved sign-ins you approved for a site's own sign-in box, with **Forget** to make the next prompt ask again. See [Using a saved credential](/browser-pane/#using-a-saved-credential).
+
 **Pause all agent browsing**: an emergency stop. While it is on, every browser pane an agent drives refuses every call the agent makes, and the clocks of Auto-approve grants stand still. It stays on after a restart until you turn it off here, in the status bar or from the command palette. See [Pause all agent browsing](/browser-pane/#pause-all-agent-browsing).
 
 **Agents on sites**: the standing powers you have given an agent on a site, from an **Always** answer to its auto-approve request or added here. Each row has **Revoke**, a **Terminal** checkbox for running commands in a web terminal there, and the agent and site it covers.
@@ -321,6 +323,8 @@ Below are the switches, one row per kind of row: **Thinking**, **Tool calls**, *
 
 Turn the switch on to skip the card for every agent; the pane still shows a one-line notice (`agent:maystartagents`).
 
+**Sign-in test mode** (`browser:signintestmode`): off by default. Turn it on, on a computer you test on, and an agent's **Log in** opens its sign-in page in an AgentMux browser pane that agent owns, instead of your own browser, so the agent can sign in with nobody there. Use it with test accounts only. **Agents that may drive test sign-in panes** (`browser:signintestdrivers`) lists the agent ids whose `take_control` of such a pane goes ahead without asking you; every other pane still asks. The pane keeps the profile of the agent that opened it.
+
 ### Supervisor
 
 The [Swarm](/subagent-watcher/) Supervisor's switch and its settings. **Supervisor** turns it on; each agent still needs its own mode, **Steady** or **Drive**, set from its row in the Swarm.
@@ -462,6 +466,8 @@ Browser profiles, the standing powers you give agents on sites and **Pause all a
 | `window:magnifiedblockblursecondarypx` | integer | `0` | Backdrop blur, in pixels, applied to the other panes behind it |
 | `window:keepinactivetabslaidout` | boolean | `true` | Keep window tabs you aren't looking at laid out, so switching back to one has nothing to catch up on. `false` skips their layout while hidden. |
 | `window:drawtabonhover` | boolean | `true` | While the pointer rests on a window tab, draw the agent transcripts in it that changed since you last saw it, one pane at a time, so the tab shows every pane at once when you click it. Pauses while you type and under memory pressure. |
+| `window:lighttabshow` | boolean | `true` | Switch to a window tab with less work up front: an agent pane waits until the tab is drawn before it measures its transcript, and the live end of a transcript skips drawing the rows that are off screen. `false` does all of it before the tab shows. |
+| `window:zoom` | number | `1` | The zoom of the window's title bar, status bar and pane headers (1 is 100%), as you last set it. AgentMux saves it when you zoom them, and a new window, a new tab or a restart starts at it. |
 | `window:prewarmagenttabs` | boolean | `false` | Draw the agent transcripts of window tabs you haven't opened yet while the window is idle, one pane at a time, so the first visit shows the whole tab at once. Uses more memory, and pauses under memory pressure. |
 | `window:autorecycle` | boolean | `true` | Reload a window that has been idle for 10 minutes when its page uses much more memory than it did after loading (over 600 MB and twice its size after load), to give that memory back. Drafts, scroll positions and layout are kept, and it waits while anything would be lost. `false`: reload only on request (**Reload Window (Free Memory)** in the command palette). See [Windows, tabs, panes and renderers](/internals/renderers/#what-gives-memory-back). |
 | `window:confirmcloseworking` | boolean | `true` | Ask before closing a window, or switching [workspace](/workspaces/), while an agent in it is mid-turn (Settings: **Warn before closing a window with working agents**). Closing stops its agents only when `agents:always_available` is off or it is the last window, so that is when it asks; otherwise the agents keep running. The window stays in the workspace, to reopen from the instance panel. The same setting governs a close the operating system starts (`Alt+F4`, the taskbar; Windows and Linux) and the question the tray's **Quit AgentMux** asks. The warning's **Don't ask again** turns it off. |
@@ -829,7 +835,7 @@ The running version and anything in use are always kept. Nothing follows a symli
 
 ## Keys AgentMux doesn't read
 
-These keys are accepted in `settings.json`, so a file that has them still loads, but nothing in AgentMux reads them. Setting them has no effect: `app:dismissarchitecturewarning`, `conn:askbeforewshinstall`, `conn:wshenabled`, `preview:showhiddenfiles`, `tab:preset`, `tab:skipcloseconfirm`, `telemetry:enabled`, `window:confirmclose`, `window:dimensions`, `window:disablehardwareacceleration`, `window:maxtabcachesize`, `window:nativetitlebar`, `window:reducedmotion`, `window:savelastwindow`, `window:showmenubar` and `window:zoom`. The close-confirmation setting that does work is `tab:confirmclose`; installing the remote helper is set with `conn:helper`.
+These keys are accepted in `settings.json`, so a file that has them still loads, but nothing in AgentMux reads them. Setting them has no effect: `app:dismissarchitecturewarning`, `conn:askbeforewshinstall`, `conn:wshenabled`, `preview:showhiddenfiles`, `tab:preset`, `tab:skipcloseconfirm`, `telemetry:enabled`, `window:confirmclose`, `window:dimensions`, `window:disablehardwareacceleration`, `window:maxtabcachesize`, `window:nativetitlebar`, `window:reducedmotion`, `window:savelastwindow` and `window:showmenubar`. The close-confirmation setting that does work is `tab:confirmclose`; installing the remote helper is set with `conn:helper`.
 
 The keys `app:*`, `term:*`, `window:*`, `widget:*`, `blockheader:*`, `telemetry:*`, `conn:*` and `notify:*` are also accepted, as booleans.
 
@@ -890,5 +896,5 @@ See [Data layout](/internals/data-layout/) and [Multi-instance & dev mode](/mult
 
 - [Configuration](/config) — Settings overview with examples
 - [Keybindings](/keybindings) — Keyboard shortcuts
-- [Bundles](/bundles/) — Per-agent configuration
+- [Instruction sets](/bundles/) — Per-agent configuration
 - [System Metrics](/system-metrics) — The Sysinfo settings explained

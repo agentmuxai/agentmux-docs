@@ -121,7 +121,7 @@ A few things are channel-independent and shared across all instances:
   - Host and sidecar logs are per version (`channels/<ch>/versions/<v>/logs/`), each with a pointer file naming its current log.
   - `muxlog` searches every instance's logs, so it finds the right file from any terminal.
 - **Account-wide state** (`~/.agentmux/shared/`):
-  - the shared databases (accounts, bundles and memory, the Skills and MCP catalogs, every agent's conversation)
+  - the shared databases (accounts, instruction sets and memory, the Skills and MCP catalogs, every agent's conversation)
   - provider OAuth tokens and API keys (`shared/providers/<provider>/`, so credentials survive channel upgrades)
   - the global agent **definition** registry (`shared/agents/definitions/`)
   - the global agent **instances** registry (`shared/agents/registry/` — cross-channel agents plus each one's `session_id` for resume)

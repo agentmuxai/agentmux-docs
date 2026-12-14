@@ -178,7 +178,7 @@ Five higher-level, agent-scoped namespaces wrap the low-level handlers above beh
 | `memory.read` | Read one file's content | `agent_id`, `filename` |
 | `memory.write` | Write/overwrite one file (atomic tmp+rename), 10 MB cap | `agent_id`, `filename`, `content` |
 
-This is Personal Memory (stored as "native memory") — see [Memory → Personal](/memory/#personal). It's distinct from a Bundle (below).
+This is Personal Memory (stored as "native memory") — see [Memory → Personal](/memory/#personal). It's distinct from an instruction set (`bundle.*`, below).
 
 #### `mcp.*`
 
@@ -212,24 +212,24 @@ Same shape as `mcp.*`:
 
 #### `bundle.*`
 
-The reusable agent-definition primitive (see [Bundles](/bundles/)):
+The reusable agent-definition primitive (see [Instruction sets](/bundles/)):
 
 | Command | Purpose | Params |
 |---|---|---|
-| `bundle.list` | List all bundles | — |
-| `bundle.get` | Fetch one bundle by `id` or `name` | `id` or `name` |
-| `bundle.upsert` | Create/update a bundle (provider, model, instructions, `instructions_by_provider`, `context_files`, `skills`) | bundle fields |
-| `bundle.delete` | Delete a bundle | `id` |
-| `bundle.self.get` | Resolve the calling agent's currently-bound bundle (or the blank singleton) | `agent_id` |
-| `bundle.validate` | Check a bundle draft for unsafe paths and malformed JSON, without saving it | bundle fields |
-| `bundle.export` | Serialize one bundle to an [ABF](/abf/) archive. `format: "zip"` returns it base64-encoded; `widgets` adds installed sandboxed widgets | `id`, `format`, `widgets` |
+| `bundle.list` | List all instruction sets | — |
+| `bundle.get` | Fetch one instruction set by `id` or `name` | `id` or `name` |
+| `bundle.upsert` | Create/update an instruction set (provider, model, instructions, `instructions_by_provider`, `context_files`, `skills`) | instruction set fields |
+| `bundle.delete` | Delete an instruction set | `id` |
+| `bundle.self.get` | Resolve the calling agent's currently-bound instruction set (or the blank singleton) | `agent_id` |
+| `bundle.validate` | Check an instruction set draft for unsafe paths and malformed JSON, without saving it | instruction set fields |
+| `bundle.export` | Serialize one instruction set to an [ABF](/abf/) archive. `format: "zip"` returns it base64-encoded; `widgets` adds installed sandboxed widgets | `id`, `format`, `widgets` |
 | `bundle.export_for_agent` | `bundle.export` plus one agent's Personal Memory and project instructions | `bundle_id`, `agent_id`, `format` |
 | `bundle.export_for_agent_with_history` | The same, plus the agent's session transcripts; always a zip | `bundle_id`, `agent_id` |
-| `bundle.import` | Create a bundle and its skills from a zip or a file list | `zip_base64` or `files` |
+| `bundle.import` | Create an instruction set and its skills from a zip or a file list | `zip_base64` or `files` |
 | `bundle.import.preview`, `bundle.import.commit` | The import review: parse an archive without writing, then write only what was chosen | |
 | `bundle.import_for_agent` | Write an archive's Personal Memory into one agent that has none | |
 
-`bundle.*` is backed by `crates/srv-core/src/backend/storage/bundles.rs` (table `db_bundles`). The `Identity` tool's `presets` and `preset` actions reach bundles through the REST routes `/api/v1/agent/preset/list` and `/api/v1/agent/preset/get`.
+`bundle.*` is backed by `crates/srv-core/src/backend/storage/bundles.rs` (table `db_bundles`). The `Identity` tool's `presets` and `preset` actions reach instruction sets through the REST routes `/api/v1/agent/preset/list` and `/api/v1/agent/preset/get`.
 
 Prerequisite these all share: `RpcContext` carries an `agent_id` field populated from `bus_agent_id` in `websocket.rs`, enforcing per-agent scope (an agent can only read/write its own links, private primitives, and bindings — not another agent's).
 
@@ -271,12 +271,13 @@ Not every agent is shown every tool:
 
 ### Acting on another machine
 
-Some actions take a `host`, the name of another machine as `Agents` `list` shows it (`name/channel` when that machine runs more than one AgentMux). The call then runs there instead of here, with the same code a local call runs.
+Some actions take a `host`, the name of another machine as `Agents` `list` shows it (`name/channel` when that machine runs more than one AgentMux, and `name:port` when two of them look alike in everything else). The call then runs there instead of here, with the same code a local call runs.
 
 | Tool | Actions that take `host` |
 |---|---|
-| `Agents` | `start`, `open`, `stop`, `set_seat`, `env_get`, `env_set` |
+| `Agents` | `list`, `status`, `start`, `open`, `stop`, `set_seat`, `env_get`, `env_set` |
 | `Tasks` | `enqueue`, `list` |
+| `Drone` | `fire` |
 | `Identity` | `accounts`, `switch`, `signin` |
 | `App` | `version`, `health`, `history_reclaim`, `logs`, `disk`, `upgrade` |
 
@@ -1111,7 +1112,7 @@ The answer lists what it carries, what was not taken, blockers and warnings. A c
 | `pane` | `boolean` | spawn: show the worker in a pane to the right of yours (default false: it runs with no pane, parked). In workers, each worker takes its own pane |
 | `workers` | `array of object` | spawn: several workers at once, [{brief, name?, model?, effort?, account?, runtime?, container_image?, harness?, route?, memory_mb?, cpus?}], with one approval for all (instead of brief, name, model, effort and account) |
 | `agents` | `array of object` | open: several agents at once, [{agent, tab_id?, focus?}], opened one after another once all are checked (instead of agent; at most 16) |
-| `account` | `string` | list, status: only agents whose account's stable id or label contains this. spawn, create: the account to run the worker on, by id or email, from Identity accounts (default: yours, or another signed-in one if yours can't run) |
+| `account` | `string` | list, status: only agents whose account's stable id or label contains this. spawn, create: the account to run the worker on, by id or email, from Identity accounts (default: yours, or another signed-in one if yours can't run). create only: none makes the agent start signed out, with no account linked, so its sign-in can be driven from the start (Agents open on it is refused until someone signs it in) |
 | `user_instruction` | `string` | spawn, create, import: the user's own words in this turn asking for it, verbatim; leave it out if they didn't ask, and the user sees the card |
 | `query` | `string` | search_history: a case-insensitive substring of message text and tool arguments (required; may be empty only with tool, meaning every call to that tool) |
 | `tool` | `string` | search_history: only calls to this tool, e.g. "Message"; the built-in tool and an MCP tool recorded with its server prefix (mcp__agentmux__Message) alike. It matches the recorded name, not prose about it |
@@ -1581,7 +1582,7 @@ An item can be **unaddressed**, and whichever agent claims next gets it, or rest
 `claim` grants a **time-limited lease** (default 2 minutes). A holder that AgentMux knows is running keeps it without calling `heartbeat`; `heartbeat` extends it for one that does not, and `complete`, `submit` or `release` ends it. A claim also carries the [bulletins](#message) you have not seen yet. While the fleet's quota mode is `tight`, a `claim` with no `id` takes only a task aimed at the claimer or one at or above the minimum priority; a claim by `id` still works. Two details are easy to assume wrong:
 
 - **Reaping is lazy.** Nothing sweeps in the background. An expired item stays `claimed` until the next time some agent claims, which is when the reaper runs. So a queue can show items as `claimed` with nobody working them; [`muxspect work`](/internals/debugging/) flags exactly that.
-- **An expired item does not always come back.** It returns to the pool only if it has attempts left. If the expired claim used the item's **final** attempt, it is parked as `failed` and never offered again, the same rule that makes a release on the final attempt terminal. The exception is a task one of whose pull requests has merged: it is put on `held` with the reason on its card, and one attempt is added, so it can be claimed again once the hold is lifted.
+- **An expired item does not always come back.** It returns to the pool only if it has attempts left. If the expired claim used the item's **final** attempt, it is parked as `failed` and never offered again, the same rule that makes a release on the final attempt terminal. The exception is a task one of whose pull requests has merged, or that has a linked pull request or progress its holder reported: it is put on `held` with the reason on its card, and one attempt is added, so it can be claimed again once the hold is lifted.
 
 The claim response includes an **`attempt` number that every later call on a task you hold must pass back** (`heartbeat`, `complete`, `release`, `update`, `ask`, `submit`, and `hold` to pause your own task). A call that leaves it out is refused, and the refusal says which attempt you hold on the task you named (or on each task you hold). It fences one claim from another: because an agent's id is stable across claims, a delayed call from an expired claim would otherwise act on a *newer* claim of the same item. A stale attempt is refused, and the only recovery is to claim again.
 
@@ -2388,5 +2389,5 @@ On another machine it can do what it can do on its own, once that machine has pr
 
 - [Trust model](/security/trust-model/) — full trust boundary description
 - [Reactive event bus](/security/reactive-event-bus/) — auth model and endpoint reference for the messaging layer
-- [Connectors](/connectors/) and [Memory](/memory/) — the app-wide UI for Accounts and MCP servers, and for Global and Personal memory, Skills and Bundles
+- [Connectors](/connectors/) and [Memory](/memory/) — the app-wide UI for Accounts and MCP servers, and for Global and Personal memory, Dreams and Skills
 - [Pane Types](/pane-types/) — pane types `Pane` `open` can create

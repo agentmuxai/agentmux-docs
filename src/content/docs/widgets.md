@@ -84,9 +84,9 @@ Before it asks you, AgentMux:
 - downloads only from the catalog's site;
 - checks each widget's files and its author's signature against the catalog.
 
-## From a bundle
+## From an instruction set
 
-An [agent bundle](/abf/#widgets-in-a-bundle) can carry the sandboxed widgets its agents use. Importing it lists them with who signed each and what it may do; each one you keep asks for your approval, as "The bundle "…" wants to install …". A bundle never approves a widget for you.
+An [instruction set](/abf/#widgets-in-an-instruction-set) can carry the sandboxed widgets its agents use. Importing it lists them with who signed each and what it may do; each one you keep is installed and waits for your approval. An import never approves a widget for you.
 
 ## When an agent builds one for you
 
@@ -171,7 +171,7 @@ On a section that is pinned, the menu offers **Unpin “Cards and banks” from 
 | The Vault | `vault` | `vault:section` | `personal` (default), `cards`, `api-keys`, `logins`, `notes`, `kept`, `activity` |
 | Connectors | `connectors` | `connectors:section` | `accounts` (default), `mcp`, `remotes` |
 | Audit | `audit` | `audit:section` | `events` (default), `conversations`, `typed`, `storage` |
-| Memory | `memory` | `memory:section` | `global` (default), `personal`, `dreams`, `skills`, `bundles` |
+| Memory | `memory` | `memory:section` | `global` (default), `personal`, `dreams`, `skills` |
 | Settings | `settings` | `settings:section` | `appearance` (default), `animations`, `window`, `browser`, `terminal`, `keyboard`, `sounds`, `notifications`, `recording`, `devices`, `widgets`, `agents`, `supervisor`, `kanban`, `advanced` |
 
 A widget can open these sections too: see [`am.panes.open`](/widget-api/#opening-a-section).

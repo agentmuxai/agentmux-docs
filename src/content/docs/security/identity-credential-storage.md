@@ -11,15 +11,16 @@ Everything lives under one root, `~/.agentmux` (`%USERPROFILE%\.agentmux` on Win
 
 | Path | Contents |
 |---|---|
-| `channels/<channel>/versions/<version>/data/db/objects.db` | Panes and their settings, agents' HMAC and LAN signing keys, identity tokens sealed with the Vault key (see [the agent's identity token](#the-agents-identity-token)), sealed Codex sign-ins, held messages |
+| `channels/<channel>/versions/<version>/data/db/objects.db` | Panes and their settings, agents' HMAC and LAN signing keys, identity tokens and agent environments sealed with the Vault key (see [the agent's identity token](#the-agents-identity-token) and [an agent's environment](#an-agents-environment)), sealed Codex sign-ins, held messages |
 | `channels/<channel>/versions/<version>/data/db/filestore.db`, `sagas.db` | Pane output and terminal scrollback; the operation log |
 | `channels/<channel>/versions/<version>/data/authkey.dev`, `ipc-port-<hash>` | The current launch's auth key and host IPC token (see below) |
 | `channels/<channel>/versions/<version>/cef-cache/` | Chromium profile for browser panes: cookies, site storage, cache |
 | `channels/<channel>/wan-identity/wan.db` | The install's WAN instance keypair, agents' WAN signing keys, and WAN verification state. Shared by every version of the channel, so upgrades keep them |
-| `shared/store.db` | Accounts, bundles, drone definitions, MuxBus credential metadata, per-agent MuxBus machine credentials |
+| `shared/store.db` | Accounts, instruction sets, drone definitions, MuxBus credential metadata, per-agent MuxBus machine credentials |
 | `shared/identity-store.db` | Agent-to-account links, skills, MCP servers, the task queue behind the [Kanban](/kanban/), and the [Vault](/vault/)'s entries, with their secret parts encrypted |
 | `shared/agents/transcripts/filestore.db` | Agent conversation transcripts, continuity summaries, and AgentMux's record of agents' memory and of Global Memory. The folder and every file in it are owner-only (see below) |
 | `shared/providers/<provider>/`, `shared/identities/<account>/<provider>/` | Agent CLIs' own login directories (see [provider CLI logins](#oauthconfigdir-provider-cli-logins)) |
+| `audit/signin-shots/` | The picture of a sign-in an agent made in a browser pane: one masked PNG named by its SHA-256, kept 30 days (see [The Vault](#the-vault)) |
 | `agents/<slug>/` | Default agent working directories, each with an `.mcp.json` listing the agent's MCP servers |
 | `agents/<name>.json`, `shared/agents/reactive/` | Registries of running agents, each entry including its instance's auth key |
 
@@ -99,11 +100,11 @@ AgentMux stores the secret's name or ARN and, for a JSON secret, the path of one
 |---|---|---|
 | MuxBus Cloud sign-in (access, refresh and ID tokens) | OS secret store; email and expiry in `shared/store.db`. On Windows the tokens are split into chunks across several Credential Manager entries, because one entry holds at most 2,560 bytes (`crates/srv-core/src/backend/storage/muxbus.rs`) | OS secret store |
 | Per-agent MuxBus machine credentials (client id, client secret, cached access token) | `shared/store.db`, table `db_agent_credentials` | **Plaintext** |
-| Browser-pane cookies and site storage | `cef-cache/` | Chromium is started with `--password-store=basic` (and, on macOS, `--use-mock-keychain`) so it never touches the OS keychain; by the code's own description the cookie store then has only obfuscation-level encryption. Treat it as plaintext. |
+| Browser-pane cookies and site storage | `cef-cache/` | **Windows:** Chromium encrypts the values with a key protected by your Windows account (DPAPI). **macOS and Linux:** Chromium is started with `--password-store=basic` (and, on macOS, `--use-mock-keychain`) so it never touches the OS keychain, and its cookie key is then a fixed one with no secret behind it, which is obfuscation, not protection. There, what keeps someone with the disk out is your disk's own encryption (FileVault on macOS, a LUKS or similar encrypted volume on Linux), not AgentMux. |
 | Agents' signing keys: HMAC key, LAN and WAN Ed25519 private keys | `objects.db` (HMAC, LAN, and WAN keys minted before `wan.db` existed) and `wan.db` (WAN). They are in no file of the agent's working directory | **Plaintext** |
 | The install's WAN instance private key, which certifies its agents' WAN keys | `wan.db` | **Plaintext** |
 | Agents' identity tokens (`AGENTMUX_AGENT_TOKEN`) | `objects.db`, the `sealed` column of `db_agent_tokens` | **Sealed** with the Vault key, tied to the agent's row |
-| `KEY=VALUE` lines in an agent definition's environment | `objects.db`, and copied into the pane's settings | **Plaintext** |
+| `KEY=VALUE` lines in an agent definition's environment | `objects.db`, the shared agent definition record, and copied into the pane's settings | **Sealed** with the Vault key: the whole text, tied to the agent; in the pane's copy each value, tied to the pane and the variable (see [an agent's environment](#an-agents-environment)) |
 | Instance auth key and host IPC token | `authkey.dev` (`0600`), `ipc-port-<hash>` (default permissions, inside the owner-only data root on Unix), registry files (`0600`) | Plaintext; regenerated at every launch |
 
 ### The agent's identity token
@@ -113,6 +114,32 @@ An agent's identity token is not kept as text. It is sealed with the Vault key: 
 At every start, AgentMux seals any row that is still plaintext: it opens the sealed value back and compares it before clearing the plaintext, and a row it cannot seal is left exactly as it was. A token minted on a start whose key was not read stays plaintext until the next start that can seal it. A start with no token to seal or open never reads the OS secret store for this.
 
 The token is still readable by design where it is needed: it is handed to the agent in its environment, so the agent and anything it runs can read it, and a process running as you can read the Vault key (see [What's not protected](#whats-not-protected)).
+
+### An agent's environment
+
+The `KEY=VALUE` lines of an agent definition's environment, which may hold a key you typed into My Agents, are not kept as text either. The whole environment is sealed with the Vault key as one value, tied to the agent. The seal is ChaCha20-Poly1305 with a fresh nonce each time and associated data naming the agent, so a sealed environment copied to another agent's row does not open. It is sealed wherever the definition is kept: `objects.db` and the shared agent definition record that every channel reads. An empty environment stays empty.
+
+Opening an agent copies that environment into the pane's settings, where the pane keeps it for as long as it exists. There every non-empty value is sealed on its own, whatever the variable is called, tied to the pane and the variable. Everything that reads or writes an environment still sees the plain text: My Agents, the launch, copying a definition and the pane's process.
+
+At every start, before anything reads an environment, AgentMux seals any environment and any pane value that is still plain. It opens the sealed copy back and compares it with the original before replacing it, and a row it cannot seal is left exactly as it was.
+
+The database is rewritten afterwards, in the same pass that rewrites it for the identity tokens, so the old text does not survive in a free page or a write-ahead log frame. A value written before the Vault key could be read stays plain until the next start that can seal it. On Linux with an OS keyring, that is the first start after the first Vault operation made the key.
+
+#### When the Vault key can't be read
+
+Nothing is replaced and nothing is guessed:
+
+- the agent is not started, and the message names the agent and the Vault key; a pane that is already open is not started or sent a message either, and says why in the pane;
+- My Agents shows a note that the environment is sealed in place of its text; saving the note unchanged keeps the sealed environment, and typing over it is refused;
+- exporting agents stops with the reason, instead of writing agents without their environment.
+
+#### Limits
+
+- The process an agent starts receives the values in its environment, so the agent and anything it runs can read them.
+- An agent export writes each environment as text, so the exported file holds the values in the clear.
+- A copy of the data folder, a backup or a crash dump made before an environment was sealed can still hold it.
+- An older build, or another channel that does not have this Vault key, reads a sealed environment as text it cannot use. Saving in its My Agents would replace the environment with that text, so keep one build on a data folder once it has sealed. There is no way back to the plain text.
+
 
 ### The agent's `.mcp.json`
 
@@ -126,12 +153,12 @@ An existing `.mcp.json` is merged, not replaced: MCP server entries AgentMux did
 
 The [Vault](/vault/) holds the secrets you keep for agents to use: ID numbers, cards and bank accounts, API keys, logins and notes. Its storage:
 
-- **One Vault key**, 256 random bits made when AgentMux first has something to seal: your first Vault entry, or, while the Vault is still empty, a start that has an agent identity token to seal.
+- **One Vault key**, 256 random bits made when AgentMux first has something to seal: your first Vault entry, or, while the Vault is still empty, a start that has an agent identity token or an agent environment to seal.
   - The desktop app keeps it in the OS secret store.
   - A [headless server](/headless-server/) keeps it in a file of its own under `shared/secrets/` that only the server's account can read (mode `0600`, in a `0700` folder), unless the server was set up with `--secret-store keychain`.
   - On Linux with an OS keyring, the key is not made at a start, where a locked keyring could wait on you: the first Vault operation makes it, and agent tokens are sealed at the next start after that.
   - It is one item rather than one per value: Windows Credential Manager caps an item's size, and macOS asks about each item separately.
-  - If the key goes missing while entries exist, AgentMux says so and doesn't make a new one, because a new key couldn't decrypt the existing entries.
+  - If the key goes missing while entries or agent data sealed with it (identity tokens, environments) exist, AgentMux says so and doesn't make a new one, because a new key couldn't decrypt the existing values. Restore the key; nothing in AgentMux discards sealed data.
 - **Each entry is one row** in `shared/identity-store.db`, which every AgentMux on the computer shares, whatever its channel.
   - The row holds the id, kind, label, plain details and tags as they are, and the secret parts sealed together with the Vault key: ChaCha20-Poly1305, a random nonce each time, and the entry's id as associated data, so sealed parts copied to another row don't open.
   - No column holds a value.
@@ -152,11 +179,17 @@ An agent can add an entry or change one, through the Vault tool, `Browser` `capt
 
 Each agent is held to a pace of 30 changes an hour.
 
-Only you delete an entry, reveal or copy a value, or export, and no route returns a value to an agent. A value reaches a web page or a command only after you allow it for that site, or for that agent's commands.
+Only you reveal or copy a value, export, or delete an entry for good, and no route returns a value to an agent. An agent can archive an entry or merge duplicate logins: the Vault keeps the archived entry sealed for 30 days, and you can restore it or delete it from **Recently archived**. A value reaches a web page or a command only after you allow it for that site, or for that agent's commands.
 
-Reveal and Copy confirm it's you each time: with Windows Hello on Windows, and with Touch ID or your Mac's password on macOS. On Linux they are off for now.
+Reveal and Copy confirm it's you each time: with Windows Hello on Windows, with Touch ID or your Mac's password on macOS, and on Linux with your desktop's password prompt, your login password or a Vault passphrase (see [Confirming it is you on Linux](/vault/#confirming-it-is-you-on-linux)).
 
 The sign-ins a browser pane saves, from a page's sign-in form or an HTTP sign-in prompt, are Login entries of the Vault too, kept for the browser profile that saved them.
+
+A login's one-time code seed (its `totp` part) is sealed like any other secret part. AgentMux makes a code from it only at the moment a `Browser` `signin` with `part` `totp` types it into the login's own site, and never gives the agent the seed or the digits.
+
+A [lease](/vault/#leases-sign-ins-without-asking) on a login, which lets one agent sign in with it without asking, is kept on this computer in `shared/identity-store.db`, apart from the entry's value, and ends at its time or when you turn it off. It holds the agent, the sites, the limits and today's count, never a value.
+
+Each sign-in an agent makes in a browser pane also leaves a picture in the entry's History: one screenshot of the pane after the step, with password fields blacked out before it is stored. It is kept under `audit/signin-shots/` for 30 days and is read back only by the Vault. No agent route returns it. If AgentMux can't check the screenshot for secret fields, nothing is stored.
 
 ### Kept off agents' screens
 
@@ -245,6 +278,7 @@ These follow from running agents as you. If you need stronger isolation, use OS-
 - `crates/srv-core/src/identity/secret_store.rs`, `crates/srv-core/src/backend/storage/muxbus.rs` — OS secret store use
 - `crates/srv-core/src/backend/storage/agent_credentials.rs` — per-agent MuxBus machine credentials
 - `crates/srv-core/src/backend/storage/agent_tokens.rs` — the agent's identity token: sealing at mint, rotate and the startup pass
+- `crates/srv-core/src/backend/storage/env_seal.rs`, `block_env_seal.rs`, `seal_boot.rs` — an agent's environment and the pane's copy: sealing, the startup pass, and the shared key rules
 - `crates/srv-core/src/backend/vault/` — the Vault: its key, sealing, export and import
 - `crates/srv-core/src/backend/agent_config.rs` (`inject_jekt_signing_keys_into_mcp_json`, `write_mcp_json_respecting_user_servers`) — the agent's `.mcp.json`
 - `crates/srv/src/server/agent_self_keys.rs` — the agent's signing keys, served to the agent itself
