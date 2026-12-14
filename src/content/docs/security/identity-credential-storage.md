@@ -113,7 +113,7 @@ AgentMux stores the secret's name or ARN and, for a JSON secret, the path of one
 
 An agent's identity token is not kept as text. It is sealed with the Vault key: ChaCha20-Poly1305, a fresh nonce each time, and associated data naming the agent, so a sealed token copied to another agent's row does not open. The row's plaintext column is emptied, and the database is rewritten afterwards so the value does not survive in a free page or a write-ahead log frame.
 
-At every start, AgentMux seals any row that is still plaintext: it opens the sealed value back and compares it before clearing the plaintext, and a row it cannot seal is left exactly as it was. A token minted on a start whose key was not read stays plaintext until the next start that can seal it. A start with no token to seal or open never reads the OS secret store for this.
+At every start, AgentMux seals any row that is still plaintext: it opens the sealed value back and compares it before clearing the plaintext, and a row it cannot seal is left exactly as it was. A token AgentMux mints or rotates is written sealed: the mint uses the Vault key, or makes one when the Vault is empty and nothing sealed exists, and fails rather than writing the token as text. A start with no token to seal or open never reads the OS secret store for this.
 
 The token is still readable by design where it is needed: it is handed to the agent in its environment, so the agent and anything it runs can read it, and a process running as you can read the Vault key (see [What's not protected](#whats-not-protected)).
 
@@ -152,7 +152,7 @@ The private keys that let this machine sign as an agent are sealed with the Vaul
 
 Sealing is ChaCha20-Poly1305 with a fresh nonce and associated data naming the table and the row, so a sealed key copied to another row does not open. The public halves stay as they are: they are what peers pin.
 
-At every start, before agents spawn and before LAN discovery, the LAN listeners or the relay start, AgentMux seals any row that is still plaintext: it opens the sealed value back and compares it with the value it is replacing, and only then clears the plaintext. It rewrites the database afterwards (`secure_delete`, `VACUUM` and a truncating write-ahead-log checkpoint), and a start that could not finish that rewrite tries again at the next one.
+At every start, before agents spawn and before LAN discovery, the LAN listeners or the relay start, AgentMux seals any row that is still plaintext: it opens the sealed value back and compares it with the value it is replacing, and only then clears the plaintext. It rewrites the database afterwards (`secure_delete`, `VACUUM` and a truncating write-ahead-log checkpoint), and a start that could not finish that rewrite tries again at the next one. A signing key AgentMux mints or rotates is written sealed the same way: the mint uses the Vault key, loads it, or makes one when the Vault is empty and nothing sealed exists, and fails rather than writing the key as text.
 
 **A sealed key is never re-minted.** A row that does not open is an error, not "no key": every signing read and every rotation refuses, and AgentMux says the key must be restored. These keys cannot be re-derived, and a new LAN or WAN identity looks like a different machine to every peer, so it drops every pin and every trust a peer holds for this one. A new identity is a reset you start, never something AgentMux does by itself.
 
@@ -175,7 +175,7 @@ The [Vault](/vault/) holds the secrets you keep for agents to use: ID numbers, c
 - **One Vault key**, 256 random bits made when AgentMux first has something to seal: your first Vault entry, or, while the Vault is still empty, a start that has an agent identity token or an agent environment to seal.
   - The desktop app keeps it in the OS secret store.
   - A [headless server](/headless-server/) keeps it in a file of its own under `shared/secrets/` that only the server's account can read (mode `0600`, in a `0700` folder), unless the server was set up with `--secret-store keychain`.
-  - On Linux with an OS keyring, the key is not made at a start, where a locked keyring could wait on you: the first Vault operation makes it, and agent tokens are sealed at the next start after that.
+  - On Linux with an OS keyring, the key is not made at a start, where a locked keyring could wait on you: the first Vault operation, or the first agent that needs a signing key or token, makes it.
   - It is one item rather than one per value: Windows Credential Manager caps an item's size, and macOS asks about each item separately.
   - If the key goes missing while entries or agent data sealed with it (identity tokens, environments, sealed signing keys) exist, AgentMux says so and doesn't make a new one, because a new key couldn't decrypt the existing values. Restore the key; nothing in AgentMux discards sealed data.
 - **Each entry is one row** in `shared/identity-store.db`, which every AgentMux on the computer shares, whatever its channel.
