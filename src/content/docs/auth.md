@@ -60,6 +60,30 @@ For Pi and the five newest harnesses (OpenCode, Grok Build, DeepSeek Harness, Mu
 - **Muse Code** takes `META_API_KEY`.
 - **Hermes Agent** keeps its sign-in, keys and settings in the folder `HERMES_HOME` points at (`hermes setup` for a Nous Portal account or a provider key such as OpenRouter). With no sign-in and no endpoint it says so when its session starts: "No LLM provider configured". An agent that names an OpenAI-compatible endpoint in its environment (`OPENAI_BASE_URL`, and `HERMES_MODEL` for the model it serves) gets a Hermes folder of its own, with only that endpoint in it, so two agents of one account can use different endpoints.
 
+## Antigravity: personal and Google Workspace accounts
+
+Antigravity CLI (`agy`) works with a personal Google account and with a Google Workspace account, and the two get different plans.
+
+| | Personal Google account | Google Workspace account |
+|---|---|---|
+| Plan | The free plan, or Google AI Pro or Ultra | Workspace plans carry no Antigravity plan, higher limits or AI credits, even where the organisation has Gemini features |
+| Signing in from AgentMux (a link, then a code) | Works as it is | Gives a limited starter quota, or no access at all where the admin turned off access for individuals |
+| To use it fully | Subscribe to Google AI Pro or Ultra | In `agy`'s own sign-in (in a terminal), choose "Use a Google Cloud project", then "Continue with Google Cloud", and pick a Gemini Enterprise license, or enter a Google Cloud project and a location |
+
+AgentMux shows which account an Antigravity agent is signed in as, and which kind it is: the address is on the sign-in line (**Logged in as …**) and in the tooltip of the account chip under the composer, with "personal Google account" for gmail.com and googlemail.com and "Workspace or other domain account" for any other address. Google doesn't say, so the kind is read from the address.
+
+A new sign-in for the same agent replaces the old one, and the agent restarts on it.
+
+What a Google refusal means, and what to do. AgentMux shows each as a panel on the agent, with the fix in it, and never sends you round the sign-in again:
+
+| The agent says | Meaning | What to do |
+|---|---|---|
+| "Individual quota reached" (Out of quota) | The account's plan limit (the 5-hour or the weekly window) is used up | Wait for the reset, upgrade the plan or add credits, or use another account |
+| "No Antigravity license" | Google found no license for this account | A Workspace admin assigns a Gemini Enterprise license and, in the Google Cloud console under Gemini Enterprise → Settings → AI developer tools, turns on AI developer tools for the region; or use a personal Google account |
+| "Account not eligible" | A Workspace admin turned off access for individuals, or the account's country or age does not qualify | The admin enables it for the organisation, or use a personal Google account |
+
+The panel's **Add account** button signs in another account for the agent. Agents with a Workspace account on Gemini Enterprise through an identity provider such as Okta or Entra ID sign in with `agy`'s "use advanced SSO config" option in a terminal.
+
 ## Signing in from an agent pane
 
 When an agent pane launches, AgentMux runs the CLI's auth check. If it fails, the pane shows **Not signed in** with **Log in**, **Login via terminal**, and **Connectors → Accounts**.
