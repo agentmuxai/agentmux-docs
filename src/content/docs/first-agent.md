@@ -12,7 +12,9 @@ This guide walks through creating and running an agent. In AgentMux an agent is 
 
 A **harness** is the CLI tool that runs an agent, such as Claude Code or Codex CLI. The UI and the code mostly call it a "provider". A harness is distinct from the **model vendor**, the LLM backend that actually serves its responses.
 
-AgentMux knows ten providers: Claude Code, Codex CLI, Antigravity CLI, Pi, GitHub Copilot CLI, OpenCode, Grok Build, DeepSeek Harness, Muse Code and Hermes Agent. They're defined in `frontend/app/view/agent/providers/catalog.ts` (`PROVIDERS`) and `crates/srv-core/src/backend/providers.rs`. The agent picker has a template for each. Gemini CLI is no longer offered for a new agent: Antigravity CLI replaces it. An agent already on Gemini CLI keeps working, and its card offers to move it to Antigravity CLI (a fresh session).
+AgentMux knows ten providers: Claude Code, Codex CLI, Antigravity CLI, Pi, GitHub Copilot CLI, OpenCode, Grok Build, DeepSeek Harness, Muse Code and Hermes Agent. They're defined in `frontend/app/view/agent/providers/catalog.ts` (`PROVIDERS`) and `crates/srv-core/src/backend/providers.rs`. The agent picker has a template for each.
+
+Gemini CLI is no longer offered for a new agent: Antigravity CLI replaces it. An agent already on Gemini CLI keeps working, and its card offers to move it to Antigravity CLI (a fresh session).
 
 Every harness runs in the agent pane: AgentMux reads the CLI's structured output and shows the conversation, tool calls and edits itself. AgentMux drives Muse Code over its own protocol, MSP.
 
@@ -57,7 +59,11 @@ AgentMux manages its own agent CLIs and installs every one of them itself, at th
 
 The npm-based CLIs come from `npm install <package>@<version>` (never a global install). AgentMux uses the public npm registry for it and ignores your own `.npmrc`.
 
-Three harnesses aren't on npm. AgentMux downloads the pinned release of Grok Build and Muse Code from the vendor and checks it against a checksum built into AgentMux. Hermes Agent is a Python program: AgentMux downloads a pinned `uv` (checked against a checksum built into AgentMux), lets it fetch a private Python, and installs exactly the hash-locked `hermes-agent` wheel and its dependencies into a folder of its own, with no source builds. It never runs a vendor's installer script. Windows on ARM has no Hermes install yet: one of its dependencies has no wheel for it.
+Three harnesses aren't on npm. AgentMux downloads the pinned release of Grok Build and Muse Code from the vendor and checks it against a checksum built into AgentMux.
+
+Hermes Agent is a Python program. AgentMux downloads a pinned `uv` (checked against a checksum built into AgentMux) and lets it fetch a private Python. It installs exactly the hash-locked `hermes-agent` wheel and its dependencies into a folder of its own, with no source builds.
+
+It never runs a vendor's installer script. Windows on ARM has no Hermes install yet: one of its dependencies has no wheel for it.
 
 Only Hermes's coding agent runs. Its messaging gateway, cron jobs and Kanban are never started.
 
@@ -75,7 +81,7 @@ Click **Install now**; the agent's fields follow when it finishes. If it fails, 
 
 Closing the panel doesn't stop it: the card shows **Installing…**, and a notification says when it has finished. **Cancel install** stops it.
 
-The Toolchain pane lists each agent CLI with its version, where it runs from and its status. **Install** (or **Update to** the version AgentMux was tested with, when yours is behind) puts AgentMux's copy in place.
+The Toolchain pane lists each agent CLI with its version, where it runs from and its status. Use **Install** (or **Update to** the version AgentMux was tested with, when yours is behind) to put AgentMux's copy in place.
 
 **Uninstall** removes AgentMux's copy after you confirm, and leaves your own copy and your sign-in alone.
 
@@ -141,11 +147,13 @@ It also has **See plans**, the steps to follow and when it was checked. The step
 
 Grok Build has no sign-in check AgentMux can run, so the guide stays until you have an account for it.
 
+### The card's panel
+
 Clicking a card opens a panel under it, pushing the cards below it down; click the card again, or press `Esc`, to close it.
 
 The panel shows only the steps that apply: the prerequisites and the install above, then the new agent's fields. It makes a new, independent agent and leaves the template unchanged, and what you type is kept if you open another card and come back.
 
-Fields, top to bottom:
+#### Fields, top to bottom:
 
 1. **Name**: required, and empty to start with. Name it for its job, like Reviewer or Docs writer.
    - Names must be unique among your agents (ignoring case).
@@ -156,6 +164,8 @@ Fields, top to bottom:
    - You can change it later, and the effort, from the pane's runtime picker.
 5. **Model Vendor / Custom Endpoint**: shown only for Claude Code. It redirects the harness to another API endpoint through `ANTHROPIC_BASE_URL`. Leave it blank to use the default.
 6. **Bundles**: the [bundles](#bundles) the agent starts with, in order. It starts empty. **Add a bundle…** adds one; each has **Move up**, **Move down** and **Remove**. The order matters: when two bundles name the same skill, the first wins.
+
+#### Creating the agent
 
 Below the fields, directly above **Cancel** and **Create and start**, comes the free sign-up guide when it applies (see [Using a provider with a free sign-in](#using-a-provider-with-a-free-sign-in)).
 
@@ -271,7 +281,9 @@ The archive is signed by the computer that wrote it, but the key that proves the
 
 ## Sign in
 
-Claude Code, Codex CLI, GitHub Copilot CLI, Grok Build and Muse Code (and an agent still on Gemini CLI) need an account bound to the agent (see [Connectors → Accounts](/connectors/#accounts)). AgentMux refuses to start them without one; it doesn't fall back to a login in a shared folder. The other providers use AgentMux's shared login for that provider. Antigravity CLI uses agy's own sign-in on this computer; an agent can also use a Google account of its own, added from the login email in its composer strip (**Sign in with another account…**), which keeps that sign-in in a folder of its own.
+Claude Code, Codex CLI, GitHub Copilot CLI, Grok Build and Muse Code (and an agent still on Gemini CLI) need an account bound to the agent (see [Connectors → Accounts](/connectors/#accounts)). AgentMux refuses to start them without one; it doesn't fall back to a login in a shared folder. The other providers use AgentMux's shared login for that provider.
+
+Antigravity CLI uses agy's own sign-in on this computer. An agent can also use a Google account of its own, added from the login email in its composer strip (**Sign in with another account…**). That sign-in is kept in a folder of its own.
 
 When an agent pane launches, AgentMux runs the CLI's own auth check. If the CLI isn't signed in, the pane shows **Not signed in**. If the provider needs an account and none is bound, it shows **No account linked**. Both rows have these actions:
 
