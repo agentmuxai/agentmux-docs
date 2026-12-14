@@ -148,7 +148,7 @@ The private keys that let this machine sign as an agent are sealed with the Vaul
 
 - the per-agent LAN Ed25519 keypairs: the name-keyed and UID-keyed copies in the channel's `objects.db`, and the one per agent in `shared/identity-store.db` that every channel and build of this machine shares;
 - the per-agent jekt HMAC key in `objects.db`, which is replaced once it is 24 hours old;
-- the per-agent WAN Ed25519 keypairs, in `wan.db` and the legacy copies in `objects.db`, and the install's WAN instance keypair that certifies them.
+- the per-agent WAN Ed25519 keypairs, in `wan.db` and the copies in `objects.db`, and the install's WAN instance keypair that certifies them.
 
 Sealing is ChaCha20-Poly1305 with a fresh nonce and associated data naming the table and the row, so a sealed key copied to another row does not open. The public halves stay as they are: they are what peers pin.
 
