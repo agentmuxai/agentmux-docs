@@ -95,7 +95,7 @@ The npm-based CLIs need **Node.js** and **npm**. Some need a recent Node.js:
 
 Claude Code also needs **Git**.
 
-If one of these is missing when you pick a harness, AgentMux lists it with an install link, and for Git, Node.js, npm and Python a one-click install. The one-click install uses winget on Windows or Homebrew on macOS (if you have them), or your distribution's package manager on Linux. They show as the first step of the panel under the card; click **Check again** once the tool is installed.
+If one of these is missing when you pick a harness, AgentMux lists it with an install link, and for Git, Node.js, npm and Python a one-click install. The one-click install uses winget on Windows or Homebrew on macOS (if you have them), or your distribution's package manager on Linux. On Linux it runs through `sudo`, so it needs administrator rights; on Windows an installer may ask for administrator approval. They show as the first step of the panel under the card; click **Check again** once the tool is installed.
 
 A tool installed with one click may show "installed, restart AgentMux to use it" until you restart AgentMux. If the tool is installed somewhere AgentMux can't see on `PATH`, **Continue anyway** moves on.
 
@@ -106,8 +106,8 @@ The Toolchain pane (the widget bar's **more** → **Toolchain**, or **Open Toolc
 Muse Code runs the commands it writes inside a sandbox of its own, and on two systems that sandbox needs something from you first:
 
 - **Windows:** a one-time setup that asks for administrator approval. Until it has run, Muse Code's shell can't run any command, and the agent's pane says so. Run it once with AgentMux's copy of Muse Code: `%USERPROFILE%\.agentmux\shared\cli\muse\<version>\bin\muse.exe sandbox windows setup`. `muse.exe sandbox windows check` shows whether it has run.
-- **Linux:** Bubblewrap (`bwrap`) must be installed, and your kernel must let programs create user namespaces. Most distributions package it as `bubblewrap`.
-- **macOS:** nothing. Muse Code uses the sandbox that macOS has built in.
+- **Linux:** Bubblewrap (`bwrap`) must be installed, and your kernel must let programs create user namespaces. Most distributions package it as `bubblewrap`. Installing a package, or changing the user-namespace setting, needs administrator rights (`sudo`); most current distributions already have both, so you may have nothing to do.
+- **macOS:** no extra step and no administrator rights. Muse Code uses the sandbox that macOS has built in.
 
 ## Create an agent
 
