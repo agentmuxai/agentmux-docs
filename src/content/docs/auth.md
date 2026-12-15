@@ -60,6 +60,68 @@ For Pi and the five newest harnesses (OpenCode, Grok Build, DeepSeek Harness, Mu
 - **Muse Code** takes `META_API_KEY`.
 - **Hermes Agent** keeps its sign-in, keys and settings in the folder `HERMES_HOME` points at. **Sign in** is the Nous Portal sign-in in your browser; a provider key such as OpenRouter is set with `hermes setup` under **Sign in via terminal**. Every Hermes agent has a Hermes home of its own, for its memory, skills and sessions, and reads the one sign-in the shared folder holds, never a copy of it. With no sign-in and no endpoint it says so when its session starts: "No LLM provider configured". An agent that names an OpenAI-compatible endpoint in its environment (`OPENAI_BASE_URL`, and `HERMES_MODEL` for the model it serves) gets a Hermes folder of its own, with only that endpoint in it, so two agents of one account can use different endpoints.
 
+## Antigravity: personal and Google Workspace accounts
+
+Antigravity CLI (`agy`) works with a personal Google account and with a Google Workspace account, and the two get different plans.
+
+| | Personal Google account | Google Workspace account |
+|---|---|---|
+| Plan | The free plan, or Google AI Pro or Ultra | Workspace plans carry no Antigravity plan, higher limits or AI credits, even where the organisation has Gemini features |
+| Signing in from AgentMux (a link, then a code) | Works as it is | Gives a limited starter quota, or no access at all where the admin turned off access for individuals |
+| To use it fully | Subscribe to Google AI Pro or Ultra | Sign in with a Google Cloud project: **Use a Google Cloud project…** on the agent's panel (below), or in `agy`'s own sign-in in a terminal ("Use a Google Cloud project", then "Continue with Google Cloud", and pick a Gemini Enterprise license) |
+
+AgentMux shows which account an Antigravity agent is signed in as, and which kind it is: the address is on the sign-in line (**Logged in as …**) and in the tooltip of the account chip under the composer, with "personal Google account" for gmail.com and googlemail.com and "Workspace or other domain account" for any other address. Google doesn't say, so the kind is read from the address.
+
+A new sign-in for the same agent replaces the old one, and the agent restarts on it.
+
+What a Google refusal means, and what to do. AgentMux shows each as a panel on the agent, with the fix in it, and never sends you round the sign-in again:
+
+| The agent says | Meaning | What to do |
+|---|---|---|
+| "Individual quota reached" (Out of quota) | The account's plan limit (the 5-hour or the weekly window) is used up | Wait for the reset, upgrade the plan or add credits, or use another account |
+| "This Google Workspace account is on Antigravity's free starter quota" (Out of quota) | The same limit, on a Workspace account: its plan is only the free starter quota | **Use a Google Cloud project…** (below), and ask your Workspace admin to turn on AI developer tools; or use a personal Google account |
+| "No Antigravity license" | Google found no license for this account | A Workspace admin assigns a Gemini Enterprise license and, in the Google Cloud console under Gemini Enterprise → Settings → AI developer tools, turns on AI developer tools for the region; or use a personal Google account |
+| "Account not eligible" | A Workspace admin turned off access for individuals, or the account's country or age does not qualify | The admin enables it for the organisation, or use a personal Google account |
+
+### Using a Google Cloud project
+
+A Workspace account's own plan is the starter quota. For real use the agent runs on a Google Cloud project instead, and the usage is billed to that project (a Gemini Enterprise license, or pay-as-you-go). On the panel of a Workspace account that is out of quota, **Use a Google Cloud project…** opens a field for the project ID (for example `my-project-123`: 6 to 30 lowercase letters, digits and hyphens). **Use this project** writes four lines into the agent's environment and starts the agent again:
+
+```
+AGY_ADC_AUTH=true
+GOOGLE_CLOUD_PROJECT=<your project ID>
+GOOGLE_CLOUD_QUOTA_PROJECT=<your project ID>
+GOOGLE_CLOUD_LOCATION=global
+```
+
+It needs two things on the computer the agent runs on: Google Cloud's Application Default Credentials (run `gcloud auth application-default login` once, with an account that can use the project), and AI developer tools turned on for the project's region by your Workspace admin (Gemini Enterprise → Settings → AI developer tools in the Google Cloud console). Another line of the same name in the environment is replaced; every other line stays. The lines are in the agent's Environment, so you can change or remove them there; removing them puts the agent back on its Google account.
+
+The panel's **Add account** button signs in another account for the agent. Agents with a Workspace account on Gemini Enterprise through an identity provider such as Okta or Entra ID sign in with `agy`'s "use advanced SSO config" option in a terminal.
+
+### Which route is billed where
+
+Each way of running an Antigravity agent is paid from a different place, and a credit only pays the route it belongs to:
+
+| Route | Billed to |
+|---|---|
+| `agy`'s own Google sign-in, personal account | The account's Antigravity plan (the free plan, or Google AI Pro or Ultra) |
+| `agy`'s own Google sign-in, Workspace account | The free starter quota; there are no AI credits on a Workspace plan |
+| A Gemini API key (`GEMINI_API_KEY=vault:<entry id>`) | Google AI Studio's own prepaid balance. A Google Cloud credit, such as a free-trial credit, does not pay it: with no balance the key answers HTTP 402 ("prepayment credits are depleted") |
+| A Google Cloud project, with your own Application Default Credentials (above) | The project, on Vertex AI: its credit, a Gemini Enterprise license, or pay-as-you-go |
+| A service account kept in the Vault (below) | The project, on Vertex AI, as the line above, with no `gcloud` sign-in needed |
+
+When an agent on a Gemini API key gets that 402, the notice says so and points at the two Vertex routes.
+
+### Using a service account from the Vault
+
+For an agent that should run on a Google Cloud project's credit without your own `gcloud` sign-in, give it a service account whose key stays in the Vault:
+
+1. In the project, make a service account with only the **Agent Platform User** role (`roles/aiplatform.user`), and a key for it. An organisation may forbid service account keys (the `iam.disableServiceAccountKeyCreation` policy): the policy is changed by whoever administers the organisation, for the project or the whole organisation, and that is outside AgentMux.
+2. Keep the key file in the Vault as an **API key** entry (the whole JSON file as its value; its type must be "service_account"). The Vault pane or **Terminal** `run` with `capture` does that without the file touching the disk or the chat.
+3. Write one line in the agent's Environment: `AGY_VERTEX_CREDENTIALS_ENTRY=vault:<entry id>`, and start the agent again. The other lines (the project, `AGY_ADC_AUTH`, the location) are filled in from the key file unless you wrote them.
+
+The agent never holds the key. AgentMux reads it, gets a one-hour access token from Google, and serves that token to the agent's Google libraries through a credentials file made for the launch, which names a local address that answers only the agent that file belongs to. Every exchange of the key for a token, and every refusal by Google, is a line in the entry's history in the Vault, under the agent's name. The Vault's say is asked again at every token: close the Vault to the agent, archive or delete the entry, or tag it `person-only`, and the agent gets no more tokens (the one it has lives out its hour). An entry tagged `person-only` or `master` is never used for a launch. The route doesn't run for a container agent, and a Gemini API key next to it is refused: pick one route. A process of your own user on the same computer can read the launch's credentials file, as it can read anything of yours.
+
 ## Signing in from an agent pane
 
 When an agent pane launches, AgentMux runs the CLI's auth check. If the agent can't take a turn for want of an account or a sign-in, the pane shows the [can't-run panel](/agent-pane-messages/#the-cant-run-panel) with **Sign in** (**Sign in again** after a turn has been refused), **Sign in via terminal** and **Open Connectors → Accounts**. When an existing account for the provider can be used instead, **Use an existing account…** is offered. See [First Agent Setup](/first-agent/#sign-in).
