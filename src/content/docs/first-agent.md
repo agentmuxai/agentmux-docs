@@ -101,6 +101,14 @@ A tool installed with one click may show "installed, restart AgentMux to use it"
 
 The Toolchain pane (the widget bar's **more** → **Toolchain**, or **Open Toolchain** in the command palette) shows the same information for all tools at any time.
 
+### Before you start with Muse Code
+
+Muse Code runs the commands it writes inside a sandbox of its own, and on two systems that sandbox needs something from you first:
+
+- **Windows:** a one-time setup that asks for administrator approval. Until it has run, Muse Code's shell can't run any command, and the agent's pane says so. Run it once with AgentMux's copy of Muse Code: `%USERPROFILE%\.agentmux\shared\cli\muse\<version>\bin\muse.exe sandbox windows setup`. `muse.exe sandbox windows check` shows whether it has run.
+- **Linux:** Bubblewrap (`bwrap`) must be installed, and your kernel must let programs create user namespaces. Most distributions package it as `bubblewrap`.
+- **macOS:** nothing. Muse Code uses the sandbox that macOS has built in.
+
 ## Create an agent
 
 Open an Agent pane. The starter layout already has one; you can also click **Agent** in the widget bar, or run **Open Agent** from the command palette (`Ctrl + P`). An empty Agent pane shows the **agent picker**:
