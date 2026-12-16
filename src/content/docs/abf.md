@@ -124,6 +124,6 @@ Every export lists what it could not carry: skills in the prompt format, a malfo
 ## See also
 
 - [Instruction sets](/bundles/): what an instruction set is and how an agent takes several.
-- [Memory](/memory/): where Global Memory, Personal Memory and skills are managed.
+- [Mind](/memory/): where Global Memory, Personal Memory and skills are managed.
 - [Connectors](/connectors/): the accounts and MCP servers an instruction set doesn't carry.
 - [Widgets](/widgets/): the widget packages an instruction set can carry.

@@ -309,7 +309,7 @@ Agents manage skills with the `skill.*` commands; see [MuxAPI](/internals/muxapi
 
 Mind is app-wide, and each of its sections has a way in for one agent:
 
-- **Personal Memory**: right-click an agent's pane and choose **Personal memory**. Memory opens on **Personal** with that agent selected.
+- **Personal Memory**: right-click an agent's pane and choose **Personal memory**. Mind opens on **Personal** with that agent selected.
 - **Skills**: a skill's page lists the agents it is bound to, each with **Unbind**, and binds another with **Bind to agent**, as an MCP server's page in [Connectors](/connectors/#mcp-servers) does.
 
 ## See also

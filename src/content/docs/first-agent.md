@@ -501,7 +501,7 @@ The first turn of a container agent can take minutes: the pane shows a **Prepari
 
 ## Skills
 
-Skills are reusable procedures an agent follows when they are relevant; only a skill's name and description are in its context until it uses one. AgentMux comes with one, `disk-cleanup`, and you add the rest in [Memory → Skills](/memory/#skills) (**+ New skill**).
+Skills are reusable procedures an agent follows when they are relevant; only a skill's name and description are in its context until it uses one. AgentMux comes with one, `disk-cleanup`, and you add the rest in [Mind → Skills](/memory/#skills) (**+ New skill**).
 
 A skill reaches the agents it is bound to and the agents its reach covers: every agent, or only agents created from then on, which is where a new skill starts. The **Agents and skills** grid there shows how each agent gets each skill, and lets you bind, unbind or opt one agent out. There are two kinds:
 

@@ -451,7 +451,7 @@ The families `app:*`, `term:*`, `window:*`, `widget:*`, `blockheader:*`, `teleme
 | `palette:recent` | list of strings | `[]` | — | All | The commands you ran from the command palette, newest first (the last 20), by command id. Kept by AgentMux; clear them with the palette command Clear Recently Used Commands. |
 | `agentpicker:sortby` | string | Unset | `"recent"`, `"name"`, `"type"` | All | The order you last chose in the agent picker. Kept by AgentMux. When left out: unset until you choose one. |
 | `agentcreate:lastruntime` | string | Unset | `"host"`, `"container"` | All | The runtime you last chose yourself in the new-agent form, which the form preselects next time. Kept by AgentMux. When left out: unset until you choose one. |
-| `nativememory:sortby` | string | Unset | `"tokens"`, `"name"`, `"count"`, `"provider"` | All | The order you last chose in the Memory pane's agent list. Kept by AgentMux. When left out: unset until you choose one. |
+| `nativememory:sortby` | string | Unset | `"tokens"`, `"name"`, `"count"`, `"provider"` | All | The order you last chose in the Mind pane's agent list. Kept by AgentMux. When left out: unset until you choose one. |
 | `files:pinnedplaces` | list of objects | `[]` | — | All | The folders pinned in the Files sidebar, in the order they were pinned: a path, and the SSH connection it is on when it is not on this computer. Kept by AgentMux. |
 | `files:recentplaces` | list of objects | `[]` | — | All | The folders most recently opened in Files, newest first, in the same form as files:pinnedplaces. Kept by AgentMux. |
 | `memoryeditor:split` | object | `{}` | — | All | Where you dragged the divider in each memory editor surface, as a fraction of its width, by surface name. Kept by AgentMux. |

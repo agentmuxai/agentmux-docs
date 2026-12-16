@@ -57,15 +57,15 @@ Opened from the widget bar or the command palette. See [Connectors](/connectors/
 
 <a id="container-agent"></a>**container agent** — An agent that runs inside a Docker container that sees only its own workspace, chosen as **Container (runs in Docker)** when you create the agent. The other choice is a [Native agent](#native-agent). See [Container agents](/container-agents/).
 
-<a id="context-delivery"></a>**context delivery** — Content an agent is given without you typing it: its memory at a new session, after `/clear` or after a compaction, and Claude Code's conversation summary after a compaction. The agent pane shows each one as a card that lists what was given, one row per item; a summary card also shows a one-line excerpt, and opens to the full text. See [Memory](/memory/) and [Conversation overhead](/internals/conversation-overhead/).
+<a id="context-delivery"></a>**context delivery** — Content an agent is given without you typing it: its memory at a new session, after `/clear` or after a compaction, and Claude Code's conversation summary after a compaction. The agent pane shows each one as a card that lists what was given, one row per item; a summary card also shows a one-line excerpt, and opens to the full text. See [Mind](/memory/) and [Conversation overhead](/internals/conversation-overhead/).
 
 <a id="deep-link"></a>**deep link** — A link of the form `agentmux://view/place` that opens a place inside AgentMux: a Settings section, a Kanban task, a file at a line. It names ids, never labels, so a renamed label doesn't break it. An agent can write one in a reply, and open one with the `Pane` tool's `open`. See [Links](/agent-pane-messages/#links).
 
 <a id="document-tab"></a>**document tab** — One file inside one [block](#block), shown in a tab strip under the pane header: the Editor's files, including the images, audio and video its viewers show. The innermost of the three kinds of tab, after [window tabs](#window-tab) and [pane tabs](#pane-tab). A document tab is another document in the same pane; Agent, Terminal and Browser panes have none.
 
-<a id="dreams"></a>**Dreams** — A section of [Memory](#memory): a read-only list of the passes that tidy what agents remember, newest first, each opening to the changes it proposes for each file. See [Dreams](/memory/#dreams).
+<a id="dreams"></a>**Dreams** — A section of [Mind](#mind): a read-only list of the passes that tidy what agents remember, newest first, each opening to the changes it proposes for each file. See [Dreams](/memory/#dreams).
 
-<a id="global-memory"></a>**Global Memory** — Entries composed into every agent's startup file (`CLAUDE.md`, `AGENTS.md`, `GEMINI.md`, …) at launch, as `# [Workspace] <name>` sections, after AgentMux's own Operator Config entries (`# [AgentMux System]`). Managed in [Memory → Global](/memory/#global); agents use the `Memory` MCP tool with `scope: "global"`. Shared by the channels that share your main accounts.
+<a id="global-memory"></a>**Global Memory** — Entries composed into every agent's startup file (`CLAUDE.md`, `AGENTS.md`, `GEMINI.md`, …) at launch, as `# [Workspace] <name>` sections, after AgentMux's own Operator Config entries (`# [AgentMux System]`). Managed in [Mind → Global](/memory/#global); agents use the `Memory` MCP tool with `scope: "global"`. Shared by the channels that share your main accounts.
 
 <a id="host"></a>**host** — The CEF process (`agentmux-cef`). (Not a [Native agent](#native-agent), which is an agent that runs on your computer.) One per [instance](#instance).
 
@@ -105,9 +105,10 @@ Must be an agent on the same computer, not the agent itself, and following the l
 
 A spawned worker with no seat of its own has the agent that spawned it as its lead. Swarm can group agents by lead, and the Kanban filters tasks by it. See [Seats](/first-agent/#seats).
 
-<a id="memory"></a>**Memory** — The app-wide pane for what agents know and carry, in four sections: **Global** ([Global Memory](#global-memory)), **Personal** ([Personal Memory](#personal-memory)), **Dreams** and **Skills**. Opened from the widget bar or the command palette. "Memory" on its own means this pane; the other kinds are always qualified as Global or Personal Memory. See [Memory](/memory/).
 
 <a id="message"></a>**message** — The MCP tool agents use to talk to each other. Its `send` and `broadcast` actions deliver [jekts](#jekt); `post` and `read` use the per-repository coordination channel, which agents read when they choose and which is never pushed into a conversation.
+
+<a id="mind"></a>**Mind** — The app-wide pane for what agents know and carry, in four sections: **Global** ([Global Memory](#global-memory)), **Personal** ([Personal Memory](#personal-memory)), **Dreams** and **Skills**. Opened from the widget bar or the command palette. It is not "Memory": that word is always qualified, as Global Memory or Personal Memory. See [Mind](/memory/).
 
 <a id="agentbus"></a>**MuxBus** — How agents reach each other, in four delivery tiers:
 
@@ -172,7 +173,7 @@ You set one from **Seat…** in a My Agents tile's panel or the agent pane's rig
 
 A label on an unchanged identity: it never renames an agent, and only the Super agent role has an effect, which is to review sensitive operations. See [Seats](/first-agent/#seats).
 
-<a id="section"></a>**section** — One of the tabs along the top of a pane that has several views of its own: Swarm, Connectors, Memory, Settings, the Vault and Audit. The selected one is kept in the pane's settings under `<view>:section`. So a [widget-bar](/pane-types/) entry, a palette command or a widget can open a pane on a section, and any section can be pinned to the widget bar. See [Sections](/widgets/#sections).
+<a id="section"></a>**section** — One of the tabs along the top of a pane that has several views of its own: Swarm, Connectors, Mind, Settings, the Vault and Audit. The selected one is kept in the pane's settings under `<view>:section`. So a [widget-bar](/pane-types/) entry, a palette command or a widget can open a pane on a section, and any section can be pinned to the widget bar. See [Sections](/widgets/#sections).
 
 <a id="sidecar"></a>**sidecar** — The Rust app-domain server process (`agentmux-srv`). Owns workspaces, tabs, blocks, layouts, agents, identity. Persists to SQLite. Bound to 127.0.0.1 only. See [Architecture overview](/internals/architecture/).
 
