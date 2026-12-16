@@ -320,5 +320,6 @@ A sandboxed [widget](/widgets/) with the `tasks:read` permission can list the Ka
 
 ## See also
 
+- [How agents work together](/how-agents-work-together/): dispatch, dependencies, messages and loop protection, with a worked example
 - [Swarm](/subagent-watcher/): what each agent is doing right now
 - [Widgets from widgets.json](/widgets/): how the Kanban button is declared, and how to add your own
