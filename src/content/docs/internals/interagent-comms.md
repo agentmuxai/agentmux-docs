@@ -285,6 +285,7 @@ Every field, every rule AgentMux applies, and what a receiving agent must do are
 
 ## See also
 
+- [How agents work together](/how-agents-work-together/): the Kanban, seats, messages, receipts and loop protection in one walk-through
 - [Jekt in AgentMux](/internals/jekt-protocol/): delivery, how the sender is proven, trust and tier rules, the marker, and what a receiving agent must do
 - [Reactive event bus](/security/reactive-event-bus/): the security analysis: who can reach the bus, keys, durable hold
 - [LAN discovery](/lan-discovery/): mDNS setup, what it exposes and remote operations

@@ -82,24 +82,9 @@ Four settings in `settings.json` (see [Settings](/settings/#history-and-memory-s
 
 ## Bringing your history in
 
-The **Bring your history in** pane reads what the other agent tools on this computer kept, shows it in one place, and copies it into AgentMux's history. It reads your files and changes none of them. Open it with **Open Bring your history in** in the command palette, or with `agentmux://move-in`.
+The **Bring your history in** pane reads what the other agent tools on this computer kept, copies it into AgentMux's history, groups it, and can propose a team of agents from it. It reads your files and changes none of them. Open it with **Open Bring your history in** in the command palette, or with `agentmux://move-in`.
 
-**What this does** lists the history stores AgentMux knows, each with a box to leave checked or clear, a tag for what it can give, and where it looks:
-
-- The stores are Claude Code, Codex CLI, Gemini CLI, GitHub Copilot CLI, OpenCode, Cursor, Windsurf, Aider and Antigravity, and **ChatGPT / Claude export** (an export zip).
-- A store the pane finds nothing for says "not found on this computer".
-- A store's tag says what it can give. `full`: every session and its text can be read. `pinned`: readable, but the tool's format changes between releases. `partial`: part of the record is recovered. `binary`: the tool keeps no readable transcript (Windsurf), so its sessions are counted and listed, never imported.
-- **Folders to look in too** takes a folder of repositories (for Aider transcripts) or a folder holding an export zip. **Add folder** adds one, and **Remove** takes it off.
-
-AgentMux reads only the stores you leave checked and the folders you add.
-
-**Run the dry run** reads them and shows the **Inventory**: the total sessions, size and projects, a line per tool with its sessions, dates and size, and how many duplicates it found (each is kept once). Anything that couldn't be read is listed with its path and the reason. **Run again** reads the stores again.
-
-Three steps follow the inventory, each by its own button:
-
-- **Import these sessions** copies the sessions into AgentMux's own history, in a zone of its own for each tool. Your other tools' files are not changed. A value that looks like a secret is withheld, and the result line says how many ("*N* secret-shaped values were withheld"). It reports how many sessions were imported, were already there, were updated or failed. **Import again** picks up where a run left off and adds only what is new.
-- **Group my work** groups the sessions by the folder each one ran in. The largest groups stay apart and the rest go to General. You can rename a group, skip it (**Include**) or mark it **Private**.
-- **Propose my team** proposes one agent for each group you include, from its folder, the tool you used there and the corrections you repeated. You can rename or skip each. It creates no agent.
+The whole flow (the dry run, the import, the domain map, the proposed team, your agents, memory passes, Vault requests, ongoing import and undo) is described in [Bring your history in](/move-in/). The code behind it is described in [Move in internals](/internals/move-in/).
 
 ## See also
 

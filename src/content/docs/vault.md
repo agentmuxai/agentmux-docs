@@ -198,6 +198,14 @@ Each agent has a pace over an hour: 30 changes, of which at most 6 replace an ex
 
 This applies to a value an agent set with `import` or `capture`, and to a site, realm, proxy or extra origin an agent set on a login. None of them holds a use: a use goes ahead on the agent's reason, and its History line says the value was not yet seen (see [Uses that need no question](#uses-that-need-no-question)).
 
+### Agents using the Vault
+
+Under the changes strip, a second strip lists the agents that used the Vault this week. It shows how many, and for each agent how many lines it wrote in Activity, which entries they were on and when the last one was. **Review** opens the list.
+
+Each agent has **Turn off** beside it. A turned-off agent is refused every use at once (a fill, a sign-in, a command, a share into a browser profile), with the words "the person turned you off from using the Vault", and is told to ask you. The turn-off is yours alone: no agent tool can turn an agent off or back on. Turning an agent off or back on is written as a line in Activity, under your name.
+
+**Turn back on** lifts it. An agent that is turned off is marked "turned off" in the strip, and it stays in the strip so you can find it.
+
 ### A login's site, realm and proxy
 
 An agent can give a login its `site`, `realm`, `proxy` and extra origins (**Also used on**) with `update`, and the change goes ahead at once and is recorded with its reason, on any login the agent may use. A value it replaces is kept for 7 days and **Undo** puts it back.
