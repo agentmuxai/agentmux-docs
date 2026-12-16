@@ -135,6 +135,18 @@ No agent tool returns a seed or a code. An agent has the code used in two ways, 
 
 The guards are the same as for a password: the agent must give a reason, it is held to the pace below, each use is a line in the login's History, and the use is refused at another site than the login is saved for. A code has two more: one login's codes are limited to 20 an hour, for all agents together, and a login tagged `person-only` (or `master`) still asks you each time, with **Deny** and **Allow once**, no **Always**, and no answer is a no.
 
+### How an agent brings a key in
+
+An agent can add authenticator keys itself, with the `Vault` tool's add-code action, from a **file in its own workspace**: a picture with QR codes (a site's setup page, a screenshot, a Google Authenticator export), a text file of `otpauth://` links (Ente Auth's export is one), or an Aegis or 2FAS backup saved as plain JSON. The agent never types or sees a key: no argument takes one, AgentMux reads the file itself, and the answer lists only each account's issuer, name and what happened. A backup that is protected by a password is for you to open in the Vault pane, where you type the password.
+
+- **Where each account goes.** To the login the agent names, or the one that clearly fits (the user name matches and the issuer is in its site or label). An account that fits no login waits 15 minutes, and the agent places it by naming a login, or a site and user name for a **code-only login**: a login that holds a user name and the key, with a password to come. A site that none of the agent's logins already has is not added on its word: it goes to the super agent for review, and you can veto it, as for any first site of a login.
+- **No duplicates.** The same key already on the login changes nothing. The same key on another login is reported, and added only if the agent says so. A different key replaces the one there, which is kept for 7 days like a replaced password.
+- **What it cannot do.** A login you flagged `person-only` or `master` takes no key from an agent. The agent is held to the pace above, each login it makes or changes is one write, and every line in the login's History is the agent's, with its reason.
+- **The file is deleted** once every account in it is in (or was skipped as not supported). It is kept while an account was refused, is a duplicate, or still waits for a login.
+- **Pictures** are at most 4096 x 4096 pixels and 16 megapixels, and 10 MB; a picture that can't be read, however it is damaged, is answered with "couldn't read the code".
+
+Counter-based codes (HOTP), Steam-style codes and keys that are not valid base32 are not added anywhere: the Vault lists them as skipped, with the reason, when you import a password manager's file or when an agent adds a file, so a key that can't make codes is found when it is brought in and not at a sign-in.
+
 ## Expiry dates and reminders
 
 An API key, login or secret note can have an **Expires** date (`YYYY-MM-DD`). The entry's details show it (**expires in 20 days**, **expires tomorrow**, **expired on 2026-11-01**) and its row carries an expiry pill.
