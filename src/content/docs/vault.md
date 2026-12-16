@@ -116,7 +116,8 @@ A login's **One-time code seed** (its `totp` part) lets the Vault make the login
 
 **One-time code** (the QR-code button beside Import and Export, an icon in a narrow pane) opens **Add one-time code**, a panel in the pane, to bring the codes of your authenticator in without typing them:
 
-1. Paste a screenshot of the QR code (`Ctrl+V`), drop an image on the panel, or choose images. A screen with several QR codes is read in one go. The image is read in this pane and is never saved. You can also paste an `otpauth://` link, an authenticator's export link, or a key as text.
+1. Paste a screenshot of the QR code (`Ctrl+V`), drop an image on the panel, or choose images. A screen with several QR codes is read in one go. The image is read in this pane and is never saved. You can also paste an `otpauth://` link, an authenticator's export link, or a key as text, or choose or drop a **file**: a backup of Aegis or 2FAS, or a text file of links such as Ente Auth's export (a file may be at most 256 KB).
+   If a backup is protected by a password, the panel asks for it as soon as you add the file: type the password you gave the backup in your authenticator app. It is used once to open the file and is not kept, and a wrong password says so and lets you type it again. A backup that asks for more key stretching than AgentMux will spend is refused.
 2. Press **Continue**. Each account found is a row: tick the accounts to keep and choose the login each one belongs to. The logins that fit the account come first in the list, and a login you flagged `master` is left out. A login that has a code already shows "This login has a code already: it is replaced." An account that can't be added says why ("Not added: …").
 3. Press **Add**, then **Done**.
 
