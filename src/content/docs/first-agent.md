@@ -338,7 +338,7 @@ An **instruction set** is a reusable set of instructions and skills that you giv
 | **Instructions** | Text AgentMux delivers through the provider's startup instructions file, such as `CLAUDE.md`, `AGENTS.md` or `GEMINI.md`. Antigravity CLI, OpenCode, Grok Build, DeepSeek Harness, Muse Code and Hermes Agent use `AGENTS.md`. Grok Build and Muse Code read project rules only in a trusted folder, so AgentMux trusts the agent's own folder for them. |
 | **Per-provider instruction overrides** | Alternative instructions for particular providers. |
 
-Click **Save**. After saving, an instruction set's detail view also links **skills** from the catalog in Memory, or adds skills private to the instruction set.
+Click **Save**. After saving, an instruction set's detail view also links **skills** from the catalog in Mind, or adds skills private to the instruction set.
 
 An agent's MCP servers come from [Connectors](/connectors/#mcp-servers), not from an instruction set. AgentMux writes an agent's MCP servers, plus its own `agentmux` server, to `.mcp.json` in the agent's working directory, the file Claude Code reads.
 
@@ -512,7 +512,7 @@ A skill reaches the agents it is bound to and the agents its reach covers: every
 
 See [Skills](/memory/#skills) for when to use a skill instead of Global Memory, and how binding works:
 
-![Memory → Skills: the skill list, with + New skill, Import a skill… and Agents and skills](../../assets/screenshots/memory/memory-skills.png)
+![Mind → Skills: the skill list, with + New skill, Import a skill… and Agents and skills](../../assets/screenshots/memory/memory-skills.png)
 
 AgentMux writes skills into the agent's working directory as Claude Code slash commands (`.claude/commands/`) and skills (`.claude/skills/`), so they take effect for Claude Code agents (`crates/srv-core/src/backend/agent_config.rs`, `build_config_files`).
 

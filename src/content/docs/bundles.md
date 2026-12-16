@@ -19,7 +19,7 @@ The **New instruction set** and **Edit instruction set** form has **Name**, **De
 | `instructions_by_provider` | Per-provider overrides that replace `instructions` when the instruction set runs on that provider. | Yes |
 | `provider` / `model` | **Suggested for**: the provider and vendor the instruction set was made with in mind. A hint only; the agent's own provider decides which harness runs. Optional. | Yes |
 | `context_files` | Array of `{path, content}` entries, such as an `AGENTS.md` or `CLAUDE.md` for a project. They travel in an [`.abf` file](/abf/); AgentMux doesn't deliver them to an agent at launch. | No, stored as JSON |
-| `skills` | **Skill primitive IDs**: see [Memory → Skills](/memory/#skills). | Yes, after saving |
+| `skills` | **Skill primitive IDs**: see [Mind → Skills](/memory/#skills). | Yes, after saving |
 
 An instruction set holds no MCP servers. Those are bound to agents in [Connectors](/connectors/#mcp-servers).
 

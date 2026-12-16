@@ -26,7 +26,7 @@ The same list is in the app: press F1, or open the Help pane. A terminal keeps e
 | Open Audit: Conversations | ⌘⇧O then H | Ctrl+Shift+O then H |
 | Open System Info | ⌘⇧O then I | Ctrl+Shift+O then I |
 | Connectors | ⌘⇧O then C | Ctrl+Shift+O then C |
-| Memory | ⌘⇧O then M | Ctrl+Shift+O then M |
+| Mind | ⌘⇧O then M | Ctrl+Shift+O then M |
 
 ## Tabs & windows
 
@@ -186,7 +186,7 @@ An entry that can't be used is skipped and the rest still apply.
 
 When an agent changes your shortcuts, a notification names the agent and the change and offers **Undo** (for a minute) and **Show**. **Show** opens Settings → **Keyboard shortcuts** scrolled to that command's row and marks it for a moment. **Undo** does nothing if you have changed your shortcuts since. In the Help pane, each shortcut you have unbound shows **Not set** with a **Set…** button that opens the same row, and **Customize** opens the section.
 
-To open the [Connectors](/connectors/) or [Memory](/memory/) pane from a shortcut, bind `app:connectors` or `app:memory`.
+To open the [Connectors](/connectors/) or [Mind](/memory/) pane from a shortcut, bind `app:connectors` or `app:memory`.
 
 ## Terminal settings
 

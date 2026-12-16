@@ -43,7 +43,7 @@ A code editor with syntax highlighting, document tabs and language-server diagno
 
 Global and Personal Memory, Dreams and Skills. A new install has only AgentMux's own system entries. See [Memory](/memory/).
 
-![The Memory widget when it first opens](../../assets/screenshots/widgets/widget-memory-small.png)
+![The Mind widget when it first opens](../../assets/screenshots/widgets/widget-memory-small.png)
 
 ## Connectors
 

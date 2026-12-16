@@ -12,7 +12,7 @@ A pane isn't locked to one type, though. It holds an ordered list of tabs, and a
 
 ## Available Pane Types
 
-By default the widget bar pins **Agent**, **Swarm**, **Memory**, **Connectors**, **Files**, **Browser**, **Settings** and **Help**, in that order. Atlas, Kanban, Terminal, Editor, Messengers, Sysinfo, Drone, Vault, Toolchain, Tower and Audit are under **more**. See [Sections](/widgets/#sections) to give any section a button.
+By default the widget bar pins **Agent**, **Swarm**, **Mind**, **Connectors**, **Files**, **Browser**, **Settings** and **Help**, in that order. Atlas, Kanban, Terminal, Editor, Messengers, Sysinfo, Drone, Vault, Toolchain, Tower and Audit are under **more**. See [Sections](/widgets/#sections) to give any section a button.
 
 These are the defaults for a widget bar you haven't customised. One you have keeps its pins, and **Reset widget bar** (below) brings back the defaults. Right-click a widget to pin or unpin it.
 
@@ -73,7 +73,7 @@ These views exist in the codebase but are **not** opened directly from the widge
 | **Global and Personal Memory** | App-wide: **Memory** → **Global** and **Personal**. For one agent, right-click its pane and choose **Personal memory** to open Memory → Personal on that agent. These are notes, not the instruction set editor. |
 | **Instruction sets** | App-wide: **Settings** → **Agents** → **Advanced** → **Instruction sets**. Per agent, **Instruction sets…** (under **Advanced** in its My Agents panel) picks which instruction sets it starts with, in order; it doesn't edit them. |
 | **MCP Servers** | App-wide: **Connectors** → **MCP servers**, where each server lists the agents it is bound to. |
-| **Skills** | App-wide: **Memory** → **Skills**, where each skill lists the agents it is bound to. |
+| **Skills** | App-wide: **Mind** → **Skills**, where each skill lists the agents it is bound to. |
 | **DevTools** | AgentMux logo menu in the top tab bar → DevTools (only while Dev mode is on). Toggles Chromium DevTools — does not open a pane. |
 
 The agent pane's header has no button for these. What belongs to one agent is reached from [Subsections](#subsections) below.
@@ -720,9 +720,9 @@ A quick-launch pane, which has no saved agent, has none of the saved-agent items
 | **Seat** (role, lead and area, and **Import roster…**) | **Seat…**, from the My Agents panel or the pane's right-click menu. See [Seats](/first-agent/#seats). |
 | **Instruction sets** the agent starts with, in order | **Advanced** → **Instruction sets…** in the My Agents panel; saved on each change. See [An agent's instruction sets](/bundles/#an-agents-instruction-sets). |
 | **Environment** variables it starts with | **Environment…** in the My Agents panel. See [Environment variables](/first-agent/#environment-variables). |
-| **Personal Memory** | **Personal memory** in the pane's right-click menu opens [Memory → Personal](/memory/#personal) on this agent. There you can browse its files, see history and diffs, revert, and add a **New file** or **Create MEMORY.md**. |
+| **Personal Memory** | **Personal memory** in the pane's right-click menu opens [Mind → Personal](/memory/#personal) on this agent. There you can browse its files, see history and diffs, revert, and add a **New file** or **Create MEMORY.md**. |
 | **Account** | The login email in the composer strip (see [Composer strip](#composer-strip)). Which agents use an account is in [Connectors → Accounts](/connectors/#accounts). |
-| **MCP servers** and **Skills** | Each server's page in [Connectors → MCP servers](/connectors/#mcp-servers) and each skill's page in [Memory → Skills](/memory/#skills) list the agents it is bound to, each with **Unbind**, and bind another with **Bind to agent**. |
+| **MCP servers** and **Skills** | Each server's page in [Connectors → MCP servers](/connectors/#mcp-servers) and each skill's page in [Mind → Skills](/memory/#skills) list the agents it is bound to, each with **Unbind**, and bind another with **Bind to agent**. |
 | **Message-delivery registration** | A badge on the agent's row in the [Swarm](/subagent-watcher/#registration-badge), only when something is wrong. |
 | **Hiding an agent from paired devices** | **Settings ▸ Paired devices ▸ Hidden from devices**. See [Paired devices](/lan-discovery/#what-a-paired-device-can-see). |
 

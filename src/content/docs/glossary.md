@@ -152,7 +152,7 @@ You arrange a tab's panes in a grid by splitting them. The `browser` type is a s
 
 <a id="personal-memory"></a>**Personal Memory** — An agent's own memory files: notes it reads and writes about itself, kept by its provider (for Claude Code, a `memory` folder and its `MEMORY.md` index) and versioned by AgentMux's memory record. They follow the agent across accounts and channels.
 
-Shown in [Memory → Personal](/memory/#personal), which the pane's right-click **Personal memory** opens on that agent; agents use the `Memory` MCP tool (scope `personal`, the default). "Native memory" is its storage's name in the code.
+Shown in [Mind → Personal](/memory/#personal), which the pane's right-click **Personal memory** opens on that agent; agents use the `Memory` MCP tool (scope `personal`, the default). "Native memory" is its storage's name in the code.
 
 <a id="process"></a>**process** — An OS process. **Avoid in user-facing copy** — one [instance](#instance) has 4+ processes ([launcher](#launcher), [sidecar](#sidecar), [host](#host), [renderer](#renderer)s, plus Chromium GPU/utility subprocesses), so "this AgentMux process" is ambiguous. Reserve "process" for internal docs that genuinely discuss the process tree.
 
@@ -176,7 +176,7 @@ A label on an unchanged identity: it never renames an agent, and only the Super 
 
 <a id="sidecar"></a>**sidecar** — The Rust app-domain server process (`agentmux-srv`). Owns workspaces, tabs, blocks, layouts, agents, identity. Persists to SQLite. Bound to 127.0.0.1 only. See [Architecture overview](/internals/architecture/).
 
-<a id="skill"></a>**skill** — A reusable procedure an agent follows when it is relevant, as a `/trigger` or a Claude Code skill file. Only its name and description are in the agent's context until it is used. AgentMux ships one built-in skill (`/disk-cleanup`); you add the rest in [Memory → Skills](/memory/#skills), and a global skill reaches only the agents it is bound to, directly or through an instruction set. An agent can also have private ones.
+<a id="skill"></a>**skill** — A reusable procedure an agent follows when it is relevant, as a `/trigger` or a Claude Code skill file. Only its name and description are in the agent's context until it is used. AgentMux ships one built-in skill (`/disk-cleanup`); you add the rest in [Mind → Skills](/memory/#skills), and a global skill reaches only the agents it is bound to, directly or through an instruction set. An agent can also have private ones.
 
 <a id="software-factory"></a><a id="agent-operating-environment"></a>**software factory** — What AgentMux is: a place where people and agents build software together. Agents take tasks from shared [Kanban](#kanban) boards, write specs, build, check and review, and you see every agent, message and task live and decide what gets made. It is recursive: AgentMux is built inside AgentMux, so a contributor uses it as the IDE. More broadly it is a **knowledge factory**: research, reading, writing and analysis run on the same boards with the same checks.
 
