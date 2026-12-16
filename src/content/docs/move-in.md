@@ -167,6 +167,14 @@ Your source tools are never touched. A clean undo marks the move-in undone; the 
 
 An agent with the `MoveIn` tool can run the same steps on the host that holds the histories, through the five actions `inventory`, `plan`, `run`, `status` and `undo`. The host does every read and write; a container agent only sees the results. Where the panel would ask you, the agent's pane shows a card naming the action and the agent, and nothing runs until you answer the card. The steps and the approval rules are in [Move in internals](/internals/move-in/) and the [MuxAPI reference](/internals/muxapi/#movein).
 
+## Which agent should run Move in?
+
+Any agent you have can start Move in, native or container. AgentMux itself does the file reads and writes, so the agent only works with the results.
+
+Some steps are judgment calls: which history to bring in, whether the plan's costs are worth it, which team and nicknames to propose, and which memories the dreaming step suggests. Those go better with a strong model.
+
+While an agent runs those steps, it may read summaries and parts of your past conversations to make those choices. Choose a provider you trust with them.
+
 ## See also
 
 - [Conversation history](/history/): what AgentMux keeps of its agents' conversations
