@@ -84,6 +84,8 @@ The CLI writes and refreshes its own tokens there, in its own format. The direct
 
 **Codex is sealed at rest.** The account's `auth.json` is sealed with the Vault key into AgentMux's own store; it is written into `CODEX_HOME` only while an agent of that account runs, every refresh is sealed back, the file is removed when the last run ends, and a startup sweep seals and removes anything a crash left behind. The CLI stays on its own file store (`cli_auth_credentials_store = "file"`), so no OS keychain is opened and no prompt is added. The limits: while an agent of the account runs, the file is readable, and a process running as you can reach the Vault key, exactly as it can reach the Vault. Claude Code, Gemini and Copilot keep their sign-in in the CLI's own file, which AgentMux does not encrypt.
 
+What protects those sign-ins is the disk's own encryption. AgentMux reads whether the disk holding its data is encrypted — BitLocker on Windows, FileVault on macOS, and on Linux a dm-crypt/LUKS volume under the data folder, an fscrypt or ecryptfs home, or a FUSE-encrypted mount — **without elevation and without asking you anything**, and answers `on`, `off` or `unknown`, never a guess: a container's overlay, a network mount or a stripped-down system is `unknown`. `App` health carries the answer. When it is `off`, a quiet notice does: **Settings → Devices** has a *This computer* row at the top with the state, and the [Vault](/vault/)'s note on where its key is kept says the same in one line. AgentMux has no way to turn the encryption on for you.
+
 AgentMux reads one of these tokens itself: at each launch it uses the Claude login from `shared/providers/claude/` to fetch the current model list from Anthropic. See [Data sovereignty](/security/data-sovereignty/).
 
 ### `PlaintextDev`: debug builds only
@@ -261,6 +263,7 @@ A plain `gh` command in an agent therefore can't act as the `gh` login you made 
   - The OS secret store protects against other users and offline disk access, not against your own processes.
 - **A credential in an agent's environment is available to everything that agent runs.** If you give an agent a GitHub token and it runs `npm install`, every install script gets `GH_TOKEN` too.
 - **The `Env` variant trusts AgentMux's environment.** Whatever set that variable before AgentMux started decides what gets injected.
+- **A provider CLI's sign-in, while the disk is not encrypted.** Each provider's own tool keeps it under `shared/providers/` or `shared/identities/`. AgentMux reads whether the disk is encrypted and says so when it is not, but it cannot turn the encryption on for you.
 - **Root or an administrator** can read all of the above.
 
 These follow from running agents as you. If you need stronger isolation, use OS-level separation: a separate user account, a VM, or a container agent.
