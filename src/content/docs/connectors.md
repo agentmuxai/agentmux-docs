@@ -123,7 +123,13 @@ The account's details list its **Services**. Each one is **On**, **Partly grante
 | **Drive** | Read the files you pick for them in Google's file picker (**Give agents files from Drive…**) and the files AgentMux makes. Never the rest of your Drive. |
 | **Gmail** | Search and read your mail: threads, messages and labels. Attachments are listed by name, type and size, never downloaded. |
 
-Gmail needs your own client, or your organization's internal one: Google reviews apps that read mail, and AgentMux's own client hasn't been through that.
+**Gmail is early access.** Connect it from the **Gmail** tile, which makes a Google connection of its own, apart from Drive and Calendar. Google reviews apps that read mail, and AgentMux hasn't been through that review yet, so:
+
+- Before Google's screen, AgentMux tells you what Google will show: "Google hasn't verified this app". Click **Advanced**, then **Go to AgentMux**.
+- Google lets only the first 100 people connect Gmail until that review is done, and that limit doesn't reset. AgentMux will arrange the review once early access fills. When it is full, the tile says so and nothing is sent to Google. Someone already connected can still reconnect.
+- AgentMux reads your Gmail on this computer, with a permission you can take back at any time by disconnecting the account. Mail an agent reads goes to the model provider that agent runs on.
+
+If you would rather not use early access, connect Gmail with your own client, or your organization's internal one.
 
 Under Gmail, **Drafts, labels and sending** is a separate consent (**Allow drafts, labels and sending**). It lets agents with write access write draft mail, put labels on threads and take them off.
 
