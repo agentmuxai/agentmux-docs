@@ -327,7 +327,7 @@ Your place in the AgentMux UI, and the panes you show the user. Every call takes
 
 `layout`: the UI around you, read-only, by query: layout (every window with its workspace, tabs and panes [block_id, view, title; floating: true, rect {x, y, width, height, display_scale: CSS pixels from the work area's top-left} and always_on_top (the person's tack) for a floating pane you opened, rect null with the reason when its window is hidden; share (0 to 1, the fraction of its tab's area) for a docked pane, as the layout stores it, and size {width, height} in CSS pixels as drawn for a docked pane in the tab its window is showing (size null with size_unavailable and the reason for any other, or when the window does not answer in 2 s); hibernated: true for a browser pane asleep to save memory, which the next Browser call wakes], and which tab is active), windows, workspaces, or tabs (those in your workspace).
 
-`open`: show the user a place in AgentMux next to this conversation, by link (agentmux://view/place?key=value#anchor: a Settings section or one setting, the Vault or one of its sections, Connectors, Mind, a Kanban task, the Swarm, your own Audit rows, History, Help and the other views; the user documentation's Deep links page lists them), or by view with place, params and anchor, which write the same link; it answers opened, reused (the pane already showed it), queued (the person was typing, or the window is starting) or refused, with the reason and what would work.
+`open`: show the user a place in AgentMux next to this conversation, by link (agentmux://view/place?key=value#anchor: a Settings section or one setting, the Vault or one of its sections, Connectors, Memory, a Kanban task, the Swarm, your own Audit rows, History, Help and the other views; the user documentation's Deep links page lists them), or by view with place, params and anchor, which write the same link; it answers opened, reused (the pane already showed it), queued (the person was typing, or the window is starting) or refused, with the reason and what would work.
 
 It never takes the person's focus, opens only in your own tab, and at most ten a minute.
 
@@ -1748,7 +1748,7 @@ The entries that existed before reach was added are "machine"; list shows each e
 
 Entries marked system are AgentMux's own Operator Config: listed so you know what is already in your context, never read, changed or removed here.
 
-Actions: list; read (filename, or id for global); write (filename and content; for global, name and content, with id to update an entry instead of creating one); reach (global only: id and reach "fleet" or "machine" set where an existing entry goes; write takes reach too, for a new entry that should stay here); remove (global only: takes the entry out of Global Memory, as the Mind pane's Remove does; the removal is kept as a version under your name, list shows it under removed, and history, diff and revert still reach it, so a revert restores it); history (every recorded version, newest first, with who or what wrote it); diff (two versions); revert (restore a version: it records a new version, history is never lost).
+Actions: list; read (filename, or id for global); write (filename and content; for global, name and content, with id to update an entry instead of creating one); reach (global only: id and reach "fleet" or "machine" set where an existing entry goes; write takes reach too, for a new entry that should stay here); remove (global only: takes the entry out of Global Memory, as the Memory pane's Remove does; the removal is kept as a version under your name, list shows it under removed, and history, diff and revert still reach it, so a revert restores it); history (every recorded version, newest first, with who or what wrote it); diff (two versions); revert (restore a version: it records a new version, history is never lost).
 
 Every write is kept as a version.
 
@@ -1772,7 +1772,7 @@ A personal file whose frontmatter has `deliver: always` is sent in full every ti
 
 #### `Skills`
 
-The skill catalog (what Mind &gt; Skills shows a person). Every call takes an action.
+The skill catalog (what Memory &gt; Skills shows a person). Every call takes an action.
 
 `list`: every catalog skill without its text: id, name, skill_type, trigger, description, bound_count and who gets it.
 
