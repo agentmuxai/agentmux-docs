@@ -120,7 +120,20 @@ A login's **One-time code seed** (its `totp` part) lets the Vault make the login
 2. Press **Continue**. Each account found is a row: tick the accounts to keep and choose the login each one belongs to. The logins that fit the account come first in the list, and a login you flagged `master` is left out. A login that has a code already shows "This login has a code already: it is replaced." An account that can't be added says why ("Not added: …").
 3. Press **Add**, then **Done**.
 
-Nothing here goes through an agent, and no agent tool returns a seed or a code. An agent uses the code with the `Browser` tool's `signin` with `part` `totp`: AgentMux makes the code at that moment and types it into the code field of the sign-in page, only in the page's own frame and only when the page is of exactly the site the login is saved for. You are asked each time, with **Deny** and **Allow once**, no **Always**, and no answer is a no. A second code in the same time step in a pane is refused. The agent never sees the seed or the digits, and submits the page's own button itself.
+A login that holds a one-time code seed shows a **Code** mark in its row, so you can see which sign-ins can make codes. An agent sees the same fact in the Vault's `list` (`has_code`).
+
+### Show code
+
+Open a login's **Reveal** panel to see its **One-time code** row beside the seed. **Reveal** shows the code of this moment with the seconds left in its step, and hides it when the step ends (or after 15 seconds, or when the window loses focus). **Copy** puts it on the clipboard, which is cleared after 30 seconds. Both confirm it is you first, as revealing a password does, and each is a line in the login's History (by you, with no digits). Use it to type a code on a phone or another computer, so you do not need a second authenticator app. The code reaches this window only, never an agent.
+
+### How an agent uses a code
+
+No agent tool returns a seed or a code. An agent has the code used in two ways, and both go ahead on its reason, with no question, like a password:
+
+- **On a page.** The `Browser` tool's `signin` with `part` `totp`: AgentMux makes the code at that moment and types it into the code field of the sign-in page, only in the page's own frame and only when the page is of exactly the site the login is saved for. A second code in the same time step in a pane is refused. The agent never sees the seed or the digits, and submits the page's own button itself.
+- **In a command.** The `Terminal` tool's `secrets` or `stdin_secret` with `<login id>.totp`, for a command-line sign-in that asks for a code (`aws sts get-session-token --token-code`, a `--code-stdin` flag). The command is given the code of the moment, never the seed: AgentMux waits for the next step if fewer than 3 seconds are left in this one, and cleans the code out of the command's output. A code is not put in a file (`secret_files`), and a command on WSL or an SSH host is refused, as for any secret. A prompt that reads the terminal itself, not standard input, is not covered.
+
+The guards are the same as for a password: the agent must give a reason, it is held to the pace below, each use is a line in the login's History, and the use is refused at another site than the login is saved for. A code has two more: one login's codes are limited to 20 an hour, for all agents together, and a login tagged `person-only` (or `master`) still asks you each time, with **Deny** and **Allow once**, no **Always**, and no answer is a no.
 
 ## Expiry dates and reminders
 
@@ -365,6 +378,7 @@ An action that makes or changes an entry takes a `reason`: one line of 8 to 300 
 - **In a command:** the `Terminal` tool's `run` with `background: true` and `secrets: {"STRIPE_API_KEY": "<id>"}`.
   - The value goes into that one process's environment, and the job's output is cleaned of it, shown as `[vault:<id>]`.
   - Commands with secrets run only on this computer, not over WSL or SSH.
+  - A login's one-time code is named `<login id>.totp`: the command gets the code of the moment, never the seed (see [One-time codes](#one-time-codes)).
 - **In a command, by another way in:** some tools won't read a key from the environment.
   - `stdin_secret: "<id>"` writes the value to the command's standard input, then a newline, and closes it (for `docker login --password-stdin` or `gh auth login --with-token`).
   - `secret_files: {"GOOGLE_APPLICATION_CREDENTIALS": "<id>"}` writes each value to a file only you can read, puts the file's path in that variable, and removes the file when the command ends.
@@ -456,11 +470,11 @@ An agent's use of an API key, a login or a secret note goes ahead with no questi
 - **A login is used only on the site it was saved for** (its site and its **Also used on** origins), and an API key whose **Service** names a host (such as `api.example.com`) only on that host and its subdomains; a service that is only a name asks. A use at another site, or in a frame of another site than its page, is refused and the agent is told to record the place first.
 - **Entries you keep behind a question.** Tag an entry `person-only` and every use of it asks you, whatever its kind. The `master` tag does the same.
 - **To bring every question back,** start AgentMux with `AGENTMUX_VAULT_ASK_EVERY_USE` set.
-- **A sign-in with a login** (the `Browser` tool's `signin`, with the password) goes ahead the same way, on the site the login is saved for. The browser types the user name and password; the agent never sees them. The one-time code step of a sign-in (`part` `totp`) still asks.
+- **A sign-in with a login** (the `Browser` tool's `signin`, with the password) goes ahead the same way, on the site the login is saved for. The browser types the user name and password; the agent never sees them. The one-time code step of a sign-in (`part` `totp`) goes ahead the same way, and so does a code given to a command (see [One-time codes](#one-time-codes)).
 - **Sharing a login with the agent's own browser profile** goes ahead the same way, every time, with its reason recorded. Copying a secret in from another service already needed no question, and the share of the login it makes goes ahead with the copy.
 - **A value an agent set and you have not looked at** is used on the agent's reason, and its History line says so. A web page gets it only where the entry is bound to a site (a login's saved site, an API key's service host).
 
-These still ask you: IDs, cards and bank accounts; a value an agent changes or makes (rotating a key, capturing one, a new account or a password change); a one-time code; a drone's call; and a payment frame on another site.
+These still ask you: IDs, cards and bank accounts; a value an agent changes or makes (rotating a key, capturing one, a new account or a password change); a drone's call; and a payment frame on another site.
 
 ### Questions you answer
 
