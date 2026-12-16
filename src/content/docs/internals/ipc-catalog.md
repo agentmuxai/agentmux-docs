@@ -221,6 +221,7 @@ This catalog is generated from the `match cmd` of `route_command` and from `is_s
 | `vault_copy` | `commands::vault::copy` | async | yes |  |
 | `vault_confirm_begin`, `vault_confirm_answer`, `vault_confirm_status`, `vault_confirm_passphrase` | `commands::vault_confirm::route` | async | yes |  |
 | `vault_export` | `commands::vault_files::export` | async | yes |  |
+| `vault_key_backup`, `vault_key_restore` | `commands::vault_files::route` | async | yes |  |
 | `vault_import` | `commands::vault_files::import` | async | yes |  |
 | `vault_import_delete` | `commands::vault_files::delete_picked` | async | yes |  |
 
