@@ -147,6 +147,14 @@ An agent can add authenticator keys itself, with the `Vault` tool's add-code act
 
 Counter-based codes (HOTP), Steam-style codes and keys that are not valid base32 are not added anywhere: the Vault lists them as skipped, with the reason, when you import a password manager's file or when an agent adds a file, so a key that can't make codes is found when it is brought in and not at a sign-in.
 
+### From the page that shows it
+
+An agent that is setting up an authenticator on a site can also keep the key right from the page, with the Browser tool's capture and the code option, naming the login that takes it. It reads either the text of the setup key or the picture of the QR code: for a picture, AgentMux takes the pixels of the image or canvas, reads the code inside the app and keeps only the key. The agent is told the key was kept, never what it is, and the picture is not saved or shown to it.
+
+- **Only a key is read.** Text that is not shaped like an authenticator key (letters A to Z and digits 2 to 7, in one piece or in groups) is not saved, and a picture that holds no code, or more than one, is refused.
+- **Only the site's own login.** The login must be saved for the very site the page is on; a look-alike address is another site.
+- **The same rules as a file.** A login flagged `person-only` or `master` takes none, the same key again changes nothing, a different key replaces the old one (kept 7 days), the agent is held to the same pace, and the History line is the agent's, with its reason. Nobody is asked.
+
 ## Expiry dates and reminders
 
 An API key, login or secret note can have an **Expires** date (`YYYY-MM-DD`). The entry's details show it (**expires in 20 days**, **expires tomorrow**, **expired on 2026-11-01**) and its row carries an expiry pill.
