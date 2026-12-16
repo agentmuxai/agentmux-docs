@@ -305,7 +305,7 @@ The 30-second window is a safeguard on the routes these MCP tools use, not a lim
   - the auth key from a pane's environment;
   - `authkey.dev` in the data directory;
   - the registry files;
-  - every agent's signing keys in `objects.db` and `wan.db`;
+  - every agent's signing keys in `objects.db`, `wan.db` and `shared/identity-store.db`, sealed with the Vault key, which a process running as you can also read;
   - the install's WAN instance key in `wan.db`.
   - With those it can do anything AgentMux can, including signing messages as any agent.
 - **A malicious or manipulated agent.** An agent has your permissions and its own credential. AgentMux records what agents do but does not sandbox them.
