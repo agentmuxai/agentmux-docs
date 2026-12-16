@@ -41,7 +41,7 @@ The first panel lists the history stores AgentMux knows on this computer. Each h
 **Let a model write memory drafts from the imported sessions** is off by default. It allows the memory step later; the scan, the import and the grouping use no model. You see the token and cost estimate before any model pass, and nothing is sent until you press **Dream now**.
 
 :::note[macOS permissions]
-On macOS, reading some folders can make the system ask for permission to read them. AgentMux tells you before a scan that will ask.
+On macOS, reading some folders can make the system ask for permission to read them.
 :::
 
 AgentMux reads only the checks and folders you leave on. **Run the dry run** reads them and reports; it does not import anything and changes no source file.
