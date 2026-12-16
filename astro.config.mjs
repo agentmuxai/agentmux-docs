@@ -121,6 +121,7 @@ export default defineConfig({
 								{ label: 'Jobs', slug: 'jobs' },
 								{ label: 'Drone', slug: 'drone' },
 								{ label: 'Kanban', slug: 'kanban' },
+								{ label: 'How agents work together', slug: 'how-agents-work-together' },
 								{ label: 'Atlas', slug: 'atlas' },
 								{ label: 'The Vault', slug: 'vault' },
 								{ label: 'Model routes', slug: 'model-routes' },
