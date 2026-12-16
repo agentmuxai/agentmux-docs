@@ -65,7 +65,6 @@ The **status pills** say what needs a look, in this order, two on the row and th
 
 | Pill | Means |
 |---|---|
-| **Proposal waiting** | An agent has proposed a change to where the login is offered (see [Changes by agents](#changes-by-agents)) |
 | **Expired**, **Expires today**, **Expires tomorrow**, **Expires in *n* days** | The entry's expiry date has passed or is within 30 days; the pill turns to the warning colour at 14 days or fewer |
 | **new**, **changed by *agent*** | An agent added or changed the entry since you last looked |
 | **Machine copy differs** | The newest [check](#check-the-machine-copy) found that the copy outside the Vault holds something else |
@@ -172,12 +171,8 @@ Each agent has a pace over an hour: 30 changes, of which at most 6 replace an ex
 
 ### Looking at the changes
 
-**You look at the changes afterwards.** When agents have changed entries you haven't marked seen, a strip at the top of the entries list says so. It has two parts:
+**You look at the changes afterwards.** When agents have changed entries you haven't marked seen, a strip at the top of the entries list says so. It shows:
 
-- **Proposals waiting for your answer** come first, open, in a warning band with a count ("*n* proposals need your answer").
-  - Each shows who asks to change what, what the place is now and what it would be, the agent's reason in quotes, and **Accept** and **Dismiss**.
-  - The first two show; **Show *n* more** opens the rest.
-  - **Show entry** takes you to the entry's row, which carries a **Proposal waiting** pill.
 - **Other changes** are one count ("*n* changes by agents") with **Review** and **Seen all** on the bar.
   - **Review** opens a list, newest first.
   - Each row says who did what to which entry, when, and the agent's reason in quotes.
@@ -188,21 +183,17 @@ Each agent has a pace over an hour: 30 changes, of which at most 6 replace an ex
       - An entry's own **History** shows **Undo** on the same changes.
     - **Seen**, which marks the change as looked at on this computer. **Seen all** marks every change.
 
-This applies to a value an agent set with `import` or `capture`, and to a site an agent chose for a login. A use of a value alone goes ahead on the agent's reason, and its History line says the value was not yet seen (see [Uses that need no question](#uses-that-need-no-question)). Until you have looked at a site an agent chose, a use at it (with or without a value) never goes ahead on its own after 30 seconds. Neither offers an **Always**.
+This applies to a value an agent set with `import` or `capture`, and to a site, realm, proxy or extra origin an agent set on a login. None of them holds a use: a use goes ahead on the agent's reason, and its History line says the value was not yet seen (see [Uses that need no question](#uses-that-need-no-question)).
 
-For a site an agent chose, the question says "*agent* set this site *when*. You have not looked at it, so this waits for your yes."
-
-**Seen**, or answering a use question for the entry once, ends that.
+**Seen** marks a change as looked at on this computer.
 
 ### A login's site, realm and proxy
 
-An agent can give a login its `site`, `realm` and `proxy` in two cases. One is when it made the login. The other is when you made it for the agent's request (a login you saved in answer to its `request` is the agent's to place). The login is made for the agent's own browser profile.
+An agent can give a login its `site`, `realm`, `proxy` and extra origins (**Also used on**) with `update`, and the change goes ahead at once and is recorded with its reason, on any login the agent may use. A value it replaces is kept for 7 days and **Undo** puts it back.
 
-On any other login, one you made or another agent made, the same call is recorded as a **proposal**: the login stays as it is until you **Accept**. A proposal waits 7 days, and a new one from the agent for the same field replaces the old.
+A site is added at once only when it is https (or already on the login) and of the same registrable domain as a site the login already has: `us-east-2.signin.aws.amazon.com` joins `signin.aws.amazon.com`, and `amazon.com.evil.io` does not. A login with no site yet takes its first one at once only when the agent made its password itself. The same holds for an API key's **Service** host.
 
-A proposal shows in the strip, and also as a card in the pane of the agent that asked, above its composer, with **Accept** and **Dismiss**.
-
-**Now** and **Asked** show the place as it is and as the agent asks for it, and nothing changes if you dismiss.
+Any other site is not added on the agent's word. The change is held and goes to the super agent as a sensitive request: the super agent reviews it, then you get a countdown and can veto it. It is made only when the countdown ends without a veto, and the entry's history records it as the agent's, with its reason.
 
 A proposed site is shown whole, as the exact address, with any warning in words:
 
@@ -213,7 +204,7 @@ A proposed site is shown whole, as the exact address, with any warning in words:
 - it looks almost like the login's own site, or like a word in the login's label, but is a different address (names under a shared host such as `github.io` are compared as different sites);
 - it is an address on this computer or network, including one written inside an IPv6 address.
 
-Who may use a login is never an edit: sharing it with a browser profile is a use: it goes ahead on the agent's reason for a login saved for an exact site, and asks you for a sign-in that a site's own prompt is answered with.
+Who may use a login is never an edit: sharing it with a browser profile is a use, and it goes ahead on the agent's reason.
 
 ### Archived entries
 
@@ -339,8 +330,8 @@ An action that makes or changes an entry takes a `reason`: one line of 8 to 300 
 
 ### On a web page
 
-- **In a web form:** the `Browser` tool's `fill` with `vault: "<id>"`, or `"<id>.<part>"` for one part (`card-company.cvc`). You are asked where it may go (the site and the field).
-  - Once you approve, AgentMux sets the value on that approved field itself, in one step, after checking it is still that field on that site, so a page can't redirect it by moving the focus.
+- **In a web form:** the `Browser` tool's `fill` with `vault: "<id>"`, or `"<id>.<part>"` for one part (`card-company.cvc`). For a card, ID or bank entry you are asked where it may go (the site and the field); for an API key, a login or a secret note it goes ahead on the agent's reason (see [Uses that need no question](#uses-that-need-no-question)).
+  - Once it is approved, or goes ahead, AgentMux sets the value on that approved field itself, in one step, after checking it is still that field on that site, so a page can't redirect it by moving the focus.
   - The agent gets back only that the field was filled. From then on the field reads as secret to the agent in snapshots, read-backs and screenshots.
   - An agent never fills a password or a one-time code from an entry this way: for a password it uses a saved sign-in (next), or a value you gave it for the task.
 - **A whole card in a payment form:** `fill` with `vault: "<card id>"`, or `vault: "card"` for your **Default card**, fills every card field the form has (number, expiry, security code, name and ZIP, including month and year lists) after one question.
@@ -354,7 +345,9 @@ An action that makes or changes an entry takes a `reason`: one line of 8 to 300 
   - The agent never sees the user name or the password, and gets back only which entry was used and on which site.
   - If more than one saved sign-in fits the page, it names one by its id.
   - It goes ahead on the agent's reason, with no question, when the form is of a site the login is saved for (see [Uses that need no question](#uses-that-need-no-question)).
-  - It still asks, with **Deny**, **Allow once** and **Always for *agent* on *site***, for a login tagged `person-only` or `master`, for a site an agent chose that you have not looked at, and in an Incognito tab, which keeps no sign-ins of its own and may use Personal's, asked each time. The prompt reads "*agent* wants to sign in to *site* as *al\*\*\**".
+  - It still asks, with **Deny**, **Allow once** and **Always for *agent* on *site***, for a login tagged `person-only` or `master`. The prompt reads "*agent* wants to sign in to *site* as *al\*\*\**".
+  - It is refused, not asked, when the form is of a site the login is not saved for, or when the form sits in a frame of another site than its page. The agent is told to record the site first (see [A login's site, realm and proxy](#a-logins-site-realm-and-proxy)).
+  - An Incognito tab keeps no sign-ins of its own and may use Personal's: the use goes ahead the same way, is recorded, and offers no **Always**.
   - Where you already gave an **Always**, the pane shows a notice with a **Stop** button for 5 seconds before it types.
   - An agent can also fill a password, a one-time code, a card, bank or taxpayer ID field with a value you gave it for the task, only in a pane limited to sites: that doesn't use the Vault. See [Secrets on a page](/browser-pane/#secrets-on-a-page).
 - **A password for an account the agent signs up for:** the `Browser` tool's `generate_password`, on a sign-up form's new-password field.
@@ -462,14 +455,14 @@ An action that makes or changes an entry takes a `reason`: one line of 8 to 300 
 An agent's use of an API key, a login or a secret note goes ahead with no question: a sign-in, a value filled into a page, or a value put in a command's environment. The agent gives a **reason** (a call without one is refused, and the agent is told to give one), and AgentMux writes a line in the entry's **History** before the value moves: which agent, when, what for, the site or the command, and the computer. The agent never sees the value.
 
 - **A pace.** One agent may make 120 uses an hour, at most 60 of one entry, and use at most 20 different entries. Over it, the agent is refused and told in how many minutes it has room again. The first refusals an hour are recorded as lines.
-- **A login is used only on the site it was saved for** (its site and its **Also used on** origins), and an API key whose **Service** names a host (such as `api.example.com`) only on that host and its subdomains; a service that is only a name asks. On another site, you are asked as below.
+- **A login is used only on the site it was saved for** (its site and its **Also used on** origins), and an API key whose **Service** names a host (such as `api.example.com`) only on that host and its subdomains; a service that is only a name asks. A use at another site, or in a frame of another site than its page, is refused and the agent is told to record the place first.
 - **Entries you keep behind a question.** Tag an entry `person-only` and every use of it asks you, whatever its kind. The `master` tag does the same.
 - **To bring every question back,** start AgentMux with `AGENTMUX_VAULT_ASK_EVERY_USE` set.
 - **A sign-in with a login** (the `Browser` tool's `signin`, with the password) goes ahead the same way, on the site the login is saved for. The browser types the user name and password; the agent never sees them. The one-time code step of a sign-in (`part` `totp`) still asks.
-- **Sharing a login with the agent's own browser profile** goes ahead the same way, when the login is saved for an exact site. Copying a secret in from another service already needed no question, and the share of the login it makes goes ahead with the copy. A sign-in that a site's own prompt (HTTP or proxy) is answered with is still asked.
-- **A value an agent set and you have not looked at** is used on the agent's reason, and its History line says so. A web page gets it only where the entry is bound to a site (a login's saved site, an API key's service host). If the agent also chose the site, realm or proxy, you are still asked.
+- **Sharing a login with the agent's own browser profile** goes ahead the same way, every time, with its reason recorded. Copying a secret in from another service already needed no question, and the share of the login it makes goes ahead with the copy.
+- **A value an agent set and you have not looked at** is used on the agent's reason, and its History line says so. A web page gets it only where the entry is bound to a site (a login's saved site, an API key's service host).
 
-These still ask you: IDs, cards and bank accounts; a value an agent changes or makes (rotating a key, capturing one, a new account or a password change); a one-time code; a drone's call; a site an agent chose for a login; a payment frame on another site; and a sign-in in an Incognito tab.
+These still ask you: IDs, cards and bank accounts; a value an agent changes or makes (rotating a key, capturing one, a new account or a password change); a one-time code; a drone's call; and a payment frame on another site.
 
 ### Questions you answer
 
