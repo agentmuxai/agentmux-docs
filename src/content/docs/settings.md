@@ -359,6 +359,7 @@ Power-user settings, in groups:
   - the models of Claude's sub-agents and Explore sub-agents
   - overlap notes between agents
   - **Preview scroll skid**, **Retry after the API is back**, and **Remind idle agents of their backlog**
+- **Privacy level**: how far each model route and each harness or CLI sign-in is trusted with your material, as **Private**, **Trusted** or **Limited**. See [Privacy level](/model-routes/#privacy-level).
 - **Sysinfo widget**: the sample interval and history.
 - **Drag & drop**.
 - **Environment**: environment variables for every shell.

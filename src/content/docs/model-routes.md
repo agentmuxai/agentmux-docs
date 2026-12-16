@@ -211,6 +211,38 @@ AgentMux counts what agents use; it doesn't know your balance with the provider.
 
 An agent on its own provider key, with no route, is told the same way for itself alone. An agent whose key or entry is gone is told that the route has no usable key.
 
+## Privacy level
+
+Not every provider deserves the same trust with your work. Each model route, and each harness or CLI sign-in, has a **privacy level**, which you can change in **Settings**, **Advanced**, **Privacy level**:
+
+- **Private**: the material stays on an account or a machine you own: your own cloud account (Bedrock), or a model server you run.
+- **Trusted**: a vendor you chose to give your work to, such as Claude or Codex signed in with its own CLI.
+- **Limited**: a provider you trust less, or one that passes your request on to a host you did not name. OpenRouter, the DeepSeek Harness, Grok, Muse and a personal Google sign-in start here, and so does any provider AgentMux does not know.
+
+Each row shows its starting level until you choose one; choosing the starting level again clears your choice. An agent takes the lower of its provider's level and its route's, so Claude on an OpenRouter route is limited, and Claude on Bedrock stays trusted.
+
+An agent that is limited shows a **Limited** mark on its card in the Swarm. Hover it to see whether the provider or the route is the reason.
+
+A vendor's own sign-in starts as trusted, but what the vendor does with your content depends on your plan and its training setting, which AgentMux cannot read. If your plan or setting lets the vendor train on your content, lower that row to **Limited**.
+
+### What a limited agent gets
+
+A limited agent's startup text carries only the Global Memory entries you marked to share with limited providers, plus the entries AgentMux ships so the agent can work. Everything else in Global Memory is left out. Its Personal Memory, its own instructions and the skills AgentMux supplies are unchanged.
+
+- Mark an entry in **Memory**, **Global**: open it and turn on **Share with limited providers**. The switch says how many entries are shared. A new entry is not shared until you turn it on.
+- An entry that mixes a rule every agent needs with private detail is better split in two, one shared and one not.
+- An agent's launch cost, at the top of its memory view, lists the Global Memory entries it was not given, and its total is the smaller one.
+- A change applies when the agent next starts.
+
+### Notices and one refusal
+
+These tell you; none of them stops work, except the last.
+
+- A task filed for a limited agent that names a repository that is not public, or is of a kind you treat as private, tells whoever filed it that the agent's provider receives what the agent reads. The task is filed either way, and its text is not scanned. A repository counts as public only if GitHub shows it without a sign-in; one that cannot be told counts as not public. The kinds you treat as private are the setting `privacy:private_task_kinds` (`vault`, `signin` and `jekt-trust` to start; an empty list turns the notice off).
+- A limited agent that asks AgentMux for a GitHub credential for a repository that is not public is refused, with the reason and where to change the level. An agent's own git outside AgentMux is not mediated, so this does not cover it.
+
+This narrows what AgentMux puts in an agent's context. It is not a sandbox: an agent can still read the files in its working folder.
+
 ## See also
 
 - [The Vault](/vault/): where the route's key lives, and its activity
