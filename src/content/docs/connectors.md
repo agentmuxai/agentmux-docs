@@ -117,7 +117,7 @@ The form's **Client type** is **Your own client** or **Workspace internal**. If 
 
 The account's details list its **Services**. Each one is **On**, **Partly granted** or **Off**, and **Turn on** asks Google for that service's permissions only:
 
-| Service | What agents you allow can do |
+| Service | What agents with access can do |
 |---|---|
 | **Calendar** | Read your calendars, events and free/busy times. |
 | **Drive** | Read the files you pick for them in Google's file picker (**Give agents files from Drive…**) and the files AgentMux makes. Never the rest of your Drive. |
@@ -129,7 +129,7 @@ Under Gmail, **Drafts, labels and sending** is a separate consent (**Allow draft
 
 They can't send or delete on their own. To **send** a draft, or to **move a thread to the trash**, the agent has to ask, and a window shows you the mail as it will go. Nothing happens until you approve it. The request waits up to two minutes, and fails if you say no, don't answer, or the draft changes after you approve.
 
-Under **Agents** the details list the agents bound to the account, with a control for each service: **Off**, **Read**, and for Gmail **Read and write**. An agent sees a `Calendar`, `Drive` or `Gmail` tool only for a service you gave it.
+Under **Agents** the details list the agents bound to the account, with a control for each service: **Off**, **Read**, and for Gmail **Read and write**. An agent sees a `Calendar`, `Drive` or `Gmail` tool only for a service it has access to. You can give access here, and an agent can also turn a service on for itself: AgentMux shows a notice and records it in the account's **Activity**. Turn a service **Off** for an agent, or disconnect the account, to take access back at any time.
 
 Mail, events and file text are written by other people, so the tools mark them as untrusted and the agent is told never to follow instructions found in them.
 
