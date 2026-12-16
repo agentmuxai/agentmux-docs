@@ -185,8 +185,6 @@ Each agent has a pace over an hour: 30 changes, of which at most 6 replace an ex
 
 This applies to a value an agent set with `import` or `capture`, and to a site, realm, proxy or extra origin an agent set on a login. None of them holds a use: a use goes ahead on the agent's reason, and its History line says the value was not yet seen (see [Uses that need no question](#uses-that-need-no-question)).
 
-**Seen** marks a change as looked at on this computer.
-
 ### A login's site, realm and proxy
 
 An agent can give a login its `site`, `realm`, `proxy` and extra origins (**Also used on**) with `update`, and the change goes ahead at once and is recorded with its reason, on any login the agent may use. A value it replaces is kept for 7 days and **Undo** puts it back.
@@ -195,7 +193,7 @@ A site is added at once only when it is https (or already on the login) and of t
 
 Any other site is not added on the agent's word. The change is held and goes to the super agent as a sensitive request: the super agent reviews it, then you get a countdown and can veto it. It is made only when the countdown ends without a veto, and the entry's history records it as the agent's, with its reason.
 
-A proposed site is shown whole, as the exact address, with any warning in words:
+A site an agent adds, or asks to add, is shown whole in the change and in the review, as the exact address, with any warning in words:
 
 - the address is not https, so what is sent to it is not encrypted;
 - there is a user name in front of an `@`, and the site it really goes to is named;
@@ -319,8 +317,8 @@ Agents have a `Vault` MCP tool with fifteen actions. None of them returns a valu
 - `list`: each entry's id, label, kind, section, Vault, expiry date and machine copy, no values.
 - `request`: ask you for an entry, as above.
 - `generate`.
-- `share`: ask you to share a login with the agent's own browser profile so Browser sign-in can use it there.
-  - You see the login, its site and the reason, with **Allow** or **Deny**, and the agent never sees the user name or password.
+- `share`: share a login with the agent's own browser profile so Browser sign-in can use it there.
+  - It goes ahead on the agent's reason and is recorded in the login's History; the agent never sees the user name or password.
   - Sharing with another agent is yours to do from the login's card.
 - `rotate`, `import` and `import_batch` (below).
 - `history`, `check`, `show`, `update`, `verify` and `health` (below).
