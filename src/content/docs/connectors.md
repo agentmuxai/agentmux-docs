@@ -125,7 +125,7 @@ The account's details list its **Services**. Each one is **On**, **Partly grante
 
 Gmail needs your own client, or your organization's internal one: Google reviews apps that read mail, and AgentMux's own client hasn't been through that.
 
-Under Gmail, **Drafts, labels and sending** is a separate consent (**Allow drafts, labels and sending**). It lets agents you allow write draft mail, put labels on threads and take them off.
+Under Gmail, **Drafts, labels and sending** is a separate consent (**Allow drafts, labels and sending**). It lets agents with write access write draft mail, put labels on threads and take them off.
 
 They can't send or delete on their own. To **send** a draft, or to **move a thread to the trash**, the agent has to ask, and a window shows you the mail as it will go. Nothing happens until you approve it. The request waits up to two minutes, and fails if you say no, don't answer, or the draft changes after you approve.
 
