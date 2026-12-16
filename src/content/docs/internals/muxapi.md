@@ -786,7 +786,7 @@ Never type a password or other secret: ask the user to, or name a Vault entry in
 | `pattern` | `string` | until "pattern": a regex matched against output that arrived after the call (not the echo of what you typed); its groups are returned |
 | `fixed` | `boolean` | until "pattern": match pattern as plain text |
 | `quiet_ms` | `integer` | until "quiet": how long without output counts as quiet (default 1500) |
-| `timeout_ms` | `integer` | wait, type with until, run: give up after this long (default 30000; run 120000; max 600000) |
+| `timeout_ms` | `integer` | wait, type with until, run: give up after this long (default 30000; run 120000; max 600000). A client with a shorter tool-call limit (DeepSeek Harness: 60000 ms) is clamped to 40000 ms so the call returns before its own limit; a clamped answer carries requested_timeout_ms, timeout_ms, clamped: true, and a note to call again |
 | `since` | `integer` | read, wait: start from this cursor (from an earlier call's since) |
 | `tail_lines` | `integer` | read: lines to return (default 80); type: lines of new output to return (default 15, 0 for none) |
 | `raw` | `boolean` | read: keep escape sequences |
@@ -1047,7 +1047,9 @@ The history is carried as it is: a secret that was pasted into a conversation an
 
 Params: agent (default: you), include ([memory, history], default both), scrub, to (a name or path ending .abf under your working folder; default exports/&lt;slug&gt;-&lt;time&gt;.abf; an existing file is never overwritten). The answer has the path, size, parts, warnings and what is not in it.
 
-A container agent cannot export yet. bring_back / move_status: an agent saved with export and hand_over: true (a move by file) is stopped here and marked handed over, and starts nowhere on this computer until bring_back clears the mark (for yourself or an agent you lead; an agent marked moved needs force: true); move_status says where it stands.
+A container agent cannot export yet. retire / retire_keep / retire_now / retire_restore / retired: lost agents. retire (agent, reason) proposes one: a 24 hour countdown the person and any agent can see; retire_keep stops it and the agent is not proposed again for 90 days; retire_now (its lead, a leader or the person) ends the countdown at once; at its end the agent is stopped, archived and hidden from the lists, nothing deleted; retire_restore brings it back; retired lists what is counting down and what is retired.
+
+An agent that is running, holds a task, leads another or is a container agent is not retired. bring_back / move_status: an agent saved with export and hand_over: true (a move by file) is stopped here and marked handed over, and starts nowhere on this computer until bring_back clears the mark (for yourself or an agent you lead; an agent marked moved needs force: true); move_status says where it stands.
 
 `import`: put an agent archive (.abf, from export) in My Agents.
 
@@ -1061,7 +1063,7 @@ The answer lists what it carries, what was not taken, blockers and warnings. A c
 
 | Parameter | Type | Description |
 |---|---|---|
-| `action` (required) | `"list"` \| `"status"` \| `"conversations"` \| `"transcript"` \| `"open"` \| `"spawn"` \| `"create"` \| `"workers"` \| `"routes"` \| `"start"` \| `"stop"` \| `"detach"` \| `"delete"` \| `"watch"` \| `"search_history"` \| `"context"` \| `"compact"` \| `"fresh"` \| `"ready"` \| `"env_get"` \| `"env_set"` \| `"set_seat"` \| `"ask_go_ahead"` \| `"ask_pin_change"` \| `"ask_service"` \| `"pins"` \| `"rename"` \| `"update"` \| `"bundles"` \| `"hide"` \| `"unhide"` \| `"update_container"` \| `"message_stats"` \| `"set_container_limits"` \| `"container_caches"` \| `"migrate_ids"` \| `"rotate_token"` \| `"mute_quiet"` \| `"export"` \| `"import"` \| `"bring_back"` \| `"move_status"` \| `"move"` | What to do |
+| `action` (required) | `"list"` \| `"status"` \| `"conversations"` \| `"transcript"` \| `"open"` \| `"spawn"` \| `"create"` \| `"workers"` \| `"routes"` \| `"start"` \| `"stop"` \| `"detach"` \| `"delete"` \| `"watch"` \| `"search_history"` \| `"context"` \| `"compact"` \| `"fresh"` \| `"ready"` \| `"env_get"` \| `"env_set"` \| `"set_seat"` \| `"ask_go_ahead"` \| `"ask_pin_change"` \| `"ask_service"` \| `"pins"` \| `"rename"` \| `"update"` \| `"bundles"` \| `"hide"` \| `"unhide"` \| `"update_container"` \| `"message_stats"` \| `"set_container_limits"` \| `"container_caches"` \| `"migrate_ids"` \| `"rotate_token"` \| `"mute_quiet"` \| `"export"` \| `"import"` \| `"bring_back"` \| `"move_status"` \| `"move"` \| `"retire"` \| `"retire_keep"` \| `"retire_now"` \| `"retire_restore"` \| `"retired"` | What to do |
 | `view` | `boolean` | open with host: true shows that computer's agent in a pane on your own window instead of opening it there. The computer must already be paired with this one (its person pairs it in the Swarm). The pane watches only: you can't turn on driving, only the person in the pane can. host is then the computer's name as Agents list shows it (name, or name/channel when it runs several AgentMux instances); agent names the agent on it. |
 | `host` | `string` | move: the computer to move the agent to, by the name Agents list shows (srv asks that computer; nothing runs there as a result of host alone). list, status: a LAN peer's name, or all for this machine and every peer. start, open, stop, set_seat, rename, update (model and effort), env_get, env_set: another machine, by the name Agents list shows, to run it there instead of here; agent (or seats) then names agents on that machine. An open there goes in a tab of its own named for you, made if missing, without focus: it never uses the person's tab, and tab_id, focus and split settings are not used. Named on each call, never remembered; it must be a LAN peer that has pinned your key and whose install this machine trusts. The answer says which machine gave it; a stop of an agent there still waits for its user's keep-running window. Absent means this machine; the other actions refuse it. |
 | `reason` | `string` | host: one line, why; the other machine shows it as yours. mute_quiet: why, in a few words. ask_pin_change: why the pin should change, one sentence, at most 300 characters; the person reads it |
@@ -1465,11 +1467,15 @@ Read and set the Supervisor, which judges an agent's finished turns and continue
 
 `mute`: no judging or nudging for minutes (1 to 240; 0 lifts it), for yourself or an agent you lead.
 
-`limits`: its lead only; continuations, minutes (how long a run may last) and daily (judge calls a day), each lower than the fleet's; 0 clears one, clear: true clears all. The Supervisor never approves a prompt waiting for the person. The fleet's default mode and budgets are the person's settings. Everything you do here is recorded as you.
+`limits`: its lead only; continuations, minutes (how long a run may last) and daily (judge calls a day), each lower than the fleet's; 0 clears one, clear: true clears all.
+
+`health`: over the last 24 hours, for each agent you lead, the turns judged continue, waiting, done, needs_user or blocked and the turns it could not judge (no_verdict), with the share of no_verdict (a normal day stays under 5%). The Supervisor never approves a prompt waiting for the person.
+
+The fleet's default mode and budgets are the person's settings. Everything you do here is recorded as you.
 
 | Parameter | Type | Description |
 |---|---|---|
-| `action` (required) | `"status"` \| `"set_mode"` \| `"decisions"` \| `"mute"` \| `"limits"` | What to do |
+| `action` (required) | `"status"` \| `"set_mode"` \| `"decisions"` \| `"mute"` \| `"limits"` \| `"health"` | What to do |
 | `agent` | `string` | An agent you lead, by id or slug (default yourself) |
 | `mode` | `"off"` \| `"steady"` \| `"drive"` | set_mode: the mode |
 | `minutes` | `integer` | mute: how long, 1 to 240 (0 lifts it). limits: the longest a run may last (0 clears) |
@@ -1748,7 +1754,7 @@ The entries that existed before reach was added are "machine"; list shows each e
 
 Entries marked system are AgentMux's own Operator Config: listed so you know what is already in your context, never read, changed or removed here.
 
-Actions: list; read (filename, or id for global); write (filename and content; for global, name and content, with id to update an entry instead of creating one); reach (global only: id and reach "fleet" or "machine" set where an existing entry goes; write takes reach too, for a new entry that should stay here); remove (global only: takes the entry out of Global Memory, as the Memory pane's Remove does; the removal is kept as a version under your name, list shows it under removed, and history, diff and revert still reach it, so a revert restores it); history (every recorded version, newest first, with who or what wrote it); diff (two versions); revert (restore a version: it records a new version, history is never lost).
+Actions: list; read (filename, or id for global); write (filename and content; for global, name and content, with id to update an entry instead of creating one); reach (global only: id and reach "fleet" or "machine" set where an existing entry goes; write takes reach too, for a new entry that should stay here); remove (global only: takes the entry out of Global Memory, as the Mind pane's Remove does; the removal is kept as a version under your name, list shows it under removed, and history, diff and revert still reach it, so a revert restores it); history (every recorded version, newest first, with who or what wrote it); diff (two versions); revert (restore a version: it records a new version, history is never lost).
 
 Every write is kept as a version.
 
@@ -1772,7 +1778,7 @@ A personal file whose frontmatter has `deliver: always` is sent in full every ti
 
 #### `Skills`
 
-The skill catalog (what Memory &gt; Skills shows a person). Every call takes an action.
+The skill catalog (what Mind &gt; Skills shows a person). Every call takes an action.
 
 `list`: every catalog skill without its text: id, name, skill_type, trigger, description, bound_count and who gets it.
 
@@ -1831,13 +1837,15 @@ Asking again with the same kind and label is safe, even after your session ended
 
 `generate`: create an api-key, login or note entry whose value the Vault makes itself (a strong random value; for a login, its password), when you need a new secret nobody has chosen yet, e.g. a webhook signing secret or a password for an account you are setting up; you get back its id and how it was made, never the value, and the person isn't asked, since nobody has seen it.
 
-For a login, fields give its site (an exact https origin) and username; it is made for your own browser profile, which is where you sign in with it; realm and proxy may be given too, and a use of the login at that place never goes ahead on silence until the person has looked at it.
+For a login, fields give its site (an exact https origin) and username; it is made for your own browser profile, which is where you sign in with it; realm and proxy may be given too, and the place shows in the person's strip of agent changes until they have looked at it.
 
-`share`: ask the person to share a login (id, and a reason) with your own browser profile, so that Browser signin can use it there: they see which login, its site and what you say it is for, with Allow or Deny, and you get back shared with its label and site, or why not.
+`share`: share a login (id, and a reason) with your own browser profile, so that Browser signin can use it there: it goes ahead on your reason and is written in the login's history, and you get back shared with its label and site.
 
-You ask for yourself only; sharing with another agent or every agent is the person's, from the login's card in the Vault pane. You never see its user name or password, and each sign-in with it still asks the person. If it is shared with you already nothing is asked.
+You ask for yourself only; sharing with another agent or every agent is the person's, from the login's card in the Vault pane. You never see its user name or password.
 
-A login for a site's HTTP sign-in prompt (the pane's notice names the site and realm) or a proxy is asked for the same way, and no signin is involved: once it is shared, load the page again in a tab of your own profile and the browser answers the prompt itself; the person is asked at each prompt unless they chose Always, and you are told what became of it. list and show say shared_with_you for a login shared with you.
+A login for a site's HTTP sign-in prompt (the pane's notice names the site and realm) or a proxy is shared the same way, and no signin is involved: once it is shared, load the page again in a tab of your own profile and the browser answers the prompt itself, and you are told what became of it.
+
+A login the person tagged person-only still asks them. list and show say shared_with_you for a login shared with you.
 
 `rotate`: give an api-key, login or note entry (id) a new value the Vault makes, and set it at its service: set is the command that does it, with the new value in NEW_SECRET and the current one in OLD_SECRET; verify, if given, checks the new value works (NEW_SECRET).
 
@@ -1853,7 +1861,7 @@ Use it to see why and by whom an entry was last rotated before you rotate it aga
 
 Give kind and label to make a new entry (fields and vault as for generate; with user_key it is a login and its user name comes from the secret, not from fields), or id to replace that entry's value, the old one kept 7 days as a version. reason is required.
 
-Nobody is asked: the copy is made, and the entry's history line is the record (you, your reason, the secret, the key, the region and the Vault); the person sees it afterwards, can undo it, and the value stays unseen to them until they look, so a use of it never goes ahead on silence until they have (a login you ask to have shared with you, with share, is still asked about, as the share is a use).
+Nobody is asked: the copy is made, and the entry's history line is the record (you, your reason, the secret, the key, the region and the Vault); the person sees it afterwards, can undo it, and the value stays unseen to them until they look, and its use is recorded as the use of a value not yet seen.
 
 Each agent has a pace of 30 changes an hour (20 new entries, 6 replaced values). You get back {id, label, vault}, never the value; the entry's history records who copied it, from where and why. The value must be text: a string or a number.
 
@@ -1885,9 +1893,9 @@ Each check is a line in the entry's history naming the place, and agents togethe
 
 `show`: one entry's kind, label, plain fields, tags, which secret parts are set (names only), expiry state, Vault, how many times its value was set, how many earlier values are kept and when it was last used; never a value.
 
-`update`: change an entry's label, plain fields (fields: a field's new value, empty to remove it) and tags (tags replaces them), with a reason; never a value, which is what rotate, generate, import with id and capture are for; a login's site, realm and proxy (fields site, realm, proxy; the site one exact origin) are set at once on a login you made, with your own browser profile where it has none; on any other login your change is recorded as a proposal for the person to accept, and the login stays as it is until they do.
+`update`: change an entry's label, plain fields (fields: a field's new value, empty to remove it) and tags (tags replaces them), with a reason; never a value, which is what rotate, generate, import with id and capture are for; a login's site, realm and proxy (fields site, realm, proxy; the site one exact origin) are set at once on any login you may use, recorded with your reason and shown to the person (the old details are kept 7 days), except a site or origin of another registrable domain than the login has (a login with no site takes its first only when you generated its value): that is filed as a sensitive request, the super agent reviews it and the person can veto its countdown, and it is made then; your own browser profile is set only on a login you made, where it has none.
 
-The field also_sites (exact https origins, comma separated, at most 8, no wildcards) lists further origins a login may also be used on, such as us-east-2.signin.aws.amazon.com for a login saved for signin.aws.amazon.com: it is always a proposal, also on a login you made, and the person accepts each change.
+The field also_sites (exact https origins, comma separated, at most 8, no wildcards) lists further origins a login may also be used on, such as us-east-2.signin.aws.amazon.com for a login saved for signin.aws.amazon.com: it is set the same way.
 
 Whose browser may use a login is a share (Vault share), never an update.
 
@@ -2190,7 +2198,9 @@ Never claim the person's approval without their answer.
 
 `status`: progress, failures, what exists and the approvals recorded, for plan_id (default the last plan).
 
-`undo`: confirm with the person, then remove what the plan made (the created agents and folders, and undo its memory passes); keep_agents: true stops and keeps the agents instead. A plan id addresses the completed work for status and undo.
+`undo`: confirm with the person, then remove what the plan made (the imported sessions, the created agents and folders, the tabs it opened, the seeded board and cards, the Vault requests it opened, and undo its memory passes; saved Vault entries stay); keep_agents: true stops and keeps the agents with their imported history instead.
+
+A plan id addresses the completed work for status and undo.
 
 | Parameter | Type | Description |
 |---|---|---|
@@ -2203,7 +2213,7 @@ Never claim the person's approval without their answer.
 | `domain_edits` | `array of object` | plan: the person's changes to the domain map, applied in order; each is an object with op and its fields (rename, private, skip, merge, move, split, add) |
 | `team_edits` | `array of object` | plan: the person's changes to the proposed team, applied in order; each is {op:"name", id, name} or {op:"include", id, value} |
 | `dream` | `boolean` | run: after making the agents ready, ask the person again on a card (never waived) with the cost estimate and queue their memory passes (needs model: true from inventory) |
-| `keep_agents` | `boolean` | undo: stop and keep the agents the plan created instead of removing them (default false: removed with their folded history) |
+| `keep_agents` | `boolean` | undo: stop and keep the agents the plan created, with their imported history, instead of removing them (default false: removed with their imported history) |
 | `user_instruction` | `string` | The person's own words in this turn asking for this action, verbatim; with it no card is shown for inventory, run's import/create, or undo. It never waives the dreaming cost card. Leave it out when their message did not ask for it |
 | `reason` | `string` | A line from you shown on the person's approval card: why the action is wanted |
 

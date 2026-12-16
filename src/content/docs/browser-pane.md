@@ -535,8 +535,8 @@ An agent fills a secret field in one of four ways:
   - The field is set directly, in one step, and nothing of the value comes back to the agent.
   - The pane's Log records the kind of field ("password field, filled from the agent's text"), never the value or its length.
   - A click that submits a form which sends its fields to a different site than the page's always asks you, even under Auto-approve.
-- **From your Vault.** `fill` with a Vault entry asks where the value may go (the site and the field).
-  - Once you approve, AgentMux sets the value on that field in one step, after checking it is still the approved field in a page of the approved site, so a page can't send it to another field by moving the focus.
+- **From your Vault.** `fill` with a Vault entry goes ahead on the agent's reason for an API key, a login or a secret note, on a site the entry is saved for; a card, ID or bank entry asks where the value may go (the site and the field).
+  - Once it is approved, or goes ahead, AgentMux sets the value on that field in one step, after checking it is still the right field in a page of the right site, so a page can't send it to another field by moving the focus.
   - It never fills a password or a one-time code this way.
   - A card is filled whole into the card fields of a payment form after one question, including a field inside a payment provider's frame (Stripe, Braintree, Adyen), which is asked about and granted as that frame on that page.
   - When you have no saved card, the agent can ask you to type one (`request_value`, kind `card`) in a card form in AgentMux's own prompt.
@@ -548,15 +548,15 @@ An agent fills a secret field in one of four ways:
 - **With a saved sign-in.** `signin` types a Login you saved in the [Vault](/vault/) for this site and this tab's [profile](#profiles-and-incognito) into the sign-in form the page shows now.
   - The agent never sees the user name or the password.
   - It goes ahead on the agent's reason, with no question, when the form is of a site the login is saved for (see [Uses that need no question](/vault/#uses-that-need-no-question)).
-  - It still asks, with **Deny**, **Allow once** and **Always for *agent* on *site***, for a login tagged `person-only` or `master`, for a site an agent chose that you have not looked at, and in an Incognito tab.
+  - It still asks, with **Deny**, **Allow once** and **Always for *agent* on *site***, for a login tagged `person-only` or `master`. A form of a site the login is not saved for, or a field in a frame of another site than its page, is refused rather than asked.
   - Under an **Always** you already gave, the pane shows "*agent* is signing in to *site* as *al\*\*\** with your saved sign-in" with a **Stop** button for 5 seconds before it types.
   - The agent then submits the form itself, with the usual question for a click that submits.
   - A site that asks for the user name on one page and the password on the next (Google, Microsoft, AWS) is one `signin`: the agent types the user name, sends it, and types the password when the password page of the same site shows.
-  - It stops with nothing typed at a captcha, a passkey, a code page, or a page of another site. A login can list further exact https origins it is also used on (up to 8, **Advanced ▸ Also used on** in its Vault form); an agent can only propose them, and you accept each (see [A login's site, realm and proxy](/vault/#a-logins-site-realm-and-proxy)).
+  - It stops with nothing typed at a captcha, a passkey, a code page, or a page of another site. A login can list further exact https origins it is also used on (up to 8, **Advanced ▸ Also used on** in its Vault form); an agent adds one at once when it is of the same registrable domain as a site the login has, and any other goes to the super agent for review, with a countdown and a veto (see [A login's site, realm and proxy](/vault/#a-logins-site-realm-and-proxy)).
   - With `part` `totp`, `signin` types the login's one-time code instead (see [One-time codes](/vault/#one-time-codes)).
-  - An Incognito tab uses Personal's sign-in and asks each time.
+  - An Incognito tab uses Personal's sign-in the same way: it goes ahead on the agent's reason, is recorded, and offers no **Always**.
 
-An agent's use of a Vault entry goes ahead once if nobody answers within 30 seconds, for an API key, a Login or a note; an ID or card entry waits for your yes. See [How agents use entries](/vault/#how-agents-use-entries).
+An agent's use of an API key, a login or a note goes ahead on its reason and is recorded, with no question; an entry tagged `person-only` or `master` asks, and goes ahead once if nobody answers within 30 seconds, and an ID or card entry waits for your yes. See [How agents use entries](/vault/#how-agents-use-entries).
 
 ### Uploading files, forms and frames
 
