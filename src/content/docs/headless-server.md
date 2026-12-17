@@ -88,6 +88,7 @@ It does not remove a [Windows service](#run-as-a-windows-service) and refuses wh
 | `agentmux update` | Upgrades this server to the latest release and follows it to the new version (see [Update](#update)). `--check` only says what it would do; `--rollback` goes back to the version before. |
 | `agentmux uninstall` | Removes what the install script put in place (see [Install](#install)). |
 | `agentmux jekt` | Sends a message to an agent (`agentmux jekt send --to <agent> --message <text>`) or reads the messages waiting for an agent (`agentmux jekt inbox`) through the running server, from a script or a helper program. Both take the agent's own token from `--token-file` or `--token-fd`, never from the command line or the environment. A send with no token goes through as unproven: labelled `TRUST=self-declared`, at the `info` tier, never starting a stopped agent. `jekt:tokenless_sends` set to `false` refuses those sends. The inbox needs a token. |
+| `agentmux vault-key backup <FILE>` / `restore <FILE>` | Backs up the Vault key to a passphrase-protected `.vaultkey` file, or restores it from one. `restore` needs the server stopped first (`agentmux stop`, restore, then `agentmux start`); `backup` works whether it is running or not. Both take `--passphrase-file <FILE>` (its first line) for a script; otherwise the passphrase is typed at the terminal without echo. See [Backing up and restoring the Vault key](/security/identity-credential-storage/#backing-up-and-restoring-the-vault-key). |
 | `agentmux run` | Runs the server in this terminal, which is what the login service (the Scheduled Task on Windows) runs. |
 
 `status`, `doctor` and `version` take `--json`. `doctor` checks the port `setup` kept (7380 when there is none) unless you give `--port <port>` (1024 to 65534; a server that is running is judged on the port it runs on).
@@ -107,6 +108,16 @@ Exit codes:
 `start` and `run` take `--port` (1024 to 65534), `--secret-store`, `--public-origin`, `--srv-bin` and `--web-dir`; their defaults are what `setup` kept. When a login service is installed, `start` and `restart` refuse these flags, because the service starts the server from the saved settings: change them with `agentmux setup` instead.
 
 `agentmux logs` shows the last 50 lines, and `--lines <n>` changes how many. `--since <age>` shows only what was written in the last while (a number and `s`, `m`, `h` or `d`, such as `30m`). `-f` keeps showing new lines until you interrupt it.
+
+### Vault key backup
+
+The Vault key is the one secret whose loss cannot be fixed by making a new one: it opens the Vault's entries and the machine's sealed secrets, including the LAN/WAN signing keys that are the server's identity and the pins other machines hold for it. On a headless server it lives in the owner-only file under `shared/secrets/` (sealed by `systemd-creds` or DPAPI where that is usable), or in the OS keychain if the server was set up with `--secret-store keychain`.
+
+- `agentmux vault-key backup <FILE>` writes a `.vaultkey` file encrypted to a passphrase (at least 8 characters; the account that runs the server can read the key). It works with the server running or stopped. It saves only the Vault key, not entries, data or signing keys; keep the file somewhere safe, since with its passphrase it opens everything sealed with the key.
+- `agentmux vault-key restore <FILE>` checks the backup key against every sealed row on this machine before writing it (the server must be stopped first: `agentmux stop`, restore, then `agentmux start`). A backup that does not match the data is refused and nothing changes; a stored key that already opens the data is never replaced; an already-stored matching key says so and writes nothing. Restoring does not bring back lost entries or data, and it never resets the machine's identity. If a key store entry or connector account still reports the key missing, restart the server once.
+- `--passphrase-file <FILE>` reads the passphrase from the first line of a file only the person can read (owner-only on Unix), for scripts; never pass a passphrase as an argument or environment variable. The passphrase is never printed, and each backup/restore attempt is recorded in the Vault's Activity without the key or file contents.
+
+See [Backing up and restoring the Vault key](/security/identity-credential-storage/#backing-up-and-restoring-the-vault-key) for what the backup protects and what it does not.
 
 ## Update
 

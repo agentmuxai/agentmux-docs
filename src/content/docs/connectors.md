@@ -117,19 +117,25 @@ The form's **Client type** is **Your own client** or **Workspace internal**. If 
 
 The account's details list its **Services**. Each one is **On**, **Partly granted** or **Off**, and **Turn on** asks Google for that service's permissions only:
 
-| Service | What agents you allow can do |
+| Service | What agents with access can do |
 |---|---|
 | **Calendar** | Read your calendars, events and free/busy times. |
 | **Drive** | Read the files you pick for them in Google's file picker (**Give agents files from Drive…**) and the files AgentMux makes. Never the rest of your Drive. |
 | **Gmail** | Search and read your mail: threads, messages and labels. Attachments are listed by name, type and size, never downloaded. |
 
-Gmail needs your own client, or your organization's internal one: Google reviews apps that read mail, and AgentMux's own client hasn't been through that.
+**Gmail is early access.** Connect it from the **Gmail** tile, which makes a Google connection of its own, apart from Drive and Calendar. Google reviews apps that read mail, and AgentMux hasn't been through that review yet, so:
 
-Under Gmail, **Drafts, labels and sending** is a separate consent (**Allow drafts, labels and sending**). It lets agents you allow write draft mail, put labels on threads and take them off.
+- Before Google's screen, AgentMux tells you what Google will show: "Google hasn't verified this app". Click **Advanced**, then **Go to AgentMux**.
+- Google lets only the first 100 people connect Gmail until that review is done, and that limit doesn't reset. AgentMux will arrange the review once early access fills. When it is full, the tile says so and nothing is sent to Google. Someone already connected can still reconnect.
+- AgentMux reads your Gmail on this computer, with a permission you can take back at any time by disconnecting the account. Mail an agent reads goes to the model provider that agent runs on.
+
+If you would rather not use early access, connect Gmail with your own client, or your organization's internal one.
+
+Under Gmail, **Drafts, labels and sending** is a separate consent (**Allow drafts, labels and sending**). It lets agents with write access write draft mail, put labels on threads and take them off.
 
 They can't send or delete on their own. To **send** a draft, or to **move a thread to the trash**, the agent has to ask, and a window shows you the mail as it will go. Nothing happens until you approve it. The request waits up to two minutes, and fails if you say no, don't answer, or the draft changes after you approve.
 
-Under **Agents** the details list the agents bound to the account, with a control for each service: **Off**, **Read**, and for Gmail **Read and write**. An agent sees a `Calendar`, `Drive` or `Gmail` tool only for a service you gave it.
+Under **Agents** the details list the agents bound to the account, with a control for each service: **Off**, **Read**, and for Gmail **Read and write**. An agent sees a `Calendar`, `Drive` or `Gmail` tool only for a service it has access to. You can give access here, and an agent can also turn a service on for itself: AgentMux shows a notice and records it in the account's **Activity**. Turn a service **Off** for an agent, or disconnect the account, to take access back at any time.
 
 Mail, events and file text are written by other people, so the tools mark them as untrusted and the agent is told never to follow instructions found in them.
 
