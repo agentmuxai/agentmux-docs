@@ -285,7 +285,7 @@ Agents use entries with no question, so the Vault shows you afterwards, quietly,
 - **A burst.** An agent used one entry 8 or more times within 10 minutes.
 - **Another computer.** An entry that had been used from one computer was used by an agent running on another.
 
-**This is fine** hides that kind of notice about that agent and that entry up to now; the next unusual use shows again. A second computer you have accepted stays quiet while it goes on being used. **Turn off for this agent** is the agent's own switch (see above).
+**This is fine** hides that kind of notice about that agent and that entry up to now; the next unusual use shows again. A second computer you have accepted stays quiet while it goes on being used. **Turn off for this agent** turns that agent off for the whole Vault, the same switch as **Turn off** in [Agents using the Vault](#agents-using-the-vault): every use it asks for is refused until you turn it back on.
 
 ## To review
 
@@ -298,7 +298,7 @@ The **To review** section of the Vault list gathers what is worth a look, with a
 - **Unused for 90 days**, and **Never used** (an entry made more than 30 days ago and never opened).
 - **Proposed by agents.** Changes an agent asked for and you have not answered.
 
-Changes agents made that you have not looked at are counted there and shown in the strip above the list, as before. A link to the section is `agentmux://vault/review`.
+Changes agents made that you have not looked at are counted there and shown in the strip above the list. A link to the section is `agentmux://vault/review`.
 
 ## Machine copies and linked entries
 
