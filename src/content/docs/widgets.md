@@ -131,7 +131,7 @@ An entry in `widgets.json` that should appear only inside its group's flyout (no
 
 ### Sections
 
-Some panes have a row of sections: Connectors, Memory, Settings, Audit and the Vault. Each pane declares its sections on its manifest (`frontend/app/store/pane-sections.ts`; the Swarm's in `frontend/app/view/swarm/swarm-section.ts`). The section a pane shows is kept with the pane, under `<view>:section` (`vault:section`, for example).
+Some panes have a row of sections: Connectors, Mind, Settings, Audit and the Vault. Each pane declares its sections on its manifest (`frontend/app/store/pane-sections.ts`; the Swarm's in `frontend/app/view/swarm/swarm-section.ts`). The section a pane shows is kept with the pane, under `<view>:section` (`vault:section`, for example).
 
 A `widgets.json` entry can open its pane on a section with `"section"` next to `blockdef`. Your `widgets.json` is next to `settings.json`; an entry with a new key adds one to **more** (pin it from there), and one with a built-in key replaces that one.
 
@@ -150,7 +150,7 @@ This entry adds **Cards**, which opens the Vault on its Cards and banks section:
 
 AgentMux turns `section` into the pane's section key (`"vault:section": "cards"`), and you can also write that key in `blockdef.meta` yourself.
 
-Clicking an entry for a management pane (Vault, Audit, Connectors, Memory, Settings, Swarm and the others listed under [Opening a widget again](/pane-types/#opening-a-widget-again)) brings back the pane you already have, on the entry's section, instead of opening a second one. Shift-click opens another.
+Clicking an entry for a management pane (Vault, Audit, Connectors, Mind, Settings, Swarm and the others listed under [Opening a widget again](/pane-types/#opening-a-widget-again)) brings back the pane you already have, on the entry's section, instead of opening a second one. Shift-click opens another.
 
 An entry says so with `"singleton": true`. Without it, or with `false`, it opens a new pane each time. Your own entry for one of these views keeps the behaviour of the view when it leaves `singleton` out.
 
@@ -171,7 +171,7 @@ On a section that is pinned, the menu offers **Unpin “Cards and banks” from 
 | The Vault | `vault` | `vault:section` | `personal` (default), `cards`, `api-keys`, `logins`, `notes`, `kept`, `activity` |
 | Connectors | `connectors` | `connectors:section` | `accounts` (default), `mcp`, `remotes` |
 | Audit | `audit` | `audit:section` | `events` (default), `conversations`, `typed`, `storage` |
-| Memory | `memory` | `memory:section` | `global` (default), `personal`, `dreams`, `skills` |
+| Mind | `memory` | `memory:section` | `global` (default), `personal`, `dreams`, `skills` |
 | Settings | `settings` | `settings:section` | `appearance` (default), `animations`, `window`, `browser`, `terminal`, `keyboard`, `sounds`, `notifications`, `recording`, `devices`, `widgets`, `agents`, `supervisor`, `kanban`, `advanced` |
 
 A widget can open these sections too: see [`am.panes.open`](/widget-api/#opening-a-section).

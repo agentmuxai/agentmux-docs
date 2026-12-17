@@ -28,7 +28,7 @@ Click the AgentMux logo at the start of the tab bar (at the far right of the tit
 
 **New Window** appears only where AgentMux can open several windows, and **Opacity** only where windows can be see-through (`frontend/app/window/logo-menu.tsx`).
 
-Settings, Connectors, Memory and Toolchain aren't in this menu. Open them from the widget bar (Settings, Connectors and Memory are pinned by default; Toolchain is under **more**) or from the command palette (**Settings**, **Connectors**, **Memory**, **Open Toolchain**). Settings also opens with `Ctrl+,` / `⌘,`. See [Settings reference](/settings/), [Connectors](/connectors/) and [Memory](/memory/).
+Settings, Connectors, Mind and Toolchain aren't in this menu. Open them from the widget bar (Settings, Connectors and Mind are pinned by default; Toolchain is under **more**) or from the command palette (**Settings**, **Connectors**, **Mind**, **Open Toolchain**). Settings also opens with `Ctrl+,` / `⌘,`. See [Settings reference](/settings/), [Connectors](/connectors/) and [Mind](/memory/).
 
 The Theme and Opacity submenus check-mark this window's current value, so you can see at a glance what you're on. A submenu opens when you hover its row.
 
@@ -59,13 +59,13 @@ Registered commands are grouped by category:
 | **Tab** | New Tab, Close Tab, Next Tab, Previous Tab |
 | **Pane** | Close Pane, Toggle Magnify, Dock Pane Left, Dock Pane Right, Back to Previous Pane, Forward to Next Pane, Focus Pane Right / Left / Up / Down, Redock floating pane |
 | **View** | Command Palette, Animations: Off / Quick / Smooth / Slow, Toggle Status Bar, Toggle Dev Mode, Zoom In, Zoom Out, Actual Size |
-| **App** | Connectors, Memory, Settings, Customize keyboard shortcuts, Pause all agent browsing, Resume agent browsing (only the one that applies shows) |
+| **App** | Connectors, Mind, Settings, Customize keyboard shortcuts, Pause all agent browsing, Resume agent browsing (only the one that applies shows) |
 | **Dev** | Toggle DevTools (only while Dev mode is on) |
 | **Help** | Online Docs |
 
 After the commands the palette lists your agents, found by name, seat or state, each marked in the agent's colour with its provider's logo. Choosing one brings its pane forward, in whichever tab or window it is, or opens it if it has none.
 
-Searching for "accounts", "mcp" or "remotes" also finds **Connectors**, and "skills" finds **Memory**.
+Searching for "accounts", "mcp" or "remotes" also finds **Connectors**, and "skills" finds **Mind**.
 
 The palette is **not exhaustive** — most navigation shortcuts (Connect Remote, Focus Block N, raw tab-switching, etc.) are reachable only via [keybindings](/keybindings/), not from the palette.
 

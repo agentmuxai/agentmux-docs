@@ -46,7 +46,7 @@ A link in a reply, or anywhere AgentMux shows Markdown, opens inside AgentMux wh
 | A local folder (a path that ends in `/`, or one that lists) | A **Files** pane on it |
 | `agentmux://task/<n>` | The **Kanban** (the one open, else a new one) with task #n's card open |
 | `agentmux://agent/<id>` | That agent's pane |
-| A place in AgentMux, such as `agentmux://settings/recording` or `agentmux://vault` | That place: a Settings section, a Vault section, a Memory section, a file at a line and so on. A pane already open in the window is reused |
+| A place in AgentMux, such as `agentmux://settings/recording` or `agentmux://vault` | That place: a Settings section, a Vault section, a Mind section, a file at a line and so on. A pane already open in the window is reused |
 | Any other `agentmux:` link | Nothing: a link only navigates, so AgentMux never hands one to the system |
 | `mailto:`, `ssh:` and the like, and a relative link | The system's own handler, as before |
 
@@ -68,7 +68,7 @@ A **deep link** names a place with ids, never labels, in the form `agentmux://vi
 | Link | Opens |
 |---|---|
 | `agentmux://settings/<section>` | A Settings tab: `appearance`, `animations`, `window`, `browser`, `terminal`, `keyboard`, `sounds`, `notifications`, `recording`, `devices`, `widgets`, `agents`, `supervisor`, `kanban` or `advanced` |
-| `agentmux://memory/<section>` | Memory on `global`, `personal`, `dreams` or `skills` |
+| `agentmux://memory/<section>` | Mind on `global`, `personal`, `dreams` or `skills` |
 | `agentmux://kanban/task/<n>` | Task #n's card (`agentmux://task/<n>` is the same) |
 | `agentmux://kanban/pulls` | The Kanban on the cards with open pull requests |
 | `agentmux://audit/<section>` | Audit on `events`, `conversations`, `typed` or `storage` |

@@ -232,7 +232,7 @@
     {
       "id": "widget-memory",
       "title": "Memory",
-      "description": "The Memory widget, in a pane of its own.",
+      "description": "The Mind widget, in a pane of its own.",
       "size": "medium",
       "viewport": {
         "width": 1280,
@@ -248,7 +248,7 @@
     {
       "id": "widget-memory",
       "title": "Memory",
-      "description": "The Memory widget, in a pane of its own.",
+      "description": "The Mind widget, in a pane of its own.",
       "size": "small",
       "viewport": {
         "width": 800,

@@ -12,7 +12,7 @@ A pane isn't locked to one type, though. It holds an ordered list of tabs, and a
 
 ## Available Pane Types
 
-By default the widget bar pins **Agent**, **Swarm**, **Memory**, **Connectors**, **Files**, **Browser**, **Settings** and **Help**, in that order. Atlas, Kanban, Terminal, Editor, Messengers, Sysinfo, Drone, Vault, Toolchain, Tower and Audit are under **more**. See [Sections](/widgets/#sections) to give any section a button.
+By default the widget bar pins **Agent**, **Swarm**, **Mind**, **Connectors**, **Files**, **Browser**, **Settings** and **Help**, in that order. Atlas, Kanban, Terminal, Editor, Messengers, Sysinfo, Drone, Vault, Toolchain, Tower and Audit are under **more**. See [Sections](/widgets/#sections) to give any section a button.
 
 These are the defaults for a widget bar you haven't customised. One you have keeps its pins, and **Reset widget bar** (below) brings back the defaults. Right-click a widget to pin or unpin it.
 
@@ -48,7 +48,7 @@ To see what each one looks like, see the [widget gallery](/widget-gallery/).
 | **Sysinfo** | chart-line | `sysinfo` | Live system metrics graphs |
 | **Connectors** | plug | `connectors` | Accounts (sign-ins to providers and services), MCP servers and Remotes — see [Connectors](/connectors/) |
 | **Files** | folder-open | `files` | File browser with places, drives, remote hosts, previews and drag and drop — see [Files](#files) |
-| **Memory** | brain | `memory` | Global and Personal Memory, Dreams and Skills — see [Memory](/memory/). |
+| **Mind** | brain | `memory` | Global and Personal Memory, Dreams and Skills — see [Mind](/memory/). |
 | **Editor** | file-code | `editor` | CodeMirror 6 editor with syntax highlighting + LSP diagnostics (TypeScript / JavaScript) + a file-tree explorer rooted at $HOME (with drives and mounts), and viewers for images, PDFs, audio and video — see [Editor](#editor) and [Media](#media) |
 | **Swarm** | people-group | `swarm` | Live tree of your agents, with or without a pane, with their subagents, todos and background commands, the agents of other instances and of your account's other machines, selection controls and a Broadcast box — see [Swarm](/subagent-watcher/) |
 | **Atlas** | map | `atlas` | Every agent on every machine as a map, with who reports to whom and the messages and tasks passing between them — see [Atlas](/atlas/) |
@@ -70,10 +70,10 @@ These views exist in the codebase but are **not** opened directly from the widge
 |---|---|
 | **Bring your history in** | The command palette (**Open Bring your history in**) or the `agentmux://move-in` link. It is not on the widget bar. It reads the sessions the other agent tools on this computer kept and copies them into AgentMux's history, with no change to their files — see [Conversation history](/history/#bringing-your-history-in). |
 | **Identity** | App-wide: **Connectors** → **Accounts**. An agent's own account is the login email in its composer strip (see [Composer strip](#composer-strip)). View registration (`view: "identity"`, the pane tab `identityPaneTab`) exists for `pane.open` RPC and right-click menu paths. |
-| **Global and Personal Memory** | App-wide: **Memory** → **Global** and **Personal**. For one agent, right-click its pane and choose **Personal memory** to open Memory → Personal on that agent. These are notes, not the instruction set editor. |
+| **Global and Personal Memory** | App-wide: **Mind** → **Global** and **Personal**. For one agent, right-click its pane and choose **Personal memory** to open Mind → Personal on that agent. These are notes, not the instruction set editor. |
 | **Instruction sets** | App-wide: **Settings** → **Agents** → **Advanced** → **Instruction sets**. Per agent, **Instruction sets…** (under **Advanced** in its My Agents panel) picks which instruction sets it starts with, in order; it doesn't edit them. |
 | **MCP Servers** | App-wide: **Connectors** → **MCP servers**, where each server lists the agents it is bound to. |
-| **Skills** | App-wide: **Memory** → **Skills**, where each skill lists the agents it is bound to. |
+| **Skills** | App-wide: **Mind** → **Skills**, where each skill lists the agents it is bound to. |
 | **DevTools** | AgentMux logo menu in the top tab bar → DevTools (only while Dev mode is on). Toggles Chromium DevTools — does not open a pane. |
 
 The agent pane's header has no button for these. What belongs to one agent is reached from [Subsections](#subsections) below.
@@ -720,9 +720,9 @@ A quick-launch pane, which has no saved agent, has none of the saved-agent items
 | **Seat** (role, lead and area, and **Import roster…**) | **Seat…**, from the My Agents panel or the pane's right-click menu. See [Seats](/first-agent/#seats). |
 | **Instruction sets** the agent starts with, in order | **Advanced** → **Instruction sets…** in the My Agents panel; saved on each change. See [An agent's instruction sets](/bundles/#an-agents-instruction-sets). |
 | **Environment** variables it starts with | **Environment…** in the My Agents panel. See [Environment variables](/first-agent/#environment-variables). |
-| **Personal Memory** | **Personal memory** in the pane's right-click menu opens [Memory → Personal](/memory/#personal) on this agent. There you can browse its files, see history and diffs, revert, and add a **New file** or **Create MEMORY.md**. |
+| **Personal Memory** | **Personal memory** in the pane's right-click menu opens [Mind → Personal](/memory/#personal) on this agent. There you can browse its files, see history and diffs, revert, and add a **New file** or **Create MEMORY.md**. |
 | **Account** | The login email in the composer strip (see [Composer strip](#composer-strip)). Which agents use an account is in [Connectors → Accounts](/connectors/#accounts). |
-| **MCP servers** and **Skills** | Each server's page in [Connectors → MCP servers](/connectors/#mcp-servers) and each skill's page in [Memory → Skills](/memory/#skills) list the agents it is bound to, each with **Unbind**, and bind another with **Bind to agent**. |
+| **MCP servers** and **Skills** | Each server's page in [Connectors → MCP servers](/connectors/#mcp-servers) and each skill's page in [Mind → Skills](/memory/#skills) list the agents it is bound to, each with **Unbind**, and bind another with **Bind to agent**. |
 | **Message-delivery registration** | A badge on the agent's row in the [Swarm](/subagent-watcher/#registration-badge), only when something is wrong. |
 | **Hiding an agent from paired devices** | **Settings ▸ Paired devices ▸ Hidden from devices**. See [Paired devices](/lan-discovery/#what-a-paired-device-can-see). |
 
@@ -797,7 +797,7 @@ The first time you click the mic, Chromium prompts for microphone permission. If
 
 ### Creating Panes
 
-- **Top bar widgets** — Click the icons on the right side of the top bar. A click on a management widget such as Swarm or Memory brings back the one you already have (see [Opening a widget again](#opening-a-widget-again))
+- **Top bar widgets** — Click the icons on the right side of the top bar. A click on a management widget such as Swarm or Mind brings back the one you already have (see [Opening a widget again](#opening-a-widget-again))
 - **A pane's +** — Adds a tab to that pane (see [Pane tabs](#pane-tabs))
 - **Split** — Split a pane from its right-click menu or with the keys below; the new pane is a [Shortcuts pane](#the-shortcuts-pane) where you choose what it becomes (see [Splitting](#splitting))
 - **Keyboard** — `⌘N` / `` Ctrl+Shift+` `` for a new pane, `⇧⌘A` / `Ctrl+Shift+A` for an agent pane
@@ -806,7 +806,7 @@ The first time you click the mic, Chromium prompts for microphone permission. If
 
 A widget is either a **singleton**, where one pane is the point, or a widget you can have many of:
 
-- **Brought back:** Atlas, Swarm, Memory, Connectors, Settings, Vault, Audit, Tower, Kanban, Help, Toolchain and Drone. Clicking one in the widget bar, in **more**, in a group's flyout or in the command palette shows the pane you already have. It:
+- **Brought back:** Atlas, Swarm, Mind, Connectors, Settings, Vault, Audit, Tower, Kanban, Help, Toolchain and Drone. Clicking one in the widget bar, in **more**, in a group's flyout or in the command palette shows the pane you already have. It:
   - restores the pane if it was minimized;
   - un-magnifies another pane that covered it;
   - brings it to the front of its pane's tabs;
@@ -876,13 +876,13 @@ A pane's right-click menu has the same splits, and the command palette has **Spl
 
 ### The Shortcuts pane
 
-A Shortcuts pane is a grid of tiles, one for every pane type and every installed widget you've approved: Agent, Terminal, Editor, Files, Browser, Swarm, Memory, Connectors and the rest, with their icons and labels. The ones you opened most recently come first (from anywhere: a tile here, the widget bar, the **+** menu, a shortcut); the rest keep the order of the widget bar. Widgets you hid in **Settings → Widgets** are left out.
+A Shortcuts pane is a grid of tiles, one for every pane type and every installed widget you've approved: Agent, Terminal, Editor, Files, Browser, Swarm, Mind, Connectors and the rest, with their icons and labels. The ones you opened most recently come first (from anywhere: a tile here, the widget bar, the **+** menu, a shortcut); the rest keep the order of the widget bar. Widgets you hid in **Settings → Widgets** are left out.
 
 - **The tiles fit the pane.** They shrink, and so do the gaps between them, until all of them fit with no scrolling, however small the pane is. A large pane leaves room around the grid instead of stretching it. The key hints (arrows, **Enter**, **Esc**) sit in a small row on the pane's bottom edge, on one line; in a pane too narrow or too short for them, they go and the tiles keep the room.
 - **Choose a tile** with a click, or with the arrow keys and **Enter**.
   - The Shortcuts pane is replaced in place by that pane, at the same size and position.
   - The **Agent** tile opens the agent picker.
-- **A tile for a pane you already have open** (Memory, Connectors, Settings and the other panes listed under [Opening a widget again](#opening-a-widget-again)) brings that pane back and closes the Shortcuts pane.
+- **A tile for a pane you already have open** (Mind, Connectors, Settings and the other panes listed under [Opening a widget again](#opening-a-widget-again)) brings that pane back and closes the Shortcuts pane.
   - **Shift**-click the tile, or press **Shift+Enter**, to open a new pane in its place instead.
 - **Type to filter** the tiles by name. A group, such as Messengers, opens its own tiles; **Escape** goes back out.
 - **Escape** clears what you typed first. With an empty box, **Escape** closes a Shortcuts pane that a split opened (it has nothing in it to lose, so nothing is asked, and its neighbour takes the space).

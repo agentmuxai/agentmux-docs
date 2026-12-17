@@ -19,7 +19,7 @@ The **New instruction set** and **Edit instruction set** form has **Name**, **De
 | `instructions_by_provider` | Per-provider overrides that replace `instructions` when the instruction set runs on that provider. | Yes |
 | `provider` / `model` | **Suggested for**: the provider and vendor the instruction set was made with in mind. A hint only; the agent's own provider decides which harness runs. Optional. | Yes |
 | `context_files` | Array of `{path, content}` entries, such as an `AGENTS.md` or `CLAUDE.md` for a project. They travel in an [`.abf` file](/abf/); AgentMux doesn't deliver them to an agent at launch. | No, stored as JSON |
-| `skills` | **Skill primitive IDs**: see [Memory → Skills](/memory/#skills). | Yes, after saving |
+| `skills` | **Skill primitive IDs**: see [Mind → Skills](/memory/#skills). | Yes, after saving |
 
 An instruction set holds no MCP servers. Those are bound to agents in [Connectors](/connectors/#mcp-servers).
 
@@ -53,12 +53,12 @@ Instruction sets are managed **app-wide only**:
 **Instruction sets…** (under **Advanced** in an agent's **My Agents** panel) picks which instruction sets that agent starts with, and links to **Settings → Agents → Advanced → Instruction sets**, but doesn't edit them itself.
 
 :::caution[Instruction sets are not Personal Memory]
-The **Global** and **Personal** sections of [Memory](/memory/), and the **Personal memory** item in an agent pane's right-click menu, do **not** open the instruction set editor described on this page. They open **Global Memory** and **Personal Memory**, different primitives covered on the [Memory](/memory/#personal) page.
+The **Global** and **Personal** sections of [Mind](/memory/), and the **Personal memory** item in an agent pane's right-click menu, do **not** open the instruction set editor described on this page. They open **Global Memory** and **Personal Memory**, different primitives covered on the [Mind](/memory/#personal) page.
 :::
 
 ## Native memory
 
-Personal Memory, the notes an agent keeps about itself (stored as "native memory"), is not an instruction set. It's covered on the [Memory](/memory/#personal) page, with the memory record that makes it follow an agent across accounts and channels.
+Personal Memory, the notes an agent keeps about itself (stored as "native memory"), is not an instruction set. It's covered on the [Mind](/memory/#personal) page, with the memory record that makes it follow an agent across accounts and channels.
 
 ## Persistence
 
@@ -81,7 +81,7 @@ When you launch an agent, AgentMux composes the instruction set's settings with 
 
 ## See also
 
-- [Memory](/memory/): where Global Memory, Personal Memory and Skills are managed
+- [Mind](/memory/): where Global Memory, Personal Memory and Skills are managed
 - [Connectors](/connectors/): accounts and MCP servers
 - [AgentMux file (ABF)](/abf/): the instruction set file format
 - [Identity & Accounts](/identity/): the other half of agent composition

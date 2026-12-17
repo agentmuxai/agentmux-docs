@@ -1,17 +1,17 @@
 ---
-title: "Memory"
-description: The Memory pane — Global Memory every agent starts with, each agent's Personal Memory, the Dreams record and Skills.
+title: "Mind"
+description: The Mind pane — Global Memory every agent starts with, each agent's Personal Memory, the Dreams record and Skills.
 ---
 
 :::caution[Alpha Software]
 AgentMux is **alpha software** and under heavy active development. Many features described in these docs may be incomplete, unstable, or not yet implemented. Expect breaking changes between releases. We welcome bug reports and feedback on [GitHub Issues](https://github.com/agentmuxai/agentmux/issues) or [Discord](https://agentmux.ai/discord).
 :::
 
-**Memory** is the app-wide pane for what agents know and carry: the instructions every agent starts with, what each agent writes in its own memory, and skills. Its companion pane, [Connectors](/connectors/), holds what agents connect to outside AgentMux: accounts, MCP servers and remote hosts.
+**Mind** is the app-wide pane for what agents know and carry: the instructions every agent starts with, what each agent writes in its own memory, and skills. Its companion pane, [Connectors](/connectors/), holds what agents connect to outside AgentMux: accounts, MCP servers and remote hosts.
 
-![The Memory widget when it first opens](../../assets/screenshots/widgets/widget-memory-small.png)
+![The Mind widget when it first opens](../../assets/screenshots/widgets/widget-memory-small.png)
 
-Memory is a regular pane (icon: `brain`), opened from the widget bar like any other. It has four sections, as tabs along the top of the pane (`frontend/app/view/memory/memory.tsx`):
+Mind is a regular pane (icon: `brain`), opened from the widget bar like any other. It has four sections, as tabs along the top of the pane (`frontend/app/view/memory/memory.tsx`):
 
 | Section | What it manages |
 |---|---|
@@ -20,21 +20,21 @@ Memory is a regular pane (icon: `brain`), opened from the widget bar like any ot
 | **Dreams** | The record of the passes that tidy what agents remember |
 | **Skills** | The skills you add, and which agents each one reaches |
 
-Memory opens on **Global**. The pane title names the section, for example "Memory · Skills". In a narrow pane the tabs show only their icons; in a wide one they stop growing and sit at the left. `Ctrl` + mouse wheel zooms the pane.
+Mind opens on **Global**. The pane title names the section, for example "Mind · Skills". In a narrow pane the tabs show only their icons; in a wide one they stop growing and sit at the left. `Ctrl` + mouse wheel zooms the pane.
 
-## Opening Memory
+## Opening Mind
 
-- **Widget bar:** click **Memory**. It is pinned by default. If a Memory pane is already open in the tab, the click focuses it instead of opening another.
-- **Command palette:** run **Memory**. Searching for "skills" also finds it.
-- **macOS app menu:** **Memory…**.
+- **Widget bar:** click **Mind**. It is pinned by default. If a Mind pane is already open in the tab, the click focuses it instead of opening another.
+- **Command palette:** run **Mind**. Searching for "memory" or "skills" also finds it.
+- **macOS app menu:** **Mind…**.
 - **Keybinding:** `Ctrl+Shift+O` then `M` (`⌘⇧O` then `M`), or bind `app:memory` to your own keys.
 
-Links elsewhere in the app open Memory on the right section:
+Links elsewhere in the app open Mind on the right section:
 
 - An agent pane's right-click menu has **Personal memory**, which opens **Personal** on that agent.
-- A deep link opens Memory on a section: `agentmux://memory/<section>`, with `global`, `personal`, `dreams` or `skills`.
+- A deep link opens Mind on a section (the link keeps the name `memory`): `agentmux://memory/<section>`, with `global`, `personal`, `dreams` or `skills`.
   - Add `?agent=<id>` to open **Personal** on one agent (an agent may name only itself).
-  - A link, a button or a notice that points at Memory opens the Memory pane already in the window instead of a second one. See [Deep links](/deep-links/).
+  - A link, a button or a notice that points at Mind opens the Mind pane already in the window instead of a second one. See [Deep links](/deep-links/).
 
 ## Global
 
@@ -44,7 +44,7 @@ It shows a tile per entry, a read-only `CLAUDE.md` tile, a **Combined preview** 
 
 Entries you remove are listed under **Removed**, with who removed each (you, or an agent's name) and how long ago. **Restore** puts an entry back at the end of the order. A removal is recorded in the entry's history either way.
 
-![Memory → Global: AgentMux's system entries, three of your own entries, the read-only CLAUDE.md, Combined preview and + Add memory](../../assets/screenshots/memory/memory-global.png)
+![Mind → Global: AgentMux's system entries, three of your own entries, the read-only CLAUDE.md, Combined preview and + Add memory](../../assets/screenshots/memory/memory-global.png)
 
 ![A Global Memory entry opened: Edit, move up and down, Remove, its versions, and its text](../../assets/screenshots/memory/memory-global-entry.png)
 
@@ -110,7 +110,7 @@ AgentMux's own system entries have no switch, because they never leave the machi
 
 - **Last write wins.** The machine that saves an entry stamps the time, and every machine keeps that time, so they all agree on it.
   - The newer write wins; on a tie the one with the larger content hash does.
-  - Each machine keeps its own history of the entry (**Memory → Global**, an entry's versions), so an overwritten version can be reverted.
+  - Each machine keeps its own history of the entry (**Mind → Global**, an entry's versions), so an overwritten version can be reverted.
 - **A removal is a write too.** An entry removed on one machine and edited later on another comes back.
 - **A machine that was offline catches up** the next time it is found: peers compare what they hold and send what the other lacks or has older.
   - A peer is also compared again every ten minutes, to heal a lost send.
@@ -126,7 +126,7 @@ This section is the app-wide view of every agent's Personal Memory. Pick an agen
 
 From an agent's pane, right-click and choose **Personal memory** to open this section on that agent.
 
-![Memory → Personal: a card per agent with how many memory files it has, a filter and Has memories](../../assets/screenshots/memory/memory-personal.png)
+![Mind → Personal: a card per agent with how many memory files it has, a filter and Has memories](../../assets/screenshots/memory/memory-personal.png)
 
 ![One agent's Personal memory: its claimed memory folders and its two files](../../assets/screenshots/memory/memory-personal-files.png)
 
@@ -137,7 +137,7 @@ Above an agent's files, two collapsible panels (`frontend/app/view/native-memory
   - **Release…** gives a folder up, so another agent that uses it can sync its memory there.
   - If the agent still uses it, its next launch claims it again.
 
-Adopting and releasing are confirmed in a question over the Memory pane ("Adopt earlier memory into *agent*?" with **Cancel** / **Adopt**; "Release *agent*'s claim on this folder?" with **Cancel** / **Release**). It covers that pane only, so the other panes stay usable.
+Adopting and releasing are confirmed in a question over the Mind pane ("Adopt earlier memory into *agent*?" with **Cancel** / **Adopt**; "Release *agent*'s claim on this folder?" with **Cancel** / **Release**). It covers that pane only, so the other panes stay usable.
 
 An agent driving the UI can open the question but can't read or answer it, so it can't confirm for you. **Cancel**, **Escape** and closing the pane leave the memory as it was. Adopted files appear in the agent's folder at its next launch.
 
@@ -166,7 +166,7 @@ AgentMux keeps its own **memory record** for each agent, keyed by the agent's ID
   - If a file changed on both sides, the disk version wins and the other is kept beside it as a `<name>__conflict_<id>.md` file.
   - This is how memory follows an agent into a new account, working directory or channel.
 - **While the agent runs**, AgentMux watches its memory folder and records a file Claude writes once it has been unchanged for about 2 seconds, with a periodic sweep as a backup (`crates/srv-core/src/backend/memory/native_drift.rs`).
-- **AgentMux's own writes** — `Memory` `write`, edits in Memory → Personal, revert — go into the record first, then to the file.
+- **AgentMux's own writes** — `Memory` `write`, edits in Mind → Personal, revert — go into the record first, then to the file.
 - **Shared folders:** two agents can end up with the same memory folder (same account and working directory, for example).
   - AgentMux only syncs the record with a folder it can show belongs to this agent alone; a shared folder is left as it is (`crates/srv-core/src/backend/memory/dir_claims.rs`).
   - The first time an agent's record meets a folder, a file whose content another agent's record already has is held for you to review instead of being taken over. It shows up in the adoption panel above.
@@ -237,7 +237,7 @@ A rule that only matters for one kind of task belongs in a skill. A rule that mu
 
 **A global skill reaches the agents it is bound to**, directly or through an [instruction set](/bundles/) that includes it, and the agents its **reach** covers. A skill bound to nobody, with no reach, reaches nobody: it stays in the catalog and no agent sees it. Binding or unbinding takes effect at the agent's next launch.
 
-**Reach** is set per skill, under the skill's name in **Memory → Skills**, with two switches:
+**Reach** is set per skill, under the skill's name in **Mind → Skills**, with two switches:
 
 - **Every agent gets it (the ones to come too)** gives the skill to every agent without a bind.
 - **New agents get it** gives it only to the agents created from then on.
@@ -248,7 +248,7 @@ AgentMux then writes the skills the agent is bound to into its files. For a Clau
 
 ### Add your own
 
-1. Open **Memory → Skills** and click **+ New skill**.
+1. Open **Mind → Skills** and click **+ New skill**.
 2. Fill in **Name** (required), **Format**, **Trigger** (slash commands only), **Description** and **Content**.
    - The two formats are **Slash command (/trigger)**, which you or the agent run by typing the trigger, and **Agent Skill (SKILL.md)**, a beta format the agent picks up by its description, with no trigger.
    - Write the description as *when to use the skill*: it is all the agent sees until it uses it.
@@ -262,13 +262,13 @@ The section lists each skill with who it reaches. The tag reads **all agents** f
 
 The list ends with **+ New skill**, **Import a skill…** and **Agents and skills**.
 
-![Memory → Skills: the skill list with its reach tag, and + New skill, Import a skill… and Agents and skills below it](../../assets/screenshots/memory/memory-skills.png)
+![Mind → Skills: the skill list with its reach tag, and + New skill, Import a skill… and Agents and skills below it](../../assets/screenshots/memory/memory-skills.png)
 
 ![A new skill: Name, Format, Trigger, Description and Content](../../assets/screenshots/memory/memory-skill-new.png)
 
 ### Agents and skills
 
-**Agents and skills**, below the skill list in **Memory → Skills**, opens a grid with one row per agent and one column per skill. Each cell says how that agent gets that skill:
+**Agents and skills**, below the skill list in **Mind → Skills**, opens a grid with one row per agent and one column per skill. Each cell says how that agent gets that skill:
 
 | Cell | Meaning | Click |
 |---|---|---|
@@ -282,7 +282,7 @@ A change reaches an agent's files at its next launch. An agent whose skills can'
 
 ### Import a skill
 
-To bring in a skill someone else wrote, click **Import a skill…** below the skill list in **Memory → Skills**. Choose where it is under **From**:
+To bring in a skill someone else wrote, click **Import a skill…** below the skill list in **Mind → Skills**. Choose where it is under **From**:
 
 - **A folder on this computer**: a folder with a `SKILL.md`, or a folder of skills.
 - **A git repository (https)**: an `https://` address such as `https://github.com/owner/skills.git`, and optionally a branch or tag (the default branch if empty).
@@ -307,9 +307,9 @@ Agents manage skills with the `skill.*` commands; see [MuxAPI](/internals/muxapi
 
 ## Per agent
 
-Memory is app-wide, and each of its sections has a way in for one agent:
+Mind is app-wide, and each of its sections has a way in for one agent:
 
-- **Personal Memory**: right-click an agent's pane and choose **Personal memory**. Memory opens on **Personal** with that agent selected.
+- **Personal Memory**: right-click an agent's pane and choose **Personal memory**. Mind opens on **Personal** with that agent selected.
 - **Skills**: a skill's page lists the agents it is bound to, each with **Unbind**, and binds another with **Bind to agent**, as an MCP server's page in [Connectors](/connectors/#mcp-servers) does.
 
 ## See also

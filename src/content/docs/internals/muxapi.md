@@ -178,7 +178,7 @@ Five higher-level, agent-scoped namespaces wrap the low-level handlers above beh
 | `memory.read` | Read one file's content | `agent_id`, `filename` |
 | `memory.write` | Write/overwrite one file (atomic tmp+rename), 10 MB cap | `agent_id`, `filename`, `content` |
 
-This is Personal Memory (stored as "native memory") — see [Memory → Personal](/memory/#personal). It's distinct from an instruction set (`bundle.*`, below).
+This is Personal Memory (stored as "native memory") — see [Mind → Personal](/memory/#personal). It's distinct from an instruction set (`bundle.*`, below).
 
 #### `mcp.*`
 
@@ -281,7 +281,7 @@ Some actions take a `host`, the name of another machine as `Agents` `list` shows
 | `Identity` | `accounts`, `switch`, `signin` |
 | `App` | `version`, `health`, `history_reclaim`, `logs`, `disk`, `upgrade` |
 
-`Memory` has no `host`: a Global Memory entry whose `reach` is `fleet` goes to the other machines by itself (see [Memory](/memory/#global-memory-across-machines)).
+`Memory` has no `host`: a Global Memory entry whose `reach` is `fleet` goes to the other machines by itself (see [Mind](/memory/#global-memory-across-machines)).
 
 - **Name it on every call.** A `host` is never remembered, so a local action can't turn into a remote one.
   - A name that fits more than one machine is an error, not a guess.
@@ -2454,5 +2454,5 @@ On another machine it can do what it can do on its own, once that machine has pr
 
 - [Trust model](/security/trust-model/) — full trust boundary description
 - [Reactive event bus](/security/reactive-event-bus/) — auth model and endpoint reference for the messaging layer
-- [Connectors](/connectors/) and [Memory](/memory/) — the app-wide UI for Accounts and MCP servers, and for Global and Personal memory, Dreams and Skills
+- [Connectors](/connectors/) and [Mind](/memory/) — the app-wide UI for Accounts and MCP servers, and for Global and Personal memory, Dreams and Skills
 - [Pane Types](/pane-types/) — pane types `Pane` `open` can create

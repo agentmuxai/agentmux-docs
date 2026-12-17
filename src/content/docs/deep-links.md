@@ -63,13 +63,13 @@ Agents: yes.
 | `agentmux://connectors` | Connectors |
 | `agentmux://connectors/<section>#<id>` | `accounts`, `mcp` (MCP servers) or `remotes` |
 
-## Memory
+## Mind
 
 Agents: yes.
 
 | Link | Opens |
 |---|---|
-| `agentmux://memory` | Memory |
+| `agentmux://memory` | Mind |
 | `agentmux://memory/<section>?agent=<id>` | `global`, `personal`, `dreams` or `skills`. An agent may name only itself |
 
 ## Kanban

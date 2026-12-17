@@ -345,4 +345,4 @@ The oldest version that can upgrade directly is in the release notes as `min-upg
 - [Data layout](/internals/data-layout/) — how channels, versions and dev builds resolve their folders, and log discovery
 - [Persistence](/internals/persistence/) — how srv loads and writes `objects.db`, cross-channel agents, sagas
 - [Multi-instance & dev mode](/multi-instance/)
-- [Identity](/identity/) and [Memory](/memory/)
+- [Identity](/identity/) and [Mind](/memory/)

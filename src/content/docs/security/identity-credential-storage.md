@@ -237,7 +237,7 @@ Each sign-in an agent makes in a browser pane also leaves a picture in the entry
 
 ### Kept off agents' screens
 
-The Vault is kept off agents' screens. An agent's `UI` `screenshot` blacks out the Vault. Its `UI` `window` capture of an AgentMux window blacks out the Vault, the Audit, Memory and your own profile's browser panes, from rectangles that only AgentMux's own window can report.
+The Vault is kept off agents' screens. An agent's `UI` `screenshot` blacks out the Vault. Its `UI` `window` capture of an AgentMux window blacks out the Vault, the Audit, Mind and your own profile's browser panes, from rectangles that only AgentMux's own window can report.
 
 If the window can't report them, or its layout changes while the frame is taken, the capture is refused.
 

@@ -643,7 +643,7 @@ The Vault key is what opens the Vault's entries and the machine's sealed secrets
 
 - `UI` `screenshot` is clipped to the agent's own pane, and the Vault is blacked out in it even when it floats over that pane.
 - `UI` `window` captures a whole OS window.
-  - For an AgentMux window it blacks out the Vault, the [Audit](/audit/), Memory and browser panes in your own profile, and the panels that show them, using the rectangles the window itself reports at the instant of the frame.
+  - For an AgentMux window it blacks out the Vault, the [Audit](/audit/), Mind and browser panes in your own profile, and the panels that show them, using the rectangles the window itself reports at the instant of the frame.
   - It refuses the capture, and says what to use instead, when the window can't give them, when its layout moves or changes while the frame is taken, or when more than one AgentMux window has the same title.
   - A window of another AgentMux isn't captured, and a container agent can't capture host windows.
 - `UI` `query` and `click` reach only the agent's own pane, and the Vault's forms and dialogs are drawn inside the Vault.

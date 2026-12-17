@@ -107,7 +107,7 @@ export default defineConfig({
 								{ label: 'Browser pane', slug: 'browser-pane' },
 								{ label: 'Connectors', slug: 'connectors' },
 								{ label: 'AgentMux Cloud', slug: 'agentmux-cloud' },
-								{ label: 'Memory', slug: 'memory' },
+								{ label: 'Mind', slug: 'memory' },
 								{ label: 'Instruction sets', slug: 'bundles' },
 								{ label: 'Bundle Format (ABF)', slug: 'abf' },
 								{ label: 'Identity & Accounts', slug: 'identity' },

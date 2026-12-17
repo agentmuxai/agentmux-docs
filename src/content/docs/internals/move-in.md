@@ -181,7 +181,7 @@ Each pending approved agent is made one at a time through the host's own definit
 - **Scope:** `scope_of` names the plan and the job, and `stored_sessions` matches the domain's session references to the import checkpoint's entries (by tool and source session id). Sessions not stored yet are counted as missing.
 - **Trusted text:** `read_trusted` reads the stored canonical file and keeps only trusted lines. A user message is read only when its content is a plain string; a user line holding an array is a tool result and is left out. An assistant line contributes only its text blocks, never its tool calls. System lines and tool output never reach a prompt. Each trusted line carries its line number in the stored file, so a memory line can cite the session and line it came from.
 - **Estimate:** `estimate` converts trusted bytes to tokens at the route's bytes-per-token rate (starting at 3.0), counts passes at the session share of the input cap, and gives a dollar range when the route has a price. A local or plan route has no dollar figure.
-- **Consent and privacy:** the dry run's model checkbox must be on. A private domain's job is held with its reason, because this build has no local model route; it is never given a cloud price. The Dreams caps apply unchanged. A pass runs queued, running, checking, then waiting for review; the person can apply, reject or revert it from the pane, or undo it in the Memory pane. `dreaming.json` keeps every pass id on its job (newest decided first).
+- **Consent and privacy:** the dry run's model checkbox must be on. A private domain's job is held with its reason, because this build has no local model route; it is never given a cloud price. The Dreams caps apply unchanged. A pass runs queued, running, checking, then waiting for review; the person can apply, reject or revert it from the pane, or undo it in the Mind pane. `dreaming.json` keeps every pass id on its job (newest decided first).
 
 ## Ongoing mode
 
@@ -226,4 +226,4 @@ A clean undo writes an undone `ready.json`, marks the manifest undone, and remov
 - [MuxAPI reference](/internals/muxapi/#movein): the `MoveIn` tool's parameters
 - [Data layout](/internals/data-layout/) and [Data structure](/internals/data-structure/): where AgentMux keeps its data
 - [Persistence](/internals/persistence/): the stores srv writes
-- [Memory](/memory/) and [Dreams](/memory/#dreams): the memory pipeline Move in uses
+- [Mind](/memory/) and [Dreams](/memory/#dreams): the memory pipeline Move in uses
