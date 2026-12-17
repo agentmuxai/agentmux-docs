@@ -124,7 +124,7 @@ The token is still readable by design where it is needed: it is handed to the ag
 
 The private keys that let this machine sign as an agent are sealed with the Vault key too, each bound to its row:
 
-- the per-agent LAN Ed25519 keypairs: the name-keyed and UID-keyed copies in the channel's `objects.db`, and the one per agent in `shared/identity-store.db` that every channel and build of this machine shares;
+- the per-agent LAN Ed25519 keypairs: the name-keyed and UID-keyed copies in the channel's `objects.db`, and the one per agent in the channel's `identity-store.db` (`shared/identity-store.db` for `stable`);
 - the per-agent jekt HMAC key in `objects.db`, which is replaced once it is 24 hours old;
 - the per-agent WAN Ed25519 keypairs, in `wan.db` and the copies in `objects.db`, and the install's WAN instance keypair that certifies them.
 
@@ -317,7 +317,7 @@ These follow from running agents as you. If you need stronger isolation, use OS-
 ---
 
 **Source-of-truth references**:
-- `crates/common/src/data_paths.rs` — data root, `ensure_dirs`, `ensure_owner_only_dir`, `wan_identity_dir`, `identities_dir`, `provider_auth_dir`, `isolated_auth_enabled`
+- `crates/common/src/data_paths.rs` — data root, `ensure_dirs`, `ensure_owner_only_dir`, `wan_identity_dir`, `identities_dir`, `provider_auth_dir`
 - `crates/srv-core/src/backend/storage/wan_identity.rs` — `wan.db`
 - `crates/srv-core/src/backend/gh_guard.rs` — `GH_CONFIG_DIR` in agent processes
 - `crates/srv-core/src/backend/storage/identities.rs` — `SecretRef`

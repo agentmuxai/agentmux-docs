@@ -261,7 +261,7 @@ Things that are NOT stored in these four files:
 - **Accounts, instruction sets, memory, Skills and MCP catalogs** — the channel's `store.db` and `identity-store.db` (`~/.agentmux/shared/` for `stable`, `channels/<channel>/state/` for any other channel) (see [Data structure](/internals/data-structure/))
 - **Provider sign-ins** — provider login folders under the channel's `providers/` and `identities/` (`~/.agentmux/shared/` for `stable`); MuxBus tokens in the OS keychain
 - **Cookies and spell-check dictionaries** — Chromium's version-scoped `versions/<version>/cef-cache/`, copied forward to a new version on its first start
-- **Global agent registry** — user-agent definitions + named instances live account-wide under `~/.agentmux/shared/agents/` (see [Cross-channel agent persistence](#cross-channel-agent-persistence))
+- **Agent registry** — user-agent definitions + named instances live under the channel's `agents/` folder (`~/.agentmux/shared/agents/` for `stable`; see [Cross-channel agent persistence](#cross-channel-agent-persistence))
 - **Cross-process session-ownership leases** — `~/.agentmux/shared/agents/registry/leases/<instance_id>.lease.json`, a sibling directory of the instances registry above, **not** part of any per-channel/per-version `<data-dir>/data/` tree at all.
   - One JSON file per agent `instance_id`: TTL-based (renewed every 5s, reclaimable once ~3 renewals are missed — `LEASE_TTL_MS`/`RENEW_INTERVAL_MS`) and scoped to a `boot_id`, so at most one process can hold the right to drive a given agent's turns at a time in host-mode.
   - Guarded by a real OS advisory lock (`flock`/`LockFileEx`) for the claim/renew/release critical section, not the atomic-rename-only pattern `Registry::upsert` uses elsewhere.

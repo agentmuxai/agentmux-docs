@@ -134,7 +134,7 @@ Inside each channel dir, state is split into **channel-wide** and **version-scop
 
 See [Data layout](/internals/data-layout/), [`SPEC_DATA_CHANNELS_2026_05_24`](https://github.com/agentmuxai/agentmux/blob/main/docs/specs/SPEC_DATA_CHANNELS_2026_05_24.md), and [`SPEC_VERSION_ISOLATION_2026_06_01`](https://github.com/agentmuxai/agentmux/blob/main/docs/specs/SPEC_VERSION_ISOLATION_2026_06_01.md) for the design.
 
-Account-wide state lives outside `channels/`: the shared databases and agent registries under `~/.agentmux/shared/`, agent working folders under `~/.agentmux/agents/`, and the launcher's `~/.agentmux/logs/agentmux-launcher.log`. Pre-migration snapshots auto-save in each version's `data/snapshots/<channel>-pre-v<ver>-<iso>.bak/` (newest 5 kept). See [Data structure](/internals/data-structure/) for the full map.
+Machine-wide state lives outside `channels/`: `stable`'s databases and agent registries under `~/.agentmux/shared/` (every other channel keeps its own under `channels/<channel>/state/`), agent working folders under `~/.agentmux/agents/`, and the launcher's `~/.agentmux/logs/agentmux-launcher.log`. Pre-migration snapshots auto-save in each version's `data/snapshots/<channel>-pre-v<ver>-<iso>.bak/` (newest 5 kept). See [Data structure](/internals/data-structure/) for the full map.
 
 See [Multi-instance & dev mode](/multi-instance/) for the full layout, log discovery story, and per-instance vs shared boundary.
 

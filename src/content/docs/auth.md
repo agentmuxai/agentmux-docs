@@ -182,7 +182,7 @@ A channel is a complete, separate AgentMux. Besides `stable`, every channel keep
 - **Every other channel** keeps its state under its own folder (`~/.agentmux/channels/<channel>/state/`; a dev build uses `dev/<branch>/<clone-id>/state/`), and its keychain entries carry the channel name.
 - **Nothing is linked.** You bring accounts across once, on purpose, with [`agentmux channel import`](#bringing-accounts-from-another-channel), which copies and never links.
 
-See [Identity & Accounts](/identity/#persistence) for how an agent's link to an account is kept, and [Multi-instance & dev mode](/multi-instance/) for channels in general.
+See [Identity & Accounts](/identity/#persistence) for how an agent's link to an account survives an upgrade, and [Multi-instance & dev mode](/multi-instance/) for channels in general.
 
 ### Bringing accounts from another channel
 
@@ -205,8 +205,6 @@ The command shows the source channel and a count per group, then asks. Accounts 
 ### One AgentMux Cloud environment per channel
 
 A channel remembers which AgentMux Cloud gateway its sign-in was made on. If it starts against a different gateway, it starts signed out of AgentMux Cloud: the status bar shows **Cloud: signed out (other gateway)** and `agentmux account` prints the reason. Sign out to clear the record, then sign in on the new gateway. Signing in never carries over from another channel.
-
-See [Identity & Accounts](/identity/#persistence) for how an agent's link to an account survives a channel switch, and [Multi-instance & dev mode](/multi-instance/) for channels in general.
 
 ## Connectors: Accounts
 

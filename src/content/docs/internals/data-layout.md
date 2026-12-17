@@ -19,7 +19,7 @@ Dev mode adds a further axis — per **clone** — so two checkouts of the same 
 
 ## Channels: what they replace
 
-`task package` doesn't bump the version: local builds carry an ephemeral *label*, not a new version (see [Building → local build labels](/internals/building/)). Agent definitions and auth live in the account-wide `shared/` tree, so they survive across **every** channel, including each per-build `local-<branch>-<hash>-<build-id>` channel.
+`task package` doesn't bump the version: local builds carry an ephemeral *label*, not a new version (see [Building → local build labels](/internals/building/)). Agent definitions and auth belong to the channel, so each per-build `local-<branch>-<hash>-<build-id>` channel starts without them.
 
 ## Runtime modes, channels, and data directories
 
@@ -115,7 +115,7 @@ Installed and portable release builds split channel contents into **version-scop
 
 | Path | Owns |
 |---|---|
-| `config/` | Settings (`settings.json`, including the `keybindings` shortcut overrides) and `widgets.json` for every channel except `stable`, which keeps them one level up in `channels/settings.json` and `channels/widgets.json`. Also a GitHub CLI config folder per agent and remote-host records. Provider credentials are **not** here — they moved to the account-wide `~/.agentmux/shared/providers/<provider>/` in v0.45 (see [Auth flows](/auth/)). |
+| `config/` | Settings (`settings.json`, including the `keybindings` shortcut overrides) and `widgets.json` for every channel except `stable`, which keeps them one level up in `channels/settings.json` and `channels/widgets.json`. Also a GitHub CLI config folder per agent and remote-host records. Provider credentials are **not** here: they live in the channel's `providers/<provider>/` folder (see [Auth flows](/auth/)). |
 | `wan-identity/` | `wan.db`: the channel's WAN instance and agent keys, shared by every version of the channel |
 | `logs/` | `current-host-v<version>.path`, a pointer to the current host log (see [Log discovery](#log-discovery-via-pointer-files)) |
 | `updates/<version>/` | An unpacked update, when it can't be placed beside the running install |
