@@ -178,7 +178,7 @@ Five higher-level, agent-scoped namespaces wrap the low-level handlers above beh
 | `memory.read` | Read one file's content | `agent_id`, `filename` |
 | `memory.write` | Write/overwrite one file (atomic tmp+rename), 10 MB cap | `agent_id`, `filename`, `content` |
 
-This is Personal Memory (stored as "native memory") — see [Mind → Personal](/memory/#personal). It's distinct from an instruction set (`bundle.*`, below).
+This is Personal Memory (stored as "native memory") — see [Mind → Agent memory](/memory/#personal). It's distinct from an instruction set (`bundle.*`, below).
 
 #### `mcp.*`
 

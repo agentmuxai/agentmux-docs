@@ -48,12 +48,12 @@ Instruction sets are managed **app-wide only**:
 
 ![Editing an instruction set: name, description, the provider it's suggested for, instructions, and instructions for Codex that replace the instruction set's own](../../assets/screenshots/memory/memory-bundle-edit.png)
 
-**New instruction set** creates one and **Import instruction set** brings in an `.abf` file. The list also shows the [Global Memory](/memory/#global) entries (marked **Global**) and the blank "vanilla CLI" entry.
+**New instruction set** creates one and **Import instruction set** brings in an `.abf` file. The list also shows the [Workspace instructions](/memory/#global) entries (marked **Global**) and the blank "vanilla CLI" entry.
 
 **Instruction sets…** (under **Advanced** in an agent's **My Agents** panel) picks which instruction sets that agent starts with, and links to **Settings → Agents → Advanced → Instruction sets**, but doesn't edit them itself.
 
 :::caution[Instruction sets are not Personal Memory]
-The **Global** and **Personal** sections of [Mind](/memory/), and the **Personal memory** item in an agent pane's right-click menu, do **not** open the instruction set editor described on this page. They open **Global Memory** and **Personal Memory**, different primitives covered on the [Mind](/memory/#personal) page.
+The **Workspace instructions** and **Agent memory** tabs of [Mind](/memory/), and the **Personal memory** item in an agent pane's right-click menu, do **not** open the instruction set editor described on this page. They open **Global Memory** and **Personal Memory**, different primitives covered on the [Mind](/memory/#personal) page.
 :::
 
 ## Native memory

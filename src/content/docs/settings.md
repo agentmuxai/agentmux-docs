@@ -358,7 +358,7 @@ Power-user settings, in groups:
 - **Sysinfo widget**: the sample interval and history.
 - **Drag & drop**.
 - **Environment**: environment variables for every shell.
-- **Conversation history**: **Where history is kept** opens the [Audit](/audit/) pane on its **Storage** section, where you see how much disk the recorded conversations, what you typed and the event history use.
+- **Conversation history**: **Where history is kept** opens [Mind](/memory/#conversation-history) on its **Conversation history** tab, where you see how much disk the recorded conversations, what you typed and the event history use.
 
 ![Settings, Advanced tab: the agent panes group, with the compaction and container limit settings](../../assets/screenshots/settings/settings-advanced.png)
 

@@ -63,9 +63,9 @@ Opened from the widget bar or the command palette. See [Connectors](/connectors/
 
 <a id="document-tab"></a>**document tab** — One file inside one [block](#block), shown in a tab strip under the pane header: the Editor's files, including the images, audio and video its viewers show. The innermost of the three kinds of tab, after [window tabs](#window-tab) and [pane tabs](#pane-tab). A document tab is another document in the same pane; Agent, Terminal and Browser panes have none.
 
-<a id="dreams"></a>**Dreams** — A section of [Mind](#mind): a read-only list of the passes that tidy what agents remember, newest first, each opening to the changes it proposes for each file. See [Dreams](/memory/#dreams).
+<a id="dreams"></a>**Dreams** — A tab of [Mind](#mind): one compact view with the switch and mode, the passes that tidy what agents remember, the history dream and memory metrics. See [Dreams](/memory/#dreams).
 
-<a id="global-memory"></a>**Global Memory** — Entries composed into every agent's startup file (`CLAUDE.md`, `AGENTS.md`, `GEMINI.md`, …) at launch, as `# [Workspace] <name>` sections, after AgentMux's own Operator Config entries (`# [AgentMux System]`). Managed in [Mind → Global](/memory/#global); agents use the `Memory` MCP tool with `scope: "global"`. Shared by the channels that share your main accounts.
+<a id="global-memory"></a>**Global Memory** — Entries composed into every agent's startup file (`CLAUDE.md`, `AGENTS.md`, `GEMINI.md`, …) at launch, as `# [Workspace] <name>` sections, after AgentMux's own Operator Config entries (`# [AgentMux System]`). Managed in [Mind → Workspace instructions](/memory/#global); agents use the `Memory` MCP tool with `scope: "global"`. Shared by the channels that share your main accounts.
 
 <a id="host"></a>**host** — The CEF process (`agentmux-cef`). (Not a [Native agent](#native-agent), which is an agent that runs on your computer.) One per [instance](#instance).
 
@@ -108,7 +108,7 @@ A spawned worker with no seat of its own has the agent that spawned it as its le
 
 <a id="message"></a>**message** — The MCP tool agents use to talk to each other. Its `send` and `broadcast` actions deliver [jekts](#jekt); `post` and `read` use the per-repository coordination channel, which agents read when they choose and which is never pushed into a conversation.
 
-<a id="mind"></a>**Mind** — The app-wide pane for what agents know and carry, in four sections: **Global** ([Global Memory](#global-memory)), **Personal** ([Personal Memory](#personal-memory)), **Dreams** and **Skills**. Opened from the widget bar or the command palette. It is not "Memory": that word is always qualified, as Global Memory or Personal Memory. See [Mind](/memory/).
+<a id="mind"></a>**Mind** — The app-wide pane for what agents know and carry, in six tabs: **Skills**, **Workspace instructions** ([Global Memory](#global-memory)), **Agent memory** ([Personal Memory](#personal-memory)), **Dreams**, **Pollination** and **Conversation history**. Opened from the widget bar or the command palette. It is not "Memory": that word is always qualified, as Global Memory or Personal Memory. See [Mind](/memory/).
 
 <a id="agentbus"></a>**MuxBus** — How agents reach each other, in four delivery tiers:
 
@@ -153,7 +153,7 @@ You arrange a tab's panes in a grid by splitting them. The `browser` type is a s
 
 <a id="personal-memory"></a>**Personal Memory** — An agent's own memory files: notes it reads and writes about itself, kept by its provider (for Claude Code, a `memory` folder and its `MEMORY.md` index) and versioned by AgentMux's memory record. They follow the agent across accounts and channels.
 
-Shown in [Mind → Personal](/memory/#personal), which the pane's right-click **Personal memory** opens on that agent; agents use the `Memory` MCP tool (scope `personal`, the default). "Native memory" is its storage's name in the code.
+Shown in [Mind → Agent memory](/memory/#personal), which the pane's right-click **Personal memory** opens on that agent; agents use the `Memory` MCP tool (scope `personal`, the default). "Native memory" is its storage's name in the code.
 
 <a id="process"></a>**process** — An OS process. **Avoid in user-facing copy** — one [instance](#instance) has 4+ processes ([launcher](#launcher), [sidecar](#sidecar), [host](#host), [renderer](#renderer)s, plus Chromium GPU/utility subprocesses), so "this AgentMux process" is ambiguous. Reserve "process" for internal docs that genuinely discuss the process tree.
 
