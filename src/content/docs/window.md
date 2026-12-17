@@ -13,7 +13,7 @@ An AgentMux window has three parts: the **top bar**, the **panes** of the curren
 
 ## Top bar
 
-![The top bar: the AgentMux logo menu, a window tab, the widget bar (Agent, Swarm, Memory, Connectors, Files, Browser, Settings, Help and more) and the window buttons](../../assets/screenshots/chrome/chrome-top-bar.png)
+![The top bar: the AgentMux logo menu, a window tab, the widget bar (Agent, Swarm, Mind, Connectors, Files, Browser, Settings, Help and more) and the window buttons](../../assets/screenshots/chrome/chrome-top-bar.png)
 
 From left to right:
 
@@ -21,6 +21,8 @@ From left to right:
 - **Window tabs:** each tab holds its own layout of panes. **New Tab** (`Ctrl+Shift+T` / `⌘T`) adds one; drag a tab below the tab bar to [tear it off](/pane-types/#tab-tear-off) into a new window.
 - **Widget bar:** one icon per pinned widget; click one to open it. Widgets that aren't pinned are under **more** at the end of the bar. Right-click a pinned icon to unpin it.
 - **Window buttons:** minimize, maximize and close.
+
+**Switching window tabs.** A click on a tab covers the whole tab area at once with the theme's background and the AgentMux mark, with its four blocks turning, and the switch finishes behind the cover. When the new tab has settled, the cover fades out. A tab that doesn't settle is shown after about a second and a half anyway, so a pane stuck loading doesn't hold you up.
 
 The main window reopens where you left it, and maximized if it was, after a quit, a crash or an upgrade, on Windows, macOS and Linux. On macOS the other windows of the workspace reopen where they were too.
 
@@ -74,11 +76,13 @@ The mouse's Back and Forward side buttons re-select the panes you had selected b
 
 **A window that stopped switching tabs.** If a window shows nothing or stops following its tabs, AgentMux first tries to repair it. If that doesn't work, a notice at the bottom of the window says "This window stopped switching tabs." with a **Reload** button.
 
-**Reload Window** is also in the AgentMux logo menu and the command palette, for a window that shows nothing for another reason.
+**Reload Window** is in the command palette, for a window that shows nothing for another reason.
 
 ### Tooltips, dates and times
 
 **Hover tooltips** show once the pointer has rested on a button, pill or truncated label for 40 ms, and at once when you move along a row of them.
+
+A status bar tooltip goes away when its item is redrawn or removed, when the pointer leaves the window, when the window loses focus, and when you press `Esc`.
 
 **Dates and times.** Relative times ("5 min. ago", "now") and dates follow your language and regional format, not fixed English wording or a US date order. This covers:
 
@@ -90,21 +94,20 @@ The mouse's Back and Forward side buttons re-select the panes you had selected b
 
 ### Zoom
 
-`Ctrl`+scroll over a pane zooms that pane. Over the title bar, the status bar or a pane header it zooms the interface itself, which starts again at 100% when AgentMux restarts. `Ctrl+Shift`+scroll zooms every pane in the window. See [Keybindings](/keybindings/#find--zoom) and [Zoom system](/internals/zoom/).
+`Ctrl`+scroll over a pane zooms that pane. Over the title bar, the status bar or a pane header it zooms the interface itself. That level is saved (`window:zoom`), so a new window, a new tab, a restart or an upgrade starts at it. `Ctrl+Shift`+scroll zooms every pane in the window. See [Keybindings](/keybindings/#find--zoom) and [Zoom system](/internals/zoom/).
 
 An agent can read and set the same zooms with the `Zoom` tool; every change it makes shows a notice with **Undo** (see [MuxAPI](/internals/muxapi/)).
 
 ### Pinned panes
 
-Pin a pane to keep it on screen, in the same place, in every tab of its window. Do any one of these:
+Pin a pane to keep it on screen, in the same place, in every tab of its window. Do one of these:
 
-- Click the thumbtack in the pane's header.
-- Choose **Pin to window** in the pane's menu.
+- Choose **Pin to window tab** in the pane's menu.
 - Press `Ctrl+Shift+J` (`Cmd+Shift+J` on macOS).
 
-A pinned pane moves into a band along an edge of the window, and the panes of each tab make room beside it. The band holds up to 3 pinned panes and takes at most half the window. A pinned pane is one pane, so switching tabs does not reload it.
+A pinned pane stays where it is and is drawn over the other tabs of its window, so switching tabs does not reload it.
 
-**Unpin from window** (the same menu and shortcut) leaves it as an ordinary pane in the tab it is in. While it is pinned, it is opaque over the other tabs. An agent pins and unpins with the `Pane` tool's `pin` and `unpin` actions.
+**Unpin from window tab** (the same menu and shortcut) leaves it as an ordinary pane in the tab it is in. An agent pins and unpins with the `Pane` tool's `pin` and `unpin` actions.
 
 ## Status bar
 
@@ -125,10 +128,12 @@ From left to right:
 | **GFX** | Whether the window is drawn by the GPU (`HW`), in software (`SW`), or without WebGL. It turns red while this window's page is busy | The graphics panel |
 | **Waiting on you** | One small button for each count above zero: a robot with the agents running (an agent counts as running when it has a process, with or without a pane), then, in the warning colour, the agents that ask you something, the Browser panes that need you, the Vault requests that wait on you, and the Kanban tasks that need you. A narrow bar shows one bell with the total instead. A bell-slash with a count shows asks that ended in the last 2 minutes | The list of what waits on you, one section each for **Asks**, **Browser**, **Vault** and **Tasks**, with who asks, what, how long it has waited and a button (**Go**, **Open** or **Answer**). With nothing waiting, it opens the [Swarm](/subagent-watcher/) |
 | **History** (clock icon) | How much agent history is kept on this computer. It sits just left of the token count | Where the history is kept |
-| ↑ ↓ (right) | Tokens your agents have sent and received this session | Token usage by service |
+| ↑ ↓ (right) | Tokens your agents have sent and received this session in this window; other windows count their own | Token usage by service |
 | **Offline** or **Connection issues** | Shown only when a service AgentMux needs can't be reached. **Offline** (red): MuxBus or a model provider's API can't be reached at all. **Connection issues** (amber): some requests to one have kept failing for more than 30 seconds. Hover it for each service and since when. It clears when the service answers | — |
 | Host name | This computer's name, with the LAN discovery indicator (◇) and the MuxBus Cloud dot | The host panel |
 | Version | The AgentMux version | The instance panel |
+
+While LAN discovery is searching, the ◇ shows a blue highlight running along its border, and so does the cloud dot while AgentMux connects to the cloud. The cloud dot also follows a sign-in or sign-out made in another window.
 
 On AgentMux Web, a hosted workspace that is about to stop shows **Stops in** and the time left at the right of the bar. Click it to see why it stops, and choose **Keep running** or **Stop now**.
 
@@ -243,7 +248,7 @@ The figure in the status bar is the **Conversation history**: the compacted conv
 
 The CLI's own session files, archived sessions and the jekt audit trail are listed too, under **Not in the total**, so nothing is hidden. The free space inside the history file is listed as **Reclaimable free space** when there is some.
 
-AgentMux keeps history forever, so the total only grows. The panel says when it was measured. **Measure again** measures anew, and **Open Storage** opens the [Audit](/audit/) pane on its **Storage** section, where the free space can be given back.
+AgentMux keeps history forever, so the total only grows. The panel says when it was measured. **Measure again** measures anew, and **Open Storage** opens [Mind](/memory/#conversation-history) on its **Conversation history** tab, where the conversation history storage is shown.
 
 ### Host
 
@@ -251,14 +256,14 @@ The panel opens from the computer's name. At the top: the name, and, when the wi
 
 - **This computer** and **LAN**: the computer's name, and one line that says where it stands on the local network, such as "On and listening" or "Off: other computers can't find this one".
 - The [LAN discovery](/lan-discovery/) switch, with its warnings and the peers it found. On Windows a firewall warning has a **Set up** button.
-- **Pair a device** (on the computer that runs AgentMux).
+- **Pair**: **Pair a computer** and **Pair a mobile device**, two different things (see [Pairing](/pairing/)).
 - **Publish to my devices**: whether this computer tells your signed-in devices it is online when they are not on this network (`cloud:publishpresence`).
 - [MuxBus Cloud](/auth/) sign-in.
 - **All network settings**, which opens the Devices settings.
 
 Below that, on the computer that runs AgentMux, the local endpoints (IPC, backend, WebSocket, DevTools).
 
-![The host panel: OS, IP, PID and data folder; LAN discovery switched off with Pair a device; MuxBus Cloud with Sign in; and the IPC, backend and WS endpoints](../../assets/screenshots/chrome/chrome-status-host.png)
+![The host panel: OS, IP, PID and data folder; LAN discovery switched off with Pair a mobile device; MuxBus Cloud with Sign in; and the IPC, backend and WS endpoints](../../assets/screenshots/chrome/chrome-status-host.png)
 
 ### Instance panel
 

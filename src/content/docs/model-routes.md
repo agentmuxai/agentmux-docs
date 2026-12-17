@@ -7,9 +7,22 @@ description: "Run an agent on another model through a model route: which models 
 AgentMux is **alpha software** and under heavy active development. Many features described in these docs may be incomplete, unstable, or not yet implemented. Expect breaking changes between releases. We welcome bug reports and feedback on [GitHub Issues](https://github.com/agentmuxai/agentmux/issues).
 :::
 
-A **model route** lets a Claude Code agent run on a different model than your plan's, and pay for it with a key of yours instead of a plan. The agent is the same agent: same pane, same conversation, same tools. Only the model that answers, and who pays for it, change.
+A **model route** lets an agent run on a different model than its own sign-in's, and pay for it with a key of yours instead of a plan. The agent is the same agent: same pane, same conversation, same tools. Only the model that answers, and who pays for it, change.
 
-AgentMux offers two routes, **OpenRouter** and **Bedrock**. Both serve Claude Code agents only.
+AgentMux offers two routes, **OpenRouter** and **Bedrock**. Which harnesses a route serves depends on the route:
+
+| Harness | OpenRouter | Bedrock |
+|---|---|---|
+| Claude Code | yes | yes |
+| Grok Build | yes | yes |
+| OpenCode | yes | yes |
+| Pi | yes | yes |
+| Hermes Agent | yes | no |
+| Codex CLI (a Native agent) | yes | no |
+
+Other harnesses run only on their own sign-in or key. A Codex agent that runs in a container can't use a route; run it as a Native agent, or take it off the route.
+
+An agent on a route is never asked to sign in to its harness. The model popup of Grok Build, OpenCode, Pi and Hermes Agent offers the routes before the agent has ever run.
 
 ## How it works
 
@@ -29,6 +42,22 @@ AgentMux counts what each agent uses, in dollars, and stops an agent that reache
 | **Qwen3.8 Max** | 1M | yes |
 | **Kimi K3** | 1M | yes |
 | **Kimi K3.1 Pro** | 1M | yes |
+
+#### Free models
+
+OpenRouter also serves five `:free` models after the paid list, under **Free models: no charge, limited requests per minute and per day**. All five call tools and think, and each counts as $0 so it never moves an agent's or OpenRouter's daily [spend cap](#spend-caps).
+
+| Model | Context | Reads images |
+|---|---|---|
+| **Muse Ember 1.1 (free)** | 1M | yes |
+| **Nemotron 3 Ultra (free)** | 1M | no |
+| **Nemotron 3.5 Super VL (free)** | 1M | yes |
+| **Flint 1.1 (free)** | 262K | no |
+| **Nemotron 3.5 Lightning (free)** | 1M | no |
+
+OpenRouter caps free models at 20 requests a minute. It also caps them at 50 requests a day when your OpenRouter key has under $10 of credits ever bought, or 1,000 a day from $10 up.
+
+When OpenRouter returns a rate limit on a free model, AgentMux gives the agent one rate-limit sentence instead of a sign-in prompt. For the per-minute limit, it says how many seconds remain. For the daily limit, it names the UTC reset hour and notes that buying $10 of credits raises the cap to 1,000 requests a day. Without a reset header, it states both limits and suggests waiting or picking a paid model.
 
 ### Bedrock
 
@@ -60,7 +89,7 @@ If the context is still more than 1.5 times that point, AgentMux sends the agent
 
 ## Add the route's key
 
-A route needs an **API key** entry in the Vault whose **Label** starts with the route's name: **OpenRouter API key** for OpenRouter, **Bedrock API key** for Bedrock (capitals don't matter, and a longer label such as `OpenRouter API key (work)` works).
+A route needs an **API key** entry in the Vault whose **Label** starts with the route's name. For OpenRouter that is **OpenRouter API key**, and for Bedrock **Bedrock API key** (capitals don't matter, and a longer label such as `OpenRouter API key (work)` works).
 
 Add it in the Vault's **API keys** section; see [The Vault](/vault/#add-an-entry).
 
@@ -68,18 +97,20 @@ Without it, the route's models in the **Model** popup are greyed with **key miss
 
 ## Put an agent on a route
 
-- **In the agent's pane:** open the **Model** popup in the composer strip and pick a model under the route's name (see [Pane Types](/pane-types/#composer-strip)). The agent keeps its conversation and restarts after its turn.
+- **In the agent's pane:** open the **Model** popup in the composer strip and pick a model under the route's name (see [Pane Types](/pane-types/#composer-strip)). The agent keeps its conversation and restarts after its turn. Grok Build is the exception: moving onto or off a route starts a new session.
 
   Your pick is your approval: that agent now spends your OpenRouter key. A **Back to *model*** row returns it to where it was.
 
   By default the conversation is resumed on the new model. A model that did not write a long conversation can read it badly, so the popup has a **Start a fresh session** choice.
 
   Turn it on and the next model change starts the new model without the earlier conversation, with a note that says where to find it (the conversation stays in your record).
+
 - **By an agent:** a leader that spawns or creates an agent can name the route and model (`Agents` tool, `route` and `model`; see [the Agents tool](/internals/muxapi/#agents)).
 
   A leader changes a model on a route with `Agents` `update` and `route` or `model`. `fresh: true` starts a new session on the new model, with `handoff` as its first message, instead of resuming the conversation. A change without `fresh` answers with a warning.
 
   A worker spawned without one inherits its leader's route. AgentMux asks you first. The prompt says where the agent's traffic goes and that it is billed to your key, not to a plan, for every turn until it is stopped.
+
 - **Back to your plan:** pick a model under **Your plan** in the popup.
 
 ### How often a model can change
@@ -98,7 +129,7 @@ The agent's cost for the day and the model's context window come from AgentMux's
 
 ### When a route refuses a request
 
-A route that refuses a request (a Bedrock model your AWS account has no access to, a key the route turns down) is shown as **The model route refused the request**, with the provider's own reason, not as a sign-in problem.
+A route that refuses a request (a Bedrock model your AWS account has no access to, a key the route turns down) is shown as **The model route refused the request**. The card gives the provider's own reason, not a sign-in problem.
 
 The agent has no sign-in to fix and keeps taking messages. Change its model, or send the message again once the route allows it.
 
@@ -143,13 +174,13 @@ Each of these happens once per agent per UTC day. An agent whose cap is **none**
 
 An agent with no figure for today shows no chip. `Agents list` carries the same figures for a tool call.
 
-**The card.** At its own cap the agent's pane shows **Stopped: this agent used $50 of its $50 today.** with *Its requests are refused until you raise the cap, or the UTC day ends.* and three buttons:
+**The card.** At its own cap the agent's pane shows **Stopped: this agent used $50 of its $50 today**. It also says *Its requests are refused until you raise the cap, or the UTC day ends.* and has three buttons:
 
 - **Raise to $100** doubles the cap (at least $5 more) and takes the stop off. The agent carries on when you next message it.
 - **Reset today** sets today's figure to zero.
 - **Dismiss** takes the card off the pane. The stop stays.
 
-When the route's cap is the one used, the card reads **Stopped: the cap for OpenRouter (DeepSeek V4.1 Flash) is used today ($500 of $500).** and *Every agent on the route is stopped until the route's cap is raised in Settings or the UTC day ends.*
+When the route's cap is the one used, the card reads **Stopped: the cap for OpenRouter (DeepSeek V4.1 Flash) is used today ($500 of $500)**. It also says *Every agent on the route is stopped until the route's cap is raised in Settings or the UTC day ends.*
 
 It has only **Dismiss**. The stop also ends at the next UTC midnight, without anyone raising anything.
 
@@ -171,7 +202,9 @@ AgentMux counts what agents use; it doesn't know your balance with the provider.
 
 - Every agent with an open pane on the route shows **Route out of credits**, and its messages wait.
   - Hovering its chip on the Swarm card says it is stopped because the route has no credits left, not by a cap.
-- Each of those agents' leaders on this computer gets one note naming them, and you get one notification: **OpenRouter is out of credits, so 3 agents can't work. Add credits to the route's key in the provider's account; they start again by themselves.** Nothing more is said about the route until it works again.
+- Each of those agents' leaders on this computer gets one note naming them, and you get one notification that the route is out of credits.
+  - The notification reads **OpenRouter is out of credits, so 3 agents can't work. Add credits to the route's key in the provider's account; they start again by themselves.**
+  - Nothing more is said about the route until it works again.
 - Add credit at the provider. The agents try the route again every few minutes; once one request works, the notice comes off every pane and the agents carry on, with no restart and no message from you.
 
 An agent on its own provider key, with no route, is told the same way for itself alone. An agent whose key or entry is gone is told that the route has no usable key.

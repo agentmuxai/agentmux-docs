@@ -5,7 +5,7 @@ description: How `Ctrl+/-/0`, `Ctrl+Scroll` and `Ctrl+Shift+Scroll` route to per
 
 AgentMux has **one** zoom framework, used by every pane type that supports zooming. Three keyboard inputs (`Ctrl+/-/0`) and two mouse inputs (`Ctrl+Wheel`, and `Ctrl+Shift+Wheel` for every pane in the window) flow through it.
 
-Per-pane zoom lives on block meta (`term:zoom`). For **agent** panes it is additionally mirrored into a durable per-agent store so the zoom survives the block (see [Persistence](#persistence)). Chrome zoom is kept per window until the app restarts (see the table below).
+Per-pane zoom lives on block meta (`term:zoom`). For **agent** panes it is additionally mirrored into a durable per-agent store so the zoom survives the block (see [Persistence](#persistence)). Chrome zoom is kept per window and also saved as the `window:zoom` setting, so it comes back after a restart (see the table below).
 
 The one pane that doesn't use this framework is the Browser pane, whose page has Chromium's own per-site zoom ([Browser pane](/browser-pane/#zoom)).
 
@@ -14,7 +14,7 @@ The one pane that doesn't use this framework is the Browser pane, whose page has
 | Mode | Scope | Persistence | Mechanism |
 |---|---|---|---|
 | **Per-pane** | One block (agent panes: also persisted **per-agent**) | `term:zoom` on block meta — the live value; for agent panes also mirrored into a durable per-agent `ui:zoom` content blob (see [Persistence](#persistence)) | Terminal panes: `term.options.fontSize = base * zoom`. Other view types: CSS `zoom` on the view root. |
-| **Chrome** | Whole window | `chromeZoomAtom` + `--zoomfactor` on `:root`, kept in the window's `sessionStorage` (`agentmux:chrome-zoom`), so a reload of the window (a recycle, a version-skew reload) keeps it and a restart of AgentMux starts at 100% | Title bar, status bar, pane headers and the browser toolbar use `calc(... * var(--zoomfactor))` for their dimensions and fonts. |
+| **Chrome** | Whole window | `chromeZoomAtom` + `--zoomfactor` on `:root`, kept in the window's `sessionStorage` (`agentmux:chrome-zoom`), so a reload of the window (a recycle, a version-skew reload) keeps it; the `window:zoom` setting holds the last level you set, in any window, and a window with none of its own (a new tab, a restart, an upgrade) starts there | Title bar, status bar, pane headers and the browser toolbar use `calc(... * var(--zoomfactor))` for their dimensions and fonts. |
 
 Per-pane is what users hit by default (zoom in/out adjusts the focused pane). Chrome zoom fires when the cursor is over the title bar / status bar / pane header / browser toolbar during `Ctrl+Wheel`. Both are clamped to 50%–200%.
 
@@ -45,7 +45,7 @@ The **chrome path** (`chromeZoomIn/Out`) updates `chromeZoomAtom`, the `--zoomfa
 
 A wheel or trackpad sends several events a frame. So the page is brought to the wanted level once a frame (the first step of a burst at once, the rest with the next frame), not once per event.
 
-Don't look for chrome zoom under `term:zoom` — it lives in the atom, scoped to the window, and starts again at 100% when AgentMux restarts.
+Don't look for chrome zoom under `term:zoom` — it lives in the atom, scoped to the window, with the last level you set saved as the `window:zoom` setting.
 
 A pane shows the level it just asked for before the backend has stored it.
 

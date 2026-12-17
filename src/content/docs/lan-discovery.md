@@ -47,7 +47,7 @@ What it does not do: enforce any policy on peers, or share workspace state betwe
 
 ## What the `lan_key` allows
 
-The `lan_key` is sent in cleartext, so **treat it as known to every device on the network.** It is a separate key from the instance's full auth key and opens only a short list of routes. With it, anyone on the LAN can:
+The `lan_key` is sent in cleartext, so **treat it as known to every device on the network.** It is a separate key from the instance's full auth key and opens only a short list of routes. What it gets a caller depends on [pairing](/pairing/): a computer that is on your account or paired with you as your own is served as below, and one that is neither is refused a message, the agents' names and status, the fleet feed, files and every remote operation, with the reason "not paired with this machine". For a week after this computer first runs a version with pairing, a computer that still runs an older AgentMux keeps the routes that were open to it, and a caller holding only the `lan_key` reads the minimal fleet feed (names, where each agent runs and its state); both are logged, so computers you already trusted keep working while you pair them. With the `lan_key` alone, anyone on the LAN who is served can:
 
 - send a message into any of your agents' conversations, with files if the message carries a valid signature.
   - The message is marked `DELIVERY=lan` and, when it carries no signature that could be checked, `TRUST=network-claimed`; it is not flagged sensitive unless its content triggers that.
@@ -68,7 +68,7 @@ Click the hostname in the status bar to open the host popover, and flip the **LA
 
 The network part of the popover is the same on every page, the AgentMux Headless page in a browser included, so a Headless server turns LAN discovery on from its own browser window. The popover then lists the peers found (see [The network pill](#the-network-pill)), or says `Searching for peers…`.
 
-![The host popover with LAN discovery switched off, and Pair a device](../../assets/screenshots/chrome/chrome-status-host.png)
+![The host popover with LAN discovery switched off, and Pair a mobile device](../../assets/screenshots/chrome/chrome-status-host.png)
 
 The toggle writes `"network:lan_discovery": true` to `settings.json` and starts discovery and the LAN listeners **immediately**, with no restart. Turning it off stops advertising, closes the LAN listeners and clears the peer list.
 
@@ -121,7 +121,7 @@ A filled ◆ means peers were found, and its tooltip reads "*n* on LAN". An empt
 
 When peers were heard and one of the last four applies, the tooltip leads with the count and reads as one sentence, for example "2 peers heard, but Windows Firewall is blocking incoming connections to AgentMux…". The glyph is then the filled ◆: this computer hears the peers, but the firewall keeps them from reaching it.
 
-With discovery on, each AgentMux found on your network is a row in the popover. Click a row to expand it:
+With discovery on, each AgentMux found on your network is a row in the popover. To pair one of them, use **Pair a computer** in the **Pair** block (see [Pairing](/pairing/)). Click a row to expand it:
 
 | Row | What |
 |---|---|
@@ -130,15 +130,17 @@ With discovery on, each AgentMux found on your network is a row in the popover. 
 | **Agents** | How many agents it has, with **Show in Swarm** |
 | **Last seen** | How long ago the peer was last seen |
 
+After an AgentMux upgrade on a peer, the list shows that computer once: the older release's entry, which stays until its record expires (about 75 minutes), is hidden while the newer one answers. Two computers that look alike in everything a name can say are listed with the port added (`name:port`), and a `host` argument accepts either form.
+
 A peer whose agent sent a message that was refused because its key changed has a warning on its row, with **Review in Settings › Devices › Pinned senders**. Accepting a new key stays in Settings, beside its explanation.
 
 The pill doesn't change a peer's trust by itself, and has no control to send to or quarantine a peer: agents send with the `Message` tool.
 
-## Pairing the mobile app
+## Pair a mobile device
 
-With LAN discovery on, the host popover has **Pair a device** (it is disabled while discovery is off). It shows a QR code for the AgentMux mobile app.
+With LAN discovery on, the network panel's **Pair** block has **Pair a mobile device** (its **Show the QR code** is disabled while discovery is off). It shows a QR code for the AgentMux mobile app. To pair another computer instead, see [Pairing](/pairing/).
 
-The code holds a one-time pairing code and the fingerprint of this computer's certificate, never the instance's auth key or the `lan_key`. It works once, for two minutes (the popover counts it down):
+The code holds a one-time pairing code and the fingerprint of this computer's certificate, never the instance's auth key or the `lan_key`. It works once, for two minutes (the panel counts it down):
 
 - **New code** cancels it and shows another.
 - **Copy link** copies the same pairing as a link for another AgentMux computer's Tower.
@@ -192,11 +194,12 @@ The summaries go out through the same route as your agents' names, so anyone on 
 
 With LAN discovery on, an agent can do on another machine what it can do on its own, without a person's agent over there having to read a message and act.
 
-It names the machine in a `host` argument of the [`Agents`, `Tasks`, `Identity` and `App` tools](/internals/muxapi/#acting-on-another-machine). It can:
+It names the machine in a `host` argument of the [`Agents`, `Tasks`, `Identity`, `Drone` and `App` tools](/internals/muxapi/#acting-on-another-machine). It can:
 
 - start, open or stop an agent there
 - set its seat or environment
 - file a task on its board or read it
+- start one of its [drones](/drone/#the-drone-tool-for-agents) (`Drone` `fire`), as the agent, never as you: its owner there is asked first unless the drone was given to that agent
 - list or switch its accounts and start a sign-in
 - read what each of its agents runs on (`Agents` `list` and `status`)
 - read its version, health and logs
@@ -228,7 +231,7 @@ Remote operations travel over the LAN only: a peer has to be found by LAN discov
 
 A message sent to an agent on another machine on your network arrives as `DELIVERY=lan`, marked `TRUST=lan-verified` when the sender's signature checks out. A verified message can carry files (up to 50 MB each and 100 MB in all).
 
-If the agent it is for is signed out or out of quota, a verified message is held on the receiving machine for up to 24 hours, with its files. It is delivered with its original trust when the agent can work, as a message from that machine's own agents would be; see [Durable hold](/internals/jekt-protocol/#44-durable-hold).
+If the agent it is for is signed out or out of quota, a verified message is held on the receiving machine for up to 24 hours, with its files. It is delivered with its original trust when the agent can work, as a message from that machine's own agents would be; see [Durable hold](/internals/jekt-protocol/#durable-hold).
 
 A message that isn't verified is refused instead, with a reason the sender can read. The answer to `Message` `send` says which happened.
 
@@ -269,6 +272,12 @@ The Windows installer has an **Allow LAN access (asks for administrator permissi
 - Don't allow it on **Public** networks unless you want the LAN listeners reachable from coffee-shop and conference Wi-Fi.
 
 If Windows Firewall asks whether to allow AgentMux anyway, answer for Private networks only. To change an answer later, edit the rule in Windows Defender Firewall (`Allow an app through firewall`), or run **Set up** again.
+
+## macOS Local Network
+
+macOS refuses every send on the local network, without saying so, until you allow the program in **System Settings > Privacy & Security > Local Network**. When LAN discovery is on and AgentMux finds that macOS is what stops this computer being found, the network panel shows a notice beside the **LAN discovery** switch: "macOS is blocking the local network". It says other computers cannot find this one and which entry to switch on. For [AgentMux Headless](/headless-server/) the entry is listed as `agentmux_srv`, with letters and digits after it.
+
+**Open Local Network settings** in the notice opens that page. It is offered in the desktop app, and in a browser on the same Mac as the server; a browser on another computer would open its own settings, so it has no button.
 
 ## Why it's off by default
 

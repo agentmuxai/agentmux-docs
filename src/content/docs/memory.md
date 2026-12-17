@@ -1,51 +1,54 @@
 ---
-title: "Memory"
-description: The Memory pane — Global Memory every agent starts with, each agent's Personal Memory, the Dreams record, Skills, and the Bundles that package them.
+title: "Mind"
+description: The Mind pane — Skills, Workspace instructions, Agent memory, Dreams, Pollination and Conversation history.
 ---
 
 :::caution[Alpha Software]
 AgentMux is **alpha software** and under heavy active development. Many features described in these docs may be incomplete, unstable, or not yet implemented. Expect breaking changes between releases. We welcome bug reports and feedback on [GitHub Issues](https://github.com/agentmuxai/agentmux/issues) or [Discord](https://agentmux.ai/discord).
 :::
 
-**Memory** is the app-wide pane for what agents know and carry: the instructions every agent starts with, what each agent writes in its own memory, skills, and the bundles that package them. Its companion pane, [Connectors](/connectors/), holds what agents connect to outside AgentMux: accounts, MCP servers and remote hosts.
+**Mind** is the app-wide pane for what agents know and carry: the skills every agent can use, the instructions every agent starts with, what each agent writes in its own memory, Dreams and Pollination, and the conversation history kept on this machine. Its companion pane, [Connectors](/connectors/), holds what agents connect to outside AgentMux: accounts, MCP servers and remote hosts.
 
-![The Memory widget when it first opens](../../assets/screenshots/widgets/widget-memory-small.png)
+![The Mind widget when it first opens](../../assets/screenshots/widgets/widget-memory-small.png)
 
-Memory is a regular pane (icon: `brain`), opened from the widget bar like any other. It has five sections, as tabs along the top of the pane (`frontend/app/view/memory/memory.tsx`):
+Mind is a regular pane (icon: `brain`, view id `memory`), opened from the widget bar like any other. It has six tabs, in this order along the top of the pane (`frontend/app/view/memory/memory.tsx`):
 
-| Section | What it manages |
+| Tab | What it manages |
 |---|---|
-| **Global** | Global Memory: instructions composed into every agent's startup file |
-| **Personal** | Personal Memory: what each agent writes in its own memory files, with history |
-| **Dreams** | The record of the passes that tidy what agents remember |
 | **Skills** | The skills you add, and which agents each one reaches |
-| **Bundles** | Instructions and skills packaged to give to agents; imports [ABF](/abf/) (`.abf`) files |
+| **Workspace instructions** | Global Memory: instructions composed into every agent's startup file |
+| **Agent memory** | Personal Memory: what each agent writes in its own memory files, with history |
+| **Dreams** | Turn Dreams on and see the passes, the history dream and memory metrics in one compact tab |
+| **Pollination** | Off until the `pollination:enabled` setting is on; it moves knowledge an agent picked up outside its specialty to the specialist who owns it |
+| **Conversation history** | How much conversation history is on this machine, what it is made of, and how long it is kept |
 
-Memory opens on **Global**. The pane title names the section, for example "Memory · Skills". In a narrow pane the tabs show only their icons; in a wide one they stop growing and sit at the left. `Ctrl` + mouse wheel zooms the pane.
+Mind opens on **Skills**. The pane title names the section, for example "Mind · Skills". In a narrow pane the tabs show only their icons; in a wide one they stop growing and sit at the left. `Ctrl` + mouse wheel zooms the pane.
 
-## Opening Memory
+## Opening Mind
 
-- **Widget bar:** click **Memory**. It is pinned by default. If a Memory pane is already open in the tab, the click focuses it instead of opening another.
-- **Command palette:** run **Memory**. Searching for "skills" or "bundles" also finds it.
-- **macOS app menu:** **Memory…**.
+- **Widget bar:** click **Mind**. It is pinned by default. If a Mind pane is already open in the tab, the click focuses it instead of opening another.
+- **Command palette:** run **Mind**. Searching for "memory" or "skills" also finds it.
+- **macOS app menu:** **Mind…**.
 - **Keybinding:** `Ctrl+Shift+O` then `M` (`⌘⇧O` then `M`), or bind `app:memory` to your own keys.
 
-Links elsewhere in the app open Memory on the right section:
+Links elsewhere in the app open Mind on the right section:
 
-- An agent pane's right-click menu has **Personal memory**, which opens **Personal** on that agent. The **Bundles…** dialog in its My Agents panel links to **Memory → Bundles**.
-- A deep link opens Memory on a section: `agentmux://memory/<section>`, with `global`, `personal`, `dreams`, `skills` or `bundles`.
-  - Add `?agent=<id>` to open **Personal** on one agent (an agent may name only itself).
-  - A link, a button or a notice that points at Memory opens the Memory pane already in the window instead of a second one. See [Deep links](/deep-links/).
+- An agent pane's right-click menu has **Personal memory**, which opens **Agent memory** on that agent.
+- A deep link opens Mind on a section (the link keeps the name `memory`): `agentmux://memory/<section>`, with `skills`, `global`, `personal`, `dreams`, `pollination` or `conversation-history`.
+  - Add `?agent=<id>` to open **Agent memory** on one agent (an agent may name only itself).
+  - `history` and `metrics` open **Dreams** at the **History dream** and **Metrics** groups.
+  - A link, a button or a notice that points at Mind opens the Mind pane already in the window instead of a second one. See [Deep links](/deep-links/).
 
-## Global
+<a id="global"></a>
+## Workspace instructions
 
-**Global Memory** is a set of entries that every agent inherits at launch (`frontend/app/view/global-bundle/global-bundle-manager.tsx`). The section reads "Every agent inherits this at launch — takes effect after a restart. Drag entries to change their order."
+**Workspace instructions** holds **Global Memory**: a set of entries that every agent inherits at launch (`frontend/app/view/global-bundle/global-bundle-manager.tsx`). The section reads "Every agent inherits this at launch — takes effect after a restart. Drag entries to change their order."
 
 It shows a tile per entry, a read-only `CLAUDE.md` tile, a **Combined preview** of what agents receive, and **+ Add memory**. Click a tile to open the entry with its history, a diff view and revert.
 
 Entries you remove are listed under **Removed**, with who removed each (you, or an agent's name) and how long ago. **Restore** puts an entry back at the end of the order. A removal is recorded in the entry's history either way.
 
-![Memory → Global: AgentMux's system entries, three of your own entries, the read-only CLAUDE.md, Combined preview and + Add memory](../../assets/screenshots/memory/memory-global.png)
+![Mind → Workspace instructions: AgentMux's system entries, three of your own entries, the read-only CLAUDE.md, Combined preview and + Add memory](../../assets/screenshots/memory/memory-global.png)
 
 ![A Global Memory entry opened: Edit, move up and down, Remove, its versions, and its text](../../assets/screenshots/memory/memory-global-entry.png)
 
@@ -76,7 +79,7 @@ The card lists what the agent was given, not the text itself (`frontend/app/view
 
 Every change to Global Memory is also written to a Global Memory record that keeps each entry's versions and the order of entries (`crates/srv-core/src/backend/memory/global_record.rs`). Channels that share your main accounts share one Global Memory; an isolated channel (for example a development build) keeps its own.
 
-On an isolated channel, the Global section shows a banner when another scope has entries this channel doesn't: "This channel keeps its own Global Memory. … has N entries it doesn't: …".
+On an isolated channel, the Workspace instructions tab shows a banner when another scope has entries this channel doesn't: "This channel keeps its own Global Memory. … has N entries it doesn't: …".
 
 **Bring them here** copies them in (an entry whose name is already taken is renamed); agents get them at their next launch. Nothing is shared without this click (`frontend/app/view/global-bundle/GlobalMemoryImportBanner.tsx`).
 
@@ -111,7 +114,7 @@ AgentMux's own system entries have no switch, because they never leave the machi
 
 - **Last write wins.** The machine that saves an entry stamps the time, and every machine keeps that time, so they all agree on it.
   - The newer write wins; on a tie the one with the larger content hash does.
-  - Each machine keeps its own history of the entry (**Memory → Global**, an entry's versions), so an overwritten version can be reverted.
+  - Each machine keeps its own history of the entry (**Mind → Workspace instructions**, an entry's versions), so an overwritten version can be reverted.
 - **A removal is a write too.** An entry removed on one machine and edited later on another comes back.
 - **A machine that was offline catches up** the next time it is found: peers compare what they hold and send what the other lacks or has older.
   - A peer is also compared again every ten minutes, to heal a lost send.
@@ -119,15 +122,16 @@ AgentMux's own system entries have no switch, because they never leave the machi
 - **What doesn't:** AgentMux's own system entries never leave or enter. A fleet write for an entry that is `machine` here is skipped, so a machine keeps what its owner kept.
 - **Needs a trusted machine.** Fleet sync uses [remote operations](/internals/muxapi/#acting-on-another-machine): both machines need LAN discovery on, and the receiving one must trust the sender's install. Setting `"network:remote_ops": false` on a machine stops it taking part.
 
-## Personal
+<a id="personal"></a>
+## Agent memory
 
-<a id="native-memory"></a>**Personal Memory** is the set of free-form `.md` files an agent reads and writes about itself: notes, running context, anything it wants to keep between turns. It is a different thing from a [bundle](/bundles/). A bundle is a reusable *definition* you give an agent; Personal Memory is a scratchpad an already-running agent keeps for itself. ("Native memory" is the name of its storage in the code.)
+<a id="native-memory"></a>**Personal Memory** is the set of free-form `.md` files an agent reads and writes about itself: notes, running context, anything it wants to keep between turns. It is a different thing from an [instruction set](/bundles/). An instruction set is a reusable *definition* you give an agent; Personal Memory is a scratchpad an already-running agent keeps for itself. ("Native memory" is the name of its storage in the code.)
 
 This section is the app-wide view of every agent's Personal Memory. Pick an agent, then a file, to see its content, history and diffs, and to revert to an earlier version.
 
 From an agent's pane, right-click and choose **Personal memory** to open this section on that agent.
 
-![Memory → Personal: a card per agent with how many memory files it has, a filter and Has memories](../../assets/screenshots/memory/memory-personal.png)
+![Mind → Agent memory: a card per agent with how many memory files it has, a filter and Has memories](../../assets/screenshots/memory/memory-personal.png)
 
 ![One agent's Personal memory: its claimed memory folders and its two files](../../assets/screenshots/memory/memory-personal-files.png)
 
@@ -138,7 +142,7 @@ Above an agent's files, two collapsible panels (`frontend/app/view/native-memory
   - **Release…** gives a folder up, so another agent that uses it can sync its memory there.
   - If the agent still uses it, its next launch claims it again.
 
-Adopting and releasing are confirmed in a question over the Memory pane ("Adopt earlier memory into *agent*?" with **Cancel** / **Adopt**; "Release *agent*'s claim on this folder?" with **Cancel** / **Release**). It covers that pane only, so the other panes stay usable.
+Adopting and releasing are confirmed in a question over the Mind pane ("Adopt earlier memory into *agent*?" with **Cancel** / **Adopt**; "Release *agent*'s claim on this folder?" with **Cancel** / **Release**). It covers that pane only, so the other panes stay usable.
 
 An agent driving the UI can open the question but can't read or answer it, so it can't confirm for you. **Cancel**, **Escape** and closing the pane leave the memory as it was. Adopted files appear in the agent's folder at its next launch.
 
@@ -167,7 +171,7 @@ AgentMux keeps its own **memory record** for each agent, keyed by the agent's ID
   - If a file changed on both sides, the disk version wins and the other is kept beside it as a `<name>__conflict_<id>.md` file.
   - This is how memory follows an agent into a new account, working directory or channel.
 - **While the agent runs**, AgentMux watches its memory folder and records a file Claude writes once it has been unchanged for about 2 seconds, with a periodic sweep as a backup (`crates/srv-core/src/backend/memory/native_drift.rs`).
-- **AgentMux's own writes** — `Memory` `write`, edits in Memory → Personal, revert — go into the record first, then to the file.
+- **AgentMux's own writes** — `Memory` `write`, edits in Mind → Agent memory, revert — go into the record first, then to the file.
 - **Shared folders:** two agents can end up with the same memory folder (same account and working directory, for example).
   - AgentMux only syncs the record with a folder it can show belongs to this agent alone; a shared folder is left as it is (`crates/srv-core/src/backend/memory/dir_claims.rs`).
   - The first time an agent's record meets a folder, a file whose content another agent's record already has is held for you to review instead of being taken over. It shows up in the adoption panel above.
@@ -176,23 +180,33 @@ AgentMux also writes each file through to the `db_agent_native_memory` mirror on
 
 ## Dreams
 
-**Dreams** is the record of the passes that tidy what agents remember, and where you turn them on. Its header reads "Compact shortens what the agent is working with now. Dream tidies what it remembers. Prune clears old saved conversation to free space."
+**Dreams** is where you turn on the passes that tidy what agents remember and read the record. It is one compact tab:
+
+- The top row has the **Dreams** switch and the **How a dream is applied** mode selector.
+- Below it is the one-line explainer: "Compact shortens what the agent is working with now. Dream tidies what it remembers. Prune clears old saved conversation to free space."
+- Below that are three collapsible groups: **Passes**, **History dream** and **Metrics**. Click a group's name to open or close it; a group loads when it first opens. Hover a group's name for its one-sentence tooltip; the longer explanations are there instead of on the page.
 
 A dream reads one agent's own memory notes once, asks a model to tidy them (merge duplicates, drop stale notes) and proposes the changes. It never changes a note by itself: you apply or reject what it proposes.
 
 ### Turning dreams on
 
-At the top of the section:
+In the top row:
 
-- **Dreams** is the switch. It starts **off**: "Off. Nothing is sent to a model, and a dream you ask for waits until you turn this on."
-  - Turned on, it reads "On. A queued dream reads the agent's notes once, on the agent's own account and plan quota."
+- **Dreams** is the switch. It starts **off**: hover it for "Off. Nothing is sent to a model, and a dream you ask for waits until you turn this on."
+  - Turned on, its tooltip reads "On. A queued dream reads the agent's notes once, on the agent's own account and plan quota."
   - It is the `dreams:enabled` setting.
   - `dreams:model` (default `claude-sonnet-5-5`) is the model a pass runs on.
   - `dreams:maxtokens` (default 120000) is the most tokens one pass reads.
   - A pass counts its prompt at the measured rate of memory text and leaves out the notes that do not fit; its row says which.
-- **Dream now**: choose an agent under **Agent to dream** and press the button to queue a dream of that agent's memory.
+- **How a dream is applied** chooses the mode. Hover the selector for the mode's tooltip:
+  - **Wait for me** waits for you to apply a dream; no second model reads it.
+  - **Wait for me, with a second check** has a second model read each change, then waits for you with its verdicts.
+  - **Apply on their own after a second check** applies a change the second model and the rules both pass, and lists it for undo.
+  - When no second model can check dreams, a note under the row says so and the selector waits for you.
+- In **Passes**, **Dream now** queues a dream: choose an agent under **Agent to dream** and press the button.
   - "Queued. It starts within a minute." appears when Dreams are on, and "Queued. It waits until Dreams are turned on." when they are off.
   - An agent has one dream queued or running at a time.
+- In the autonomous mode, **Passes** also has **Agent to hold back**: choose an agent and switch **Wait for me on this agent** on so its dreams wait for you whatever the mode above.
 
 ### Reading the list of passes
 
@@ -212,6 +226,42 @@ A dream that is **Ready for review** has **Apply** and **Reject** under its chan
 If a file is no longer as the dream found it, nothing is changed and the notice names the files ("Nothing was changed. These files are not as the dream found them: ...").
 
 A pass that proposed nothing says "This dream proposed no changes." A long list ends with **Load more**, and an empty one says "No dreams yet. A pass that tidies an agent's memory is listed here, newest first."
+
+### History dream
+
+The **History dream** group shows what the history dream understood of one agent's finished conversations, read-only. Choose the agent and press **Refresh** to read it again; opening the tab only reads.
+
+- A topic list sits beside the entries; click a topic, or **All topics**, to filter them.
+- Each entry shows its kind (**Decision**, **Outcome**, **Open question**, **Fact** or **Other**), its topic, when it was kept, the words it stands on as a quote, and the messages and conversation it came from.
+- The passes that wrote the entries are listed under the entries with how many parts were read, entries kept, entries dropped, failures and waiting parts.
+- If history reading is off, the group asks **Read conversations?** in the pane; **Turn on** sets `dreams:history`. Once history is on, it asks **Write lessons into memory?**; **Turn on lessons** sets `dreams:lessons`.
+- History reading cannot start while Dreams is off or while the private cloud route is unavailable; the warning says which.
+
+### Metrics
+
+The **Metrics** group shows what each agent's memory holds and what the Dreams passes did. It reads the snapshots when it first opens and when you change the window.
+
+- **7 days**, **30 days** and **90 days** choose the window; **Refresh** counts every memory again.
+- The **All agents** row comes first, then one row per agent, sorted by the column you click.
+- Each row shows notes, memory size and approximate tokens, duplicates (within and across agents), stale notes, refused operations, passes by state, tokens used, and a sparkline for the counts over the window.
+- **Memory** on an agent's row opens **Agent memory** on that agent; **Dreams** opens the Passes group.
+
+## Pollination
+
+**Pollination** is a tab in Mind for moving knowledge an agent picked up outside its specialty to the specialist who owns it during Dreams passes. It is off by default.
+
+The `pollination:enabled` setting switches it on. The tab shows one short line saying whether Pollination is off or on and what it does.
+
+## Conversation history
+
+**Conversation history** is the record of what agents did: their kept conversations, what was typed to each agent, and where the history is kept. The full lists and the typed-message history are in the [Audit](/audit/) pane; Mind's **Conversation history** tab shows the storage side:
+
+- The total conversation history on this machine and what it is made of: **Prose**, **From other agents**, **Thinking**, **Tool calls**, **Tool results** and **Other**. Hover a kind for what it holds.
+- **Measure again** measures it anew; the time it was last measured is shown beside it.
+- A problem you can act on, such as compression waiting for a running build, appears above the bar.
+- **Retention** says what is kept: agent history is kept forever and AgentMux deletes none of it on its own.
+
+**Open Storage** in **Settings → Advanced** and the status bar's conversation-history and low-disk panels open this tab. The Audit pane's Storage section shows the same panel.
 
 ## Skills
 
@@ -236,9 +286,9 @@ A rule that only matters for one kind of task belongs in a skill. A rule that mu
 
 **AgentMux comes with one skill**, `disk-cleanup`: measure what AgentMux and builds leave on the disk first, say what is safe to remove, and ask before deleting anything. It is added once, reaches every agent, and is never overwritten: your edits stay, and a delete is final. You can switch off its reach as for any skill, below.
 
-**A global skill reaches the agents it is bound to**, directly or through a [bundle](/bundles/) that includes it, and the agents its **reach** covers. A skill bound to nobody, with no reach, reaches nobody: it stays in the catalog and no agent sees it. Binding or unbinding takes effect at the agent's next launch.
+**A global skill reaches the agents it is bound to**, directly or through an [instruction set](/bundles/) that includes it, and the agents its **reach** covers. A skill bound to nobody, with no reach, reaches nobody: it stays in the catalog and no agent sees it. Binding or unbinding takes effect at the agent's next launch.
 
-**Reach** is set per skill, under the skill's name in **Memory → Skills**, with two switches:
+**Reach** is set per skill, under the skill's name in **Mind → Skills**, with two switches:
 
 - **Every agent gets it (the ones to come too)** gives the skill to every agent without a bind.
 - **New agents get it** gives it only to the agents created from then on.
@@ -249,13 +299,13 @@ AgentMux then writes the skills the agent is bound to into its files. For a Clau
 
 ### Add your own
 
-1. Open **Memory → Skills** and click **+ New skill**.
+1. Open **Mind → Skills** and click **+ New skill**.
 2. Fill in **Name** (required), **Format**, **Trigger** (slash commands only), **Description** and **Content**.
    - The two formats are **Slash command (/trigger)**, which you or the agent run by typing the trigger, and **Agent Skill (SKILL.md)**, a beta format the agent picks up by its description, with no trigger.
    - Write the description as *when to use the skill*: it is all the agent sees until it uses it.
 3. **Bind it**, or no agent will have it.
    - Open the skill, choose an agent under **Bind to agent** and click **Bind**.
-   - Or add the skill to a [bundle](/bundles/) and give the bundle to the agents that should have it.
+   - Or add the skill to an [instruction set](/bundles/) and give the instruction set to the agents that should have it.
 
 A skill's page says "Used by N agents" and lists them, each with **Unbind**.
 
@@ -263,18 +313,18 @@ The section lists each skill with who it reaches. The tag reads **all agents** f
 
 The list ends with **+ New skill**, **Import a skill…** and **Agents and skills**.
 
-![Memory → Skills: the skill list with its reach tag, and + New skill, Import a skill… and Agents and skills below it](../../assets/screenshots/memory/memory-skills.png)
+![Mind → Skills: the skill list with its reach tag, and + New skill, Import a skill… and Agents and skills below it](../../assets/screenshots/memory/memory-skills.png)
 
 ![A new skill: Name, Format, Trigger, Description and Content](../../assets/screenshots/memory/memory-skill-new.png)
 
 ### Agents and skills
 
-**Agents and skills**, below the skill list in **Memory → Skills**, opens a grid with one row per agent and one column per skill. Each cell says how that agent gets that skill:
+**Agents and skills**, below the skill list in **Mind → Skills**, opens a grid with one row per agent and one column per skill. Each cell says how that agent gets that skill:
 
 | Cell | Meaning | Click |
 |---|---|---|
 | **Bound** | You bound the skill to the agent. | **Unbind** |
-| **Via bundle** | One of the agent's bundles includes it. | Change it in the bundle. |
+| **Via bundle** | One of the agent's [instruction sets](/bundles/) includes it. | Change it in the instruction set. |
 | **Every agent** or **New agents** | The skill's reach covers the agent. | **Opt out**: the agent no longer gets it. Other agents keep it. |
 | **Opted out** | The agent opted out of a skill that reaches it. | **Opt back in** |
 | empty | The agent doesn't get the skill. | **Bind** |
@@ -283,7 +333,7 @@ A change reaches an agent's files at its next launch. An agent whose skills can'
 
 ### Import a skill
 
-To bring in a skill someone else wrote, click **Import a skill…** below the skill list in **Memory → Skills**. Choose where it is under **From**:
+To bring in a skill someone else wrote, click **Import a skill…** below the skill list in **Mind → Skills**. Choose where it is under **From**:
 
 - **A folder on this computer**: a folder with a `SKILL.md`, or a folder of skills.
 - **A git repository (https)**: an `https://` address such as `https://github.com/owner/skills.git`, and optionally a branch or tag (the default branch if empty).
@@ -300,38 +350,23 @@ Each shows **New**, **Differs from the catalog** (with a diff of what would chan
   - A note on the list says what was left out.
 - **Check for changes** on an imported skill, under its text, reads its source again and shows a diff against what you have. Nothing changes until you approve it.
 
-To bring in a whole set of skills at once, use **Memory → Bundles → Import Bundle** with an [ABF](/abf/) file. The review before the import shows **each skill's full text**, so you can read what an agent would be told to follow.
+To bring in a whole set of skills at once, use **Settings → Agents → Advanced → Instruction sets → Import instruction set** with an [ABF](/abf/) file. The review before the import shows **each skill's full text**, so you can read what an agent would be told to follow.
 
-A skill too long to show in full is marked "Not fully shown" and starts unticked: tick it to import the whole skill. An imported skill is bound only to the bundle it came in, so it reaches only the agents that take that bundle.
+A skill too long to show in full is marked "Not fully shown" and starts unticked: tick it to import the whole skill. An imported skill is bound only to the instruction set it came in, so it reaches only the agents that take that instruction set.
 
 Agents manage skills with the `skill.*` commands; see [MuxAPI](/internals/muxapi/#skill) for the RPC reference.
 
-## Bundles
-
-The app-wide view of all bundles. A bundle packages instructions and skills; an agent takes several, in order.
-
-**+ New Bundle** creates one; **Import Bundle** brings in an `.abf` file (its review shows each skill's full text before anything is imported). See [Bundles](/bundles/) for the full reference, including how an agent's bundles are picked, and [Agent Bundle Format (ABF)](/abf/) for the file format.
-
-![Memory → Bundles: New Bundle and Import Bundle, then every bundle: the Global Memory entries (marked GLOBAL), your own bundles, and the blank vanilla-CLI bundle](../../assets/screenshots/memory/memory-bundles.png)
-
-Bundles are created and edited here only. An agent's **Bundles…** dialog (in its **My Agents** panel) picks which bundles that agent starts with; it doesn't create or edit them.
-
 ## Per agent
 
-Memory is app-wide, and each of its sections has a way in for one agent:
+Mind is app-wide, and each of its sections has a way in for one agent:
 
-- **Personal Memory**: right-click an agent's pane and choose **Personal memory**. Memory opens on **Personal** with that agent selected.
-- **Skills** and **Bundles**: **Bundles…**, in an agent's **My Agents** panel, picks the bundles it starts with.
-  - A skill's page lists the agents it is bound to, each with **Unbind**, and binds another with **Bind to agent**, as an MCP server's page in [Connectors](/connectors/#mcp-servers) does.
-
-## Portable bundles
-
-**[Agent Bundle Format (ABF)](/abf/)** packages a bundle's instructions, context files, skills and, if you choose, widgets into one `.abf` file, composing existing standards (Agent Skills, AGENTS.md) rather than inventing new ones. The Bundles section has an **Import Bundle** button for bringing one in.
+- **Personal Memory**: right-click an agent's pane and choose **Personal memory**. Mind opens on **Agent memory** with that agent selected.
+- **Skills**: a skill's page lists the agents it is bound to, each with **Unbind**, and binds another with **Bind to agent**, as an MCP server's page in [Connectors](/connectors/#mcp-servers) does.
 
 ## See also
 
 - [Connectors](/connectors/) — Accounts, MCP servers and Remotes
-- [Bundles](/bundles/) — full bundle reference, and how an agent's bundles are picked
-- [Agent Bundle Format (ABF)](/abf/) — the file format for moving a bundle between installs
+- [Instruction sets](/bundles/) — reusable instructions and skills, and how an agent's are picked
+- [Agent Bundle Format (ABF)](/abf/) — the file format for moving an instruction set between installs
 - [MuxAPI](/internals/muxapi/) — `skill.*`, `bundle.*` and `memory.*` RPC catalogs
 - `docs/specs/SPEC_MEMORY_FOLLOWS_THE_AGENT_2026_09_24.md` in the main repo — the memory record, adoption and folder claims

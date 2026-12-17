@@ -3,7 +3,7 @@ title: Persistence
 description: How srv keeps session state in its per-version stores (objects.db, filestore.db, sagas.db), how agents persist across channels, and the launcher's event log.
 ---
 
-This page covers the per-version stores srv keeps session state in, how agents persist across channels, and the launcher's event log. AgentMux also keeps machine-wide databases under `~/.agentmux/shared/` (accounts, bundles and memory, the Skills and MCP catalogs, every agent's conversation) and a channel-wide `wan.db`; [Data structure](/internals/data-structure/) maps all eight databases and every other file.
+This page covers the per-version stores srv keeps session state in, how agents persist across channels, and the launcher's event log. AgentMux also keeps machine-wide databases under `~/.agentmux/shared/` (accounts, instruction sets and memory, the Skills and MCP catalogs, every agent's conversation) and a channel-wide `wan.db`; [Data structure](/internals/data-structure/) maps all eight databases and every other file.
 
 ## At a glance
 
@@ -41,7 +41,7 @@ Stores every:
 
 It also holds the agent domain: one `db_agents` row per agent (definition
 and latest launch state), the agent's content, skills, keys and input history, and **drone
-runs**. Accounts, bundles, drone definitions and the Skills and MCP catalogs
+runs**. Accounts, instruction sets, drone definitions and the Skills and MCP catalogs
 live in the shared stores; `objects.db` keeps fallback copies of those tables
 for when the shared stores can't be opened. The full table list is in
 [Data structure](/internals/data-structure/#objectsdb).
@@ -113,7 +113,7 @@ Its other windows close without their contents being deleted. The other workspac
 
 Workspaces are never shared between two running instances.
 
-**Exports** are files the user chooses: `*.agentmux-workspace.json`, by default in `~/.agentmux/shared/workspaces/`. One is an `agentmux.layout` document, version 1, with `scope: "workspace"`, the workspace's `name`, and each window's optional `name` and `state`. An older build ignores the fields it doesn't know, and a file without them reads as open, unnamed windows. AgentMux never reads an export back on its own: only **Import…** does, as a new workspace.
+**Exports** are files the user chooses: `*.agentmux-workspace.json`, by default in `~/.agentmux/shared/workspaces/`. One is an `agentmux.layout` document, version 1, with `scope: "workspace"`, the workspace's `name`, and each window's optional `name` and `state`. An older build ignores the fields it doesn't know, and a file without them reads as open, unnamed windows. AgentMux never reads an export back on its own: only **Import a workspace** (in Settings) does, as a new workspace.
 
 ### Bootstrap + persist subscriber
 
@@ -256,7 +256,7 @@ Things that are NOT stored in these four files:
 
 - **Settings** — JSON at the **channel-wide** `~/.agentmux/channels/<channel>/config/settings.json` (`~/.agentmux/channels/settings.json` for the stable channel); **not** under `versions/<version>/`, so settings survive version upgrades
 - **Agent working directories** — `~/.agentmux/agents/<slug>/`, shared by every channel (the agent *definitions* themselves live in `objects.db` locally and in the global registry — see above)
-- **Accounts, bundles, memory, Skills and MCP catalogs** — the machine-wide `~/.agentmux/shared/store.db` and `shared/identity-store.db` (see [Data structure](/internals/data-structure/))
+- **Accounts, instruction sets, memory, Skills and MCP catalogs** — the machine-wide `~/.agentmux/shared/store.db` and `shared/identity-store.db` (see [Data structure](/internals/data-structure/))
 - **Provider sign-ins** — provider login folders under `~/.agentmux/shared/providers/` and `shared/identities/`; MuxBus tokens in the OS keychain
 - **Cookies and spell-check dictionaries** — Chromium's version-scoped `versions/<version>/cef-cache/`, copied forward to a new version on its first start
 - **Global agent registry** — user-agent definitions + named instances live account-wide under `~/.agentmux/shared/agents/` (see [Cross-channel agent persistence](#cross-channel-agent-persistence))

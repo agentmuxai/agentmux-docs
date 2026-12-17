@@ -11,7 +11,7 @@ Each widget as it looks the first time it opens in a new install: a pane of its 
 
 ## Agent
 
-Start and resume agents. **My Agents** lists yours; **New Agent** offers the harnesses you can start one with (Claude Code, Codex, Gemini and others), installing any that are missing.
+Start and resume agents. **My Agents** lists yours; **New Agent** offers the harnesses you can start one with (Claude Code, Codex, Antigravity and others), installing any that are missing.
 
 ![The Agent widget when it first opens](../../assets/screenshots/widgets/widget-agent-small.png)
 
@@ -39,11 +39,11 @@ A code editor with syntax highlighting, document tabs and language-server diagno
 
 ![The Editor widget when it first opens](../../assets/screenshots/widgets/widget-editor-small.png)
 
-## Memory
+## Mind
 
-Global and Personal Memory, Dreams, Skills and Bundles. A new install has only AgentMux's own system entries. See [Memory](/memory/).
+Skills, Workspace instructions, Agent memory, Dreams, Pollination and Conversation history. A new install has only AgentMux's own system entries. See [Mind](/memory/).
 
-![The Memory widget when it first opens](../../assets/screenshots/widgets/widget-memory-small.png)
+![The Mind widget when it first opens](../../assets/screenshots/widgets/widget-memory-small.png)
 
 ## Connectors
 

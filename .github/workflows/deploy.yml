@@ -100,6 +100,14 @@ jobs:
         run: |
           aws s3 sync dist/ s3://${{ env.DOCS_BUCKET }}/ \
             --exclude "*.html"
+          # normalize-mtimes gives every file the same mtime, and the search
+          # index's entry file keeps the same size from build to build (only
+          # the hash inside it changes), so the sync above can skip it. It
+          # would then keep naming the previous index, whose files the next
+          # step deletes, and search hangs. Always upload it, after the index
+          # files it names are already in place.
+          aws s3 cp dist/pagefind/pagefind-entry.json \
+            s3://${{ env.DOCS_BUCKET }}/pagefind/pagefind-entry.json
 
       - name: A large delete needs its reason (recorded in the run's summary)
         if: ${{ inputs.allow_large_delete }}
@@ -151,3 +159,23 @@ jobs:
             exit 1
           fi
           echo "✓ CSS hash matches — deploy verified"
+
+      - name: Verify — site search loads its index
+        if: ${{ !inputs.dry_run }}
+        # The entry file names the index's language hash; its .pf_meta must be
+        # served, or the search box hangs on "Searching for …".
+        run: |
+          HASH=$(curl -sf "https://docs.agentmux.ai/pagefind/pagefind-entry.json" \
+            | grep -o '"hash":"[^"]*"' | head -1 | cut -d'"' -f4)
+          echo "Search index: $HASH"
+          if [ -z "$HASH" ]; then
+            echo "pagefind-entry.json missing or unreadable"
+            exit 1
+          fi
+          CODE=$(curl -s -o /dev/null -w '%{http_code}' \
+            "https://docs.agentmux.ai/pagefind/pagefind.$HASH.pf_meta")
+          if [ "$CODE" != "200" ]; then
+            echo "pagefind.$HASH.pf_meta answered $CODE: search would hang"
+            exit 1
+          fi
+          echo "✓ search index $HASH is served"

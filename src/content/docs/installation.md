@@ -6,7 +6,7 @@ title: "Installation"
 AgentMux is **alpha software** and under heavy active development. Many features described in these docs may be incomplete, unstable, or not yet implemented. Expect breaking changes between releases. We welcome bug reports and feedback on [GitHub Issues](https://github.com/agentmuxai/agentmux/issues) or [Discord](https://agentmux.ai/discord).
 :::
 
-AgentMux runs on Windows (x64), macOS (Apple Silicon only) and Linux (x86_64 only). There is no Intel Mac build and no Linux ARM build.
+AgentMux runs on Windows (x64), macOS (Apple Silicon only) and Linux (x86_64 only). There is no Intel Mac build. The desktop app has no Linux ARM build: on Linux ARM, install [AgentMux Headless](/headless-server/#install-on-macos-and-linux) and use it in a browser.
 
 Every release is published on [GitHub Releases](https://github.com/agentmuxai/agentmux/releases), which is the source of truth for downloads.
 
@@ -100,7 +100,7 @@ If Apple doesn't accept the submission, the pipeline still publishes the signed 
 
 Requirements:
 
-- **x86_64.** There is no ARM build.
+- **x86_64.** There is no ARM desktop build; ARM machines run [AgentMux Headless](/headless-server/).
 - **glibc 2.35 or newer.** Release builds are compiled on Ubuntu 22.04 (glibc 2.35). Older distributions such as Ubuntu 20.04 and Debian 11 are not supported.
 - **An X11 or Wayland desktop.** See [Display server](#display-server).
 - **The system's certificates** (the `ca-certificates` package). AgentMux checks https servers against them.
@@ -270,13 +270,13 @@ New windows start with the same layout (`crates/srv-core/src/backend/wcore/mod.r
 
 Your windows make up **Default Workspace**, which AgentMux saves as you work and reopens at the next launch. See [Workspaces](/workspaces/).
 
-The **widget bar** at the top right opens panes. By default it pins **Agent**, **Swarm**, **Memory**, **Connectors**, **Files**, **Browser**, **Settings** and **Help**, in that order (`crates/srv-core/src/config/widgets.json`).
+The **widget bar** at the top right opens panes. By default it pins **Agent**, **Swarm**, **Mind**, **Connectors**, **Files**, **Browser**, **Settings** and **Help**, in that order (`crates/srv-core/src/config/widgets.json`).
 
 The rest are under **more**: Kanban, Terminal, Editor, Messengers, Sysinfo, Drone, Vault, Toolchain, Tower, Audit and Atlas.
 
 Right-click a widget to pin it to the bar or unpin it. As the title bar gets narrower, the bar first drops its labels and then moves widgets that no longer fit under **more**.
 
-![The top bar: the AgentMux logo menu, a window tab, the widget bar (Agent, Swarm, Memory, Connectors, Files, Browser, Settings, Help and more) and the window buttons](../../assets/screenshots/chrome/chrome-top-bar.png)
+![The top bar: the AgentMux logo menu, a window tab, the widget bar (Agent, Swarm, Mind, Connectors, Files, Browser, Settings, Help and more) and the window buttons](../../assets/screenshots/chrome/chrome-top-bar.png)
 
 The **AgentMux logo menu** has these items (`frontend/app/window/logo-menu-state.ts`):
 
@@ -284,14 +284,13 @@ The **AgentMux logo menu** has these items (`frontend/app/window/logo-menu-state
 - New Window
 - Theme
 - Opacity
-- Workspaces (**New Workspace…**, **Open Workspace**, **Import…**, **Export…**, **Rename workspace…**, **Delete workspace…**; see [Workspaces](/workspaces/))
+- Workspaces (**New Workspace…**, **Open Workspace**, **Rename workspace…**, **Delete workspace…**; see [Workspaces](/workspaces/))
 - Command Palette
 - DevTools (only while Dev mode is on, `app:devmode`, off by default in an installed app)
 - Online Docs
-- Reload Window
 - Exit
 
-Settings, Connectors, Memory and Toolchain open from the widget bar and the command palette.
+Settings, Connectors, Mind and Toolchain open from the widget bar and the command palette.
 
 ![The AgentMux logo menu open: New Tab, New Window, Theme, Opacity, Workspaces, Command Palette, DevTools, Online Docs and Exit](../../assets/screenshots/chrome/chrome-logo-menu.png)
 

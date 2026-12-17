@@ -20,25 +20,41 @@ An agent is a container agent when you pick **Container (runs in Docker)** in th
     - on Linux, rootless Docker, rootless Podman, Docker Desktop, the system Docker and the system Podman;
     - on macOS, Docker Desktop, OrbStack, Colima and Rancher Desktop;
     - on Windows, Docker Desktop.
-  - Without one the option is greyed out as "Docker not detected"; start your runtime and the panel notices within a few seconds.
+  - Until the runtime has answered, the option is greyed out as "checking Docker…". With none running it stays greyed out as "Docker not detected"; start your runtime and the panel notices within a few seconds. One failed check doesn't give the answer: AgentMux asks the runtime once more before it says so.
   - If a container agent can't start for want of a runtime, the pane says where AgentMux looked and what to do.
   - For Podman, `systemctl --user enable --now podman.socket` starts its Docker-compatible socket.
-- **Only Claude Code has a container runtime.** Every other harness is Native-only, and its panel says so.
-- **The new-agent form preselects the container runtime** when Docker is running and the harness's image can be downloaded, and nothing in your last choice says otherwise.
+- **Six harnesses have a container build:** Claude Code, Pi, OpenCode, Grok Build, Hermes Agent and DeepSeek Harness.
+  - Codex CLI, GitHub Copilot CLI, Gemini CLI, Antigravity CLI and Muse Code run only as Native agents. Their option reads "Container (runs in Docker) — not available for *name*", the panel says "*name* can only run as a Native agent.", and changing the harness in the panel moves **Runtime** back to **Native (runs on this computer)**.
+  - Every other way of making one answers the same, whatever the harness: `Agents` `create`, `Agents` `spawn` and the New Agent command refuse a container agent of those harnesses with "*name* can only run as a Native agent.", and a turn for such an agent is refused in its pane with the same line.
+  - Claude Code's CLI is installed in the container on its first turn. The other five run from one shared, read-only copy of their CLI per computer, which AgentMux installs the first time one is needed; every container of that harness mounts it. A harness keeps its own files in a folder of the agent's own volume.
+- **The new-agent form preselects the container runtime** when the harness has a container build, Docker is running and the harness's image can be downloaded, and nothing in your last choice says otherwise. Grok Build and DeepSeek Harness are the exception: they start as Native agents unless you choose **Container (runs in Docker)**, because their usual sign-in isn't carried into a container (see [Harnesses in a container](#harnesses-in-a-container)).
   - With no earlier choice of yours it follows `agents:defaultruntime`, as `Agents` `spawn` and `create` do: anything but `native` preselects a container.
   - If you picked a runtime yourself before, AgentMux keeps your last choice instead.
 - The pane shows a **CONTAINER** tag next to the model selector.
-- **The new-agent panel skips the steps that are about your computer.** Checking the tools the agent's CLI needs and installing the CLI are for Native agents; a container agent's CLI is installed in its container on the first turn.
+- **The new-agent panel skips the steps that are about your computer.** Checking the tools the agent's CLI needs and installing the CLI are for Native agents; a container agent's CLI is installed in its container, or a shared copy of it, on the first turn.
   - With **Container (runs in Docker)** chosen, the panel goes straight to the form.
   - When a Native agent's panel is stuck on one of those steps and a container can run, it offers **Run it in a container instead**.
 
 ### Making one from an agent
 
-An agent can also make one. `Agents` `create` (a named agent from a template) and `Agents` `spawn` (a worker) take `runtime: container`, plus `container_image`, `memory_mb` and `cpus`; they are refused, with the reason, when Docker isn't available.
+An agent can also make one. `Agents` `create` (a named agent from a template) and `Agents` `spawn` (a worker) take `runtime: container`, plus `container_image`, `memory_mb` and `cpus`; they are refused, with the reason, when Docker isn't available or the harness has no container build.
 
-When the call does not say, a new agent runs in a container if its harness has a container image and Docker answers; set `agents:defaultruntime` to `native` to run them on the host instead.
+When the call does not say, a new agent runs in a container if its harness has a container image, runs in one by default and Docker answers; set `agents:defaultruntime` to `native` to run them on the host instead.
 
 An agent that is itself a container agent can start only container agents, and can't set limits. A container leader's workers use the leader's image, each with its own container and workspace.
+
+## Harnesses in a container
+
+A container agent of Pi, OpenCode, Grok Build, Hermes Agent or DeepSeek Harness runs its harness as one long-lived process in the agent's container, and the pane reads it as it reads any ACP harness.
+
+- **Sign-in.** An account's sign-in is never carried into a container, so Grok Build, which signs in with an account (`grok login`), starts signed out there. Give it a key, or put it on a [model route](/model-routes/).
+- **DeepSeek Harness** takes its key from the Vault: the **DeepSeek API key** entry is written to the harness's own credential file in the agent's volume when the agent starts and when you add the key. A pane with no key asks for one in a card.
+- **A fresh session.** `Agents` `fresh` starts a new session for a Hermes Agent in a container, and so does typing `/new` or `/reset` in its pane. The old sessions stay in the agent's own record.
+- **Tools.** The harness is given AgentMux's own tools from the config its launch wrote, the same as a Native agent's.
+
+### Why a harness stopped
+
+When a container harness's session ends, the pane gives the reason: the agent ran out of memory, the container stopped, the connection to the container failed, or the agent's output was too large. When none of these applies it shows the harness's exit code.
 
 ## Choosing the image
 
@@ -72,7 +88,7 @@ An agent set to `ghcr.io/agentmuxai/agent-base:developer` follows each release, 
 
 ### Signed manifest
 
-For the image of the AgentMux version you run (Standard or Developer), AgentMux starts the container from the image its own release's signed manifest names, by digest, so the image you run is the one the release built.
+For the current AgentMux version's Standard or Developer image, AgentMux starts the container by digest using the image named in the release's signed manifest. This ensures the image you run matches what the release built.
 
 If there is no manifest, it can't be fetched or it names no image, the version tag is used. If a manifest is there and doesn't verify, the image isn't downloaded, and the pane says "the signed manifest of this AgentMux release isn't trusted" and to update AgentMux.
 
@@ -96,7 +112,7 @@ The first turn of a container agent can take minutes: the image is downloaded, t
 
 It isn't a turn: it has no timer, and what you type isn't queued behind it. The transcript keeps a **Container ready (12 s)** row, then "Ready: send a message to start" when nothing is on its way; a pane keeps one such pair per quiet stretch, not one per reopen.
 
-A failed start says **Couldn't start the container** with the reason. A download that gets no data for 60 seconds, or is still not finished after 10 minutes, ends with a message saying so ("the download of *image* stopped (no data for 60 s)", "was still not finished after 10 minutes") and what to check. Send your message again to retry.
+A failed start says **Couldn't start the container** with the reason. A download stops with a message and what to check if it receives no data for 60 seconds ("the download of *image* stopped (no data for 60 s)"). The same happens if it is not finished after 10 minutes ("was still not finished after 10 minutes"). Send your message again to retry.
 
 A new container agent sends its starter prompt by itself once you sign in.
 
@@ -130,7 +146,7 @@ An agent can read and change these with `Agents` `set_container_limits`: give `a
 
 A container agent can read its limits but not change them, its own included; it asks a Native agent or you.
 
-When the kernel stops a process in the container for going over its memory limit, the pane says "A process in this container was stopped: it ran out of its 8 GB memory limit", with a **Raise the limit** button that opens the same panel.
+When the kernel stops a process in the container for exceeding its memory limit, the pane says "A process in this container was stopped: it ran out of its 8 GB memory limit". It also shows a **Raise the limit** button that opens the same panel.
 
 ## Build caches
 
@@ -193,23 +209,28 @@ A container agent gets `git` and `gh` through AgentMux, and no token is written 
   - Git trusts every clone in the container.
 ### Narrowed tokens
 
-- **On a computer with `gh-agent`, the token is narrowed to one repository and one use.** `git` gets a token that writes contents and nothing else. `gh` gets one that reads contents and writes pull requests, issues and the rest, but can't write contents. Two kinds of `gh` command need contents, so they don't run with the container's token:
-  - `gh pr merge` is done by AgentMux on your computer. Name the pull request by its number.
-    - It takes `--squash`, `--merge`, `--rebase`, `--auto`, `--delete-branch` and `-R`; any other option is refused with what to do.
-    - The repository can be named with `-R`, `--repo` or `GH_REPO`, as `OWNER/REPO` or `github.com/OWNER/REPO`.
-  - A raw `gh api` write that changes a ref, a tag, a release or a file (deleting a branch, putting a file, making a release) is refused, naming the command that does the job: `git push`, or `gh pr merge --delete-branch`.
-    - Merging branches through the API is refused too: use `git merge` and `git push`, or `gh pr merge` for a pull request.
+On a computer with `gh-agent`, the token is narrowed to one repository and one use. `git` gets a token that writes contents and nothing else. `gh` gets one that reads contents and writes pull requests, issues and the rest, but can't write contents.
 
-  The repository is read after a leading `-R` or `--repo` (`gh -R owner/repo pr merge 7`), for these steps, the check of what a `gh` command sends, and the owner tag alike.
+Two kinds of `gh` command need contents, so they don't run with the container's token:
+
+- `gh pr merge` is done by AgentMux on your computer. Name the pull request by its number.
+  - It takes `--squash`, `--merge`, `--rebase`, `--auto`, `--delete-branch` and `-R`; any other option is refused with what to do.
+  - The repository can be named with `-R`, `--repo` or `GH_REPO`, as `OWNER/REPO` or `github.com/OWNER/REPO`.
+- A raw `gh api` write that changes a ref, a tag, a release or a file (deleting a branch, putting a file, making a release) is refused, naming the command that does the job: `git push`, or `gh pr merge --delete-branch`.
+  - Merging branches through the API is refused too: use `git merge` and `git push`, or `gh pr merge` for a pull request.
+
+The repository is read after a leading `-R` or `--repo` (`gh -R owner/repo pr merge 7`), for these steps, the check of what a `gh` command sends, and the owner tag alike.
+
 ### Publish check on pushes
 
-- **The push check.** On a computer whose `gh-agent` can judge a container's push, a push to a public repository is judged by the host's publish check before it is sent: the commits' messages, the paths and the added lines, and, for a new branch or tag, its name (an annotated tag's message is read by what is pushed, whatever the ref is called).
-  - A push whose object is not a commit is refused, and so is a push whose check can't run (AgentMux unreachable, too slow, too large).
-  - A push to a private repository isn't collected.
-  - On a computer with no such guard the check is off.
-  - A push from a container whose AgentMux is older than the check says once per push that it was checked for credentials only, instead of passing silently.
-  - If the AgentMux serving the container has no publish check to ask, a push to a public repository is refused.
-  - With a `gh-agent` too old to judge a push, a push to a GitHub repository is refused, saying to update `gh-agent` on the computer.
+On a computer whose `gh-agent` can judge a container's push, a push to a public repository is judged by the host's publish check before it is sent. The check inspects the commits' messages, paths and added lines. For a new branch or tag, it checks the name, and an annotated tag's message is read by what is pushed regardless of ref name.
+
+- A push whose object is not a commit is refused, and so is a push whose check can't run (AgentMux unreachable, too slow, too large).
+- A push to a private repository isn't collected.
+- On a computer with no such guard the check is off.
+- A push from a container whose AgentMux is older than the check says once per push that it was checked for credentials only, instead of passing silently.
+- If the AgentMux serving the container has no publish check to ask, a push to a public repository is refused.
+- With a `gh-agent` too old to judge a push, a push to a GitHub repository is refused, saying to update `gh-agent` on the computer.
 ### When a token fails
 
 - If AgentMux can't get a token, the agent is told why. If `gh-agent` is slow to answer, it is told the token took too long and to try again, not that GitHub isn't connected.
@@ -232,7 +253,8 @@ A container agent can use AWS without any key in its container. AgentMux hands o
   - A value that isn't allowed is refused, not changed.
 ### Holding new grants
 
-- **A new or wider grant is held.** A grant that is new, or wider than the one last allowed (a write tier, more agents, a different recipe, switched back on, no reason needed, longer sessions or a higher hourly cap), is refused with `GRANT_HELD` until a native agent answers it.
+- **A new or wider grant is held.** A grant that is new, or wider than the one last allowed, is refused with `GRANT_HELD` until a native agent answers it.
+  - A grant counts as wider if it adds a write tier, more agents, a different recipe, switching back on, no reason needed, longer sessions or a higher hourly cap.
   - `Identity` `aws_grants` lists the changes and `aws_grant` allows a held grant or removes it, with a reason that is recorded.
   - A grant that is removed or narrower takes effect at once.
   - The first time AgentMux reads the file, every grant in it counts as allowed.
@@ -257,11 +279,11 @@ A container agent can use AWS without any key in its container. AgentMux hands o
 
 ### The container's AWS environment
 
-The environment inside the container points the AWS tools at that config (`AWS_CONFIG_FILE`), ignores any `~/.aws/credentials` (`AWS_SHARED_CREDENTIALS_FILE=/dev/null`), turns off the instance metadata lookup, and sets `AWS_PROFILE` to the file's `default_grant`, so a bare `aws s3 ls` works for the free reads.
+Inside the container, the environment points the AWS tools at that config (`AWS_CONFIG_FILE`) and ignores any `~/.aws/credentials` (`AWS_SHARED_CREDENTIALS_FILE=/dev/null`). It also turns off the instance metadata lookup and sets `AWS_PROFILE` to the file's `default_grant`, so a bare `aws s3 ls` works for free reads.
 
 The developer image has the AWS CLI v2.
 
-For an agent that at least one grant is open to, AgentMux also copies the host's own AWS work command-line tools into a read-only folder the container has on its `PATH`, after the system's commands; no registry token enters the container. If the host has none installed, the command says so.
+When at least one grant is open to an agent, AgentMux also copies the host's own AWS work command-line tools into a read-only folder on the container's `PATH`, after the system's commands. No registry token enters the container. If the host has none installed, the command says so.
 
 ## Accounts and sign-in
 
@@ -269,11 +291,11 @@ A container agent keeps its account menu, so you can switch its account like a N
 
 An agent that hits its usage limit moves to another signed-in account of its provider unless you cleared **Fail over to this account** on it; `agent:accountfailover` turns the moving off.
 
-Claude Code in a container signs in with the account bound to the agent. The container holds its own copy of that account's sign-in, never the account's file: AgentMux stages the copy when the container starts (on a Mac, from that account's entry in the Keychain, and only that one).
+Claude Code in a container signs in with the account bound to the agent. The container holds its own copy of that account's sign-in, never the account's file. AgentMux stages the copy when the container starts (on a Mac, from that account's entry in the Keychain, and only that one).
 
 A token refresh made in one container reaches the account and the other containers' copies of it at once, and a copy the account has moved on from is replaced.
 
-If the account has no sign-in to copy, the agent stops before the image download with a message saying to sign in under Connectors → Accounts, or to bind an account that uses an API key. An agent on a [model route](/model-routes/) is billed to the route's key and needs no Claude sign-in of its own, so it starts without one.
+If the account has no sign-in to copy, the agent stops before the image download. A message tells you to sign in under Connectors → Accounts, or bind an account that uses an API key. An agent on a [model route](/model-routes/) is billed to the route's key and needs no Claude sign-in of its own, so it starts without one.
 
 ## What a container agent can do
 
@@ -297,7 +319,6 @@ Everything a Native agent can do with AgentMux's tools, except what is listed be
 ### Compaction, shell and attachments
 
 - **Compaction.** The **Compact** button in a Claude container agent's message box compacts its conversation, and it gets the same running summary a Native agent does.
-  - Codex can't compact inside a container: `Agents` `compact` is refused for a Codex container agent ("a Codex agent in a container can't compact yet").
   - A Claude container agent can start a fresh session with `Agents` `fresh`, as a Native agent does.
 - **Shell.** The Shell button in its pane opens a shell inside its container, in `/workspace`, where the agent's own commands run, not on your computer.
   - If the container runtime or the container isn't there, the terminal says so; it never falls back to a shell on your computer.
@@ -312,7 +333,8 @@ The rule is that a container agent can do what a Native agent can, except direct
 - read your files outside its mounts (it reads `/workspace` directly);
 - write Global Memory (it can read it);
 - upgrade AgentMux;
-- add, change, bind or probe an MCP server in the catalog whose command would start a program on your computer: it asks a Native agent, or you add the server in [Connectors](/connectors/#mcp-servers). A container agent's own private servers start in its container and are not refused;
+- add, change, bind or probe an MCP server in the catalog whose command would start a program on your computer: it asks a Native agent, or you add the server in [Connectors](/connectors/#mcp-servers);
+  - A container agent's own private servers start in its container and are not refused.
 - answer a held AWS grant (`Identity` `aws_grant`);
 - set its own or any container's CPU and memory limits, or clear its caches (it can read both);
 - use the app's own plumbing: approvals, the cloud relay, the WebSocket and the RPC gateway.

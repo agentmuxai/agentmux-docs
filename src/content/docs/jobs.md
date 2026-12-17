@@ -112,7 +112,7 @@ Ten starter templates ship with AgentMux:
 - a weekly report
 - a weekly status
 
-Sixteen [Drone templates](/drone/#drone-templates) ship beside them.
+Twenty-seven [Drone templates](/drone/#drone-templates) ship beside them.
 
 A template runs only once you have approved it (**Review and approve** in the template list; **Clone to a job** then starts a job from it).
 
@@ -155,6 +155,12 @@ Some drones have a block that changes things outside AgentMux, sends a Vault cre
 
 Saving a drone's graph is checked the same way against every job that is on and runs it.
 
+### Running the drone on another computer
+
+A job whose action is a drone can run it on another computer of your [LAN](/lan-discovery/). A job definition (`jobs.save`) gives the action a `run_on` with either a `host` (the computer's name) or a `label` of the form `os:windows`, `os:macos` or `os:linux`, never both. A label picks the first computer by name that runs that operating system.
+
+The other computer runs its own drone of the same name; AgentMux never sends the graph. The start is the same one an agent's `Drone` `fire` with `host` makes, signed by the agent that owns the job, so the drone's owner there is asked first unless the drone was given to that agent on that computer, and that computer's own check and caps apply. The job's run here stays running and follows the other run, then ends with it. The run is skipped when no computer matches or the other computer has no drone of that name, and it ends as interrupted when the computer stops answering.
+
 ## Event-triggered jobs
 
 A job can start when something happens instead of on a clock. Its trigger is an **event** with a **source** and a small **filter** that says which events count. The action is a [Drone](/drone/): the run reads what happened as `{{trigger.<field>}}`.
@@ -190,9 +196,11 @@ The filter names the event and may name any of its fields; an event matches when
 
 | `event` | Fields | When |
 |---|---|---|
-| `agent.turn_ended` | `agent`, `outcome` (`completed` or `errored`), `cost_usd` | An agent's turn ends. AgentMux's own hidden turns don't count |
+| `agent.turn_ended` | `agent`, `outcome` (`completed`, `errored` or `cancelled`), `cost_usd` | An agent's turn ends. AgentMux's own hidden turns don't count |
 | `agent.crashed` | `agent`, `reason` | An agent's process fails (a limit, a sign-in, a crash) |
 | `app.started` | `version`, `upgraded`, `upgraded_from` | AgentMux starts. `upgraded` is true when this start followed an upgrade, and `upgraded_from` is the version it came from |
+| `peer.online` | `peer`, `os` | A computer appears on your [LAN](/lan-discovery/) that was not there before. The first list AgentMux reads after it starts only says who is there, so computers already on the network are not news |
+| `peer.offline` | `peer`, `os` | A computer has been missing from the LAN for two looks in a row (about 20 seconds) |
 
 ### `file_watch`
 

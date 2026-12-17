@@ -63,14 +63,14 @@ Agents: yes.
 | `agentmux://connectors` | Connectors |
 | `agentmux://connectors/<section>#<id>` | `accounts`, `mcp` (MCP servers) or `remotes` |
 
-## Memory
+## Mind
 
 Agents: yes.
 
 | Link | Opens |
 |---|---|
-| `agentmux://memory` | Memory |
-| `agentmux://memory/<section>?agent=<id>` | `global`, `personal`, `dreams`, `skills` or `bundles`. An agent may name only itself |
+| `agentmux://memory` | Mind |
+| `agentmux://memory/<section>?agent=<id>` | `skills`, `global`, `personal`, `dreams`, `pollination` or `conversation-history`; `history` and `metrics` open Dreams at their group. An agent may name only itself |
 
 ## Kanban
 
@@ -118,6 +118,7 @@ Agents: yes.
 | `agentmux://help` | Help |
 | `agentmux://shortcuts` | Shortcuts |
 | `agentmux://sysinfo` | System Info |
+| `agentmux://move-in` | Bring your history in |
 
 ## Files and documents
 

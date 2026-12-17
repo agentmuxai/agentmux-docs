@@ -24,7 +24,7 @@ A message for a known agent of this instance that can't take it now (it isn't ru
 
 The steps below give the exact order.
 
-Beyond messages, an agent can [act on another machine](/internals/muxapi/#acting-on-another-machine) on the LAN with a `host` argument, and post a short [bulletin](/internals/jekt-protocol/#48-bulletins) that agents read at their next turn without being woken.
+Beyond messages, an agent can [act on another machine](/internals/muxapi/#acting-on-another-machine) on the LAN with a `host` argument, and post a short [bulletin](/internals/jekt-protocol/#bulletins) that agents read at their next turn without being woken.
 
 ## How agents use it
 
@@ -81,23 +81,44 @@ Parameters: `to` (the target agent's name, its `AGENTMUX_AGENT_ID`, or its UID) 
 |---|---|
 | `Delivered to <to> — injected into their running conversation.` | Delivered on the Host, Channel or LAN tier. A live agent gets it at once, even mid-turn. |
 | `QUEUED for <to> — their agent cannot take it yet` | The agent is starting up, restarting or stopping, or it handles one turn at a time, as a container agent does, and is in one now. The recipient's AgentMux has it and delivers it as soon as the agent can. Don't resend it. |
-| `QUEUED for <to> via the cloud relay (unconfirmed, expires in 30 min)` | Only MuxBus Cloud has it. The recipient's AgentMux fetches it on its next sync, which never happens if that instance is offline, and the relay drops it after 30 minutes. **An agent name that exists nowhere gets this same answer**, so treat it as unconfirmed; the answer adds "No agent of that name has signed in from your account" when the relay says the name isn't one of your agents. |
+| `QUEUED for <to> via the cloud relay (unconfirmed, expires in 30 min)` | Only MuxBus Cloud has it. The answer says it is not confirmed yet and may already have arrived, so don't send it again now. The recipient's AgentMux fetches it on its next sync, which never happens if that instance is offline, and the relay drops it after 30 minutes; if the recipient has not written to you by then you get a note that it was never confirmed, and that is the time to send it again. **An agent name that exists nowhere gets this same answer**, so treat it as unconfirmed; the answer adds "No agent of that name has signed in from your account" when the relay says the name isn't one of your agents. |
 | `HELD for <to> (not_running, starting)` | The agent was stopped. This AgentMux is starting it now and delivers the message as soon as it is up, normally within seconds. Don't resend it. |
 | `HELD for <to> (not_running, capacity)` | The agent was stopped and this AgentMux did not start it, because a limit would refuse the start (the answer says which, and what has to be freed). The message is kept for up to 24 hours and delivered once the agent can start. |
 | `HELD for <to> (api_offline)` | The agent is between turns and its model API is offline, so a message would start a turn that fails. The message is kept for up to 24 hours and delivered when the API answers. |
 | `HELD for <to> (not_running)` | A known agent of this instance that isn't running and couldn't be started (held before the cloud relay is tried). This AgentMux keeps the message for up to 24 hours and delivers it when the agent starts. Don't resend it. |
+| `HELD for <to> (not_running)`, saying the message wants no reply | The agent was stopped and the message is marked `reply: "none"` and is not urgent, so it does not start the agent. This AgentMux keeps it for up to 24 hours and delivers it when the agent next runs. Send it with `urgent: true` only if the agent must start now. |
 | `HELD for <to> (needs_login)` | The agent is signed out, or its sign-in gate refused a start. This AgentMux keeps the message for up to 24 hours and delivers it after a confirmed sign-in. |
 | `HELD for <to> (usage_limit, until …)` | The agent's account is out of quota. This AgentMux keeps the message for up to 24 hours and delivers it when the agent can work again: after an account move, the reset or a clean turn. A message that must not wait (an `urgent` or `high` priority, or one naming a task waiting on the agent, `#12`) is still held when the limit has a known reset time, and also starts one small probe turn on the agent, at most once every 15 minutes; if that turn is clean, the held messages are sent. |
-| `HELD for <to> (peer_offline)` | The agent runs on another machine on your network that is not answering now. This AgentMux keeps the message for up to 24 hours and delivers it when that machine is seen again; the cloud relay would drop it after 30 minutes. Don't resend it. |
+| `HELD for <to> (peer_offline)` | The agent runs on another machine on your network that is not answering now. This AgentMux keeps the message for up to 24 hours and delivers it when that machine is seen again. Don't resend it. |
+| `QUEUED for <to> via the cloud relay …`, adding that a copy is also held here | The same peer is not answering, and this AgentMux is signed in to the cloud relay: the message goes to the relay at once and a copy is also held here for up to 24 hours, sent when the machine answers again. If both arrive, the late one says it was sent earlier. The relay drops its copy after 30 minutes. |
 | `HELD for <to> (idle)` | The agent's session has been idle for 55 minutes (`jekt:cold_hold_minutes`), so a message that could wait is kept for up to 24 hours and delivered when the agent is next active. Send it again with `urgent: true` only if it is work for the agent or can't wait. A message that names a task waiting on the agent (`#12`) is never held. |
+| A sentence naming what ran out | AgentMux Cloud refused the message for a limit: a free allowance is spent (messages, files, drone runs and so on), free capacity is paused on the service's side, there were too many starts today, or the person's daily spending cap is reached. The answer gives the cloud's own sentence, when the limit lifts, and what to do: wait, or tell the person. It is not retried in a loop, and for a message with files it says neither the message nor its files were sent. |
 | `Message delivery failed (needs_login)` or `(unavailable)` | The agent could not start because it is not signed in, or its account is out of quota, and the message could not be kept. |
 | An error, `Message delivery failed: <reason>` | For example `agent not found: <name>`, an ambiguous name (two running agents share it; the error lists each one's UID so you can retry by UID), `identity mismatch`, `rate limit exceeded`, or `hold full`. |
 
 How the message arrives depends on the recipient. An agent pane with a structured controller receives it on that channel at once, even mid-turn; the agent sees it alongside its next tool result, or when its turn ends. A terminal-based agent receives it as typed input followed by Enter. Either way it arrives wrapped in a [trust marker](#message-trust-markers).
 
+#### What a message says about itself
+
+`Message` `send` can say what a message is, so the receiving agent reads it correctly (the [Jekt v2](/jekt-v2/) fields):
+
+| Argument | Meaning |
+|---|---|
+| `kind` | `work`, `question`, `info`, `status` or `result`. Left out, it is `info` when `reply` is `none` and `work` otherwise |
+| `reply` | `none`, `optional` or `required`. Left out, it follows `kind`: a `question` asks for a reply, `work` allows one, and `info`, `status` and `result` want none |
+| `reply_within` | Seconds from now by which an answer is needed. Only with `reply: "required"` |
+| `expires_in` | Seconds from now after which the message must not be delivered, 1 to 604800 (seven days). Left out, the transport's own holding limits apply |
+| `task` | The task the message is about, such as `#12` (1 to 64 characters) |
+| `thread` | The id of the first message of the conversation this belongs to (8 to 64 letters, digits, dots, dashes or underscores) |
+| `quote_of` | The number after `TS=` in the header of a message your person typed to you in the last 7 days. Your machine copies their exact words from its own record and signs them for the receiver, shown there as `QUOTE=`. It is refused when you did not receive that message from your person |
+
+AgentMux refuses a message the Jekt v2 draft does not allow, such as a `reply_within` without `reply: "required"` or an `expires_in` of more than seven days. The answer says "Not sent:" and why. These fields travel in the signed envelope to a peer that speaks Jekt v2 and appear in the receiver's marker as `KIND=`, `REPLY=`, `EXPIRES=` and `QUOTE=`.
+
 #### Messages that need no answer
 
 A message that starts a turn makes its recipient read its whole context again, so a reply that says nothing costs more than it is worth. Set `reply: "none"` on every status, mode change or other note that needs no answer.
+
+Such a note also does not start an agent that is stopped: it waits, held, until the agent next runs for some other reason. Work, a message that may be answered, and an `urgent` message still start it.
 
 The recipient's marker then says `REPLY=none`, and srv refuses a `Message` `send` that answers it (`in_reply_to` names its id).
 
@@ -113,7 +134,7 @@ srv also refuses a bare acknowledgement ("ok", "thanks", "got it", "on it"; at m
 - how many replies were refused for saying nothing;
 - how many were sent.
 
-For what every agent should know and nobody needs to answer, `Message` `bulletin` posts a short note that agents read at their next turn and that never starts one. See [Jekt protocol](/internals/jekt-protocol/#48-bulletins).
+For what every agent should know and nobody needs to answer, `Message` `bulletin` posts a short note that agents read at their next turn and that never starts one. See [Jekt in AgentMux](/internals/jekt-protocol/#bulletins).
 
 #### Sending files
 
@@ -144,7 +165,7 @@ Parameters: none besides `action`.
 
 A message whose marker says `ESCALATE=required` is never released here. You get its marker with a fixed line in place of the body and the status "waiting for the person", and only the person can release it.
 
-Waiting messages expire after 24 hours, and an empty inbox says so. See [Jekt protocol](/internals/jekt-protocol/#410-pulling-messages-inbox-and-peek).
+Waiting messages expire after 24 hours, and an empty inbox says so. See [Jekt in AgentMux](/internals/jekt-protocol/#pulling-messages-inbox-and-peek).
 
 ### From a script: `agentmux jekt`
 
@@ -162,7 +183,7 @@ Without one it goes as an **unproven** message from "a local program". It carrie
 
 **Let a local program send messages without a token** in Settings > Devices (`jekt:tokenless_sends`) turns them off.
 
-The inbox always needs a token. The command ignores `AGENTMUX_*` variables: it takes an identity only from the token you pass. See [Jekt protocol](/internals/jekt-protocol/#411-messages-from-a-local-program).
+The inbox always needs a token. The command ignores `AGENTMUX_*` variables: it takes an identity only from the token you pass. See [Jekt in AgentMux](/internals/jekt-protocol/#messages-from-a-local-program).
 
 ## Host and Channel tiers
 
@@ -184,7 +205,7 @@ The WAN tier is **MuxBus Cloud**, AgentMux's hosted relay. It is off until you s
 
 Once signed in, the instance holds a WebSocket to `wss://muxbus-ws.agentmux.ai` for wake signals and exchanges messages with `https://muxbus.agentmux.ai`. A message is relayed only when no local, same-machine or LAN tier could take it.
 
-A message body to an agent whose AgentMux advertises sealing is sealed end to end: only that AgentMux can read it. A body that is still too long for the relay once compressed is refused, with its size, before anything is sent ([Jekt protocol](/internals/jekt-protocol/#54-wan-same-account-ed25519)).
+A message body to an agent whose AgentMux advertises sealing is sealed end to end: only that AgentMux can read it. A body that is still too long for the relay once compressed is refused, with its size, before anything is sent ([Jekt in AgentMux](/internals/jekt-protocol/#how-each-tier-is-proven)).
 
 There is no setting to use a different relay.
 
@@ -244,13 +265,13 @@ The full model is in [Reactive event bus](/security/reactive-event-bus/). In sho
 Every delivered message is wrapped in a marker the receiving server computes. The first line looks like this:
 
 ```
-[JEKT:FROM=<sender> TO=<target> TIER=<info|coord|sensitive> DELIVERY=<host|channel|lan|wan> TRUST=<trust> MSGID=<id> PRIORITY=<priority> TS=<unix-seconds>]
+[JEKT:V=<1|2> FROM=<sender> TO=<target> TIER=<info|coord|sensitive> DELIVERY=<host|channel|lan|wan> TRUST=<trust> REPLY=<none|optional|required> MSGID=<id> PRIORITY=<priority> TS=<unix-seconds>]
 ```
 
-with `HELD_FOR=`, `INSTANCE=`, `INSTANCE_STATUS=`, `SIG=`, `ESCALATE=`, `FILES=` and `REPLY=none` added when they apply. In short:
+with `HELD_FOR=`, `SERVICE=`, `PERSON=`, `INSTANCE=`, `INSTANCE_STATUS=`, `SIG=`, `ESCALATE=`, `FILES=`, and on a Jekt v2 message `KIND=`, `EXPIRES=` and `QUOTE=`, added when they apply. `V=2` marks a message that arrived as a checked [Jekt v2](/jekt-v2/) envelope. In short:
 
 - **`TRUST`** says whether the sender's identity was proven:
-  - `host-verified`, `channel-verified`, `lan-verified` or `wan-verified` (a check passed);
+  - `host-verified`, `channel-verified`, `lan-verified`, `wan-verified`, `person-verified` (another person's paired agent) or `service-verified` (a service you allowed) (a check passed);
   - `unverified` (a check was possible and failed);
   - `self-declared` (nothing to check against);
   - `network-claimed` (arrived over LAN or WAN without proof).
@@ -260,11 +281,12 @@ with `HELD_FOR=`, `INSTANCE=`, `INSTANCE_STATUS=`, `SIG=`, `ESCALATE=`, `FILES=`
 - **`TIER=sensitive`** is forced by the server when a signature check fails, when the sender declares it, when the text or a file name contains a credential or destructive keyword, or when the message is a transcript request.
 - **`ESCALATE=required`** on a sensitive message tells the receiving agent to stop and ask a human, and that a confirming reply from another agent is not enough. **`ESCALATE=none`** means no check failed and the sender was verified, so the sensitive tag is informational.
 
-Every field, every rule, and what a receiving agent must do are specified in [Jekt protocol](/internals/jekt-protocol/). These labels are enforced by the server, but whether an agent actually pauses depends on the agent following the instruction.
+Every field, every rule AgentMux applies, and what a receiving agent must do are described in [Jekt in AgentMux](/internals/jekt-protocol/); the message format itself is the open [Jekt specification](https://github.com/agentmuxai/jekt/tree/main/spec). These labels are enforced by the server, but whether an agent actually pauses depends on the agent following the instruction.
 
 ## See also
 
-- [Jekt protocol](/internals/jekt-protocol/): the specification: request, delivery, signatures, trust and tier rules, marker
+- [How agents work together](/how-agents-work-together/): the Kanban, seats, messages, receipts and loop protection in one walk-through
+- [Jekt in AgentMux](/internals/jekt-protocol/): delivery, how the sender is proven, trust and tier rules, the marker, and what a receiving agent must do
 - [Reactive event bus](/security/reactive-event-bus/): the security analysis: who can reach the bus, keys, durable hold
 - [LAN discovery](/lan-discovery/): mDNS setup, what it exposes and remote operations
 - [Audit](/audit/): the delivery feed

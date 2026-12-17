@@ -1,6 +1,6 @@
 ---
 title: Workspaces
-description: A workspace is a named set of AgentMux windows, each with its tabs and panes. AgentMux saves it as you work; closing a window keeps it in the workspace, and the AgentMux logo menu's Workspaces entry creates, opens, renames, exports and imports them.
+description: A workspace is a named set of AgentMux windows, each with its tabs and panes. AgentMux saves it as you work; closing a window keeps it in the workspace, and the AgentMux logo menu's Workspaces entry creates, opens, renames and deletes them, and Settings exports and imports them.
 ---
 
 A **workspace** is a named set of [windows](/window/), each with its tabs and panes. One workspace is open at a time, and everyone starts in **Default Workspace**. Every window you open belongs to the open workspace.
@@ -73,22 +73,20 @@ On Windows and Linux a close the operating system starts (`Alt+F4`, the taskbar)
 
 AgentMux logo menu → **Workspaces**:
 
-![The AgentMux logo menu with its Workspaces submenu open: New Workspace…, Open Workspace, Import…, Export…, Rename workspace… and Delete workspace…](../../assets/screenshots/chrome/chrome-logo-workspaces.png)
+![The AgentMux logo menu with its Workspaces submenu open: New Workspace…, Open Workspace, Rename workspace… and Delete workspace…](../../assets/screenshots/chrome/chrome-logo-workspaces.png)
 
 | Item | What it does |
 |---|---|
 | **New Workspace…** | Asks for a name, suggesting the first free "Workspace 2", "Workspace 3", …, then [switches](#switching-workspaces) to a new workspace with one window showing the starting panes. |
 | **Open Workspace** › | Every workspace, the one opened most recently first, the open one checked. Choosing another one switches to it. |
-| **Import…** | Opens a workspace file as a new workspace. See [Export and import](#export-and-import). |
-| **Export…** | Writes the open workspace to a file. |
 | **Rename workspace…** | Renames the open workspace. Double-clicking the heading of the instance panel's window list does the same. |
 | **Delete workspace…** | Lists the other workspaces; choose one, then confirm ("Delete “Reviews”?", "Its 3 windows and their tabs and panes are deleted. Its agents stay in My Agents, with their conversations."). The open workspace can't be deleted: open another one first. |
 
-The command palette has **New Workspace…**, **Open Workspace…** (the same list in a dialog), **Rename Workspace…**, **Delete Workspace…**, **Export Workspace…** and **Import Workspace…**, under **Workspace**. See [Main menu & command palette](/main-menu/).
+The command palette has **New Workspace…**, **Open Workspace…** (the same list in a dialog), **Rename Workspace…** and **Delete Workspace…**, under **Workspace**. Export and import are in Settings (see [Export and import](#export-and-import)). See [Main menu & command palette](/main-menu/).
 
 ## Switching workspaces
 
-Opening another workspace (from **Open Workspace**, **New Workspace…** or **Import…**) closes the one that's open first:
+Opening another workspace (from **Open Workspace**, **New Workspace…** or **Import a workspace** in Settings) closes the one that's open first:
 
 1. With `agents:always_available` on, the default, AgentMux doesn't ask: no agent is stopped.
 
@@ -108,13 +106,13 @@ The next launch opens the workspace that was open last. **New Window** opens a w
 
 ## Export and import
 
-**Export…** writes the open workspace to a `*.agentmux-workspace.json` file. The Save dialog starts in `~/.agentmux/shared/workspaces/`.
+Both are in **Settings** → **Window & Panes** → **Workspaces**. **Export this workspace** (the **Export…** button) writes the open workspace to a `*.agentmux-workspace.json` file. The Save dialog starts in `~/.agentmux/shared/workspaces/`.
 
 The file holds every window, in the order of the list, each with its name and whether it was closed, but not the references that resume an agent's conversation on this computer. It's a snapshot: later changes to the workspace aren't written to it. If something in it is worth checking before you share the file, the notice that confirms the export lists it.
 
-**Import…** opens an exported workspace, or a `*.agentmux-layout.json` layout file, as a new workspace.
+**Import a workspace** (the **Import…** button) opens an exported workspace, or a `*.agentmux-layout.json` layout file, as a new workspace.
 
-Before it opens anything it shows a preview:
+Before it opens anything it shows a preview in a panel under the row, with **Cancel** and **Import**:
 
 - the windows and tabs;
 - each tab's panes;

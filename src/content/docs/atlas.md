@@ -26,6 +26,8 @@ Shift-click the button to open another.
 
 An agent is a node with a coloured dot for its state, its name and the name of the computer it runs on. Under them is its [seat](/first-agent/#seats), or the state in words when it has none. Hover a node for the agent's summary line and its computer.
 
+A node's icon is the agent's harness, with a small badge for the maker of the model that is answering, the same pair the agent pane's header and the Swarm rows show. A model switch or a move to another harness shows on the map without a reload. A node of another machine shows only its harness, and a stopped agent shows its harness with that harness's usual maker. When the map is zoomed out so far that the badge would be a dot, the badge is left off and the harness mark stays.
+
 The states are:
 
 - **Working**
@@ -127,6 +129,12 @@ The selection is the Swarm's own, so it carries over to the Swarm. Stopped agent
 A cloud machine's agents are display only: a broadcast or stop that includes one says it could not reach it.
 
 See [Broadcast](/subagent-watcher/#broadcast) and [Supervisor](/subagent-watcher/#supervisor) for what each does. Supervisor modes apply to the selected agents of this AgentMux only.
+
+## Sharing the map
+
+**Share** at the right of the bar above the map, with the faces of the people who can see it beside it, opens a panel with a switch for each person you have added in the People pane. It shares the whole map, read-only: they can look and cannot change anything. Switching a person off stops the sharing from their next request, and **Undo** in the panel puts it back for ten seconds.
+
+A person sees a copy of the map that holds only names, states and the lines between agents. It has no summary lines, tools, tokens, spend, accounts, containers, panes, tasks or message text. Nothing is shared until you switch it on.
 
 ## See also
 

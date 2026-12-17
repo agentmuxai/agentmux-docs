@@ -277,7 +277,7 @@ These MCP tools act beyond the calling agent's own pane:
 |---|---|---|
 | `Stop` `pane` | A pane that holds no agent, by block id | The caller proves its own identity with its signing key and is recorded in the audit log. A pane that holds an agent is refused, with a pointer to `Stop` `agents`. Otherwise the target is not restricted, but the pane closes only after a 30-second window in which you can keep it. |
 | `Stop` `agents` | Any agents, by block id | The auth key; the caller's signature is optional and only names it in the banner and audit log. Targets running on this instance get a 30-second window in which you can keep them. |
-| `UI` `window` | Any window owned by your OS user, including **other applications such as your browser or password manager**. A window of another AgentMux instance is refused | Windows owned by other OS users are refused. In an AgentMux window the Vault, Audit, Memory and personal-browser panes are blacked out, and the capture is refused if the window can't say where they are. Every call is appended to a local audit log, `capture-window-audit.log`. |
+| `UI` `window` | Any window owned by your OS user, including **other applications such as your browser or password manager**. A window of another AgentMux instance is refused | Windows owned by other OS users are refused. In an AgentMux window the Vault, Audit, Mind and personal-browser panes are blacked out, and the capture is refused if the window can't say where they are. Every call is appended to a local audit log, `capture-window-audit.log`. |
 | `UI` `windows` | Lists AgentMux windows; with `include_foreign`, other applications' windows and titles too | Audited the same way |
 | `Message` `send` | Any agent's conversation | Sender identity is labelled; see [Reactive event bus](/security/reactive-event-bus/) |
 | `Agents` `transcript` | Any agent's live transcript on this machine | The auth key only |
@@ -305,7 +305,7 @@ The 30-second window is a safeguard on the routes these MCP tools use, not a lim
   - the auth key from a pane's environment;
   - `authkey.dev` in the data directory;
   - the registry files;
-  - every agent's signing keys in `objects.db` and `wan.db`;
+  - every agent's signing keys in `objects.db`, `wan.db` and `shared/identity-store.db`, sealed with the Vault key, which a process running as you can also read;
   - the install's WAN instance key in `wan.db`.
   - With those it can do anything AgentMux can, including signing messages as any agent.
 - **A malicious or manipulated agent.** An agent has your permissions and its own credential. AgentMux records what agents do but does not sandbox them.

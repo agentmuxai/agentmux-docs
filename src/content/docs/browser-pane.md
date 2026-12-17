@@ -48,7 +48,7 @@ A new browser pane opens its configured URL if it has one, otherwise your Home p
 | Bookmark icon | Opens the [bookmarks menu](#bookmarks-and-home-page) |
 | Profile button | Shows who the tab is browsing as, and opens a new tab as someone else. See [Profiles and Incognito](#profiles-and-incognito). |
 
-The bookmark and profile buttons sit at the right end, bookmarks just left of profile. In a pane narrower than about 390 px the buttons stay in one row and the address bar takes a full-width row under them. `Ctrl`+scroll over the toolbar zooms AgentMux's own interface, not the page (see [Zoom](#zoom)).
+The bookmark and profile buttons sit at the right end, bookmarks just left of profile. In a pane narrower than about 390 px the navigation and profile buttons stay in one row and the address bar takes a full-width row under them, with the bookmark button at its right end. `Ctrl`+scroll over the toolbar zooms AgentMux's own interface, not the page (see [Zoom](#zoom)).
 
 Clicking into the address bar selects the whole address, as in Chrome, so typing replaces it. A second click places the cursor, and a drag selects just what you drag over.
 
@@ -187,7 +187,9 @@ Saving the same user again replaces the password (the old one is kept as a versi
 
 ### Using a saved credential
 
-When a saved credential matches a later request, AgentMux asks before using it, in a small separate window: "Use saved sign-in?" with **Approve** and **Deny**. This means an agent controlling the pane never sees the password. The request is denied if you don't answer within 60 seconds.
+When a saved credential matches a later request, AgentMux asks before using it, in a panel inside the pane that asked: "Use saved sign-in?" (a proxy's reads "Use saved proxy credential?") with **Approve** and **Deny**. This means an agent controlling the pane never sees the password. The panel is outside what an agent's `UI` query can read, so only you can answer it. The request is denied if you don't answer within 60 seconds.
+
+Your **Approve** is remembered for that profile, site and realm (never the password), so the same box is answered without asking again. **Settings ▸ Browser** lists each profile's remembered sign-ins ("Remembered sign-ins for *profile*": the site and realm, the account masked, and **Proxy** for a proxy's) with **Forget**, which makes the next prompt ask again. A first use (below) is never remembered.
 
 If the site asks again within 15 seconds of an automatic sign-in, it has turned the password down. The manual dialog appears instead, and the entry is kept, marked "the site refused it: check the password", and not offered again until you save a new password for that user.
 
@@ -200,7 +202,7 @@ A login saved for the exact site that names no realm yet answers the first promp
 - it has never filled a web form;
 - the site has not refused it.
 
-The window then reads "Use saved sign-in for the browser's sign-in box?", says whose box it is (the realm and the site, not part of the page), and offers **Allow once** and **Deny**, never **Always**. If the site accepts the sign-in, AgentMux writes the realm onto the login, and later prompts ask as above.
+The panel then reads "Use saved sign-in for the browser's sign-in box?", says whose box it is (the realm and the site, not part of the page), and offers **Allow once** and **Deny**, never **Always**. If the site accepts the sign-in, AgentMux writes the realm onto the login, and later prompts ask as above.
 
 When nothing answers a prompt, the agent that drives the pane is told why:
 
@@ -221,18 +223,20 @@ A browser pane notices when you sign in to a site with a form, and offers to sav
 
 ### Saving a sign-in
 
-After you send a form that has one password field, a bar appears under the navigation bar once the page moves on (or the password field leaves the page):
+After you send a form that has one password field, a bar appears under the navigation bar once the page moves on (or the password field leaves the page). AgentMux has already kept the sign-in in the [Vault](/vault/) as the bar shows, so nobody asks first:
 
-"Save the sign-in for *https://example.com* (*al\*\*\**) to the Vault?"
+"Saved the sign-in for *https://example.com* (*al\*\*\**) to the Vault."
 
-The user name is shown masked, to its first two characters. The bar has **Save**, **Never for this site** and **Not now**.
+When the profile already held another password for the same user, it reads "Updated the saved password for …" and the new password replaces it.
 
-- **Save** stores a Login entry in the Vault, for the profile of the tab you are in (Personal, or a named [profile](#profiles-and-incognito)).
-  - If that profile already holds a password for the same user on the site, the bar reads "Update the saved password for …?" and **Update** replaces it.
-- **Never for this site** stops the offer for that site in that profile.
-- **Not now** drops it.
-  - The offer also goes by itself after 2 minutes or when you move on to another page.
-  - AgentMux keeps the user name and password in memory until then and writes them nowhere else.
+The user name is shown masked, to its first two characters. The bar has **Undo**, **Don't save for this site** and **OK**.
+
+- **Undo** puts back what the save did: it removes the new sign-in, or restores the earlier password.
+- **Don't save for this site** undoes it and stops the offer for that site in that profile.
+- **OK** closes the bar and keeps the sign-in.
+  - The bar also goes by itself after 2 minutes or when you move on to another page.
+  - If the same user signs in again at once with another password, the first was probably wrong: AgentMux puts back what it saved and keeps the new one.
+- If the save fails, the bar asks as a question instead ("Save the sign-in for … to the Vault?" with **Save**, **Never for this site** and **Not now**), and AgentMux keeps the user name and password in memory, and nowhere else, until you answer.
 
 The offer is for a sign-in, not a sign-up: a form with two or three password fields, or one marked as a new password, is skipped. Only your own click or key press counts as sending the form: a page that submits one by script is ignored.
 
@@ -323,7 +327,7 @@ Right-clicking inside a page shows AgentMux's menu instead of Chromium's (`front
 3. **Copy Link Address** and **Save link as…**, over a link; **Save image as…**, over an image. Both start a download of that address in the pane, which asks where to save it like any other
 4. **Print**
 5. **View Page Source** and **Inspect Element**, only with **Dev mode** on (**Settings ▸ Advanced**; on by default in a development build, off in the installed app)
-6. The standard pane items: **Copy**, **Split Right**, **Split Down**, **Magnify Pane**, **Minimize to Header** (when the tab has other panes), **Close Pane**, and, with Dev mode on, a second **Inspect Element**
+6. The standard pane items: **Copy**, **Split Right**, **Split Down**, **Minimize to Header** (when the tab has other panes), **Pin to window tab**, **Close Pane**, and, with Dev mode on, a second **Inspect Element**
 
 With Dev mode on, the first **Inspect Element** opens Chromium DevTools for the page at the element you clicked. The second, from the standard pane items, inspects AgentMux's own interface instead. **View Page Source** shows the source in the same pane, as a normal history entry.
 
@@ -400,6 +404,7 @@ Where an agent's browser opens:
   - The agent passes `split` or `floating: false` to dock it in its own tab.
 - With **Settings ▸ Agents ▸ Agent browsers float** on (off by default), every browser an agent opens floats in a window of its own instead, up to 4 at a time.
   - An agent that asks for a split or a docked browser keeps its choice. See [Floating panes for agents](/floating-panes-for-agents/#browsers).
+- The answer to `open` says how big the new pane is. When it is small or not on screen, the answer warns and says the way out (open it again with `floating: true`).
 - An agent can also open a browser as a [background session](/floating-panes-for-agents/#background-browser-sessions): a browser no screen shows.
 
 In the agent's own pane, two or more consecutive `Browser` calls fold into one live line: the Browser icon, the site, the number of steps and the latest call with its state. Hover or focus the line for the list of steps, click it to open them in place. A failed step, or one waiting on you, shows on the line in its own colour. The full calls stay in history.
@@ -459,7 +464,7 @@ If the stopped address is the pane's very first page, or a redirect on the way t
 
 ### Standing powers
 
-**Always for *agent* on this site** keeps the grant. It adds a row to **Settings ▸ Browser ▸ Agents on sites**, and from then on that agent's requests for that site are granted at once, with no banner. The strip says "always, until you revoke it in Settings" instead of a time left. **Pause** and **Take over** still work in the pane; **Revoke** in Settings ends the row itself.
+**Always for *agent* on this site** keeps the grant. It adds a row to **Settings ▸ Browser ▸ Agents on sites**, and from then on that agent's requests for that site are granted at once, with no banner. The strip says "always, until you revoke it in Settings" instead of a time left. **Pause** and **Take over** still work in the pane; **Revoke** in Settings ends the row itself. **Stop auto-approve** in the strip, or the agent's own `stop_auto_approve`, also holds the row off on that pane: the agent's next committing click asks, until you turn auto-approve on again or answer its next request.
 
 **Agents on sites** lists each row with the agent, the site, when you granted it, and its powers:
 
@@ -530,8 +535,8 @@ An agent fills a secret field in one of four ways:
   - The field is set directly, in one step, and nothing of the value comes back to the agent.
   - The pane's Log records the kind of field ("password field, filled from the agent's text"), never the value or its length.
   - A click that submits a form which sends its fields to a different site than the page's always asks you, even under Auto-approve.
-- **From your Vault.** `fill` with a Vault entry asks where the value may go (the site and the field).
-  - Once you approve, AgentMux sets the value on that field in one step, after checking it is still the approved field in a page of the approved site, so a page can't send it to another field by moving the focus.
+- **From your Vault.** `fill` with a Vault entry goes ahead on the agent's reason for an API key, a login or a secret note, on a site the entry is saved for; a card, ID or bank entry asks where the value may go (the site and the field).
+  - Once it is approved, or goes ahead, AgentMux sets the value on that field in one step, after checking it is still the right field in a page of the right site, so a page can't send it to another field by moving the focus.
   - It never fills a password or a one-time code this way.
   - A card is filled whole into the card fields of a payment form after one question, including a field inside a payment provider's frame (Stripe, Braintree, Adyen), which is asked about and granted as that frame on that page.
   - When you have no saved card, the agent can ask you to type one (`request_value`, kind `card`) in a card form in AgentMux's own prompt.
@@ -542,12 +547,16 @@ An agent fills a secret field in one of four ways:
   - On a form that also asks for the current password it changes the account's password, asks every time, and keeps the new password beside the saved one until the form is sent with it.
 - **With a saved sign-in.** `signin` types a Login you saved in the [Vault](/vault/) for this site and this tab's [profile](#profiles-and-incognito) into the sign-in form the page shows now.
   - The agent never sees the user name or the password.
-  - You are asked the first time, with **Deny**, **Allow once** and **Always for *agent* on *site***.
-  - Under an **Always**, the pane shows "*agent* is signing in to *site* as *al\*\*\** with your saved sign-in" with a **Stop** button for 5 seconds before it types.
+  - It goes ahead on the agent's reason, with no question, when the form is of a site the login is saved for (see [Uses that need no question](/vault/#uses-that-need-no-question)).
+  - It still asks, with **Deny**, **Allow once** and **Always for *agent* on *site***, for a login tagged `person-only` or `master`. A form of a site the login is not saved for, or a field in a frame of another site than its page, is refused rather than asked.
+  - Under an **Always** you already gave, the pane shows "*agent* is signing in to *site* as *al\*\*\** with your saved sign-in" with a **Stop** button for 5 seconds before it types.
   - The agent then submits the form itself, with the usual question for a click that submits.
-  - An Incognito tab uses Personal's sign-in and asks each time.
+  - A site that asks for the user name on one page and the password on the next (Google, Microsoft, AWS) is one `signin`: the agent types the user name, sends it, and types the password when the password page of the same site shows.
+  - It stops with nothing typed at a captcha, a passkey, a code page, or a page of another site. A login can list further exact https origins it is also used on (up to 8, **Advanced ▸ Also used on** in its Vault form); an agent adds one at once when it is of the same registrable domain as a site the login has, and any other goes to the super agent for review, with a countdown and a veto (see [A login's site, realm and proxy](/vault/#a-logins-site-realm-and-proxy)).
+  - With `part` `totp`, `signin` types the login's one-time code instead (see [One-time codes](/vault/#one-time-codes)).
+  - An Incognito tab uses Personal's sign-in the same way: it goes ahead on the agent's reason, is recorded, and offers no **Always**.
 
-An agent's use of a Vault entry goes ahead once if nobody answers within 30 seconds, for an API key, a Login or a note; an ID or card entry waits for your yes. See [How agents use entries](/vault/#how-agents-use-entries).
+An agent's use of an API key, a login or a note goes ahead on its reason and is recorded, with no question; an entry tagged `person-only` or `master` asks, and goes ahead once if nobody answers within 30 seconds, and an ID or card entry waits for your yes. See [How agents use entries](/vault/#how-agents-use-entries).
 
 ### Uploading files, forms and frames
 
@@ -570,6 +579,7 @@ An agent's use of a Vault entry goes ahead once if nobody answers within 30 seco
   - In a pane limited to some sites, frames from other sites show their contents with no references.
 - **Waiting.** `wait` waits for text in the page, for the address to contain some text, for an element to leave, or, with `until_state`, for the page to be `load`ed or `idle` (loaded and unchanged for about half a second).
   - With nothing to wait for it waits for `idle`.
+  - An `idle` wait also holds while the page shows an `aria-busy` region or a progress bar or spinner that gives no value. One that stays for 8 seconds is no longer waited for, and the answer says so.
   - The same `until_*` options can follow a click, fill, select, check, key or navigation in the same call.
 - **After an action.** A click, fill, select or check answers with where the page is now (its address and title), and says when the address moved, so the agent doesn't need a snapshot to learn that a click navigated.
   - A click that starts a navigation answers with the page it landed on, not the page it left.

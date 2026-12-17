@@ -127,7 +127,7 @@ The controller also answers the two lookups the reactive bus needs:
   - Its miss is cached for 3 seconds, doubling with each miss in a row up to the 60 seconds, so a slow peer does not send the next minute of messages to the cloud relay.
 - `find_agent_lan_pubkey(agent_id)` makes the same query for a sender's LAN public key, used to verify LAN signatures.
   - It is rate-limited to 10 peer fan-outs per second.
-  - A rate-limited lookup is reported as `RateLimited`, and a name that is a former agent id as `Renamed`. The verifier treats both as a failed signature, not as "no key". See [Jekt protocol](/internals/jekt-protocol/#52-lan-ed25519).
+  - A rate-limited lookup is reported as `RateLimited`, and a name that is a former agent id as `Renamed`. The verifier treats both as a failed signature, not as "no key". See [Jekt in AgentMux](/internals/jekt-protocol/#how-each-tier-is-proven).
 
 The peer list also serves one live instance per agent. `crates/srv/src/bootstrap/network.rs` hands the controller to `agent_admission::set_lan_discovery` (`crates/srv-core/src/backend/agent_admission.rs`).
 

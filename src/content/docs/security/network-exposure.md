@@ -74,9 +74,9 @@ These listeners serve **only the routes LAN peers need** (`build_routers_with` i
   - The remote-operation route does nothing for the `lan_key` alone: it carries out a request only when it is signed by an agent key this machine has pinned;
 - nothing else. Every other route, `/ws` included, returns 404 on a LAN listener, even with the full auth key, and the LAN listeners never serve the frontend.
 
-The mobile-pairing QR code in the host popover (**Pair a device**) holds a one-time code and the fingerprint of this computer's certificate, not the auth key.
+The mobile-pairing QR code in the host popover (**Pair a mobile device**) holds a one-time code and the fingerprint of this computer's certificate, not the auth key.
 
-The code works once, for two minutes, and a paired device can watch this computer's agents read-only, so show it only to your own devices. See [Pairing the mobile app](/lan-discovery/#pairing-the-mobile-app).
+The code works once, for two minutes, and a paired device can watch this computer's agents read-only, so show it only to your own devices. See [Pair a mobile device](/lan-discovery/#pair-a-mobile-device).
 
 The `lan_key` is sent in cleartext to anyone on the local network (next section). Turn LAN discovery on only on networks you trust, and restrict the listeners with your host firewall to the peers or subnet you expect.
 
@@ -179,6 +179,7 @@ The launcher, the CEF host and the server talk over local IPC (`crates/launcher/
 | `github.com`, `api.github.com` | Update checks (in the background by default, or when you choose **Check for update** or an agent asks through the `App` tool) and release downloads |
 | `github.com` release downloads | Installing jq or ripgrep from the tool catalog |
 | `x.ai` (Grok Build), `lookaside.facebook.com` (Muse Code) | Made by AgentMux when you install one of these harnesses |
+| `github.com` (the pinned `uv` and the Python it fetches), `pypi.org` and `files.pythonhosted.org` (the wheels) | Made by AgentMux when you install Hermes Agent |
 | `www.google.com/s2/favicons` | Showing an agent's web-search or web-fetch results |
 | `agentmux.ai` | Opening a browser pane with no URL (its default Home page) |
 | Your default search engine (Google) | Typing in a browser pane's address bar: each edit is sent for suggestions before Enter, unless **Search suggestions while typing** (`browser:searchsuggestions`) is off; text that isn't a URL is searched on Enter |

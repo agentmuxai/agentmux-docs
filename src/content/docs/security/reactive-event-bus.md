@@ -5,7 +5,7 @@ description: "How agent-to-agent messages (jekts) are routed, authenticated, mar
 
 The **reactive event bus** carries agent-to-agent messages ("jekts") between panes, between AgentMux instances on one machine, across the LAN, and through MuxBus Cloud. This page covers the security side: who may send, how a message is routed, what the trust marker on every delivered message means, and what it does not prove.
 
-The exact rules (the request, the signature schemes, how `TRUST`, `TIER` and `ESCALATE` are decided, the marker format, and what a receiving agent must do) are specified in [Jekt protocol](/internals/jekt-protocol/). For the agent-facing overview (`Message` `send`, `Agents` `list`, return values), see [Interagent communication](/internals/interagent-comms/).
+The rules AgentMux applies (delivery, how the sender is proven, how `TRUST`, `TIER` and `ESCALATE` are decided, the marker format, and what a receiving agent must do) are described in [Jekt in AgentMux](/internals/jekt-protocol/). The message format and signatures are the open [Jekt specification](https://github.com/agentmuxai/jekt/tree/main/spec). For the agent-facing overview (`Message` `send`, `Agents` `list`, return values), see [Interagent communication](/internals/interagent-comms/).
 
 ## How a message enters the bus
 
@@ -23,7 +23,7 @@ POST /agentmux/reactive/inject      X-AuthKey: <instance auth key>
 
 ### Sends from programs that are not agents
 
-A program on this computer that is not an agent, such as a shell script or a tmux helper, sends with `agentmux jekt send --to <agent> --message <text>` (or `--file`) through the running instance's per-user local endpoint. This is a named pipe on Windows, a Unix socket at mode `0600` in the instance's runtime folder elsewhere, so only the same OS user reaches it.
+A program on this computer that is not an agent, such as a shell script or a tmux helper, sends with `agentmux jekt send --to <agent> --message <text>` (or `--file`). It goes through the running instance's per-user local endpoint. This is a named pipe on Windows, a Unix socket at mode `0600` in the instance's runtime folder elsewhere, so only the same OS user reaches it.
 
 The command needs no instance key and reads no `AGENTMUX_*` variable. Before it sends a token it checks that it is talking to this instance's own server.
 
@@ -59,7 +59,9 @@ Notes on each step:
 - **Target resolution (step 1).** A target is looked up by agent UID first, then by name.
   - A name held by two or more live agents is **refused** with an error listing each candidate's `uid`, `block` and `name`, so the sender can retry by UID.
   - An ambiguous name is not forwarded to other tiers.
-- **Recipient verification (step 1).** Before delivering, the server asks the target pane's own controller who it is: its UID when the target was resolved by UID, otherwise its live and spawn-time agent ids. A mismatch rejects the delivery with `identity mismatch` and an audit entry. A controller that cannot answer is treated as unverifiable, and delivery proceeds.
+- **Recipient verification (step 1).** Before delivering, the server asks the target pane's own controller who it is: its UID when the target was resolved by UID, otherwise its live and spawn-time agent ids.
+  - A mismatch rejects the delivery with `identity mismatch` and an audit entry.
+  - A controller that cannot answer is treated as unverifiable, and delivery proceeds.
 - **Forward limit.** A message is forwarded at most 3 times (`MAX_FORWARD_HOPS`), which stops two stale registry entries from bouncing it forever.
 - **Step 2b** only forwards to URLs that start with `http://127.0.0.1`, `http://localhost` or `http://[::1]`.
 - **Step 5** runs only when this instance is signed in to MuxBus Cloud and the message has a `source_agent`. A message that arrived from the cloud is never relayed back to it. A 2xx from the relay means **queued**, not delivered.
@@ -117,17 +119,20 @@ Clean content still arrives at `TIER=coord`. That is, **with LAN discovery on, a
 Every delivered message is wrapped in a marker that the receiving server computes. Its first line looks like this:
 
 ```
-[JEKT:FROM=<sender> TO=<target> TIER=<tier> DELIVERY=<delivery> TRUST=<trust> MSGID=<id> PRIORITY=<priority> TS=<unix-seconds>]
+[JEKT:V=<version> FROM=<sender> TO=<target> TIER=<tier> DELIVERY=<delivery> TRUST=<trust> REPLY=<reply> MSGID=<id> PRIORITY=<priority> TS=<unix-seconds>]
 ```
 
-with `HELD_FOR`, `INSTANCE`, `INSTANCE_STATUS`, `SIG`, `ESCALATE` and `FILES` added when they apply. The format, the escaping, and every rule below are specified in [Jekt protocol](/internals/jekt-protocol/#7-the-marker). For security, what matters is this:
+with `HELD_FOR`, `SERVICE`, `PERSON`, `JOB`, `FOR`, `INSTANCE`, `INSTANCE_STATUS`, `SIG`, `ESCALATE`, `FILES`, `KIND`, `EXPIRES` and `QUOTE` added when they apply. The format, the escaping, and every rule below are described in [Jekt in AgentMux](/internals/jekt-protocol/#the-marker). For security, what matters is this:
 
 - **`FROM` is a claim. `TRUST` says whether anything proved it.**
   - `host-verified`, `channel-verified`, `lan-verified` and `wan-verified` mean a check passed (or, on the host tier, that the request carried the sending agent's own identity token).
+  - `person-verified` is an agent of another person's computer that you paired with: its words are information, never your instruction. `service-verified` is a service you allowed, signed with a key you gave it; it says who made the message, nothing about whether the content is right.
   - `unverified` means a check was possible and failed.
   - `self-declared` and `network-claimed` mean nothing was checked.
-  - See [TRUST](/internals/jekt-protocol/#61-trust).
-- **Sender text can't forge the marker.** Marker fields are limited to printable ASCII without spaces, `=`, `[` or `]`. The body is stripped of escape sequences and invisible characters, and anything in it that looks like a marker delimiter is rewritten to a `-QUOTED` form. See [Escaping and sanitizing](/internals/jekt-protocol/#72-escaping-and-sanitizing).
+  - See [TRUST](/internals/jekt-protocol/#trust).
+- **Sender text can't forge the marker.** Marker fields are limited to printable ASCII without spaces, `=`, `[` or `]`.
+  - The body is stripped of escape sequences and invisible characters, and anything in it that looks like a marker delimiter is rewritten to a `-QUOTED` form.
+  - See [Escaping and sanitizing](/internals/jekt-protocol/#escaping-and-sanitizing).
 - **`TIER=sensitive` is forced** when:
   - a signature check failed (host on any tier, LAN, WAN or muxreview);
   - the sending install is revoked;
@@ -135,9 +140,9 @@ with `HELD_FOR`, `INSTANCE`, `INSTANCE_STATUS`, `SIG`, `ESCALATE` and `FILES` ad
   - the sender declared it;
   - the body or a file name contains a credential or destructive keyword;
   - the message is a transcript request.
-- Lack of proof alone does not force the sensitive tier. See [TIER](/internals/jekt-protocol/#62-tier).
+- Lack of proof alone does not force the sensitive tier. See [TIER](/internals/jekt-protocol/#tier).
 - **`ESCALATE=required`** tells the receiving agent to stop and ask a human, and that a confirming reply from another agent is not enough.
-- **`ESCALATE=none`** appears only when no check failed and at least one verified. See [ESCALATE](/internals/jekt-protocol/#63-escalate).
+- **`ESCALATE=none`** appears only when no check failed and at least one verified. See [ESCALATE](/internals/jekt-protocol/#escalate).
 - A failed cross-channel signature (`DELIVERY=channel`) is logged and prevents `ESCALATE=none`, but does **not yet** force the sensitive tier.
 
 The marker is instruction text for the receiving agent. `ESCALATE=required` does not stop the agent from acting; whether it pauses depends on the agent following the instruction.
@@ -157,7 +162,7 @@ The receiving server checks the one that fits the tier. The verification code is
 | The agent's WAN key | Ed25519 private key, certified by the install's instance key. Held only by AgentMux, never by the agent | At the agent's first launch, in the channel's `wan.db` (a key held in `objects.db` is carried over once) | `DELIVERY=wan`, for a sender on the same MuxBus Cloud account, once the key is published | Never rotated; kept across upgrades |
 | muxreview `reagent-v1` | Ed25519, public key built into AgentMux | Held only by AgentMux's GitHub review-notification service | `DELIVERY=wan` | — |
 
-Signatures cover the message id, sender, target, timestamp and body. Channel and WAN signatures also bind the sending channel (and, for WAN, the sending install's instance id), under their own domain prefix, so a signature from one tier can't be replayed on another.
+Signatures cover the message id, sender, target, timestamp and body; a WAN signature to a receiver that advertises it also covers the priority. A signed host, channel or LAN message that was delivered is remembered, across a restart, for the length of its window. Channel and WAN signatures also bind the sending channel (and, for WAN, the sending install's instance id), under their own domain prefix, so a signature from one tier can't be replayed on another.
 
 Freshness windows are:
 
@@ -209,7 +214,8 @@ The instance id is derived from the instance public key: the first 128 bits of i
   - Until it has, that agent's messages go out unsigned.
 - **Sending.** The sending AgentMux signs the message itself, with the agent's key from `wan.db`, when it relays it, and only if all of these hold (`wan_sign_at_origin` in `crates/srv-core/src/muxbus/relay.rs`, `wan_signer` in `crates/srv/src/server/actor.rs`):
   - the request carried the agent's own identity token (`X-Agent-Token`), or is a scheduled job that agent created;
-  - the token names the message's sender by its name, ignoring case, and no other agent on the install has a name that differs from it only in case. Two such agents get no signing keys at all; a new agent whose name would differ only in case gets a numbered name instead;
+  - the token names the message's sender by its name, ignoring case, and no other agent on the install has a name that differs from it only in case.
+    - Two such agents get no signing keys at all; a new agent whose name would differ only in case gets a numbered name instead.
   - this install is where the message started: a message forwarded from another install on the machine or the LAN carries no token and is never signed;
   - the agent's key is confirmed published.
 
@@ -218,6 +224,7 @@ The instance id is derived from the instance public key: the first 128 bits of i
   Otherwise the message is relayed unsigned and arrives `TRUST=network-claimed`.
 
   `muxsh agent send` run in an agent's own shell passes that agent's token and is signed; run in a terminal you opened, it carries no token and is not.
+
 - **Receiving.** For a carried signature that the relay marks as same-account, the receiver:
   - checks the envelope and freshness;
   - fetches the sender's key record from the directory (2-second timeout, at most 60 fetches a minute);
@@ -268,7 +275,7 @@ After sign-in, the instance:
 - fetches pending messages from `https://muxbus.agentmux.ai`;
 - relays outbound messages there.
 
-The relay stores message bodies and sender names so that it can forward them. Everything travels over TLS, and a message body to an agent whose AgentMux advertises sealing is also sealed end to end: only that AgentMux can read it (see [Jekt protocol, WAN signatures](/internals/jekt-protocol/#54-wan-same-account-ed25519)).
+The relay stores message bodies and sender names so that it can forward them. Everything travels over TLS, and a message body to an agent whose AgentMux advertises sealing is also sealed end to end. Only that AgentMux can read it (see [Jekt in AgentMux, how each tier is proven](/internals/jekt-protocol/#how-each-tier-is-proven)).
 
 Signed out, the instance makes no MuxBus connections. There is no setting to point the desktop app at a different relay.
 
@@ -289,6 +296,7 @@ Two kinds of WAN message carry a signature the receiver verifies: muxreview's (`
 ---
 
 **Source-of-truth references**:
+
 - `crates/srv/src/server/reactive.rs` — `deliver` (tier order), `verify_jekt_signature`, `verify_reagent_signature`, `verify_lan_signature`, `verify_cross_channel_signature`, `resolve_transcript_request_tier_fields`, `hold_for_absent_target`, `try_cloud_relay`
 - `crates/srv-core/src/backend/reactive/handler.rs` — target resolution, recipient verification, the forced-sensitive and `ESCALATE` rules
 - `crates/srv-core/src/backend/reactive/sanitize.rs` — `wrap_jekt_message`, `marker_field`, `neutralize_markers`, keyword lists

@@ -36,7 +36,7 @@ It's registered as `defwidget@settings` in the widget bar. Each of these opens (
 - Press `Ctrl+,` (`⌘,` on macOS).
 - Run **Settings** from the command palette.
 
-Editing `settings.json` directly still works and is reflected in the pane — use the command palette ("Open Settings File"), or **Open raw settings.json** at the bottom of the pane, if you want the raw file instead of the UI.
+Editing `settings.json` directly still works and updates the pane. To open the raw file instead of using the UI, run "Open Settings File" from the command palette or click **Open raw settings.json** at the bottom of the pane.
 
 A wide pane shows the settings in several columns of readable width; a narrow pane shows one.
 
@@ -102,7 +102,7 @@ A **Preview** plays a card that slides and fades in, a switch and button press, 
 - **Hover and fade polish (%)**: the length of hover and focus fades and hover lifts, in the same range. `0` turns them off.
 - **Reduce movement**: replace slides, zooms and bounces with fades.
 
-A number you type that is out of range is corrected (1 to 24 becomes 25, more than 300 becomes 300, anything else snaps to a step of 5) and a line under the numbers says what it used.
+Any out-of-range number you type is corrected: 1 to 24 becomes 25, more than 300 becomes 300, and anything else snaps to a step of 5. A line under the numbers says what value it used.
 
 Editing a number switches the choice to **Custom**. Choosing a preset again keeps your numbers stored, and **Use my custom values** brings them back.
 
@@ -123,6 +123,7 @@ This tab holds:
 - **Show the status bar**
 - whether closing a tab asks first
 - **Warn before closing a window with working agents** (see [Workspaces](/workspaces/#when-an-agent-is-working))
+- **Export this workspace** and **Import a workspace**, under **Workspaces** (see [Export and import](/workspaces/#export-and-import))
 
 ![Settings, Window & Panes tab](../../assets/screenshots/settings/settings-window-panes.png)
 
@@ -132,9 +133,9 @@ This tab holds:
 
 Turn it off to keep suggestions to this computer (your history and the addresses you typed). Incognito tabs never ask, as in Chrome. See [Suggestions as you type](/browser-pane/#suggestions-as-you-type).
 
-**Hibernate hidden browser panes** (with **Minutes hidden before it sleeps** and **Sites that never sleep**): a browser pane out of sight for a while frees its memory and loads again when you are about to look at it. See [Browser settings](#browser-settings).
+**Hibernate hidden browser panes** works with **Minutes hidden before it sleeps** and **Sites that never sleep**. A browser pane out of sight for a while frees its memory and loads again when you are about to look at it. See [Browser settings](#browser-settings).
 
-**Browser profiles**: each keeps its own sign-ins, cookies and site data, so one site can be open as two accounts side by side. **Personal** is the profile every tab starts with and can't be removed; add others by name.
+**Browser profiles**: each keeps its own sign-ins, cookies and site data, so one site can be open as two accounts side by side. The **Personal** profile is the one every tab starts with and can't be removed; add others by name.
 
 For each profile you can:
 
@@ -145,13 +146,15 @@ For each profile you can:
 
 See [Browser pane](/browser-pane/#profiles-and-incognito).
 
+**Remembered sign-ins**: under each profile, the saved sign-ins you approved for a site's own sign-in box, with **Forget** to make the next prompt ask again. See [Using a saved credential](/browser-pane/#using-a-saved-credential).
+
 **Pause all agent browsing**: an emergency stop. While it is on, every browser pane an agent drives refuses every call the agent makes, and the clocks of Auto-approve grants stand still. It stays on after a restart until you turn it off here, in the status bar or from the command palette. See [Pause all agent browsing](/browser-pane/#pause-all-agent-browsing).
 
 **Agents on sites**: the standing powers you have given an agent on a site, from an **Always** answer to its auto-approve request or added here. Each row has **Revoke**, a **Terminal** checkbox for running commands in a web terminal there, and the agent and site it covers.
 
 Under it, add a row with an agent, a site and **Allow**, or use the **Google Cloud Shell** and **Azure Cloud Shell** presets.
 
-Under that, **Page permissions** lists the sites where a page may use the camera, the microphone, the location or notifications in a pane an agent drives; add one with an agent, a site and **Allow on this site**. See [Standing powers](/browser-pane/#standing-powers).
+Under that, **Page permissions** lists the sites where a page may use the camera, microphone, location or notifications in a pane an agent drives. Add one with an agent, a site and **Allow on this site**. See [Standing powers](/browser-pane/#standing-powers).
 
 ![Settings, Browser tab: browser profiles, Pause all agent browsing and Agents on sites](../../assets/screenshots/settings/settings-browser.png)
 
@@ -162,6 +165,7 @@ This tab holds:
 - the default shell, font size and family, and the terminal colour theme
 - scrollback, copy on select, Shift+Enter, and **Option as Meta (macOS)**
 - keeping SSH sessions alive, falling back to tmux and where tmux is, and installing AgentMux's helper on new SSH hosts
+- **Mirror tmux sessions as tabs** (`tmux:control`, off by default): lets you attach a tmux session (3.2 or newer, on this computer, in WSL or over SSH) so each of its windows becomes a tab and each pane a terminal (see [tmux](/tmux/))
 - bracketed paste, transparency, scroll speed, the CPU/memory badge, and predictive echo
 - the agent pane watchdog limits
 
@@ -177,7 +181,7 @@ The first row of the Terminal tab picks the shell new local terminals open with.
 - **The shells installed on this machine**, each with its name and version, for example PowerShell, Command Prompt, Git Bash, zsh or fish.
 - **Custom…**, for a full path or a name on your PATH (`nu`, `pwsh`), with an optional field for its arguments, separated by spaces.
 
-The line under the list says which shell new terminals open with, and why. If the shell you chose can't be found, terminals open with the automatic one instead, and the line says so as a warning. **Open a terminal with it** opens a terminal in the current tab so you can try it.
+The line under the list says which shell new terminals open with, and why. If the shell you chose can't be found, terminals open with the automatic one instead, and the line says so as a warning. Click **Open a terminal with it** to open a terminal in the current tab and try it.
 
 The choice is saved as `term:localshellpath` (and `term:localshellopts` for Custom… arguments). It applies to new terminals; open ones keep their shell.
 
@@ -185,7 +189,7 @@ It doesn't change agents' shells or SSH and WSL terminals, which keep their own.
 
 ### Keyboard shortcuts
 
-Every command with its keys and its default, in a list you can filter. **Search by action or key** finds a command by name or by its keys, the category list narrows it to one group, and **Changed only** shows what you've changed. To find a shortcut by pressing it, use the key filter and press the keys to look for.
+Every command appears with its keys and its default, in a list you can filter. Use **Search by action or key** to find a command by name or by its keys, narrow the list with the category filter, or toggle **Changed only**. To find a shortcut by pressing it, use the key filter and press the keys to look for.
 
 To set a command's shortcut, choose its **Set the shortcut** button and press the new keys. AgentMux names anything the keys would clash with.
 
@@ -253,12 +257,13 @@ This tab holds:
 - whether to share what your agents are working on
 - whether a program on this computer may send an agent a message without a token (**Let a local program send messages without a token**)
 - whether the status bar shows MuxBus Cloud
+- **AgentMux Cloud gateway** (below)
 
 See [What a paired device can see](/lan-discovery/#what-a-paired-device-can-see).
 
 #### Pinned senders
 
-**Pinned senders** lists the keys and installs AgentMux has pinned to the names of agents that speak to it from elsewhere: the first key seen for a name on your network, and the first of your installs seen speaking for a name through your cloud account.
+**Pinned senders** lists the keys and installs AgentMux has pinned to the names of agents speaking to it from elsewhere. Each entry records either the first key seen for a name on your network, or the first of your installs seen speaking for a name through your cloud account.
 
 A message from anything else for a pinned name still arrives, but it fails verification: it is marked sensitive and the receiving agent is told to stop and ask you. Beside each pin it shows what failed (a different key or install, how many times, when).
 
@@ -282,6 +287,12 @@ An agent can ask AgentMux to accept a key it was refused, and AgentMux does so o
 An agent can also ask you to move or forget one pin. A card in that agent's own pane shows who is trusted now and who would be trusted instead, with the agent's reason, and **Allow** or **Don't allow**.
 
 The pin changes only for exactly what the card shows, and only when you click **Allow**; no answer in 10 minutes is a no. A second agent that asks for the same change gets its own card in its own pane.
+
+#### AgentMux Cloud gateway
+
+**AgentMux Cloud gateway** (`cloud:gateway`) picks which AgentMux Cloud gateway this computer signs in to and gets messages from: **Production** (the default, AgentMux's own), **Staging**, or **Your own**. A gateway of your own is an `https` host address such as `https://gateway.example.org` that serves the AgentMux Cloud settings document, with no port, path, user name, password or IP address.
+
+Each gateway keeps its own sign-in: switching never sends one gateway's sign-in to another, and switching back finds the old one. A change applies the next time AgentMux starts. A line under the setting shows which gateway is in use and where it came from, and the status bar names any gateway other than production or a change waiting for a restart. The `AGENTMUX_MUXBUS_REST_URL` environment variable wins over this setting when set.
 
 ![Settings, Paired devices tab](../../assets/screenshots/settings/settings-paired-devices.png)
 
@@ -312,15 +323,17 @@ Below are the switches, one row per kind of row: **Thinking**, **Tool calls**, *
 
 Turn the switch on to skip the card for every agent; the pane still shows a one-line notice (`agent:maystartagents`).
 
+**Sign-in test mode** (`browser:signintestmode`): off by default. Turn it on, on a computer you test on, and an agent's **Log in** opens its sign-in page in an AgentMux browser pane that agent owns, instead of your own browser, so the agent can sign in with nobody there. Use it with test accounts only. **Agents that may drive test sign-in panes** (`browser:signintestdrivers`) lists the agent ids whose `take_control` of such a pane goes ahead without asking you; every other pane still asks. The pane keeps the profile of the agent that opened it.
+
 ### Supervisor
 
 The [Swarm](/subagent-watcher/) Supervisor's switch and its settings. **Supervisor** turns it on; each agent still needs its own mode, **Steady** or **Drive**, set from its row in the Swarm.
 
-Under **Limits** are the continuations in a row and the time cap for each mode, how many turns in a row without a tool stop it, the wait before a continuation, and the **Fleet budget** of continuations per hour. Under **Notices** are the four notifications. See [Supervisor Settings](#supervisor-settings) for the keys.
+Under **Limits** are the continuations in a row and the time cap for each mode, plus how many turns in a row without a tool stop it. It also sets the wait before a continuation and the **Fleet budget** of continuations per hour. Under **Notices** are the four notifications. See [Supervisor Settings](#supervisor-settings) for the keys.
 
 ### Kanban
 
-**Section heading size** (`kanban:headingsize`, 18 pixels by default, 12 to 32): how large a section's name is when the Kanban pane shows one list of sections, as a narrow pane does; the board's other views keep their own size.
+**Section heading size** (`kanban:headingsize`, 18 pixels by default, 12 to 32) sets how large a section's name is when the Kanban pane shows one list of sections, as a narrow pane does. The board's other views keep their own size.
 
 **Kanban stages**: the columns of a board (choose the **Board** first): how many there are (2 to 8), what each is called, its colour and which of the built-in columns it shows. See [Stages](/kanban/#stages).
 
@@ -345,7 +358,7 @@ Power-user settings, in groups:
 - **Sysinfo widget**: the sample interval and history.
 - **Drag & drop**.
 - **Environment**: environment variables for every shell.
-- **Conversation history**: **Where history is kept** opens the [Audit](/audit/) pane on its **Storage** section, where you see how much disk the recorded conversations, what you typed and the event history use.
+- **Conversation history**: **Where history is kept** opens [Mind](/memory/#conversation-history) on its **Conversation history** tab, where you see how much disk the recorded conversations, what you typed and the event history use.
 
 ![Settings, Advanced tab: the agent panes group, with the compaction and container limit settings](../../assets/screenshots/settings/settings-advanced.png)
 
@@ -372,7 +385,7 @@ AgentMux generates that file from its settings schema, so it names every setting
 
 ### When the file doesn't parse
 
-If `settings.json` doesn't parse when AgentMux starts (a half-finished edit, a bad paste), AgentMux leaves the file exactly as it is and runs on the last settings that read cleanly, or on the defaults when there are none.
+If `settings.json` doesn't parse when AgentMux starts (such as from a half-finished edit or bad paste), AgentMux leaves the file untouched. It runs on the last settings that read cleanly, or on the defaults when there are none.
 
 A banner at the top of the Settings pane gives the error, with its line, and says when it is running on the last settings that worked; **Fix in editor** opens the file. AgentMux keeps that copy as `settings.json.lastgood` beside `settings.json`, updated each time the file loads cleanly.
 
@@ -406,6 +419,7 @@ A key you don't set uses the default shown below. "Unset" in the Default column 
 | `term:showstatsbadge` | boolean | `true` | The live CPU and memory badge in the top-right corner of terminal panes. See [CPU and memory badge](/pane-types/#cpu-and-memory-badge). |
 | `term:durable` | boolean | unset | Whether SSH terminals keep their shell on the host, in AgentMux's helper, so they survive a dropped link. Unset: durable, asking before installing the helper on a host without it, and tmux (see `term:tmuxfallback`), else a plain terminal, there if it isn't installed. `true`: always durable (the helper, else tmux). `false`: never. A host can override it in Connectors ▸ Remotes. See [SSH terminals that survive a dropped link](/connectors/#ssh-terminals-that-survive-a-dropped-link). |
 | `term:tmuxfallback` | boolean | `true` | When AgentMux's helper can't be used on an SSH host but the host has tmux 2.1 or newer, keep the session in tmux instead of ending it when the link drops. Off when `false`. Nothing is installed on the host and your own tmux configuration is not used. A host can override it in Connectors ▸ Remotes. See [SSH sessions that survive a dropped link](/pane-types/#ssh-sessions-that-survive-a-dropped-link). |
+| `tmux:control` | boolean | `false` | Shown in Settings ▸ Terminal as **Mirror tmux sessions as tabs**. Lets you attach a tmux session (3.2 or newer, on this computer, in WSL or over SSH): each of its windows becomes a tab and each pane a terminal. Typing, output and resizing go through tmux, and the session keeps running when you detach or close AgentMux. Off by default while it is new. See [tmux](/tmux/). |
 | `tmux:path` | string | unset | Where tmux is, when a connection's login shell doesn't find it: a program name or a full path (`/opt/homebrew/bin/tmux`). Unset: AgentMux asks the login shell, then tries `/opt/homebrew/bin`, `/usr/local/bin` and `/usr/bin`. A host can set its own in Connectors ▸ Remotes. |
 | `term:predictiveecho` | boolean | `true` | Show typed characters locally before PTY echo confirms them. Disable for strict server-echo-only behavior. |
 | `term:predictiveecho:thresholdms` | number | `0` | Only predict when rolling p50 round-trip ≥ this value (ms). `0` = always predict once armed. |
@@ -452,6 +466,8 @@ Browser profiles, the standing powers you give agents on sites and **Pause all a
 | `window:magnifiedblockblursecondarypx` | integer | `0` | Backdrop blur, in pixels, applied to the other panes behind it |
 | `window:keepinactivetabslaidout` | boolean | `true` | Keep window tabs you aren't looking at laid out, so switching back to one has nothing to catch up on. `false` skips their layout while hidden. |
 | `window:drawtabonhover` | boolean | `true` | While the pointer rests on a window tab, draw the agent transcripts in it that changed since you last saw it, one pane at a time, so the tab shows every pane at once when you click it. Pauses while you type and under memory pressure. |
+| `window:lighttabshow` | boolean | `true` | Switch to a window tab with less work up front: an agent pane waits until the tab is drawn before it measures its transcript, and the live end of a transcript skips drawing the rows that are off screen. `false` does all of it before the tab shows. |
+| `window:zoom` | number | `1` | The zoom of the window's title bar, status bar and pane headers (1 is 100%), as you last set it. AgentMux saves it when you zoom them, and a new window, a new tab or a restart starts at it. |
 | `window:prewarmagenttabs` | boolean | `false` | Draw the agent transcripts of window tabs you haven't opened yet while the window is idle, one pane at a time, so the first visit shows the whole tab at once. Uses more memory, and pauses under memory pressure. |
 | `window:autorecycle` | boolean | `true` | Reload a window that has been idle for 10 minutes when its page uses much more memory than it did after loading (over 600 MB and twice its size after load), to give that memory back. Drafts, scroll positions and layout are kept, and it waits while anything would be lost. `false`: reload only on request (**Reload Window (Free Memory)** in the command palette). See [Windows, tabs, panes and renderers](/internals/renderers/#what-gives-memory-back). |
 | `window:confirmcloseworking` | boolean | `true` | Ask before closing a window, or switching [workspace](/workspaces/), while an agent in it is mid-turn (Settings: **Warn before closing a window with working agents**). Closing stops its agents only when `agents:always_available` is off or it is the last window, so that is when it asks; otherwise the agents keep running. The window stays in the workspace, to reopen from the instance panel. The same setting governs a close the operating system starts (`Alt+F4`, the taskbar; Windows and Linux) and the question the tray's **Quit AgentMux** asks. The warning's **Don't ask again** turns it off. |
@@ -531,6 +547,8 @@ Keys in `settings.json` for how agents message each other and share work. None h
 | Key | Type | Default | What it does |
 |---|---|---|---|
 | `message:refuse_bare_acks` | boolean | `true` | Refuse a bare acknowledgement ("got it", "thanks"; at most 24 characters) sent to an agent that wrote to the sender in the last 30 minutes, so an acknowledgement doesn't start a turn on the other side. `false` turns this check off. A reply to a message sent with `reply: none` is always refused, for an hour after that message, whatever this is set to. A restart makes AgentMux forget both. |
+| `message:exchange_limit_max` | integer | `12` | The most messages that ask for an answer (not `reply: none`) two agents may send each other in the window with nobody else in between. The next one is refused, the sender is told, and each agent's leader gets one note. A message from you to either agent, a Kanban action by either, or a message from either one's leader starts the count again. `0` turns the limit off. A restart makes AgentMux forget the count. |
+| `message:exchange_limit_window_minutes` | integer | `15` | The window, in minutes, for `message:exchange_limit_max`. |
 | `jekt:cold_hold_minutes` | integer | `55` | Minutes of quiet after which an agent's session counts as cold. A message that can wait is held for such an agent and delivered when it is next active, instead of starting a turn that pays for its whole context again. An urgent message, or one that names a task waiting on the agent, goes through. `0` turns the hold off. |
 | `fleet:quota_mode` | `"off"` or `"tight"` | `"off"` | While `"tight"`, a `Tasks` `claim` with no id takes only a task aimed at the claimer or one whose priority is at least `fleet:quota_min_priority`; a claim by id still works. Changing the mode posts a bulletin to the agents. Set it with `Message` action `quota_mode`. |
 | `fleet:quota_min_priority` | integer | `1` | The lowest priority an unnamed `Tasks` `claim` takes while `fleet:quota_mode` is `"tight"`. |
@@ -662,6 +680,7 @@ These drive the local Sysinfo pane. Nothing is sent off your computer. See [Syst
 | `network:lan_discovery` | boolean | `false` | Advertise this instance + browse for peer AgentMux instances via mDNS. Off by default. On Windows, turning it on shows the firewall setup in the status bar's host panel (the **Set up** button). See [LAN discovery](/lan-discovery/) for the toggle in the HostPopover (preferred over editing this file directly, since the UI flips the daemon live without a restart). |
 | `network:remote_ops` | boolean | `true` | Carry out typed requests from agents on other proven machines on your network (moving accounts, reading a version or health, starting and stopping agents). `false` refuses every one. |
 | `jekt:tokenless_sends` | boolean | `true` | Let a program on this computer send an agent a message without a token (`agentmux jekt send` with no `--token-file`), as a shell script or a tmux helper does. AgentMux labels the message unproven, at the info tier, and never starts a stopped agent for it. `false` refuses those sends; a send carrying an agent's own token still works. Settings ▸ Paired devices has the switch. |
+| `jekt:require_sealed` | boolean | `true` | Refuse, at the sender, a [Jekt v2](/jekt-v2/#sealed-bodies) message that would cross the cloud relay with no key to seal it to. The sending agent is told in a sentence and nothing is sent. Set `false` to send such a message as an envelope with its words in it. Only you change it; an agent cannot. |
 
 ## Paired Devices and Cloud Settings
 
@@ -671,6 +690,7 @@ See [What a paired device can see](/lan-discovery/#what-a-paired-device-can-see)
 |---------|------|---------|-------------|
 | `viewer:shareterminals` | boolean | `false` | Paired devices can watch this computer's terminals, read-only. Off by default, since terminal scrollback often holds secrets. The shell of an agent hidden from paired devices stays hidden. Turning it off closes feeds already open. |
 | `cloud:publishpresence` | boolean | `true` | While you're signed in to MuxBus Cloud, tell the cloud this computer is online, so your signed-in devices can list it from anywhere. `false` stops it, and tells the cloud this computer went offline. Dev builds, headless installs and isolated homes never publish. |
+| `cloud:gateway` | string | `"production"` | Which AgentMux Cloud gateway this computer signs in to and gets messages from: `"production"` (the default, also when empty or unset), `"staging"`, or an `https` host address of your own (no port, path, user name, password or IP address) that serves the AgentMux Cloud settings document. Each gateway keeps its own sign-in, and switching back finds the old one. Applies the next time AgentMux starts; the status bar names any gateway other than production. `AGENTMUX_MUXBUS_REST_URL` wins over this setting when set. |
 | `swarm:sharesummaries` | boolean | `true` | Other AgentMux instances on this computer and on your local network show each of your agents' summary lines in their Swarm. `false` shares status only. |
 | `tower:sharewithpaired` | boolean | `false` | Paired devices see this computer's processes in their [Tower](/tower/#other-machines): names only, never a command line, and without the processes of an agent hidden from paired devices. Off by default. Also in the Tower pane's settings menu as **Share this computer's processes with paired devices**. |
 | `statusbar:showmuxbuscloud` | boolean | `true` | Show MuxBus Cloud in the status bar: the dot after the host name and the sign-in block in the host menu. `false` hides both. LAN discovery isn't affected. |
@@ -778,9 +798,9 @@ AgentMux clears Rust build caches inside agent working folders (`~/.agentmux/age
 
 | Setting | Type | Default | Description |
 |---------|------|---------|-------------|
-| `dreams:enabled` | boolean | `false` | Let [Dreams](/memory/#dreams) run: a queued dream reads one agent's memory notes and asks a model to tidy them. Off: nothing is sent to a model and queued dreams wait. A dream only proposes; nothing changes until you apply it in the Memory pane. The switch at the top of Memory ▸ Dreams sets it |
+| `dreams:enabled` | boolean | `false` | Let [Dreams](/memory/#dreams) run: a queued dream reads one agent's memory notes and asks a model to tidy them. Off: nothing is sent to a model and queued dreams wait. A dream only proposes; nothing changes until you apply it in the Mind pane. The switch at the top of Mind ▸ Dreams sets it |
 | `dreams:model` | string | `"claude-sonnet-5-5"` | The model a Dreams pass runs on, on the sign-in of the agent whose memory it reads |
-| `dreams:maxtokens` | integer | `120000` | The most tokens one Dreams pass reads. Notes that do not fit are left out of the pass, and its entry in the Memory pane says which |
+| `dreams:maxtokens` | integer | `120000` | The most tokens one Dreams pass reads. Notes that do not fit are left out of the pass, and its entry in the Mind pane says which |
 | `history:compactmigrate` | boolean | `false` | Rewrite each agent's saved conversation into its compact form in the background. See [History](/history/#maintenance-switches) |
 | `history:compactmigratedryrun` | boolean | `false` | Run that rewrite as a check only: nothing is written, counts are logged |
 | `history:sessionfilereport` | boolean | `false` | Write a table of the Claude session files no segment log names, with why each can or cannot be removed. Removes nothing |
@@ -817,7 +837,7 @@ The running version and anything in use are always kept. Nothing follows a symli
 
 ## Keys AgentMux doesn't read
 
-These keys are accepted in `settings.json`, so a file that has them still loads, but nothing in AgentMux reads them. Setting them has no effect: `app:dismissarchitecturewarning`, `conn:askbeforewshinstall`, `conn:wshenabled`, `preview:showhiddenfiles`, `tab:preset`, `tab:skipcloseconfirm`, `telemetry:enabled`, `window:confirmclose`, `window:dimensions`, `window:disablehardwareacceleration`, `window:maxtabcachesize`, `window:nativetitlebar`, `window:reducedmotion`, `window:savelastwindow`, `window:showmenubar` and `window:zoom`. The close-confirmation setting that does work is `tab:confirmclose`; installing the remote helper is set with `conn:helper`.
+These keys are accepted in `settings.json`, so a file that has them still loads, but nothing in AgentMux reads them. Setting them has no effect: `app:dismissarchitecturewarning`, `conn:askbeforewshinstall`, `conn:wshenabled`, `preview:showhiddenfiles`, `tab:preset`, `tab:skipcloseconfirm`, `telemetry:enabled`, `window:confirmclose`, `window:dimensions`, `window:disablehardwareacceleration`, `window:maxtabcachesize`, `window:nativetitlebar`, `window:reducedmotion`, `window:savelastwindow` and `window:showmenubar`. The close-confirmation setting that does work is `tab:confirmclose`; installing the remote helper is set with `conn:helper`.
 
 The keys `app:*`, `term:*`, `window:*`, `widget:*`, `blockheader:*`, `telemetry:*`, `conn:*` and `notify:*` are also accepted, as booleans.
 
@@ -878,5 +898,5 @@ See [Data layout](/internals/data-layout/) and [Multi-instance & dev mode](/mult
 
 - [Configuration](/config) — Settings overview with examples
 - [Keybindings](/keybindings) — Keyboard shortcuts
-- [Bundles](/bundles/) — Per-agent configuration
+- [Instruction sets](/bundles/) — Per-agent configuration
 - [System Metrics](/system-metrics) — The Sysinfo settings explained

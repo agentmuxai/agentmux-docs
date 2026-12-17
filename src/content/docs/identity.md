@@ -7,7 +7,7 @@ description: Accounts are per-provider credential pointers; an agent binds at mo
 AgentMux is **alpha software** and under heavy active development. Many features described in these docs may be incomplete, unstable, or not yet implemented. Expect breaking changes between releases. We welcome bug reports and feedback on [GitHub Issues](https://github.com/agentmuxai/agentmux/issues) or [Discord](https://agentmux.ai/discord).
 :::
 
-An agent binds **directly** to Accounts, at most one per provider (`agent → account`, enforced at resolve time). An agent's **Identity** is *its set of directly-bound accounts* — a derived view, not a stored object. This decouples *what an agent does* (configured by the agent's [bundles](/bundles/) and provider) from *who it acts as* (its bound Accounts).
+An agent binds **directly** to Accounts, at most one per provider (`agent → account`, enforced at resolve time). An agent's **Identity** is *its set of directly-bound accounts* — a derived view, not a stored object. This decouples *what an agent does* (configured by the agent's [instruction sets](/bundles/) and provider) from *who it acts as* (its bound Accounts).
 
 ## What an Account is
 
@@ -85,7 +85,7 @@ A container agent's strip has the same menu.
 
 Other places that change an account use the same switch:
 
-- The failure row's **Use account…** (or **Use *name*** when there is one candidate).
+- The can't-run panel's **Use an existing account…**.
 - The Swarm's strip for an account whose agents ran out of quota, which moves them together.
 
 ## How much of an account's usage is used
@@ -134,7 +134,7 @@ When you finish, the account is added on that machine. The other machine must tr
 
 The new-agent panel under a harness card in the agent picker has no account field. A new agent takes its provider's first account from [Connectors → Accounts](/connectors/#accounts).
 
-If the provider needs an account and none is bound, the pane shows **Not signed in** or **No account linked** when the agent starts. It has **Log in** and **Use account…** actions (see [First Agent Setup → Sign in](/first-agent/#sign-in)).
+If the provider needs an account and none is bound, the pane shows **No account linked** when the agent starts. It has **Sign in** and **Use an existing account…** buttons (see [First Agent Setup → Sign in](/first-agent/#sign-in)).
 
 Each time the agent's process is spawned, AgentMux:
 
@@ -168,12 +168,12 @@ This is what makes "my agent still launches with the right account after I switc
 
 - **Not where your own secrets go.** An Account is a pointer: the credential still lives wherever the provider's CLI or secret store puts it.
   - Your own secrets (ID numbers, cards, API keys, logins) go in the [Vault](/vault/), which agents use without seeing a value.
-- **Not a grouping object.** There is no bundle/collection layer between an agent and its Accounts — bindings are direct, one Account per provider.
+- **Not a grouping object.** There is no instruction set or collection layer between an agent and its Accounts — bindings are direct, one Account per provider.
 - **Not a top-level pane.** No widget-bar entry. See [Pane types](/pane-types/) for the full pane catalog.
 
 ## See also
 
-- [Bundles](/bundles/) — the other half of agent composition (instructions + context files)
+- [Instruction sets](/bundles/) — the other half of agent composition (instructions + context files)
 - [First Agent Setup](/first-agent/) — provider login flows
 - [Auth flows](/auth/) — per-provider auth-dir isolation, and the conditional isolated-auth-by-channel default
 - [Connectors](/connectors/#accounts) — the Accounts section, where you add, edit and delete accounts
