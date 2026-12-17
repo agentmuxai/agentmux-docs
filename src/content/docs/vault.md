@@ -639,6 +639,8 @@ A Chrome-style export (Chrome, Edge, Brave or Google Password Manager) makes its
 
 The logins that have a site go to that profile's sign-in Vault, where the profile's browser offers them, whatever Vault **Import into** names; the rest go to **Import into**.
 
+Passkeys come in from three of these: Bitwarden's JSON export, a KeePassXC database, and a single `.passkey` file from KeePassXC. Each becomes a passkey entry, the same as one the browser makes. Only passkeys with an ES256 key come in; any other is listed as skipped, with the reason, and its key is kept nowhere. An imported passkey is kept for the browser profile you choose in the preview (Personal by default), and only a tab of that profile offers it on its site. A passkey you import twice is a duplicate, and a replace never lowers its use count. Proton Pass's passkeys are not imported.
+
 Folders and groups become tags, and notes and custom fields come in as secret notes. After importing a plaintext export, the Vault says the file holds every secret unencrypted and offers to delete it (not a secure erase).
 
 ## Where it is stored
