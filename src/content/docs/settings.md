@@ -885,13 +885,13 @@ Dev builds (`task dev`) skip the version-scoping and use a single per-(branch, c
 | Purpose | Path | Scope |
 |---|---|---|
 | Config (`settings.json`, per-provider auth-config-dir homes) | `~/.agentmux/channels/<channel>/config/` | Channel-wide |
-| Agent definitions and registry | `~/.agentmux/shared/agents/` | Account-wide |
+| Agent definitions and registry | `~/.agentmux/shared/agents/` (`stable`); `~/.agentmux/channels/<channel>/state/agents/` (any other channel) | Per channel |
 | Agent working folders | `~/.agentmux/agents/<slug>/` | Account-wide |
 | SQLite stores (objects, filestore, sagas) | `~/.agentmux/channels/<channel>/versions/<v>/data/db/` | Version-scoped |
 | Launcher event log (JSONL) | `~/.agentmux/channels/<channel>/versions/<v>/data/launcher-events.log` | Version-scoped |
 | Logs (rotated daily, 7-day retention) | `~/.agentmux/channels/<channel>/versions/<v>/logs/` | Version-scoped |
 | CEF cache (cookies, local storage, IndexedDB) | `~/.agentmux/channels/<channel>/versions/<v>/cef-cache/` | Version-scoped |
-| Account-wide state (shared databases, provider logins, backups) | `~/.agentmux/shared/` | Account-wide |
+| State (databases, provider logins, backups) | `~/.agentmux/shared/` (`stable`); `~/.agentmux/channels/<channel>/state/` (any other channel) | Per channel |
 | Dev mode root | `~/.agentmux/dev/<branch>/<clone-id>/` | Per-(branch × clone), no version split |
 
 See [Data layout](/internals/data-layout/) and [Multi-instance & dev mode](/multi-instance/) for the full layout.

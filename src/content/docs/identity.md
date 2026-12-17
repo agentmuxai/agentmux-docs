@@ -153,14 +153,10 @@ Per `SPEC_IDENTITY_STORE_SPLIT_2026_08_17.md`, **the two tables live in differen
 
 | Table | Owns | Where it lives |
 |---|---|---|
-| `db_accounts` | The credential record: id, name, provider, kind, display_name, `secret_ref`, context, status | The **account store** — account-wide `store.db` under `~/.agentmux/shared/`, used by every channel; with `AGENTMUX_ISOLATED_AUTH=1` a channel gets its own (see [Auth flows → Isolated auth by channel](/auth/#isolated-auth-by-channel)). That applies to the connectable-account *list* in Connectors → Accounts, not to a link once created (next row). |
-| `db_agent_identity_links` | Direct binding: `(agent_id, provider) → account_id`, one row per agent+provider | A separate, **permanently-global identity store** — never redirected by channel or by the isolated-auth setting, regardless of which channel created the link. |
+| `db_accounts` | The credential record: id, name, provider, kind, display_name, `secret_ref`, context, status | The **account store** — the channel's own `store.db` (`~/.agentmux/shared/` for `stable`, `~/.agentmux/channels/<channel>/state/` for any other channel). A channel starts with its own, empty list; [`agentmux channel import`](/auth/#bringing-accounts-from-another-channel) copies accounts from another channel once. |
+| `db_agent_identity_links` | Direct binding: `(agent_id, provider) → account_id`, one row per agent+provider | The channel's separate **identity store** (`identity-store.db`), kept apart from the account store. |
 
-**Why this split matters:** a link an agent already has to an Account survives a channel or version switch. The underlying account *list* in Connectors → Accounts can still be empty on a channel isolated with `AGENTMUX_ISOLATED_AUTH=1` (see [Auth flows](/auth/#isolated-auth-by-channel)). Don't conflate the two.
-
-An existing link must stay resolvable even when its target account row isn't present in the current channel's (possibly-isolated) account store. So the account row is also mirrored into the always-global identity store at the moment a link is created. Resolving a binding at agent-spawn time falls back to that mirror copy if the channel-local account store doesn't have it.
-
-This is what makes "my agent still launches with the right account after I switch channels" hold even though "the account list itself" doesn't.
+**Why this split matters:** a link an agent already has to an Account survives a version upgrade, because both stores belong to the channel, not to a version. They don't follow an agent to another channel: a new channel starts with no accounts and no links until you run [`agentmux channel import`](/auth/#bringing-accounts-from-another-channel), which copies the accounts you choose.
 
 `db_agent_identity_links` is a direct junction between an agent definition and `db_accounts` — there is no intermediate grouping table. See `docs/specs/SPEC_IDENTITY_STORE_SPLIT_2026_08_17.md` in the main repo for the store split described above.
 
@@ -175,6 +171,6 @@ This is what makes "my agent still launches with the right account after I switc
 
 - [Instruction sets](/instruction-sets/) — the other half of agent composition (instructions + context files)
 - [First Agent Setup](/first-agent/) — provider login flows
-- [Auth flows](/auth/) — per-provider auth-dir isolation, and the conditional isolated-auth-by-channel default
+- [Auth flows](/auth/) — per-provider auth-dir isolation, and how each channel keeps its own sign-ins
 - [Connectors](/connectors/#accounts) — the Accounts section, where you add, edit and delete accounts
 - [Pane Types](/pane-types/) — where Identity surfaces in the UI

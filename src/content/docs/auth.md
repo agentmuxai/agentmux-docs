@@ -151,7 +151,7 @@ On a [headless server](/headless-server/) the login opens no browser on the serv
 
 There are two places.
 
-**Ambient directory.** AgentMux points every agent's CLI at the provider's shared directory unless a bound account overrides it (`crates/srv/src/server/app_api/agent_open.rs`):
+**Ambient directory.** AgentMux points every agent's CLI at the channel's directory for that provider unless a bound account overrides it (`crates/srv/src/server/app_api/agent_open.rs`):
 
 ```
 ~/.agentmux/shared/providers/claude/
@@ -160,7 +160,9 @@ There are two places.
 …
 ```
 
-This is `DataPaths::provider_auth_dir` in `crates/common/src/data_paths.rs`. The subdirectory name is the provider's `authDirName` (`frontend/app/view/agent/providers/types.ts`), which is the provider id (`claude`, `codex`, `gemini`, `copilot`, `pi`, `opencode`, `grok`, `dsh`, `muse`). It is account-wide: every channel, version and instance on the machine shares it.
+That is `stable`'s folder. Another channel keeps its own, at `~/.agentmux/channels/<channel>/state/providers/<provider>/`.
+
+This is `DataPaths::provider_auth_dir` in `crates/common/src/data_paths.rs`. The subdirectory name is the provider's `authDirName` (`frontend/app/view/agent/providers/types.ts`), which is the provider id (`claude`, `codex`, `gemini`, `copilot`, `pi`, `opencode`, `grok`, `dsh`, `muse`). It belongs to one channel: every version and instance of that channel on the machine shares it, and no other channel sees it.
 
 On Linux and macOS, AgentMux keeps its data root `~/.agentmux`, which holds both kinds of credential directory, readable only by your user account.
 
@@ -172,13 +174,37 @@ Every provider except the six account-backed ones runs on the ambient directory.
 
 When an agent is bound to such an account, AgentMux points the CLI's config-dir variable there instead of at the ambient directory. Where `<identities>` lives depends on the channel, as described next.
 
-### Isolated auth by channel
+### Each channel keeps its own sign-ins
 
-Accounts are shared by every channel by default (`crates/common/src/data_paths.rs`, `isolated_auth_enabled` and `identities_dir`):
+A channel is a complete, separate AgentMux. Besides `stable`, every channel keeps its own account list, provider sign-ins, ambient provider directories, agents, Global Memory and Vault, and its own OS keychain entries. That covers a `dev-<branch>` build from `task dev` and a local `task package` build's `local-<branch>-<hash>-<build-id>` channel. A new channel starts with nothing, and a sign-in made in one channel is not seen by another.
 
-- **Every channel**, `stable`, a `dev-<branch>` build from `task dev` and a local `task package` build's `local-<branch>-<hash>-<build-id>` channel alike, shares one account list (in `~/.agentmux/shared/store.db`) and one account-directory tree, `~/.agentmux/shared/identities/`. A new build needs no login.
-- **`AGENTMUX_ISOLATED_AUTH=1`** isolates one channel: it gets its own account list (`<channel dir>/identity-store.db`) and account directories (`<channel dir>/identities/`), and starts with no accounts. Use it to test the login and re-login paths from an empty store. Any other value, or no value, means shared.
-- **The ambient directory is never isolated.** It stays account-wide on every channel.
+- **`stable`** keeps the folders and keychain names it has always used, so nothing is moved when you upgrade. `~/.agentmux/shared/` is `stable`'s own data. The headless service uses the same folder, one writer at a time.
+- **Every other channel** keeps its state under its own folder (`~/.agentmux/channels/<channel>/state/`; a dev build uses `dev/<branch>/<clone-id>/state/`), and its keychain entries carry the channel name.
+- **Nothing is linked.** You bring accounts across once, on purpose, with [`agentmux channel import`](#bringing-accounts-from-another-channel), which copies and never links.
+
+See [Identity & Accounts](/identity/#persistence) for how an agent's link to an account is kept, and [Multi-instance & dev mode](/multi-instance/) for channels in general.
+
+### Bringing accounts from another channel
+
+`agentmux channel import --from <channel>` copies what you name from another channel on the same computer and user into the channel you run it in. Stop that channel's server first (`agentmux stop`): the command refuses while it runs, and starts nothing.
+
+| Option | Copies |
+|---|---|
+| `--accounts` | Accounts and their API keys. A provider's own OAuth sign-in is listed as "sign in again here", not copied. |
+| `--accounts --copy-oauth` | Also copies those OAuth sign-ins. A provider can sign the original out when either side refreshes its copy, so use it only when you accept that. |
+| `--agents` | Agent definitions, not their conversations. |
+| `--memory` | Global Memory and agents' native memory. |
+| `--vault <filter>` | Vault entries: `all`, `tag:<tag>`, `kind:<kind>` or `id:<entry id>`. Each entry is opened with the source channel's key and sealed again with this channel's key. |
+
+The command shows the source channel and a count per group, then asks. Accounts and the Vault are separate questions. `--yes` answers them for you, so type it yourself.
+
+- **Missing rows are added; nothing is overwritten.** Run it again and it adds only what is still missing. Afterwards the two channels are independent.
+- **Never copied:** the AgentMux Cloud sign-in (sign in again in the channel), LAN and WAN keys, per-agent cloud credentials and people. Accounts whose keys sit in another channel's sealed secret files are named as not copied.
+- **Test builds.** `--import-test-account` (or `AGENTMUX_IMPORT_TEST_ACCOUNT=1`) copies only Vault entries tagged `test-account` from `stable` into a test channel, and nothing else.
+
+### One AgentMux Cloud environment per channel
+
+A channel remembers which AgentMux Cloud gateway its sign-in was made on. If it starts against a different gateway, it starts signed out of AgentMux Cloud: the status bar shows **Cloud: signed out (other gateway)** and `agentmux account` prints the reason. Sign out to clear the record, then sign in on the new gateway. Signing in never carries over from another channel.
 
 See [Identity & Accounts](/identity/#persistence) for how an agent's link to an account survives a channel switch, and [Multi-instance & dev mode](/multi-instance/) for channels in general.
 
@@ -234,9 +260,9 @@ These mappings are in `crates/srv-core/src/identity/resolver/provider.rs` (`prov
 
 These are independent layers:
 
-- **The ambient directories** are account-wide, provider-scoped and always global. Every instance on the machine shares them.
+- **The ambient directories** are provider-scoped and belong to one channel: every instance of that channel on the machine shares them.
 - **[Accounts](/identity/)** are bound per agent: a new agent takes the provider's first account, and you change it later from the account chip in the agent's composer strip. They override the ambient directory for that agent, and the six account-backed providers require one.
-  - Like the ambient directories, they are shared by every channel unless [`AGENTMUX_ISOLATED_AUTH=1`](#isolated-auth-by-channel) isolates one.
+  - Like the ambient directories, they belong to one channel; [`agentmux channel import`](#bringing-accounts-from-another-channel) copies them to another.
 
 Two agents in the same instance can use different accounts for the same provider.
 

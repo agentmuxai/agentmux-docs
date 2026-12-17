@@ -13,12 +13,12 @@ Every file belongs to one of four scopes. The scope decides which builds see it.
 
 | Scope | Folder | Shared by |
 |---|---|---|
-| **Machine-wide** | `~/.agentmux/shared/`, plus `~/.agentmux/agents/`, `widgets/`, `logs/` and a few other root folders | Every AgentMux on the computer: every channel, every version and every `task dev` build |
+| **Machine-wide** | `~/.agentmux/shared/`, plus `~/.agentmux/agents/`, `widgets/`, `logs/` and a few other root folders | `stable` and the headless server own `shared/` as their own data: every version of them. It also holds what lets one AgentMux find another (records, locks, programs), which every channel uses and which holds no user state |
 | **Channel-wide** | `~/.agentmux/channels/<channel>/` | Every version of one channel |
 | **Per version** | `~/.agentmux/channels/<channel>/versions/<version>/` | One version only |
 | **Per agent** | `~/.agentmux/agents/<slug>/` | One agent, in every channel |
 
-A `task dev` build has no version level: its per-version folders are at `~/.agentmux/dev/<branch>/<clone-id>/`. Everything machine-wide is shared with it, including the shared databases. See [Shared across builds](#shared-across-builds).
+Every channel other than `stable` keeps its user state (the databases, agents, sign-ins and the rest of what `shared/` holds for `stable`) in its own `state/` folder: `~/.agentmux/channels/<channel>/state/`, with the same layout. A `task dev` build has no version level: its per-version folders and its `state/` folder are at `~/.agentmux/dev/<branch>/<clone-id>/`. Read `shared/` below as the channel's state folder. See [Shared across builds](#shared-across-builds).
 
 ```text
 ~/.agentmux/
@@ -69,7 +69,7 @@ A `task dev` build has no version level: its per-version folders are at `~/.agen
 
 All eight use WAL journaling except the lock files. srv opens each with one writer connection; `filestore.db` also keeps a small pool of read-only readers and checkpoints its WAL from a background thread.
 
-**Isolated auth.** With `AGENTMUX_ISOLATED_AUTH=1`, srv replaces `shared/store.db` with `<instance>/identity-store.db`, a separate file with the **`store.db` schema** despite its name, at `channels/<ch>/identity-store.db` or `dev/<branch>/<clone-id>/identity-store.db`. `shared/identity-store.db` itself is never redirected.
+**One set per channel.** A channel other than `stable` opens `store.db` and `identity-store.db` in its own `state/` folder, never `shared/`. Nothing is copied between them except by [`agentmux channel import`](/auth/#bringing-accounts-from-another-channel), which records each copy in the `db_channel_imports` table of the destination's `store.db`.
 
 ## `objects.db`
 
@@ -210,14 +210,13 @@ Source: [`wan_identity.rs`](https://github.com/agentmuxai/agentmux/blob/main/cra
 
 | Path | Format | Holds |
 |---|---|---|
-| `shared/agents/definitions/<id>.json`, `retired/` | JSON | A copy of every user agent's definition, so it appears in every channel; tombstones stop a deleted agent coming back ([Persistence](/internals/persistence/#cross-channel-agent-persistence)) |
-| `shared/agents/registry/<id>.json`, `retired/`, `leases/` | JSON, lock files | Named agents across channels; leases decide which process drives an agent's turns |
+| `shared/agents/definitions/<id>.json`, `retired/` | JSON | A copy of every user agent's definition, so it appears in every version of the channel; tombstones stop a deleted agent coming back ([Persistence](/internals/persistence/#cross-channel-agent-persistence)) |
+| `shared/agents/registry/<id>.json`, `retired/`, `leases/` | JSON, lock files | Named agents of the channel; leases decide which process drives an agent's turns |
 | `shared/agents/reactive/<agent>/<channel>.json` | JSON | Where each running agent can be reached; removed when it stops |
 | `shared/identities/<id>/<provider>/` | Provider's own files | One provider login folder per account: credentials, settings, conversation files, Personal Memory (`projects/<path>/memory/`) |
 | `shared/providers/<provider>/` | Provider's own files | The default login folder per provider |
 | `shared/cli/<provider>/<version>/` | npm install | Provider CLIs AgentMux installed; `toolchain.prune` lists, and removes when asked, those unused for 30 days |
 | `shared/backups/pre-migration-<version>-<time>/` | SQLite copies | `store.db`, `objects.db` and `identity-store.db` before migrations ran; kept 30 days |
-| `shared/adoption-ledger.json` | JSON | Which older per-channel stores have been adopted |
 | `shared/history/`, `audit/jekt-audit.jsonl`, `lan/instances/`, `layouts/`, `workspaces/`, `muxbus-locks/` | JSON, JSONL, locks | Session metadata cache, message audit log, LAN instances, layout files, exported workspaces (where **Export this workspace** in Settings starts), sign-in refresh locks |
 | `shared/browser-bookmarks.json`, `browser-profiles.json`, `browser-start-page.json` | JSON | Browser pane bookmarks, named profiles, start page |
 | `agents/<slug>/` | Folder | An agent's working folder: its startup instructions file (`CLAUDE.md`, `AGENTS.md`, `GEMINI.md`, …), `.mcp.json`, `.claude/` settings and skills. AgentMux clears Rust build caches inside these folders; see [Build Cache Settings](/settings/#build-cache-settings) |
@@ -270,16 +269,18 @@ These live outside that folder:
 
 | | Other versions, same channel | Other channels | `task dev` builds |
 |---|---|---|---|
-| `shared/store.db`, `identity-store.db`, transcripts | Shared | Shared | Shared |
-| Agent definitions and registry (JSON) | Shared | Shared | Shared |
-| Provider login folders | Shared | Shared (unless isolated auth) | Shared (unless isolated auth) |
+| `store.db`, `identity-store.db`, transcripts | Shared | Separate | Separate |
+| Agent definitions and registry (JSON) | Shared | Separate | Separate |
+| Provider login folders | Shared | Separate | Separate |
+| Work queue (Kanban, Presence claims, scheduled jobs) | Shared | Shared | Separate for a `task dev` build and for a channel on a non-production cloud gateway |
 | Agent working folders, widgets | Shared | Shared | Shared |
+| OS keychain entries (Vault key, sign-ins) | Shared | Separate (the entry names carry the channel) | Separate |
 | `wan.db`, channel config | Shared | Separate | Separate |
 | `objects.db`, `filestore.db`, `sagas.db` | Copied once, then separate | Separate | Separate |
 | Browser profiles (`cef-cache`) | Copied once, then separate | Separate | Separate |
 | Settings | Shared within the channel | Stable has its own; each other channel has its own | Separate |
 
-Because the shared databases are opened read-write by every running AgentMux at once, a schema change there reaches older builds too.
+Because the databases in `shared/` are opened read-write by every running AgentMux that owns that folder (every version of `stable`, and the headless server), a schema change there reaches older builds too.
 
 A build that raises a shared database's schema version locks older builds out of it (see below). Shared tables therefore only ever gain columns and tables, without a version bump where older builds must keep working.
 
@@ -312,8 +313,6 @@ Separately, on a version's first start the host copies browser sign-ins (cookies
 Everything else under `data/` starts empty: attachments, event logs, update downloads. Dev builds and `task package` builds have no older version to copy from. AgentMux lists the old version folders once a day and removes them only on a computer that turns `oldversions:clean` on; see [Old Version Settings](/settings/#old-version-settings).
 
 **Without the launcher** (a headless srv, `task dev:standalone`), srv does the same work itself during startup. It also takes a snapshot of the per-version databases first when `objects.db`'s schema version is older than the build's, except after a copy-forward, since the older version's folder already holds that data.
-
-**Adoption.** A channel that has its own `identity-store.db` has its accounts and memory copied into `shared/store.db` at startup, for what isn't there yet, and srv records it in `shared/adoption-ledger.json`.
 
 ## Schema versions and migrations
 

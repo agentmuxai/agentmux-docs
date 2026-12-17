@@ -414,7 +414,7 @@ The server works in your browser, but the AgentMux on another computer never lis
 
 The server's data, settings and agents are in `~/.agentmux/channels/headless/` (on Windows, `%USERPROFILE%\\.agentmux\\channels\\headless\\`; another channel has its own folder there). `agentmux status` prints the exact data folder.
 
-Agent definitions, accounts and the rest of the account-wide data are in `shared/` under `~/.agentmux`, the same folder the desktop app uses, so a headless server on the same account shows the same agents.
+Agent definitions, accounts and the rest of your data are in `shared/` under `~/.agentmux`, the same folder the `stable` desktop app uses, so a headless server on the same account shows the same agents. A desktop channel other than `stable` keeps its own data and does not see them; copy them once with [`agentmux channel import`](/auth/#bringing-accounts-from-another-channel).
 
 To run it fully apart from the desktop app, give it a folder of its own with `--home <folder>`. Its own data, plus the agents, accounts and history shared by servers in that folder, all live there. It shares nothing with the AgentMux on this machine, and the login service `setup` creates uses the same folder.
 

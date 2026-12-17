@@ -125,24 +125,26 @@ Workspaces are reducer-driven; tab and block writes are mostly RPC-direct.
 
 ## Cross-channel agent persistence
 
-`objects.db` is authoritative **per channel**, but user agents are meant to follow
-you everywhere — an agent created in one channel (or one release version) should
-appear, fully configured, in all of them. That globalization is implemented by a
+`objects.db` is authoritative **per version**, but a user agent is meant to
+survive an upgrade: an agent created in one release version of a channel appears,
+fully configured, in every version of that channel. That is implemented by a
 **definition-registry mirror** that shadows local `objects.db` agent mutations into
-an account-wide store. See
-[`SPEC_CROSS_CHANNEL_AGENT_PERSISTENCE_2026-06-13.md`](https://github.com/agentmuxai/agentmux/blob/main/docs/specs/SPEC_CROSS_CHANNEL_AGENT_PERSISTENCE_2026-06-13.md)
-and [`def_registry_mirror.rs`](https://github.com/agentmuxai/agentmux/blob/main/crates/srv-core/src/backend/storage/def_registry_mirror.rs).
+the channel's own store. The mirror does not cross channels: every channel keeps
+its own agents, and [`agentmux channel import`](/auth/#bringing-accounts-from-another-channel)
+copies agent definitions from another channel once, on request. See
+[`def_registry_mirror.rs`](https://github.com/agentmuxai/agentmux/blob/main/crates/srv-core/src/backend/storage/def_registry_mirror.rs).
 
 ### The two global stores
 
-Both live under `~/.agentmux/shared/agents/` (account-wide, channel- and
+Both live under the channel's `agents/` folder (`~/.agentmux/shared/agents/` for
+`stable`, `~/.agentmux/channels/<channel>/state/agents/` for any other channel;
 version-independent), as siblings resolved in
 [`registry/paths.rs`](https://github.com/agentmuxai/agentmux/blob/main/crates/srv-core/src/registry/paths.rs):
 
-- **Definition registry** — `~/.agentmux/shared/agents/definitions/` — the global
+- **Definition registry** — `~/.agentmux/shared/agents/definitions/` — the
   copy of each user agent's *definition* (the launchable catalog entry).
 - **Instances registry** — `~/.agentmux/shared/agents/registry/` — the named
-  cross-channel *instances* (a running/launched agent's identity).
+  *instances* (a running/launched agent's identity).
 
 ### What travels with the definition
 
@@ -151,17 +153,17 @@ A global definition record is not just the row from `db_agents`.
 The mirror (`agent_definition_to_record`) folds the agent's **content blobs** (e.g.
 instructions, the per-agent `ui:zoom`) and its **skills** into the same record.
 Both live in separate local tables and must travel together for a
-cross-channel agent to launch with its instructions intact.
+agent to launch with its instructions intact in another version.
 
 ### Authority and read direction
 
 - **Local SQLite stays authoritative for writes** within its channel. The global
-  store is a cross-channel **read view**, never a write target that overrides
+  store is a **read view** across the channel's versions, never a write target that overrides
   local truth.
 - **Reads are global-first for the roster.** `agent_def_list` overlays the global
-  user-agent roster so an agent that exists only in another channel still shows up.
+  user-agent roster so an agent that exists only in another version of the channel still shows up.
 - **Content + skills fall back to the global record** when the agent has no local
-  SQLite row (the cross-channel case), so it launches with its instructions.
+  SQLite row (the other-version case), so it launches with its instructions.
 
 ### Symmetric mirroring (set *and* delete)
 
@@ -187,11 +189,11 @@ to revive a tombstoned id. A delete works even for an agent that exists only
 globally (no local SQLite row): the retire path still tombstones and reports
 success.
 
-### Resume across channels
+### Resume across versions
 
 The instances registry carries a `session_id` (see
 [`registry/schema.rs`](https://github.com/agentmuxai/agentmux/blob/main/crates/srv-core/src/registry/schema.rs))
-so a cross-channel agent's **conversation can resume** rather than starting cold
+so an agent's **conversation can resume** rather than starting cold
 when it's opened from a different channel or version.
 
 ### Seeded vs user agents
@@ -256,8 +258,8 @@ Things that are NOT stored in these four files:
 
 - **Settings** — JSON at the **channel-wide** `~/.agentmux/channels/<channel>/config/settings.json` (`~/.agentmux/channels/settings.json` for the stable channel); **not** under `versions/<version>/`, so settings survive version upgrades
 - **Agent working directories** — `~/.agentmux/agents/<slug>/`, shared by every channel (the agent *definitions* themselves live in `objects.db` locally and in the global registry — see above)
-- **Accounts, instruction sets, memory, Skills and MCP catalogs** — the machine-wide `~/.agentmux/shared/store.db` and `shared/identity-store.db` (see [Data structure](/internals/data-structure/))
-- **Provider sign-ins** — provider login folders under `~/.agentmux/shared/providers/` and `shared/identities/`; MuxBus tokens in the OS keychain
+- **Accounts, instruction sets, memory, Skills and MCP catalogs** — the channel's `store.db` and `identity-store.db` (`~/.agentmux/shared/` for `stable`, `channels/<channel>/state/` for any other channel) (see [Data structure](/internals/data-structure/))
+- **Provider sign-ins** — provider login folders under the channel's `providers/` and `identities/` (`~/.agentmux/shared/` for `stable`); MuxBus tokens in the OS keychain
 - **Cookies and spell-check dictionaries** — Chromium's version-scoped `versions/<version>/cef-cache/`, copied forward to a new version on its first start
 - **Global agent registry** — user-agent definitions + named instances live account-wide under `~/.agentmux/shared/agents/` (see [Cross-channel agent persistence](#cross-channel-agent-persistence))
 - **Cross-process session-ownership leases** — `~/.agentmux/shared/agents/registry/leases/<instance_id>.lease.json`, a sibling directory of the instances registry above, **not** part of any per-channel/per-version `<data-dir>/data/` tree at all.
@@ -265,7 +267,7 @@ Things that are NOT stored in these four files:
   - Guarded by a real OS advisory lock (`flock`/`LockFileEx`) for the claim/renew/release critical section, not the atomic-rename-only pattern `Registry::upsert` uses elsewhere.
   - See [`crates/srv-core/src/registry/leases.rs`](https://github.com/agentmuxai/agentmux/blob/main/crates/srv-core/src/registry/leases.rs).
 - **Chromium cache** — version-scoped `~/.agentmux/channels/<channel>/versions/<version>/cef-cache/`
-- **CLI provider configs** — each provider CLI's own config folder, which AgentMux points at `~/.agentmux/shared/providers/<provider>/` or `shared/identities/<id>/<provider>/`
+- **CLI provider configs** — each provider CLI's own config folder, which AgentMux points at the channel's `providers/<provider>/` or `identities/<id>/<provider>/` (under `~/.agentmux/shared/` for `stable`)
 
 ## See also
 

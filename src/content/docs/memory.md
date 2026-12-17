@@ -77,9 +77,9 @@ What a delivery carries:
 
 The card lists what the agent was given, not the text itself (`frontend/app/view/agent/components/ContextDeliveryCard.tsx`). It's a [context delivery](/glossary/#context-delivery), not a message you sent.
 
-Every change to Global Memory is also written to a Global Memory record that keeps each entry's versions and the order of entries (`crates/srv-core/src/backend/memory/global_record.rs`). Channels that share your main accounts share one Global Memory; an isolated channel (for example a development build) keeps its own.
+Every change to Global Memory is also written to a Global Memory record that keeps each entry's versions and the order of entries (`crates/srv-core/src/backend/memory/global_record.rs`). Every channel keeps its own Global Memory; a new channel starts with none, and [`agentmux channel import --from <channel> --memory`](/auth/#bringing-accounts-from-another-channel) copies another channel's entries once.
 
-On an isolated channel, the Workspace instructions tab shows a banner when another scope has entries this channel doesn't: "This channel keeps its own Global Memory. … has N entries it doesn't: …".
+On a channel other than `stable`, the Workspace instructions tab shows a banner when another scope has entries this channel doesn't: "This channel keeps its own Global Memory. … has N entries it doesn't: …".
 
 **Bring them here** copies them in (an entry whose name is already taken is renamed); agents get them at their next launch. Nothing is shared without this click (`frontend/app/view/global-bundle/GlobalMemoryImportBanner.tsx`).
 
