@@ -182,7 +182,7 @@ The number is a lock. Two kinds of build refuse to open the store and run withou
 - builds that bundle SQLite older than 3.51.3, whose WAL-reset bug can corrupt a database several processes write;
 - builds that can't read the stored frame format.
 
-A defined agent's conversation is written once, to `agent:<id>:current` in the shared store, so it survives a new version and opens from any channel. The streaming fragments of a reply in progress are held in `output.live` beside it, not in the conversation.
+A defined agent's conversation is written once, to `agent:<id>:current` in the shared store, so it survives a new version of its channel; another channel has its own. The streaming fragments of a reply in progress are held in `output.live` beside it, not in the conversation.
 
 A quick-launch provider's pane, which several panes share, keeps its conversation in its block's `output` in the per-version store.
 

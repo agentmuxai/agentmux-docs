@@ -195,7 +195,7 @@ The socket lives at `$XDG_RUNTIME_DIR/agentmux/<hash>.sock` (primary) or `/tmp/a
 
 The counterpart Windows primitive is a **named pipe** (`\\.\pipe\agentmux-<hash>`). Both carry the same wire protocol (the reducer command set defined in `crates/common/src/ipc.rs`). See [Platform support → Linux](/internals/platform-support/#linux).
 
-<a id="vault"></a>**Vault** — Your secrets (ID numbers, cards and bank accounts, API keys, logins, notes), kept encrypted with one key in the OS credential store and shared by every AgentMux on the computer. Agents use an entry by its name, to fill a web form field or run a command, and never see its value. A pane of its own, with [sections](#section). See [The Vault](/vault/).
+<a id="vault"></a>**Vault** — Your secrets (ID numbers, cards and bank accounts, API keys, logins, notes), kept encrypted with one key per channel in the OS credential store. Agents use an entry by its name, to fill a web form field or run a command, and never see its value. A pane of its own, with [sections](#section). See [The Vault](/vault/).
 
 <a id="window"></a>**window** — An OS window owned by an [instance](#instance)'s [host](#host). One instance can have many windows.
 

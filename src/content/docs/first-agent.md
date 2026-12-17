@@ -525,7 +525,7 @@ You set a seat from the UI (an agent can also set seats, with the `Agents` tool'
 
 The editor says "*name*'s seat: its role, whom it reports to and what it owns. Only you set it; agents read it." Choose a **Role**, fill in **Qualifier**, **Reports to** and **Area** if you want them, and click **Save**. **Clear** removes the seat.
 
-The seat is kept on the agent's shared definition, so every AgentMux channel and version on this computer shows the same one. An agent that exists only in one channel, with no shared definition, can't have a seat; the editor says so.
+The seat is kept on the agent's definition, so every version of the channel shows the same one. An agent with no saved definition can't have a seat; the editor says so.
 
 ### Importing a roster
 

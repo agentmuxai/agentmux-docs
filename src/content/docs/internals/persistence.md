@@ -206,7 +206,7 @@ per-channel UI state — so the mirror skips any definition with `is_seeded != 0
 
 Same writer (`agentmux-srv`), opened via `FileStore::open(<data-dir>/db/filestore.db)`. It holds per-block files, addressed by zone (the block's oid) and name, stored in 64 KB parts: terminal scrollback (`term`), agent output (`output`) and its index and state files.
 
-A defined agent's conversation is written once, to the agent's own zone in a machine-wide transcripts store at `~/.agentmux/shared/agents/transcripts/filestore.db`. It has the same schema, so it opens from any channel or version (see [Data structure](/internals/data-structure/#filestoredb-per-version-and-shared-transcripts)).
+A defined agent's conversation is written once, to the agent's own zone in the channel's transcripts store (`~/.agentmux/shared/agents/transcripts/filestore.db` for `stable`). It has the same schema, so it opens from any version of the channel (see [Data structure](/internals/data-structure/#filestoredb-per-version-and-shared-transcripts)).
 
 While a reply streams, its fragments go to a live file (`output.live`) in that zone, not into the conversation. A finished reply is stored as complete lines, and a reply cut off by a crash or kill is kept as one interrupted line at the next start.
 

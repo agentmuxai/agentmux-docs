@@ -150,7 +150,7 @@ A refreshed pair is sealed and read back before the new access token is used. If
 
 ### An agent's environment
 
-The `KEY=VALUE` lines of an agent definition's environment, which may hold a key you typed into My Agents, are not kept as text either. The whole environment is sealed with the Vault key as one value, tied to the agent. The seal is ChaCha20-Poly1305 with a fresh nonce each time and associated data naming the agent, so a sealed environment copied to another agent's row does not open. It is sealed wherever the definition is kept: `objects.db` and the shared agent definition record that every channel reads. An empty environment stays empty.
+The `KEY=VALUE` lines of an agent definition's environment, which may hold a key you typed into My Agents, are not kept as text either. The whole environment is sealed with the Vault key as one value, tied to the agent. The seal is ChaCha20-Poly1305 with a fresh nonce each time and associated data naming the agent, so a sealed environment copied to another agent's row does not open. It is sealed wherever the definition is kept: `objects.db` and the channel's agent definition record. An empty environment stays empty.
 
 Opening an agent copies that environment into the pane's settings, where the pane keeps it for as long as it exists. There every non-empty value is sealed on its own, whatever the variable is called, tied to the pane and the variable. Everything that reads or writes an environment still sees the plain text: My Agents, the launch, copying a definition and the pane's process.
 
@@ -192,7 +192,7 @@ The [Vault](/vault/) holds the secrets you keep for agents to use: ID numbers, c
   - On Linux with an OS keyring, the key is not made at a start, where a locked keyring could wait on you: the first Vault operation, or the first agent that needs a signing key or token, makes it. If the keyring is locked at that moment, AgentMux does not unlock it: it says to unlock the keyring or open the Vault once, and creates no key.
   - It is one item rather than one per value: Windows Credential Manager caps an item's size, and macOS asks about each item separately.
   - If the key goes missing while entries, sealed signing keys, sealed agent data (identity tokens, environments) or connector tokens exist, AgentMux says so and doesn't make a new one, because a new key couldn't decrypt the existing values. Restore the key; nothing in AgentMux discards sealed data.
-- **Each entry is one row** in `shared/identity-store.db`, which every AgentMux on the computer shares, whatever its channel.
+- **Each entry is one row** in the channel's `identity-store.db` (`shared/identity-store.db` for `stable`), which no other channel reads.
   - The row holds the id, kind, label, plain details and tags as they are, and the secret parts sealed together with the Vault key: ChaCha20-Poly1305, a random nonce each time, and the entry's id as associated data, so sealed parts copied to another row don't open.
   - No column holds a value.
 - **Activity** records who did what to which entry, and where; never a value.

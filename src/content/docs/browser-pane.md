@@ -116,7 +116,7 @@ The bookmark button next to Home opens a menu (`frontend/app/view/browser/browse
 
 There is no bookmarks bar. To remove a bookmark, open that page and choose **Remove Bookmark**.
 
-Bookmarks and the Home page are shared by every browser pane and every AgentMux channel on your machine. They are stored in `~/.agentmux/shared/browser-bookmarks.json` and `~/.agentmux/shared/browser-start-page.json`.
+Bookmarks and the Home page are shared by every browser pane of a channel. They are stored in `~/.agentmux/shared/browser-bookmarks.json` and `~/.agentmux/shared/browser-start-page.json` for `stable`, and in the same file names under `channels/<channel>/state/` for any other channel.
 
 ## Profiles and Incognito
 

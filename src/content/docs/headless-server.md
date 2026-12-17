@@ -164,7 +164,7 @@ AgentMux puts the old version back and starts it. The page says "The new version
 
 ### When another version uses the shared folder
 
-Your agents, accounts and history live in a folder every AgentMux on your account shares, and two versions cannot write it at once.
+Your agents, accounts and history live in a folder the `stable` desktop app and the headless server share, and two versions cannot write it at once.
 
 When another Headless install of another version is running, `agentmux update` and **Upgrade & restart** refuse before anything stops. The message names that AgentMux and says to update it to the same version or close it, then try again.
 
