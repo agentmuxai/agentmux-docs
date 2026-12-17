@@ -248,9 +248,24 @@ The **Metrics** group shows what each agent's memory holds and what the Dreams p
 
 ## Pollination
 
-**Pollination** is a tab in Mind for moving knowledge an agent picked up outside its specialty to the specialist who owns it during Dreams passes. It is off by default.
+**Pollination** moves knowledge an agent picked up outside its specialty to the specialist who owns it. It happens during Dreams passes, and it is off by default: the `pollination:enabled` setting switches it on. Dreams has to be on as well, because the moves are made inside the passes it runs.
 
-The `pollination:enabled` setting switches it on. The tab shows one short line saying whether Pollination is off or on and what it does.
+An agent's **specialty** is its seat's area (set on the agent's seat). An agent with no area neither gives nor receives.
+
+### How a note moves
+
+- **An offer.** When a pass tidies an agent's notes, it is shown the notes that match another agent's area, with the agents they match. It may give a note to one of them, as a **share** (the giver keeps its note) or a **hand over** (the giver's note may shrink to a pointer once the other agent holds it), with a one-line reason. The model writes no text: AgentMux copies the note. A note that carries a command, a link or a credential is offered only as a name and a description.
+- **The receiver decides.** The receiving agent's next pass sees its open offers, up to eight, as data, and keeps, merges or declines each one. A kept note is added under a line saying another agent reported it; a merge adds it to a note the receiver has. A declined offer is closed, with why, and the same text is not offered to that agent again for 90 days. An offer nobody decides in 30 days expires.
+- **A hand over is not lost.** The giver's pass may not drop a note it has offered for hand over until a receiver holds it. Once one does, the giver's next pass replaces the note's fact with a pointer: what it is about and where it is held now. If the receiver undoes its copy, the giver's note is put back.
+- **Nothing is deleted** and nothing leaves an agent's memory unless a receiver holds it. Keeping, merging and the pointer are ordinary Dreams changes, so the same checks, review mode, Apply and Undo hold them.
+
+### The Pollination tab
+
+The tab says whether Pollination is on or off, with the setting's name and what it does, and **Refresh** reads again. Below is the count ("7 offers: 1 open, 2 kept, 1 declined") and the offers, newest first, at most 50. Each row shows who gave it to whom, the note, how it stands (**Open**, **Kept**, **Merged**, **Declined**, **Expired**, **Withdrawn** or **Undone**), whether it was **Shared** or **Handed over**, and when.
+
+Click a row to open it: the giver's reason, why it ended, where the receiver holds it ("Rafe holds it in build-kept.md"), whether the giver's note is now a pointer, and **What was offered**, the text, in a box that scrolls. With no offers the tab says "Nothing has been offered between agents yet."
+
+A **Kept** or **Merged** offer has **Undo**. It undoes the receiver's change, and the giver's pointer first, so both notes are as they were. If either note was edited since, nothing is undone and the notice names the files ("Edited since it was written: ... Nothing was undone."); open the pass in **Dreams** to see the difference first.
 
 ## Conversation history
 
