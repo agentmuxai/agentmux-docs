@@ -779,7 +779,7 @@ Use `AGENTMUX_CONFIG_DIR` in new code.
 | Variable | Read by | Effect |
 |---|---|---|
 | `AGENTMUX_STATE_DIR` | Launcher exports it; srv and the CLI read it (`state_dir_env` in `crates/common/src/data_paths/state_scope.rs`) | The folder holding this channel's user state: accounts, agents, memory, Vault, provider sign-ins and the stores that hold them. `stable` and the headless server use `shared/`; every other channel `<channel dir>/state/`. Set by AgentMux, not by you |
-| `AGENTMUX_IMPORT_TEST_ACCOUNT` | Server start (`bootstrap/import_test_account.rs`) | `1`, `true` or `yes` copies, once, the Vault entries tagged `test-account` from `stable` into a channel that doesn't own `shared/`, and nothing else. For test builds; `--import-test-account` does the same |
+| `AGENTMUX_IMPORT_TEST_ACCOUNT` | Server start (`crates/srv/src/bootstrap/import_test_account.rs`) | `1`, `true` or `yes` copies, once, the Vault entries tagged `test-account` from `stable` into a channel that doesn't own `shared/`, and nothing else. For test builds; `--import-test-account` does the same |
 | `AGENTMUX_ISOLATED_SETTINGS` | Host, launcher and srv (same file) | Exactly `1` gives the channel its own `settings.json`; any other value shares one file; unset isolates every channel except `stable` |
 | `AGENTMUX_ISOLATED_MUXBUS` | `crates/common/src/muxbus_reconnect.rs` | Exactly `1` keeps this channel's MuxBus sign-in apart; any other value shares the one sign-in; unset keeps it shared except on a local build channel, where it depends on whether the OS asks again for the sign-in |
 | `AGENTMUX_SETTINGS_DIR` | srv (`config_watcher_fs.rs`) | The folder holding `settings.json`, overriding every other rule. The host sets it to its config folder |
