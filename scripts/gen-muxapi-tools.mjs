@@ -24,7 +24,7 @@ const AREAS = [
     { title: "Where you are, and the panes around you", tools: ["Pane", "UI", "Zoom"] },
     { title: "Browser panes", tools: ["Browser"] },
     { title: "Terminals and commands", tools: ["Terminal"] },
-    { title: "Other agents", tools: ["Agents", "Message", "Notify", "Presence", "Chat", "Stop", "Sensitive", "Supervisor"] },
+    { title: "Other agents", tools: ["Agents", "Message", "Notify", "Presence", "Chat", "Stop", "Sensitive", "Supervisor", "Assistants"] },
     { title: "Work and schedules", tools: ["Tasks", "Schedule", "Drone"] },
     { title: "Memory, secrets and accounts", tools: ["Memory", "Skills", "Vault", "Identity"] },
     { title: "Widgets and AgentMux itself", tools: ["Widget", "App", "Desktop", "RegisterDevServer", "MoveIn"] },

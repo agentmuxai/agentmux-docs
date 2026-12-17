@@ -43,7 +43,7 @@ Each [pane tab](#pane-tab) is one block. The layout records which blocks sit in 
 
 <a id="cef"></a>**CEF** — Chromium Embedded Framework. The host process embeds Chromium via CEF to render the SolidJS frontend; this replaces the platform WebView and gives AgentMux a consistent Chromium runtime on Windows, macOS, and Linux. See [Architecture overview](/internals/architecture/).
 
-<a id="channel"></a>**channel** — A named on-disk data-dir scope that groups AgentMux builds for shared agent definitions and settings. Key channels: `stable` (installed + released portables), `local-<branch>` (locally built portables), `dev-<branch>-<clone>` (dev-mode builds). Agent definitions and `settings.json` persist within a channel across version upgrades; runtime databases (SQLite, CEF cache, IPC artifacts) are scoped per `(channel, version)`. See [Multi-instance & dev mode](/multi-instance/).
+<a id="channel"></a>**channel** — A named on-disk data-dir scope that groups AgentMux builds. Each channel is a complete, separate AgentMux: its own agents, accounts, memory, Vault, sign-ins and settings. Key channels: `stable` (installed + released portables), `local-<branch>` (locally built portables), `dev-<branch>-<clone>` (dev-mode builds). Agent definitions, accounts and `settings.json` persist within a channel across version upgrades, and [`agentmux channel import`](/auth/#bringing-accounts-from-another-channel) copies them to another channel once; runtime databases (SQLite, CEF cache, IPC artifacts) are scoped per `(channel, version)`. See [Multi-instance & dev mode](/multi-instance/).
 
 <a id="connectors"></a>**Connectors** — The app-wide pane for what agents connect to outside AgentMux, in three sections:
 
@@ -65,7 +65,7 @@ Opened from the widget bar or the command palette. See [Connectors](/connectors/
 
 <a id="dreams"></a>**Dreams** — A tab of [Mind](#mind): one compact view with the switch and mode, the passes that tidy what agents remember, the history dream and memory metrics. See [Dreams](/memory/#dreams).
 
-<a id="global-memory"></a>**Global Memory** — Entries composed into every agent's startup file (`CLAUDE.md`, `AGENTS.md`, `GEMINI.md`, …) at launch, as `# [Workspace] <name>` sections, after AgentMux's own Operator Config entries (`# [AgentMux System]`). Managed in [Mind → Workspace instructions](/memory/#global); agents use the `Memory` MCP tool with `scope: "global"`. Shared by the channels that share your main accounts.
+<a id="global-memory"></a>**Global Memory** — Entries composed into every agent's startup file (`CLAUDE.md`, `AGENTS.md`, `GEMINI.md`, …) at launch, as `# [Workspace] <name>` sections, after AgentMux's own Operator Config entries (`# [AgentMux System]`). Managed in [Mind → Workspace instructions](/memory/#global); agents use the `Memory` MCP tool with `scope: "global"`. Kept per channel.
 
 <a id="host"></a>**host** — The CEF process (`agentmux-cef`). (Not a [Native agent](#native-agent), which is an agent that runs on your computer.) One per [instance](#instance).
 
@@ -129,7 +129,7 @@ The **pull** counterpart to [MuxBus](#agentbus)'s **push** — `Message` `send` 
 
 Claiming grants a time-limited *lease*, not ownership, so a crashed claimant's item can be re-offered — though only while it has attempts left, and only once some agent's next claim triggers the lazy reaper.
 
-Lives in the always-global store, so items cross channels and survive restarts. Agents use it through their `Tasks` tool, and it is what the [Kanban](/kanban/) shows; also `muxspect work`. See [MuxAPI](/internals/muxapi/#the-queue-behind-tasks-leases-and-attempts).
+Lives in the machine's work store, so items are seen by every channel on the computer and survive restarts. Agents use it through their `Tasks` tool, and it is what the [Kanban](/kanban/) shows; also `muxspect work`. See [MuxAPI](/internals/muxapi/#the-queue-behind-tasks-leases-and-attempts).
 
 <a id="my-agents"></a>**My Agents** — The list in an empty [agent pane](#agent-pane) of every agent you have created, with each one's runtime state, account and seat.
 
@@ -195,7 +195,7 @@ The socket lives at `$XDG_RUNTIME_DIR/agentmux/<hash>.sock` (primary) or `/tmp/a
 
 The counterpart Windows primitive is a **named pipe** (`\\.\pipe\agentmux-<hash>`). Both carry the same wire protocol (the reducer command set defined in `crates/common/src/ipc.rs`). See [Platform support → Linux](/internals/platform-support/#linux).
 
-<a id="vault"></a>**Vault** — Your secrets (ID numbers, cards and bank accounts, API keys, logins, notes), kept encrypted with one key in the OS credential store and shared by every AgentMux on the computer. Agents use an entry by its name, to fill a web form field or run a command, and never see its value. A pane of its own, with [sections](#section). See [The Vault](/vault/).
+<a id="vault"></a>**Vault** — Your secrets (ID numbers, cards and bank accounts, API keys, logins, notes), kept encrypted with one key per channel in the OS credential store. Agents use an entry by its name, to fill a web form field or run a command, and never see its value. A pane of its own, with [sections](#section). See [The Vault](/vault/).
 
 <a id="window"></a>**window** — An OS window owned by an [instance](#instance)'s [host](#host). One instance can have many windows.
 

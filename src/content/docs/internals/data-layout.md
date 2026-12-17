@@ -1,6 +1,6 @@
 ---
 title: Data layout
-description: The on-disk layout for AgentMux — per-channel data dirs, per-instance runtime artifacts, account-wide shared state, pointer-file log discovery.
+description: The on-disk layout for AgentMux — per-channel data dirs, per-instance runtime artifacts, per-channel state and the shared folder, pointer-file log discovery.
 ---
 
 This page documents the on-disk layout AgentMux uses to isolate state across builds and to make log files discoverable from any context. For the user-facing perspective ("how do I run multiple versions side-by-side?") see [Running multiple instances](/multi-instance/). For every database and file, what it holds and which builds share it, see [Data structure](/internals/data-structure/).
@@ -9,17 +9,17 @@ The on-disk layout is keyed by **channel** and, within a channel, by **version**
 
 The channel persists settings across versions — so per-channel config survives upgrades.
 
-Agent definitions, accounts, memory and conversations are shared even more broadly: account-wide under `shared/`, by every channel, version and dev build on the computer (see [Account-wide (shared) contents](#account-wide-shared-contents)).
+Agent definitions, accounts, memory, conversations and sign-ins belong to one channel: `stable` keeps them in `shared/`, and every other channel under its own `channels/<channel>/state/` folder (see [Channel state and the shared folder](#channel-state-and-the-shared-folder)). Nothing is shared between channels; [`agentmux channel import`](/auth/#bringing-accounts-from-another-channel) copies them once, on request.
 
 The version sub-directory separates each release's own databases (`objects.db`, `filestore.db`, `sagas.db`), browser cache and logs. Two concurrent releases therefore don't share session state or corrupt each other's caches; the shared databases under `shared/` are opened by all of them at once.
 
-Across channels (`stable`, `dev-<branch>`, and the per-build `local-<branch>-<hash>-<build-id>` channels) session state, settings and the WAN identity are separate; everything under `shared/` is not.
+Across channels (`stable`, `dev-<branch>`, and the per-build `local-<branch>-<hash>-<build-id>` channels) session state, settings, the WAN identity and user state (accounts, agents, memory, Vault, sign-ins) are all separate. Only the machine-wide coordination under `shared/` (how one instance finds another, locks, programs) is common to every channel, and it holds no user state.
 
 Dev mode adds a further axis — per **clone** — so two checkouts of the same branch don't fight each other on lockfiles, pipes, or data dirs.
 
 ## Channels: what they replace
 
-`task package` doesn't bump the version: local builds carry an ephemeral *label*, not a new version (see [Building → local build labels](/internals/building/)). Agent definitions and auth live in the account-wide `shared/` tree, so they survive across **every** channel, including each per-build `local-<branch>-<hash>-<build-id>` channel.
+`task package` doesn't bump the version: local builds carry an ephemeral *label*, not a new version (see [Building → local build labels](/internals/building/)). Agent definitions and auth belong to the channel, so each per-build `local-<branch>-<hash>-<build-id>` channel starts without them.
 
 ## Runtime modes, channels, and data directories
 
@@ -38,7 +38,7 @@ The channel string is baked into the binary at compile time (`AGENTMUX_BUILD_CHA
 
 These per-build channels accumulate on disk; clean up unused `~/.agentmux/channels/local-*` manually when no instance from that build is running.
 
-Agent definitions and auth are account-wide under `shared/` (see [Account-wide (shared) contents](#account-wide-shared-contents)). So a fresh per-build data dir still shows every agent, its conversations and memory, and stays logged in — only the pane layout and settings start fresh.
+Each channel keeps its own agents, accounts, memory and sign-ins (see [Channel state and the shared folder](#channel-state-and-the-shared-folder)), so a fresh per-build channel starts empty. Copy what you need once with [`agentmux channel import`](/auth/#bringing-accounts-from-another-channel).
 
 A new **release** in the same channel doesn't start fresh at all: on its first start it copies the previous version's databases and browser sign-ins (see [How data reaches a new version](/internals/data-structure/#how-data-reaches-a-new-version)).
 
@@ -115,7 +115,7 @@ Installed and portable release builds split channel contents into **version-scop
 
 | Path | Owns |
 |---|---|
-| `config/` | Settings (`settings.json`, including the `keybindings` shortcut overrides) and `widgets.json` for every channel except `stable`, which keeps them one level up in `channels/settings.json` and `channels/widgets.json`. Also a GitHub CLI config folder per agent and remote-host records. Provider credentials are **not** here — they moved to the account-wide `~/.agentmux/shared/providers/<provider>/` in v0.45 (see [Auth flows](/auth/)). |
+| `config/` | Settings (`settings.json`, including the `keybindings` shortcut overrides) and `widgets.json` for every channel except `stable`, which keeps them one level up in `channels/settings.json` and `channels/widgets.json`. Also a GitHub CLI config folder per agent and remote-host records. Provider credentials are **not** here: they live in the channel's `providers/<provider>/` folder (see [Auth flows](/auth/)). |
 | `wan-identity/` | `wan.db`: the channel's WAN instance and agent keys, shared by every version of the channel |
 | `logs/` | `current-host-v<version>.path`, a pointer to the current host log (see [Log discovery](#log-discovery-via-pointer-files)) |
 | `updates/<version>/` | An unpacked update, when it can't be placed beside the running install |
@@ -127,13 +127,13 @@ The distinction is resolved automatically by `agentmux-common::DataPaths` and ex
 
 See [Persistence](/internals/persistence/) for what each SQLite file holds and which process writes it.
 
-## Account-wide (shared) contents
+## Channel state and the shared folder
 
-A single tree at `~/.agentmux/`, independent of channel:
+`~/.agentmux/shared/` is `stable`'s own data folder and the headless service's, and also holds the machine-wide coordination every channel uses. Every other channel keeps the same layout under `~/.agentmux/channels/<channel>/state/` (a dev build under `dev/<branch>/<clone-id>/state/`) and never opens `shared/` for user state. Below, `shared/` is read as that state folder for the channel in question.
 
 | Path | Purpose | Owner |
 |---|---|---|
-| `~/.agentmux/shared/` | Account-wide state, independent of channel and version: the shared databases (`store.db`, `identity-store.db`, `agents/transcripts/filestore.db`), provider login folders (`shared/providers/<provider>/`, `shared/identities/<id>/<provider>/`), the global agent **definition** registry (`shared/agents/definitions/`), the global agent **instances** registry (`shared/agents/registry/` — cross-channel agents plus their `session_id` for resume), and pre-migration backups (`shared/backups/`). Browser cookies and spell-check dictionaries are *not* here; they live in the version-scoped `versions/<v>/cef-cache/`. The full list is in [Data structure](/internals/data-structure/#machine-wide). | srv |
+| `~/.agentmux/shared/` | `stable`'s state, independent of version: the shared databases (`store.db`, `identity-store.db`, `agents/transcripts/filestore.db`), provider login folders (`shared/providers/<provider>/`, `shared/identities/<id>/<provider>/`), the global agent **definition** registry (`shared/agents/definitions/`), the global agent **instances** registry (`shared/agents/registry/` — the channel's agents plus their `session_id` for resume), and pre-migration backups (`shared/backups/`). Browser cookies and spell-check dictionaries are *not* here; they live in the version-scoped `versions/<v>/cef-cache/`. The full list is in [Data structure](/internals/data-structure/#machine-wide). | srv |
 | `~/.agentmux/agents/<slug>/` | Agent working folders, shared by every channel. AgentMux clears Rust build caches inside them ([Build Cache Settings](/settings/#build-cache-settings)) | srv |
 | `~/.agentmux/widgets/<id>/` | Installed widgets | srv |
 | `~/.agentmux/logs/agentmux-launcher.log` | The launcher's own log; rotates at 50 MB, keeping 3 old files | Launcher |
@@ -209,4 +209,4 @@ Restoring: stop AgentMux, put the files back where they came from, remove any `-
 - [Persistence](/internals/persistence/) — what each SQLite store holds
 - [Architecture overview](/internals/architecture/) — process topology
 - [Window Reality Reconciliation](/internals/wrr/) — what the launcher event log records
-- [Auth flows](/auth/) — provider credential storage model (account-wide under shared/providers/)
+- [Auth flows](/auth/) — provider credential storage model (per channel, under `providers/`)

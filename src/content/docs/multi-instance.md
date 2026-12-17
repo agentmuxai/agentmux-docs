@@ -13,11 +13,11 @@ Each instance has:
 
 On-disk state has three axes:
 
-- **per-channel** (settings + per-channel agent working dirs — survive upgrades within a channel)
+- **per-channel** (settings, agents, accounts, memory, Vault and provider sign-ins — survive upgrades within a channel)
 - **per-version within a channel** (SQLite, host logs, CEF cache + cookies, IPC artifacts — isolated per release so concurrent versions don't collide)
-- **account-wide** (agent definitions + instances registry, provider auth, sidecar log, dictionaries, launcher config — independent of channel, under `~/.agentmux/shared/`)
+- **machine-wide** (the launcher's log and config, and the coordination that lets one instance find another — no user state)
 
-Instances on the same (channel, version) share their runtime state. Different versions or different channels are isolated, but agents and auth follow you across all of them.
+Instances on the same (channel, version) share their runtime state. Different versions of a channel share that channel's agents and sign-ins. Different channels share none of it: each is a complete, separate AgentMux, and [`agentmux channel import`](/auth/#bringing-accounts-from-another-channel) copies what you name from one to another, once.
 
 This page explains how that works from a user's perspective. For the underlying data-directory layout, log-discovery mechanics, and per-store details, see [Data layout](/internals/data-layout/).
 
@@ -34,7 +34,7 @@ Dev mode lives under `~/.agentmux/dev/` (outside `channels/`) and adds a per-clo
 
 Local `task package` builds are channel-isolated **per build**, not per branch. The channel is baked into the binary at compile time (`AGENTMUX_BUILD_CHANNEL_DEFAULT`) as `local-<branch>-<hash>-<build-id>`. Two rebuilds of the same branch get **different** channels and therefore **do not** share a data dir or session — each build is its own AgentMux instance with its own data dir, CEF cache, and single-instance pipe.
 
-Because agent definitions and auth are account-wide (under `~/.agentmux/shared/`), a fresh per-build data dir still shows every agent and stays logged in — only pane layout and memories start fresh.
+Because every channel keeps its own agents and sign-ins, a per-build channel starts with none of them. Copy what you need from `stable` once with [`agentmux channel import --from stable`](/auth/#bringing-accounts-from-another-channel); a test build can take just the test account with `--import-test-account`.
 
 These per-build channels accumulate on disk; remove unused `~/.agentmux/channels/local-*` manually when no instance from that build is running.
 
@@ -68,28 +68,27 @@ Three axes of isolation, often confused:
 
 - **Settings** — `settings.json` (your own shortcuts are its `keybindings` entry) under `channels/<ch>/config/`.
 
-Provider auth-config dirs (OAuth tokens, API keys) are *not* per-channel. They live account-wide under `~/.agentmux/shared/providers/<provider>/` so credentials persist across channel upgrades. See [Auth flows](/auth/).
+Provider auth-config dirs (OAuth tokens, API keys) are per channel too. `stable` keeps them in `~/.agentmux/shared/providers/<provider>/`, and every other channel under its own `state/` folder, so credentials persist across that channel's upgrades and are never seen by another channel. See [Auth flows](/auth/#each-channel-keeps-its-own-sign-ins).
 
-### Account-wide state
+### Channel state
 
-**Account-wide** (one set per machine account, shared across *every* channel and version — broader than per-channel):
+**Channel state** (one set per channel, shared by every version of it; `stable` keeps it in `~/.agentmux/shared/`, every other channel under `channels/<ch>/state/`):
 
-- **Agent definition registry** — `shared/agents/definitions/`, the canonical agent definitions, shared across all channels
-- **Agent instances registry** — `shared/agents/registry/`, cross-channel agent instances plus each agent's `session_id` for resume
-- **Provider auth and Accounts** — `shared/providers/<provider>/` for a plain agent spawn's *ambient* credentials, and `shared/identities/<id>/<provider>/` plus the shared `store.db` for the accounts in Connectors → Accounts.
-  - Both are shared by every channel, including `dev-<branch>` and per-build `local-*` channels.
-  - `AGENTMUX_ISOLATED_AUTH=1` gives one channel its own, empty account list for testing logins. See [Auth flows](/auth/).
-- **Agent working folders** — `~/.agentmux/agents/<slug>/`, one per agent, shared by every channel
+- **Agent definition registry** — `agents/definitions/`, the channel's agent definitions
+- **Agent instances registry** — `agents/registry/`, the channel's agent instances plus each agent's `session_id` for resume
+- **Provider auth and Accounts** — `providers/<provider>/` for a plain agent spawn's *ambient* credentials, and `identities/<id>/<provider>/` plus `store.db` for the accounts in Connectors → Accounts.
+  - A `dev-<branch>` or per-build `local-*` channel starts with none; see [Auth flows → Bringing accounts from another channel](/auth/#bringing-accounts-from-another-channel).
+- **Agent working folders** — `~/.agentmux/agents/<slug>/`, one per agent
 
-So agents, accounts and auth follow you everywhere: a brand-new per-build `local-*` channel, or a `dev-<branch>` channel, still shows all your agents and stays logged in.
+So agents, accounts and auth follow you across upgrades of a channel. A brand-new per-build `local-*` channel, or a `dev-<branch>` channel, starts with none of them until you copy them with [`agentmux channel import`](/auth/#bringing-accounts-from-another-channel).
 
-An agent bound to an Account keeps working across a channel switch because the binding itself (`db_agent_identity_links`) lives in a separate, always-global identity store — see [Identity & Accounts → Persistence](/identity/#persistence) for that split.
+An agent bound to an Account keeps working across a version upgrade because the binding itself (`db_agent_identity_links`) lives in the channel's identity store, apart from the account store. A new channel starts with no bindings — see [Identity & Accounts → Persistence](/identity/#persistence) for that split.
 
 So, in practice:
 
 - The **same release** on the **same channel** is one instance. Launching it again (e.g. a second portable of the same `stable` release from another folder) opens a new window in the instance that's already running, in its open [workspace](/workspaces/).
 - Two instances of **different releases** on the same channel (both `stable`) share the channel-wide settings but have separate runtime DBs and caches, and so separate [workspaces](/workspaces/).
-- Two instances on **different channels** (e.g. installed `stable` + a `dev-<branch>` build) share no channel- or version-scoped state — but the account-wide databases, agent registries, agent working folders and auth are common to both.
+- Two instances on **different channels** (e.g. installed `stable` + a `dev-<branch>` build) share no channel- or version-scoped state, and no accounts, agents, memory, Vault or sign-ins either.
 
 See [Data structure → Shared across builds](/internals/data-structure/#shared-across-builds).
 
@@ -101,11 +100,11 @@ Switching between `task dev` branches *does* fully isolate, because each branch 
 
 Channels are the cross-cutting axis: they group runs by purpose (`stable`, the per-build `local-<branch>-<hash>-<build-id>`, `dev-<branch>`).
 
-Within a channel, the **settings you tuned travel with the channel** — they survive upgrades — while your **agents and auth travel even further**, account-wide under `~/.agentmux/shared/`, so they're present in every channel.
+Within a channel, the **settings you tuned travel with the channel** — they survive upgrades — and so do your **agents and sign-ins**. They belong to the channel, not to a version, so an upgrade keeps them, and another channel starts without them.
 
 Each release version then gets its **own runtime DBs, CEF cache, logs, and IPC artifacts** under `channels/<channel>/versions/<v>/`, so two concurrent releases on the same channel can't collide on SQLite writes or corrupt each other's caches.
 
-In short: runtime DBs, cache, logs, and IPC are version-scoped under `channels/<ch>/versions/<v>/`. Settings stay channel-wide, and agents + auth move account-wide under `~/.agentmux/shared/`, so all of them survive upgrades (and agents/auth survive channel switches too).
+In short: runtime DBs, cache, logs, and IPC are version-scoped under `channels/<ch>/versions/<v>/`. Settings, agents and sign-ins stay channel-wide, so all of them survive upgrades; a different channel has its own.
 
 `task package` doesn't bump the version (local builds carry an ephemeral label) and bakes a per-build channel so each build is its own instance, with forward-only schema migrations on launch.
 
@@ -115,16 +114,16 @@ See [Data layout → Schema safety lock + snapshots](/internals/data-layout/#sch
 
 ## What's shared
 
-A few things are channel-independent and shared across all instances:
+A few things are channel-independent and shared across all instances. Accounts, agents, memory and sign-ins are not among them: they belong to one channel.
 
 - **The launcher's log** — `~/.agentmux/logs/agentmux-launcher.log`.
   - Host and sidecar logs are per version (`channels/<ch>/versions/<v>/logs/`), each with a pointer file naming its current log.
   - `muxlog` searches every instance's logs, so it finds the right file from any terminal.
-- **Account-wide state** (`~/.agentmux/shared/`):
+- **`stable`'s state** (`~/.agentmux/shared/`; every other channel keeps the same under `channels/<ch>/state/`):
   - the shared databases (accounts, instruction sets and memory, the Skills and MCP catalogs, every agent's conversation)
-  - provider OAuth tokens and API keys (`shared/providers/<provider>/`, so credentials survive channel upgrades)
+  - provider OAuth tokens and API keys (`shared/providers/<provider>/`, so credentials survive upgrades)
   - the global agent **definition** registry (`shared/agents/definitions/`)
-  - the global agent **instances** registry (`shared/agents/registry/` — cross-channel agents plus each one's `session_id` for resume)
+  - the agent **instances** registry (`shared/agents/registry/` — the channel's agents plus each one's `session_id` for resume)
   - the platform's system Crashpad dir on Windows
 - **Agent working folders** — `~/.agentmux/agents/<slug>/`.
 
@@ -217,7 +216,7 @@ Different AgentMux versions can run simultaneously without interfering. On macOS
 
 Runtime databases, CEF cache, host logs, and IPC artifacts are version-scoped under `channels/<channel>/versions/<semver>/`, so two concurrent releases can't collide on SQLite writes or corrupt each other's caches.
 
-Settings live at the channel level (shared across all versions of that channel) and agents + auth are account-wide under `~/.agentmux/shared/`, so your agents and settings are available in both.
+Settings live at the channel level (shared across all versions of that channel) and agents + auth belong to the channel, so two versions of one channel see the same agents and settings.
 
 **macOS identity layer (LaunchServices).** macOS routes a launch by `CFBundleIdentifier` through LaunchServices *before* the launcher runs, so the socket hash alone isn't enough.
 
@@ -231,7 +230,7 @@ This is independent of tear-off: it applies whenever two different versions laun
 
 ## Two versions and the shared folder
 
-Your agents, accounts and history are in the shared folder (`~/.agentmux/shared/`), which every channel and version uses. Two versions cannot write it at once, so the AgentMux that started first keeps it for as long as it runs.
+`stable`'s agents, accounts and history are in the shared folder (`~/.agentmux/shared/`), which every version of `stable` and the headless server use. Two versions cannot write it at once, so the AgentMux that started first keeps it for as long as it runs.
 
 A second one of another version waits about 20 seconds for it to leave (an upgrade restarts the server, and the old one may still be going). It then starts without the shared folder: its agents, accounts and history are the channel's own until you restart it alone, and AgentMux records an incident that says so.
 
@@ -260,8 +259,7 @@ Each (branch, clone) pair gets its own dev data dir at `~/.agentmux/dev/<branch>
 ### "What survives a version upgrade?"
 
 - **Settings** live at the channel level (`channels/<ch>/config/`, or `channels/settings.json` for stable) and **agent working folders** at `~/.agentmux/agents/<slug>/`, so both carry over from one version to the next automatically.
-- **Agent definitions, the agent instances registry, and ambient provider auth** live account-wide under `~/.agentmux/shared/` (`shared/agents/definitions/`, `shared/agents/registry/`, `shared/providers/<provider>/`), so they survive not just upgrades but channel switches too — including a brand-new per-build `local-*` channel.
-  - Explicitly-bound Accounts are the exception to the auth half of this — see the [Account-wide](#whats-per-instance-vs-per-version-vs-per-channel) bullet above.
+- **Agent definitions, the agent instances registry, and provider auth** belong to the channel (for `stable`: `~/.agentmux/shared/agents/definitions/`, `shared/agents/registry/`, `shared/providers/<provider>/`), so they survive upgrades. A different channel, including a brand-new per-build `local-*` one, starts without them; copy them once with [`agentmux channel import`](/auth/#bringing-accounts-from-another-channel).
 - **Session history and block state (`objects.db`, `sagas.db`), CEF cache, host logs, and IPC artifacts** are version-scoped (`channels/<ch>/versions/<v>/...`) — a fresh release starts with its own runtime sub-dir.
   - On first launch of a new version, AgentMux copies the newest older version's databases and browser sign-ins into the new sub-dir so your conversation history isn't lost (one-time copy; the prior version's dir stays intact so you can fall back).
   - If both versions then run concurrently, their runtime state diverges from that point.
@@ -275,7 +273,7 @@ Depends on the (channel, version) pair:
 - Two portables of *different* releases on the same channel share only the channel-wide settings and agent working dirs; their runtime dirs are separate.
 - Two portables on *different* channels (e.g. `stable` vs a `local-<branch>-<hash>-<build-id>` build, or two rebuilds of the same branch) share no channel- or version-scoped state.
 
-In **all** of these cases the account-wide agents and ambient auth (`~/.agentmux/shared/`) are still common, so every instance shows your agents and stays logged in for a plain agent spawn — except Accounts explicitly bound to an agent, which follow the conditional per-channel default noted above.
+Instances of one channel show the same agents and stay logged in together. Instances of different channels do not: each channel has its own agents, accounts and sign-ins.
 
 And in all cases the launcher/sidecar/host/renderer tree is its own [instance](/glossary/#instance) with its own process-isolation container (Job Object on Windows / process group on Linux + macOS).
 

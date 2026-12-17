@@ -184,7 +184,7 @@ Click **Create and start** (or press `Enter`). The agent is created and launched
 
 The model lists are built into AgentMux. For Claude Code, AgentMux also asks Anthropic's models API for the current models at startup and again whenever a model menu opens, so a new version shows without a restart.
 
-It needs a Claude login for that: it tries the shared folder `~/.agentmux/shared/providers/claude/` and each Claude account's own folder (the most recent login first, at most four), and the `CLAUDE_CODE_OAUTH_TOKEN` environment variable. Any signed-in account's login will do. Without one, the built-in list stays.
+It needs a Claude login for that: it tries this channel's folder (`~/.agentmux/shared/providers/claude/` on `stable`) and each Claude account's own folder (the most recent login first, at most four), and the `CLAUDE_CODE_OAUTH_TOKEN` environment variable. Any signed-in account's login will do. Without one, the built-in list stays.
 
 An ACP harness's list is what the harness reports itself, read again whenever the form is for it.
 
@@ -525,7 +525,7 @@ You set a seat from the UI (an agent can also set seats, with the `Agents` tool'
 
 The editor says "*name*'s seat: its role, whom it reports to and what it owns. Only you set it; agents read it." Choose a **Role**, fill in **Qualifier**, **Reports to** and **Area** if you want them, and click **Save**. **Clear** removes the seat.
 
-The seat is kept on the agent's shared definition, so every AgentMux channel and version on this computer shows the same one. An agent that exists only in one channel, with no shared definition, can't have a seat; the editor says so.
+The seat is kept on the agent's definition, so every version of the channel shows the same one. An agent with no saved definition can't have a seat; the editor says so.
 
 ### Importing a roster
 

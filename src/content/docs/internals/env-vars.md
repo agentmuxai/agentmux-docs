@@ -232,14 +232,14 @@ Regenerable; can be deleted without data loss.
 | Attribute | Value |
 |-----------|-------|
 | **Who sets it** | Launcher (`data_paths.rs`) |
-| **Who reads it** | Identity/OAuth code; provider auth dirs live here so credentials persist across channel/version upgrades |
+| **Who reads it** | Identity/OAuth code; provider auth dirs live here for `stable`, so credentials persist across version upgrades |
 | **Example** | `C:\Users\<name>\.agentmux\shared` |
 
-Channel-independent and version-independent. Provider credential
-directories live under `shared/providers/<provider>/`, so a new channel or
-version needs no new login. With `AGENTMUX_ISOLATED_AUTH=1` a channel keeps
-its own accounts and credential folders instead (see
-[Isolation and update switches](#isolation-and-update-switches)).
+The folder `stable` and the headless server keep their data in, and where
+machine-wide coordination lives. It is version-independent, so an upgrade needs
+no new login. Every other channel keeps its own accounts, provider credential
+folders and the rest of its user state under `<channel dir>/state/`
+(`AGENTMUX_STATE_DIR`), and never opens this folder for them.
 
 ---
 
@@ -778,7 +778,8 @@ Use `AGENTMUX_CONFIG_DIR` in new code.
 
 | Variable | Read by | Effect |
 |---|---|---|
-| `AGENTMUX_ISOLATED_AUTH` | Every process, through `isolated_auth_enabled()` (`crates/common/src/data_paths/isolation.rs`) | Exactly `1` gives the instance its own accounts, provider credential folders and identity store (`identity-store.db`). Any other value, or unset, shares them across every channel, version and dev build: `shared/` |
+| `AGENTMUX_STATE_DIR` | Launcher exports it; srv and the CLI read it (`state_dir_env` in `crates/common/src/data_paths/state_scope.rs`) | The folder holding this channel's user state: accounts, agents, memory, Vault, provider sign-ins and the stores that hold them. `stable` and the headless server use `shared/`; every other channel `<channel dir>/state/`. Set by AgentMux, not by you |
+| `AGENTMUX_IMPORT_TEST_ACCOUNT` | Server start (`crates/srv/src/bootstrap/import_test_account.rs`) | `1`, `true` or `yes` copies, once, the Vault entries tagged `test-account` from `stable` into a channel that doesn't own `shared/`, and nothing else. For test builds; `--import-test-account` does the same |
 | `AGENTMUX_ISOLATED_SETTINGS` | Host, launcher and srv (same file) | Exactly `1` gives the channel its own `settings.json`; any other value shares one file; unset isolates every channel except `stable` |
 | `AGENTMUX_ISOLATED_MUXBUS` | `crates/common/src/muxbus_reconnect.rs` | Exactly `1` keeps this channel's MuxBus sign-in apart; any other value shares the one sign-in; unset keeps it shared except on a local build channel, where it depends on whether the OS asks again for the sign-in |
 | `AGENTMUX_SETTINGS_DIR` | srv (`config_watcher_fs.rs`) | The folder holding `settings.json`, overriding every other rule. The host sets it to its config folder |

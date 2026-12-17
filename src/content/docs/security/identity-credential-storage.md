@@ -24,7 +24,7 @@ Everything lives under one root, `~/.agentmux` (`%USERPROFILE%\.agentmux` on Win
 | `agents/<slug>/` | Default agent working directories, each with an `.mcp.json` listing the agent's MCP servers |
 | `agents/<name>.json`, `shared/agents/reactive/` | Registries of running agents, each entry including its instance's auth key |
 
-**Shared by default.** `shared/store.db`, `shared/identities/` and `shared/identity-store.db` are the same on every channel and every build: a new release, a rebuilt branch and a dev build all read them. `AGENTMUX_ISOLATED_AUTH=1` is the account-testing switch: it moves the accounts store and the CLI login roots into the channel — `channels/<channel>/identity-store.db` (the channel-scoped `store.db`, despite the name) and `channels/<channel>/identities/`, or `dev/<branch>/...` for a dev build. They are channel-scoped stores of their own, not copies of the shared data. The flag does not move `shared/identity-store.db`, which holds the [Vault](/vault/) and the agent-account links and is always global. Any other value, or no value, keeps everything shared (`isolated_auth_reason` in `crates/common/src/data_paths/isolation.rs`).
+**One set per channel.** The files above are `stable`'s, in `shared/`. Every other channel keeps its own copy of the same layout under `channels/<channel>/state/` (a dev build under `dev/<branch>/<clone-id>/state/`), and its OS keychain entries carry the channel name, so a sign-in, a Vault entry or a Vault key in one channel is not readable from another. Nothing is moved when you upgrade: `stable` keeps the folders and keychain names it has always had. [`agentmux channel import --from <channel>`](/auth/#bringing-accounts-from-another-channel) copies accounts, agents, memory and Vault entries once, on request, opening each Vault entry with the source key and sealing it again with the destination's.
 
 ## File permissions
 
@@ -80,8 +80,8 @@ For Claude Code, Codex, Gemini and Copilot logins, AgentMux stores a directory p
 
 The CLI writes and refreshes its own tokens there, in its own format. The directories are:
 
-- `shared/providers/<provider>/`, the default login shared by every agent of that provider, on every channel;
-- `shared/identities/<account>/<provider>/`, one per account;
+- `shared/providers/<provider>/`, the default login shared by every agent of that provider in the channel (`stable`'s folder; another channel uses `channels/<channel>/state/providers/<provider>/`);
+- `shared/identities/<account>/<provider>/`, one per account, in the same way;
 - the CLI's usual location in your home directory (for example `~/.claude`), for an agent set to use the ambient login.
 
 **Codex is sealed at rest.** The account's `auth.json` is sealed with the Vault key into AgentMux's own store; it is written into `CODEX_HOME` only while an agent of that account runs, every refresh is sealed back, the file is removed when the last run ends, and a startup sweep seals and removes anything a crash left behind. The CLI stays on its own file store (`cli_auth_credentials_store = "file"`), so no OS keychain is opened and no prompt is added. The limits: while an agent of the account runs, the file is readable, and a process running as you can reach the Vault key, exactly as it can reach the Vault. Claude Code, Gemini and Copilot keep their sign-in in the CLI's own file, which AgentMux does not encrypt.
@@ -124,7 +124,7 @@ The token is still readable by design where it is needed: it is handed to the ag
 
 The private keys that let this machine sign as an agent are sealed with the Vault key too, each bound to its row:
 
-- the per-agent LAN Ed25519 keypairs: the name-keyed and UID-keyed copies in the channel's `objects.db`, and the one per agent in `shared/identity-store.db` that every channel and build of this machine shares;
+- the per-agent LAN Ed25519 keypairs: the name-keyed and UID-keyed copies in the channel's `objects.db`, and the one per agent in the channel's `identity-store.db` (`shared/identity-store.db` for `stable`);
 - the per-agent jekt HMAC key in `objects.db`, which is replaced once it is 24 hours old;
 - the per-agent WAN Ed25519 keypairs, in `wan.db` and the copies in `objects.db`, and the install's WAN instance keypair that certifies them.
 
@@ -150,7 +150,7 @@ A refreshed pair is sealed and read back before the new access token is used. If
 
 ### An agent's environment
 
-The `KEY=VALUE` lines of an agent definition's environment, which may hold a key you typed into My Agents, are not kept as text either. The whole environment is sealed with the Vault key as one value, tied to the agent. The seal is ChaCha20-Poly1305 with a fresh nonce each time and associated data naming the agent, so a sealed environment copied to another agent's row does not open. It is sealed wherever the definition is kept: `objects.db` and the shared agent definition record that every channel reads. An empty environment stays empty.
+The `KEY=VALUE` lines of an agent definition's environment, which may hold a key you typed into My Agents, are not kept as text either. The whole environment is sealed with the Vault key as one value, tied to the agent. The seal is ChaCha20-Poly1305 with a fresh nonce each time and associated data naming the agent, so a sealed environment copied to another agent's row does not open. It is sealed wherever the definition is kept: `objects.db` and the channel's agent definition record. An empty environment stays empty.
 
 Opening an agent copies that environment into the pane's settings, where the pane keeps it for as long as it exists. There every non-empty value is sealed on its own, whatever the variable is called, tied to the pane and the variable. Everything that reads or writes an environment still sees the plain text: My Agents, the launch, copying a definition and the pane's process.
 
@@ -192,7 +192,7 @@ The [Vault](/vault/) holds the secrets you keep for agents to use: ID numbers, c
   - On Linux with an OS keyring, the key is not made at a start, where a locked keyring could wait on you: the first Vault operation, or the first agent that needs a signing key or token, makes it. If the keyring is locked at that moment, AgentMux does not unlock it: it says to unlock the keyring or open the Vault once, and creates no key.
   - It is one item rather than one per value: Windows Credential Manager caps an item's size, and macOS asks about each item separately.
   - If the key goes missing while entries, sealed signing keys, sealed agent data (identity tokens, environments) or connector tokens exist, AgentMux says so and doesn't make a new one, because a new key couldn't decrypt the existing values. Restore the key; nothing in AgentMux discards sealed data.
-- **Each entry is one row** in `shared/identity-store.db`, which every AgentMux on the computer shares, whatever its channel.
+- **Each entry is one row** in the channel's `identity-store.db` (`shared/identity-store.db` for `stable`), which no other channel reads.
   - The row holds the id, kind, label, plain details and tags as they are, and the secret parts sealed together with the Vault key: ChaCha20-Poly1305, a random nonce each time, and the entry's id as associated data, so sealed parts copied to another row don't open.
   - No column holds a value.
 - **Activity** records who did what to which entry, and where; never a value.
@@ -317,7 +317,7 @@ These follow from running agents as you. If you need stronger isolation, use OS-
 ---
 
 **Source-of-truth references**:
-- `crates/common/src/data_paths.rs` — data root, `ensure_dirs`, `ensure_owner_only_dir`, `wan_identity_dir`, `identities_dir`, `provider_auth_dir`, `isolated_auth_enabled`
+- `crates/common/src/data_paths.rs` — data root, `ensure_dirs`, `ensure_owner_only_dir`, `wan_identity_dir`, `identities_dir`, `provider_auth_dir`
 - `crates/srv-core/src/backend/storage/wan_identity.rs` — `wan.db`
 - `crates/srv-core/src/backend/gh_guard.rs` — `GH_CONFIG_DIR` in agent processes
 - `crates/srv-core/src/backend/storage/identities.rs` — `SecretRef`

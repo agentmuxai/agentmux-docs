@@ -44,7 +44,7 @@ The Accounts section shows every service AgentMux can connect to. Each entry dis
 Click any service tile to connect or manage credentials:
 
 - **OAuth providers** (Claude, Codex, Gemini, GitHub Copilot) — clicking **Connect** opens a PKCE or Device Flow browser login.
-  - The resulting token is stored in a per-account credential dir under `~/.agentmux/shared/identities/<account_id>/<provider>/` (never plaintext via AgentMux).
+  - The resulting token is stored in a per-account credential dir under `<state>/identities/<account_id>/<provider>/` (`<state>` is `~/.agentmux/shared` for `stable`, `~/.agentmux/channels/<channel>/state` for any other channel; never plaintext via AgentMux).
   - Tokens are validated against the live service on load — an expired token shows a ⚠ badge.
 - **GitHub** — the tile offers two choices:
   - **Use AgentMux's GitHub App**: no GitHub credentials needed on this computer. You choose the repositories, and agents push and open PRs and issues there as `muxagent[bot]`.
@@ -180,7 +180,7 @@ To keep an account out of the moves, right-click it and clear the tick; tick it 
 
 ### Credential storage
 
-Ambient provider credentials (used by agents with no Account explicitly bound) are stored account-wide under `~/.agentmux/shared/providers/<provider>/` — always global, unconditionally shared across every channel and version. Credentials for an explicitly-connected or bound **Account** are shared by every channel too, unless `AGENTMUX_ISOLATED_AUTH=1` gives one channel its own, empty account list for testing. See [Auth flows → Isolated auth by channel](/auth/#isolated-auth-by-channel).
+Ambient provider credentials (used by agents with no Account explicitly bound) are stored under `<state>/providers/<provider>/`, and Accounts you connect or bind are kept in the same channel. Each channel has its own, and a new channel starts with none. See [Auth flows → Each channel keeps its own sign-ins](/auth/#each-channel-keeps-its-own-sign-ins), and [Bringing accounts from another channel](/auth/#bringing-accounts-from-another-channel) to copy them once.
 
 ### Relationship to Identities
 

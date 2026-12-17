@@ -262,7 +262,7 @@ Not every agent is shown every tool:
 | Where you are, and the panes around you | [`Pane`](#pane), [`UI`](#ui), [`Zoom`](#zoom) |
 | Browser panes | [`Browser`](#browser) |
 | Terminals and commands | [`Terminal`](#terminal) |
-| Other agents | [`Agents`](#agents), [`Message`](#message), [`Notify`](#notify), [`Presence`](#presence), [`Chat`](#chat), [`Stop`](#stop), [`Sensitive`](#sensitive), [`Supervisor`](#supervisor) |
+| Other agents | [`Agents`](#agents), [`Message`](#message), [`Notify`](#notify), [`Presence`](#presence), [`Chat`](#chat), [`Stop`](#stop), [`Sensitive`](#sensitive), [`Supervisor`](#supervisor), [`Assistants`](#assistants) |
 | Work and schedules | [`Tasks`](#tasks), [`Schedule`](#schedule), [`Drone`](#drone) |
 | Memory, secrets and accounts | [`Memory`](#memory), [`Skills`](#skills), [`Vault`](#vault), [`Identity`](#identity) |
 | Widgets and AgentMux itself | [`Widget`](#widget), [`App`](#app), [`Desktop`](#desktop), [`RegisterDevServer`](#registerdevserver), [`MoveIn`](#movein) |
@@ -555,6 +555,14 @@ A shape is a question about a value you can't read, so you get 10 captures with 
 
 With copy: true, ref is the page's own Copy button: it is clicked with the page's copy intercepted and the value goes into the Vault; the system clipboard is never written, so no terminal and no clipboard history sees it (a page that copies another way, or a button inside a frame, is refused and the answer says so).
 
+To keep a login's one-time code key (the key a site shows when you set up an authenticator): part: totp with entry (the login's id: it must be saved for this page's own site, and a login the person tagged person-only or master takes none) and the ref, near or copy of the key (it is read with the base32 shape, so nothing else is saved), or qr: true with the ref of the picture or canvas that shows its QR code (a picture named as a code to scan has a ref in a snapshot, and find with role image gives one to every picture; the code is read inside AgentMux, and only the key is kept); you are told it was kept, never the key, and signin types the code.
+
+Nobody is asked: the login's history says you added it, with your reason.
+
+passkey (reason, mode, entry): use a passkey kept in the Vault, or make one, in a step; you never see a key or an id. mode signin: the passkeys saved for this tab's browser profile and this page's exact site are found (entry names one when more than one fits), it goes ahead on your reason unless the person keeps that passkey behind a card, and the pane's authenticator then holds it for 30 seconds: click the site's own sign-in-with-a-passkey button right after, then call passkey with mode result to see whether the site asked for it. mode register: entry is the login of the account (saved for this site); click the site's own create-a-passkey button within 120 seconds and the Vault keeps what the page makes (the person is asked first unless the login is tagged test-account), then call mode result.
+
+Between steps nothing in the page answers a passkey request. A site that requires a vendor's attestation refuses it, and a passkey the person made on their phone or in their browser can't be used: register a new one.
+
 signin (entry): sign in with a sign-in the person saved in the Vault for this site, in this tab's browser profile: it is typed into the sign-in form the page shows now (user name and password, in a frame of exactly the site it was saved for); you never see it.
 
 On a page that asks only for the user name (Google, Microsoft, AWS), it types the user name, sends it, and types the password when the password page of the same site shows; it stops with no password typed at a captcha, a passkey, a code, or a page of another site (propose that site with Vault update, field also_sites, an exact https origin: the person decides). entry is needed only when more than one saved sign-in fits the page (the error lists them).
@@ -675,7 +683,7 @@ The person is asked each time. You never see the seed or the digits, and a secon
 
 | Parameter | Type | Description |
 |---|---|---|
-| `action` (required) | `"open"` \| `"snapshot"` \| `"find"` \| `"click"` \| `"fill"` \| `"request_value"` \| `"capture"` \| `"signin"` \| `"generate_password"` \| `"select"` \| `"check"` \| `"set_files"` \| `"navigate"` \| `"back"` \| `"forward"` \| `"reload"` \| `"zoom"` \| `"scroll"` \| `"drag"` \| `"locate"` \| `"click_at"` \| `"key"` \| `"terminal"` \| `"focus"` \| `"focus_info"` \| `"wait"` \| `"eval"` \| `"handoff"` \| `"handoff_status"` \| `"request_status"` \| `"cancel_request"` \| `"retake"` \| `"take_control"` \| `"release"` \| `"request_auto_approve"` \| `"stop_auto_approve"` \| `"list"` \| `"show"` \| `"hide"` \| `"log"` \| `"close"` | What to do |
+| `action` (required) | `"open"` \| `"snapshot"` \| `"find"` \| `"click"` \| `"fill"` \| `"request_value"` \| `"capture"` \| `"signin"` \| `"passkey"` \| `"generate_password"` \| `"select"` \| `"check"` \| `"set_files"` \| `"navigate"` \| `"back"` \| `"forward"` \| `"reload"` \| `"zoom"` \| `"scroll"` \| `"drag"` \| `"locate"` \| `"click_at"` \| `"key"` \| `"terminal"` \| `"focus"` \| `"focus_info"` \| `"wait"` \| `"eval"` \| `"handoff"` \| `"handoff_status"` \| `"request_status"` \| `"cancel_request"` \| `"retake"` \| `"take_control"` \| `"release"` \| `"request_auto_approve"` \| `"stop_auto_approve"` \| `"list"` \| `"show"` \| `"hide"` \| `"log"` \| `"close"` | What to do |
 | `pane` | `string` | A pane id from open, or a popup's id from a snapshot. Default: your own pane, if it is a browser pane |
 | `url` | `string` | open: an http:// or https:// URL; navigate: the URL to go to |
 | `allowed_origins` | `array of string` | open: keep the pane on these sites. Each is example.com (https://example.com), \*.example.com (it and its subdomains, https) or a full origin like http://localhost:3000; url must be on the list. Include every site a sign-in on the way needs |
@@ -697,14 +705,16 @@ The person is asked each time. You never see the seed or the digits, and a secon
 | `ref` | `string` | click, fill, select, check, set_files, capture, scroll: an element's ref from the latest snapshot or a find, e.g. "e12" or "n1e2" |
 | `as` | `object` | capture: the new Vault entry the value goes into: {"kind": "api-key" (default) or login, note, "label": what it is, "fields": plain fields, "expires": YYYY-MM-DD}. Its service (or a login's site) is the page's origin unless you give one |
 | `username` | `string` | generate_password: the user name or email you will sign up with, if you know it |
-| `entry` | `string` | capture: instead of as, an existing Vault entry's id whose value this replaces (nobody is asked: the entry's history line is the record, and the old value is kept 7 days). signin: the saved sign-in to use, when more than one fits the page |
+| `entry` | `string` | capture: instead of as, an existing Vault entry's id whose value this replaces (nobody is asked: the entry's history line is the record, and the old value is kept 7 days). signin: the saved sign-in to use, when more than one fits the page. capture with part totp: the login that takes the one-time code key. passkey: with mode signin, the passkey to use when more than one fits the page; with mode register, the login of the account |
 | `card` | `object` | capture: save a card the page shows as one new card entry (with as {label}, no ref): keys number (required), exp (03/30) or exp_month and exp_year, cvc, name, zip; each value the ref of the element that shows that part alone |
 | `near` | `string` | capture: the label that sits beside the value ("Client secret"), for a value with no ref of its own; instead of ref. Exactly one value must be beside it (add prefix when more than one is) |
 | `prefix` | `string` | capture: the value must start with this (at most 12 characters), or nothing is saved; also chooses among several values in the row or text |
-| `shape` | `string` | capture: the value must be this kind of secret, or nothing is saved: stripe-secret, stripe-publishable, stripe-webhook, aws-access-key, aws-secret-key, github-token, slack-token, jwt, uuid, hex, base64, alnum, or digits:N (N digits, 1 to 32) |
+| `shape` | `string` | capture: the value must be this kind of secret, or nothing is saved: stripe-secret, stripe-publishable, stripe-webhook, aws-access-key, aws-secret-key, github-token, slack-token, jwt, uuid, hex, base64, alnum, base32 (a one-time code key), or digits:N (N digits, 1 to 32) |
 | `min_length` | `integer` | capture: the value is at least this many characters, or nothing is saved |
 | `max_length` | `integer` | capture: the value is at most this many characters, or nothing is saved |
 | `copy` | `boolean` | capture: ref is the page's own Copy button: take what it copies without the system clipboard (up to timeout_seconds, default 5, at most 30) |
+| `qr` | `boolean` | capture, with part totp and entry: ref is the picture or canvas of a QR code (a site's authenticator setup page): the host takes its pixels, AgentMux reads the code and keeps only the key; you never see the picture or the key |
+| `mode` | `"signin"` \| `"register"` \| `"result"` | passkey: signin uses a saved passkey on this page, register makes one for the login in entry, result says how the step you armed ended (after you click the site's button) |
 | `download` | `boolean` | capture: ref downloads a file (a key, a certificate, as text): click it and save the file instead of the element's text. It waits up to timeout_seconds (default 60, at most 120) for the download |
 | `name` | `string` | find: part of the element's accessible name, as a snapshot line shows it in quotes (any case) |
 | `role` | `string` | find: the role a snapshot line shows, e.g. button, link, textbox, menuitem, dialog, heading, text, file input (any case) |
@@ -716,7 +726,7 @@ The person is asked each time. You never see the seed or the digits, and a secon
 | `option` | `string` | select: the option's label or value. For a custom dropdown, click it open, snapshot, then click the option |
 | `checked` | `boolean` | check: true to check, false to uncheck (clicks only if the state differs) |
 | `chooser` | `boolean` | set_files: fill the file chooser the page opened in the last 30 seconds instead of an input named by ref (needs the uploads power, see request_auto_approve); the files obey the same workspace rules |
-| `part` | `"password"` \| `"totp"` | signin: what to type: the login's password with its user name (the default), or totp, its one-time code (needs entry) |
+| `part` | `"password"` \| `"totp"` | capture: totp keeps a login's one-time code key (with entry, and ref, near, copy or qr). signin: what to type: the login's password with its user name (the default), or totp, its one-time code (needs entry): it goes ahead on your reason like a password, once for each time step in a pane, at most 20 a hour for each login, and a login the person tagged person-only still asks them |
 | `paths` | `array of string` | set_files: files to upload into a file input, at most 10 and 25 MB in all, inside your own workspace (absolute, or relative to it; a container agent's is /workspace); copy a file there first. Every upload is logged; for bigger files, or a page that only takes a file the user picked, use handoff |
 | `key` | `string` | key: Enter, Tab, Escape, Backspace, ArrowUp, ArrowDown, ArrowLeft, ArrowRight or Space (instead of text) |
 | `selector` | `string` | focus: a CSS selector to focus; key: one to focus first (without it, the focused element must already be in the pane) |
@@ -736,7 +746,7 @@ The person is asked each time. You never see the seed or the digits, and a secon
 | `timeout_seconds` | `number` | wait: give up after this long (default 10, max 60); terminal: how long to wait for output (default 5, max 60); capture with download: how long to wait for the file (default 60, max 120); capture with copy: how long to wait for the copy (default 5, max 30) |
 | `script` | `string` | eval: a JavaScript expression; returns {result, type, exception} |
 | `await_promise` | `boolean` | eval: wait for a returned Promise to resolve |
-| `reason` | `string` | fill with vault, signin, capture, generate_password: why you use or store the Vault entry or make the account, one line of 8 to 300 characters (required; the person sees it in the approval, and it is kept in the entry's history). handoff: what the user should do, up to 600 characters (a longer one is refused, never cut: the person reads all of it on the card), e.g. "Sign in to your Microsoft account"; request_auto_approve: what you need it for, e.g. "Delete 75 old drafts"; terminal, when the user asked to see each line: why you are running it |
+| `reason` | `string` | fill with vault, signin, passkey (mode signin or register), capture, generate_password: why you use or store the Vault entry or make the account, one line of 8 to 300 characters (required; the person sees it in the approval, and it is kept in the entry's history). handoff: what the user should do, up to 600 characters (a longer one is refused, never cut: the person reads all of it on the card), e.g. "Sign in to your Microsoft account"; request_auto_approve: what you need it for, e.g. "Delete 75 old drafts"; terminal, when the user asked to see each line: why you are running it |
 | `minutes` | `number` | request_auto_approve: how long, 15, 60 (default) or 240 minutes |
 | `powers` | `array of string` | request_auto_approve: what you need besides committing clicks: ["terminal"] to run commands in a web terminal, or ["terminal_ask"] for one where the user is shown each line first; ["enter_space"] to press Enter and Space (key), each taken as the click it is: a form's default button, a button, a link or a checkbox; ["uploads"] to fill a file chooser the page opens (set_files with chooser true) from files in your workspace |
 | `keys` | `array of string` | terminal: named keys to press after the text, e.g. ["Ctrl+C"] or ["ArrowUp", "Enter"] |
@@ -796,8 +806,8 @@ Never type a password or other secret: ask the user to, or name a Vault entry in
 | `cols` | `integer` | open, type: terminal columns (default 200) |
 | `env` | `object` | run with background: extra environment variables (they don't cross into SSH) |
 | `title` | `string` | run with background: the job's label in the conversation (default: the command) |
-| `secrets` | `object` | run: Vault entries to put in the command's environment, {"ENV_NAME": "entry id"} ("id.part" for a part other than the entry's main one; the Vault tool's list gives the ids). The person is asked the first time; you never see a value. Without background, run waits for the command and returns its exit_code and its output with every value cleaned out ([vault:&lt;id&gt;]); with background the output goes to the conversation, not to you. Local only. |
-| `stdin_secret` | `string` | run: one Vault entry id (or id.part) whose value is written to the command's stdin, then a newline, then stdin closes: for docker login --password-stdin, gh auth login --with-token, gh secret set NAME. Asked and cleaned like secrets; local only; not with capture_stdin |
+| `secrets` | `object` | run: Vault entries to put in the command's environment, {"ENV_NAME": "entry id"} ("id.part" for a part other than the entry's main one; "&lt;login&gt;.totp" is the login's current one-time code, never its key, made when the command starts, and not allowed in secret_files; the Vault tool's list gives the ids). The person is asked the first time; you never see a value. Without background, run waits for the command and returns its exit_code and its output with every value cleaned out ([vault:&lt;id&gt;]); with background the output goes to the conversation, not to you. Local only. |
+| `stdin_secret` | `string` | run: one Vault entry id (or id.part; &lt;login&gt;.totp is its current one-time code) whose value is written to the command's stdin, then a newline, then stdin closes: for docker login --password-stdin, gh auth login --with-token, gh secret set NAME. Asked and cleaned like secrets; local only; not with capture_stdin |
 | `secret_files` | `object` | run: Vault entries written to files only you (the user) can read, removed when the command ends: {"ENV_NAME": "entry id"}, the file's path in ENV_NAME. For tools that read a key only from a file (--key-file, GOOGLE_APPLICATION_CREDENTIALS). Asked and cleaned like secrets; local only |
 | `reason` | `string` | run, required with secrets, stdin_secret, secret_files or capture: why the command needs the Vault entries or stores a value, in one line of 8 to 300 characters (what and why, for which task), e.g. "deploy the docs site, task 27968". The person sees it in the approval as what you say, and it is kept in each entry's history. It is your own statement and decides nothing |
 | `capture` | `array of object` | run: values the command prints that go straight into the Vault, so you never see them: [{"as": {"kind": "api-key", "label": "..."}, "from": {"stdout": "all"}}]. as names a new entry (kind, label) or an existing one ({"id": "..."}, optional part), whose value is then replaced (the old one kept 7 days) with no approval: the entry's history line is the record, and the person can put the old value back. from is {"stdout": "all"} (the whole output, trimmed), {"json": "$.AccessKey.SecretAccessKey"}, {"regex": "token: (\\S+)"} (one group) or {"line": n} (from 1), all read from stdout. A whole card from one output: as {"kind": "card", "label": "..."} and from {"parts": {"number": {"json": "$.number"}, "exp": {"json": "$.exp"}, "cvc": {"json": "$.cvc"}, "name": ..., "zip": ...}} (number is required; each is one of the forms above); a card that exists takes one part (as {"id": "...", "part": "expiry"}) from the plain forms. A card part is taken at 4 or more characters, or as a 3-digit security code; a 2-digit month is refused, so give the expiry as exp (03/30). The output is held until the command ends, then returned with [vault:&lt;id&gt;] where each value was, and the new ids in captured. If a rule matches nothing, the command fails, or a value is under 8 characters, the whole output is withheld (you get the reason, the exit code and the line count) and kept as a note only the person opens |
@@ -1486,6 +1496,26 @@ The fleet's default mode and budgets are the person's settings. Everything you d
 | `daily` | `integer` | limits: judge calls about it in a day (0 clears) |
 | `clear` | `boolean` | limits: clear all of its own limits |
 
+#### `Assistants`
+
+The assistants the person has connected to their AgentMux (Claude, ChatGPT, Gemini and others, each working on a board of its own): see them, and make one do less. Every call takes an action.
+
+`list`: each connected assistant with its id, name, status (active or paused), the scopes it holds, when it was last used and the scopes an agent has asked for.
+
+`pause`, `resume`: stop its calls without ending the connection, or let them through again (id).
+
+`revoke`: end the connection at once; any task it held goes back to the board (id).
+
+`scopes`: set what it may do to the list you give, which may only take scopes away (id, scopes: the ones to keep, from tasks, tasks:write, memory:own, memory:brief, message:leader, status); a wider list is refused, because giving an assistant more is the person's consent, as it is on the page they connected it from.
+
+`ask_scopes`: ask for more (id, scopes: the ones it lacks); nothing changes, the request shows on that connection's row in Connectors, Assistants, where the person allows or dismisses it. Each change is recorded as you.
+
+| Parameter | Type | Description |
+|---|---|---|
+| `action` (required) | `"list"` \| `"pause"` \| `"resume"` \| `"revoke"` \| `"scopes"` \| `"ask_scopes"` | What to do |
+| `id` | `string` | The connection's id from list. pause, resume, revoke, scopes, ask_scopes |
+| `scopes` | `array of string` | scopes: the scopes to keep (none that it lacks). ask_scopes: the scopes to ask for |
+
 ### Work and schedules
 
 #### `Tasks`
@@ -1925,9 +1955,30 @@ To keep a value a command prints (gh auth token, aws iam create-access-key), run
 
 A sign-in needs no question: Browser signin with a saved login goes ahead on your reason and is recorded in the login's history; you never see the user name, the password or a code.
 
+A login that holds a one-time code key says so in list and show (has_code, and totp among the parts set): the code goes ahead on your reason too, with Browser signin part totp or &lt;login&gt;.totp in a Terminal secret, at most 20 a hour for each login; a login the person tagged person-only still asks.
+
+`add_code`: bring authenticator keys into the Vault from a file in your own workspace (file: a path in it): a picture with QR codes (a site's setup page, a Google Authenticator export, a screenshot), a text file of otpauth:// links (Ente Auth's export too), or an Aegis or 2FAS backup as plain JSON (a password protected one is the person's to open in the Vault pane).
+
+No argument takes a key as text: you never hold one, and the answer lists for each account found only its issuer, account name and what happened (added, replaced, already there, duplicate, skipped with a reason, not placed, refused), never a key or a code. reason is required; nobody is asked, and each login gets a history line as you, with your reason.
+
+An account goes to the login you name (entry, for a file of one account), else to the login that clearly fits its issuer and user name, else to a code-only login (a login with a user name and the key, and a password later) at an exact https site you give with username and label; a site that no login you may use has goes to the super agent for review, as any first site does.
+
+An account that fits no login waits 15 minutes under a token: call add_code again with token and place ([{id, entry}] or [{id, site, username, label}]).
+
+The same key already on the login is already there; the same key on another login is a duplicate unless duplicate is true; a different key replaces the one there (the earlier one is kept 7 days). A login the person tagged person-only or master takes no key from you.
+
+The file is deleted once its accounts are in. A picture is at most 4096 x 4096 pixels and 16 megapixels.
+
 | Parameter | Type | Description |
 |---|---|---|
-| `action` (required) | `"list"` \| `"request"` \| `"generate"` \| `"share"` \| `"rotate"` \| `"history"` \| `"import"` \| `"import_batch"` \| `"check"` \| `"show"` \| `"update"` \| `"archive"` \| `"merge"` \| `"verify"` \| `"health"` | What to do |
+| `action` (required) | `"list"` \| `"request"` \| `"generate"` \| `"share"` \| `"rotate"` \| `"history"` \| `"import"` \| `"import_batch"` \| `"add_code"` \| `"check"` \| `"show"` \| `"update"` \| `"archive"` \| `"merge"` \| `"verify"` \| `"health"` | What to do |
+| `file` | `string` | add_code: a file in your own workspace (a path in it, or relative to it): a picture with QR codes, a text file of otpauth:// links, or an Aegis or 2FAS backup as plain JSON |
+| `entry` | `string` | add_code: the login that takes the key, for a file of one account (list shows the logins you may use) |
+| `site` | `string` | add_code: for a file of one account, the exact https origin of a code-only login (found if it exists with this username, made if not) |
+| `username` | `string` | add_code: the code-only login's user name (default: the account name in the file) |
+| `token` | `string` | add_code: the token of an earlier answer, whose accounts that are not placed place places |
+| `place` | `array of object` | add_code, with token: where each waiting account goes: [{"id": "a0", "entry": "&lt;login id&gt;"}] or [{"id": "a1", "site": "https://example.com", "username": "me", "label": "Example"}] |
+| `duplicate` | `boolean` | add_code: add a key although the same key is on another login |
 | `id` | `string` | archive: the entry to archive; rotate: the entry to give a new value; history: the entry whose history to read; import: the entry whose value to replace (leave out to make a new entry); check: the entry whose machine copy to check; share: the login to be given (list shows the logins you may use); show, update: the entry; verify: one entry (leave out to check them all) |
 | `source` | `object` | import: the AWS secret to copy (aws_secret_id is required); import_batch: the region and profile every item is read under |
 | `ids` | `array of string` | merge: the logins to merge (2 to 10 ids; list shows them) |

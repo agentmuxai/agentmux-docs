@@ -128,7 +128,7 @@ The data dir is keyed on a per-build channel `local-<branch>-<hash>-<build-id>` 
 
 **Each build is therefore its own isolated instance** (its own data dir, cef-cache, and single-instance pipe) — two rebuilds of one branch do **not** share a data dir or session.
 
-Agents and auth are account-wide (under `~/.agentmux/shared/`), so a fresh per-build data dir still shows every agent and stays logged in; only pane layout and memories start fresh.
+A build's channel starts with no agents, accounts or sign-ins: every channel keeps its own. Copy what you need once with [`agentmux channel import`](/auth/#bringing-accounts-from-another-channel); a test build can take only the test account with `--import-test-account`. Pane layout and settings start fresh too.
 
 Full rationale: [`SPEC_LOCAL_BUILD_VERSIONING_2026_05_28.md`](https://github.com/agentmuxai/agentmux/blob/main/docs/specs/SPEC_LOCAL_BUILD_VERSIONING_2026_05_28.md).
 

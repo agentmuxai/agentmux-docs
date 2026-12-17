@@ -312,7 +312,7 @@ An agent pane whose block meta has `kanban:continue: false` gets no reminder, an
 
 ## Where tasks are kept
 
-In the task queue in `shared/identity-store.db`, shared by every AgentMux on this computer. The Kanban shows every task in it, with this AgentMux's own agents in the strip.
+In the computer's task queue, which every channel on it uses. The Kanban shows every task in it, with this AgentMux's own agents in the strip.
 
 Tasks survive restarts and pane closes; closing an agent releases the tasks it held.
 
