@@ -180,8 +180,6 @@ Below the fields, directly above **Cancel** and **Create and start**, comes the 
 
 There's no account field. The agent takes the provider's first account from [Connectors → Accounts](/connectors/#accounts), and you can change it later from the login email in the agent's composer strip (see [Changing an agent's account](/identity/#changing-an-agents-account)). If you have none, a provider that needs an account (see [Sign in](#sign-in)) asks you to sign in when the agent starts.
 
-![The panel under the Claude Code card, with Runtime set to Container: Name, Runtime, Container image, Model, Model Vendor / Custom Endpoint, with Cancel and Create and start](../../assets/screenshots/agent/agent-create.png)
-
 Click **Create and start** (or press `Enter`). The agent is created and launched in the pane.
 
 The model lists are built into AgentMux. For Claude Code, AgentMux also asks Anthropic's models API for the current models at startup and again whenever a model menu opens, so a new version shows without a restart.
