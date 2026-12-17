@@ -9,7 +9,7 @@ AgentMux has its own vocabulary. This page is the authoritative source — when 
 
 ### ABF to area
 
-<a id="abf"></a>**ABF (Agent Bundle Format)** — The file format for moving an [instruction set](#instruction-set) between AgentMux installs as a single `.abf` file: instructions, context files, skills and, if you choose, widgets, composing existing standards (Agent Skills, AGENTS.md). See [Agent Bundle Format (ABF)](/abf/).
+<a id="abf"></a>**AgentMux file (.abf)** — The file format for moving an [instruction set](#instruction-set) between AgentMux installs as a single `.abf` file: instructions, context files, skills and, if you choose, widgets, composing existing standards (Agent Skills, AGENTS.md). See [AgentMux file (.abf)](/abf/).
 
 <a id="muxapi"></a>**MuxAPI** — The typed RPC surface an agent uses to call back into AgentMux — spawn panes, set titles, render dashboards, update status. See [/internals/muxapi](/internals/muxapi/).
 
@@ -87,7 +87,7 @@ Each launch of `agentmux-launcher` creates a new instance. Multiple instances ru
 
 <a id="instruction-set"></a>**instruction set** — A reusable set of an agent's instructions and skills. An agent takes several, in order, picked under **Advanced** in its **My Agents** panel with **Instruction sets…**. Each picked instruction set's instructions go into the agent's startup file after [Global Memory](#global-memory).
 
-An instruction set is *what an agent does*; its [Identity](#identity-bundle) is *who it does it as*. Managed in **Settings → Agents → Advanced → Instruction sets**; imported from [ABF](#abf) files. See [Instruction sets](/bundles/).
+An instruction set is *what an agent does*; its [Identity](#identity-bundle) is *who it does it as*. Managed in **Settings → Agents → Advanced → Instruction sets**; imported from [ABF](#abf) files. See [Instruction sets](/instruction-sets/).
 
 <a id="jekt"></a>**jekt** — A message one agent sends another through AgentMux, and the verb for sending one. AgentMux checks the sender's signatures, wraps the text in a `[JEKT:…]` marker that says how far the sender's identity was proven, and puts it into the recipient's conversation at once, even mid-turn. A message for an agent that isn't running is held for up to 24 hours.
 

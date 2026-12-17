@@ -152,7 +152,7 @@ The backend also registers a large set of management RPCs that the frontend (and
 | Import / export / seed | `importagentfromclaw`, `importagents`, `exportagents`, `reseedagents` |
 | Identity accounts | `listidentityaccounts`, `getidentityaccount`, `upsertidentityaccount`, `deleteidentityaccount`, `account.key.verify`, `account.oauth.start`, `account.oauth.poll`, `account.oauth.cancel` |
 | Agent ↔ identity junction | `linkagentidentity`, `unlinkagentidentity`, `listagentidentities` |
-| Bundles | `listmemories`, `getmemory`, `upsertmemory`, `deletememory`, `reorderglobalbrain` |
+| Instruction sets and Global Memory | `listmemories`, `getmemory`, `upsertmemory`, `deletememory`, `reorderglobalbrain` |
 | Agent instances | `listagentinstances`, `getagentinstance`, `createagentinstance`, `updateagentinstance`, `deleteagentinstance`, `listnamedagents`, `hidenamedagent`, `listrecentsessions` |
 | Container runtime | `containerruntimeavailable` |
 | Drones | `listdrones`, `getdrone`, `upsertdrone`, `deletedrone`, `rundrone`, `listdroneruns` |
@@ -212,7 +212,7 @@ Same shape as `mcp.*`:
 
 #### `bundle.*`
 
-The reusable agent-definition primitive (see [Instruction sets](/bundles/)):
+The reusable agent-definition primitive (see [Instruction sets](/instruction-sets/)):
 
 | Command | Purpose | Params |
 |---|---|---|

@@ -1,5 +1,5 @@
 ---
-title: "Agent Bundle Format (ABF)"
+title: "AgentMux file (.abf)"
 description: "The .abf file moves an instruction set between AgentMux installs: instructions, context files, skills and widgets in one archive, built from existing standards."
 ---
 
@@ -7,7 +7,7 @@ description: "The .abf file moves an instruction set between AgentMux installs: 
 AgentMux is **alpha software** and under heavy active development. The format below can change between releases. We welcome bug reports and feedback on [GitHub Issues](https://github.com/agentmuxai/agentmux/issues) or [Discord](https://agentmux.ai/discord).
 :::
 
-**ABF** stands for **Agent Bundle Format**. An `.abf` file is a zip archive that carries an [instruction set](/bundles/): its instructions, context files, skills and, if you choose, the [widgets](/widgets/) its agents use. An agent-scoped export adds that agent's Personal Memory. You import one from **Settings → Agents → Advanced → Instruction sets → Import instruction set**, after a review that shows what is inside.
+An **AgentMux file** (`.abf`) is a zip archive that carries an [instruction set](/instruction-sets/): its instructions, context files, skills and, if you choose, the [widgets](/widgets/) its agents use. An agent-scoped export adds that agent's Personal Memory. You import one from **Settings → Agents → Advanced → Instruction sets → Import instruction set**, after a review that shows what is inside.
 
 ABF composes standards that already exist: skills are [Agent Skills](https://agentskills.io) (`SKILL.md`) and instructions are `AGENTS.md` files, both verbatim. The only thing ABF defines itself is the manifest, `bundle.json`.
 
@@ -16,7 +16,7 @@ ABF composes standards that already exist: skills are [Agent Skills](https://age
 An instruction set is a folder in the archive, named after it:
 
 ```
-my-bundle/
+my-set/
 ├── bundle.json                  # the manifest
 ├── instructions/
 │   ├── AGENTS.md                # the instruction set's instructions
@@ -123,7 +123,7 @@ Every export lists what it could not carry: skills in the prompt format, a malfo
 
 ## See also
 
-- [Instruction sets](/bundles/): what an instruction set is and how an agent takes several.
+- [Instruction sets](/instruction-sets/): what an instruction set is and how an agent takes several.
 - [Mind](/memory/): where Global Memory, Personal Memory and skills are managed.
 - [Connectors](/connectors/): the accounts and MCP servers an instruction set doesn't carry.
 - [Widgets](/widgets/): the widget packages an instruction set can carry.

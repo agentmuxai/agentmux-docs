@@ -7,7 +7,7 @@ description: Accounts are per-provider credential pointers; an agent binds at mo
 AgentMux is **alpha software** and under heavy active development. Many features described in these docs may be incomplete, unstable, or not yet implemented. Expect breaking changes between releases. We welcome bug reports and feedback on [GitHub Issues](https://github.com/agentmuxai/agentmux/issues) or [Discord](https://agentmux.ai/discord).
 :::
 
-An agent binds **directly** to Accounts, at most one per provider (`agent → account`, enforced at resolve time). An agent's **Identity** is *its set of directly-bound accounts* — a derived view, not a stored object. This decouples *what an agent does* (configured by the agent's [instruction sets](/bundles/) and provider) from *who it acts as* (its bound Accounts).
+An agent binds **directly** to Accounts, at most one per provider (`agent → account`, enforced at resolve time). An agent's **Identity** is *its set of directly-bound accounts* — a derived view, not a stored object. This decouples *what an agent does* (configured by the agent's [instruction sets](/instruction-sets/) and provider) from *who it acts as* (its bound Accounts).
 
 ## What an Account is
 
@@ -173,7 +173,7 @@ This is what makes "my agent still launches with the right account after I switc
 
 ## See also
 
-- [Instruction sets](/bundles/) — the other half of agent composition (instructions + context files)
+- [Instruction sets](/instruction-sets/) — the other half of agent composition (instructions + context files)
 - [First Agent Setup](/first-agent/) — provider login flows
 - [Auth flows](/auth/) — per-provider auth-dir isolation, and the conditional isolated-auth-by-channel default
 - [Connectors](/connectors/#accounts) — the Accounts section, where you add, edit and delete accounts

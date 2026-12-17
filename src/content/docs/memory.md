@@ -125,7 +125,7 @@ AgentMux's own system entries have no switch, because they never leave the machi
 <a id="personal"></a>
 ## Agent memory
 
-<a id="native-memory"></a>**Personal Memory** is the set of free-form `.md` files an agent reads and writes about itself: notes, running context, anything it wants to keep between turns. It is a different thing from an [instruction set](/bundles/). An instruction set is a reusable *definition* you give an agent; Personal Memory is a scratchpad an already-running agent keeps for itself. ("Native memory" is the name of its storage in the code.)
+<a id="native-memory"></a>**Personal Memory** is the set of free-form `.md` files an agent reads and writes about itself: notes, running context, anything it wants to keep between turns. It is a different thing from an [instruction set](/instruction-sets/). An instruction set is a reusable *definition* you give an agent; Personal Memory is a scratchpad an already-running agent keeps for itself. ("Native memory" is the name of its storage in the code.)
 
 This section is the app-wide view of every agent's Personal Memory. Pick an agent, then a file, to see its content, history and diffs, and to revert to an earlier version.
 
@@ -286,7 +286,7 @@ A rule that only matters for one kind of task belongs in a skill. A rule that mu
 
 **AgentMux comes with one skill**, `disk-cleanup`: measure what AgentMux and builds leave on the disk first, say what is safe to remove, and ask before deleting anything. It is added once, reaches every agent, and is never overwritten: your edits stay, and a delete is final. You can switch off its reach as for any skill, below.
 
-**A global skill reaches the agents it is bound to**, directly or through an [instruction set](/bundles/) that includes it, and the agents its **reach** covers. A skill bound to nobody, with no reach, reaches nobody: it stays in the catalog and no agent sees it. Binding or unbinding takes effect at the agent's next launch.
+**A global skill reaches the agents it is bound to**, directly or through an [instruction set](/instruction-sets/) that includes it, and the agents its **reach** covers. A skill bound to nobody, with no reach, reaches nobody: it stays in the catalog and no agent sees it. Binding or unbinding takes effect at the agent's next launch.
 
 **Reach** is set per skill, under the skill's name in **Mind → Skills**, with two switches:
 
@@ -305,7 +305,7 @@ AgentMux then writes the skills the agent is bound to into its files. For a Clau
    - Write the description as *when to use the skill*: it is all the agent sees until it uses it.
 3. **Bind it**, or no agent will have it.
    - Open the skill, choose an agent under **Bind to agent** and click **Bind**.
-   - Or add the skill to an [instruction set](/bundles/) and give the instruction set to the agents that should have it.
+   - Or add the skill to an [instruction set](/instruction-sets/) and give the instruction set to the agents that should have it.
 
 A skill's page says "Used by N agents" and lists them, each with **Unbind**.
 
@@ -324,7 +324,7 @@ The list ends with **+ New skill**, **Import a skill…** and **Agents and skill
 | Cell | Meaning | Click |
 |---|---|---|
 | **Bound** | You bound the skill to the agent. | **Unbind** |
-| **Via bundle** | One of the agent's [instruction sets](/bundles/) includes it. | Change it in the instruction set. |
+| **Via bundle** | One of the agent's [instruction sets](/instruction-sets/) includes it. | Change it in the instruction set. |
 | **Every agent** or **New agents** | The skill's reach covers the agent. | **Opt out**: the agent no longer gets it. Other agents keep it. |
 | **Opted out** | The agent opted out of a skill that reaches it. | **Opt back in** |
 | empty | The agent doesn't get the skill. | **Bind** |
@@ -366,7 +366,7 @@ Mind is app-wide, and each of its sections has a way in for one agent:
 ## See also
 
 - [Connectors](/connectors/) — Accounts, MCP servers and Remotes
-- [Instruction sets](/bundles/) — reusable instructions and skills, and how an agent's are picked
-- [Agent Bundle Format (ABF)](/abf/) — the file format for moving an instruction set between installs
+- [Instruction sets](/instruction-sets/) — reusable instructions and skills, and how an agent's are picked
+- [AgentMux file (.abf)](/abf/) — the file format for moving an instruction set between installs
 - [MuxAPI](/internals/muxapi/) — `skill.*`, `bundle.*` and `memory.*` RPC catalogs
 - `docs/specs/SPEC_MEMORY_FOLLOWS_THE_AGENT_2026_09_24.md` in the main repo — the memory record, adoption and folder claims

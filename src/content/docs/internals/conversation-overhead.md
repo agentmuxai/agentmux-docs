@@ -20,7 +20,7 @@ Before the provider CLI process starts, AgentMux assembles and writes a `CLAUDE.
 | Soul | Agent definition | Core identity and behaviour instructions |
 | Agent MD | Agent definition | Per-agent task instructions |
 | Global Memory | Global bundles (ordered) | `# [Workspace] <name>` sections every agent gets, after Operator Config's `# [AgentMux System]` ones |
-| The agent's instruction sets | Instruction sets picked for the agent (ordered) | `# [Bundle] <name>` sections, after Global Memory ([An agent's instruction sets](/bundles/#an-agents-instruction-sets)) |
+| The agent's instruction sets | Instruction sets picked for the agent (ordered) | `# [Bundle] <name>` sections, after Global Memory ([An agent's instruction sets](/instruction-sets/#give-an-agent-instruction-sets)) |
 | Skills index | Installed skills | `# Available Skills` section listing callable skills |
 | Template vars | Runtime | `{{AGENT}}`, `{{AGENT_DISPLAY}}`, `{{AGENT_SLUG}}`, `{{AGENT_ID}}`, `{{DATE}}`, `{{WORKING_DIR}}` substituted at write time. |
 
@@ -144,6 +144,6 @@ AgentMux makes zero direct HTTP calls to any AI provider API. All provider inter
 ## See also
 
 - [Provider CLI integration](/internals/provider-cli-integration/) — how the CLI subprocess is spawned, PTY mechanics, and per-provider launch arguments
-- [Instruction sets](/bundles/) — how an agent's instruction sets are picked and ordered
+- [Instruction sets](/instruction-sets/) — how an agent's instruction sets are picked and ordered
 - [MuxAPI](/internals/muxapi/) — the API surface available to running agents
 - [Environment variable contract](/internals/env-vars/) — env vars injected into the agent PTY at launch

@@ -100,7 +100,7 @@ Each agent is independent. Agents don't share context unless they message each o
 
 An instruction set is a reusable set of instructions and skills. Create one from **Settings → Agents → Advanced → Instruction sets → New instruction set**. Enter a **Name**, add **Instructions**, then click **Save**.
 
-An instruction set works with any agent, whatever harness it runs. Add it later from **Advanced → Instruction sets…** in the agent's **My Agents** panel. See [Instruction sets](/bundles/).
+An instruction set works with any agent, whatever harness it runs. Add it later from **Advanced → Instruction sets…** in the agent's **My Agents** panel. See [Instruction sets](/instruction-sets/).
 
 ## Next Steps
 

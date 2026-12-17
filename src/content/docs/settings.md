@@ -325,6 +325,8 @@ Turn the switch on to skip the card for every agent; the pane still shows a one-
 
 **Sign-in test mode** (`browser:signintestmode`): off by default. Turn it on, on a computer you test on, and an agent's **Log in** opens its sign-in page in an AgentMux browser pane that agent owns, instead of your own browser, so the agent can sign in with nobody there. Use it with test accounts only. **Agents that may drive test sign-in panes** (`browser:signintestdrivers`) lists the agent ids whose `take_control` of such a pane goes ahead without asking you; every other pane still asks. The pane keeps the profile of the agent that opened it.
 
+**Advanced → Instruction sets** is where you create, edit, import and delete reusable starting instructions and skills you can give any agent. See [Instruction sets](/instruction-sets/).
+
 ### Supervisor
 
 The [Swarm](/subagent-watcher/) Supervisor's switch and its settings. **Supervisor** turns it on; each agent still needs its own mode, **Steady** or **Drive**, set from its row in the Swarm.
@@ -898,5 +900,5 @@ See [Data layout](/internals/data-layout/) and [Multi-instance & dev mode](/mult
 
 - [Configuration](/config) — Settings overview with examples
 - [Keybindings](/keybindings) — Keyboard shortcuts
-- [Instruction sets](/bundles/) — Per-agent configuration
+- [Instruction sets](/instruction-sets/) — Per-agent configuration
 - [System Metrics](/system-metrics) — The Sysinfo settings explained

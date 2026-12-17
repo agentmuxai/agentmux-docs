@@ -493,7 +493,7 @@ The agent pane is the first-class resident unit of AgentMux. Each agent gets a s
 
 An agent that runs in a Docker container shows a **CONTAINER** tag by the model selector; see [Container agents](/container-agents/).
 
-Agent panes are configured through [instruction sets](/bundles/), picked under **Advanced** in the agent's My Agents panel (see Subsections below).
+Agent panes are configured through [instruction sets](/instruction-sets/), picked under **Advanced** in the agent's My Agents panel (see Subsections below).
 
 ### Activity indicator
 
@@ -718,7 +718,7 @@ A quick-launch pane, which has no saved agent, has none of the saved-agent items
 | What | Where |
 |---|---|
 | **Seat** (role, lead and area, and **Import roster…**) | **Seat…**, from the My Agents panel or the pane's right-click menu. See [Seats](/first-agent/#seats). |
-| **Instruction sets** the agent starts with, in order | **Advanced** → **Instruction sets…** in the My Agents panel; saved on each change. See [An agent's instruction sets](/bundles/#an-agents-instruction-sets). |
+| **Instruction sets** the agent starts with, in order | **Advanced** → **Instruction sets…** in the My Agents panel; saved on each change. See [An agent's instruction sets](/instruction-sets/#give-an-agent-instruction-sets). |
 | **Environment** variables it starts with | **Environment…** in the My Agents panel. See [Environment variables](/first-agent/#environment-variables). |
 | **Personal Memory** | **Personal memory** in the pane's right-click menu opens [Mind → Agent memory](/memory/#personal) on this agent. There you can browse its files, see history and diffs, revert, and add a **New file** or **Create MEMORY.md**. |
 | **Account** | The login email in the composer strip (see [Composer strip](#composer-strip)). Which agents use an account is in [Connectors → Accounts](/connectors/#accounts). |
