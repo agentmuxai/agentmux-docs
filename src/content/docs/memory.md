@@ -19,7 +19,7 @@ Mind is a regular pane (icon: `brain`, view id `memory`), opened from the widget
 | **Workspace instructions** | Global Memory: instructions composed into every agent's startup file |
 | **Agent memory** | Personal Memory: what each agent writes in its own memory files, with history |
 | **Dreams** | Turn Dreams on and see the passes, the history dream and memory metrics in one compact tab |
-| **Pollination** | Off until the `pollination:enabled` setting is on; it will move knowledge an agent picked up outside its specialty to the specialist who owns it |
+| **Pollination** | Off until the `pollination:enabled` setting is on; it moves knowledge an agent picked up outside its specialty to the specialist who owns it |
 | **Conversation history** | How much conversation history is on this machine, what it is made of, and how long it is kept |
 
 Mind opens on **Skills**. The pane title names the section, for example "Mind · Skills". In a narrow pane the tabs show only their icons; in a wide one they stop growing and sit at the left. `Ctrl` + mouse wheel zooms the pane.
@@ -250,7 +250,7 @@ The **Metrics** group shows what each agent's memory holds and what the Dreams p
 
 **Pollination** is a tab in Mind for moving knowledge an agent picked up outside its specialty to the specialist who owns it during Dreams passes. It is off by default.
 
-The `pollination:enabled` setting switches it on. Until it is on, the tab shows one short line saying Pollination is off and what turning it on will do.
+The `pollination:enabled` setting switches it on. The tab shows one short line saying whether Pollination is off or on and what it does.
 
 ## Conversation history
 
