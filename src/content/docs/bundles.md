@@ -48,7 +48,7 @@ Instruction sets are managed **app-wide only**:
 
 ![Editing an instruction set: name, description, the provider it's suggested for, instructions, and instructions for Codex that replace the instruction set's own](../../assets/screenshots/memory/memory-bundle-edit.png)
 
-**New instruction set** creates one and **Import instruction set** brings in an `.abf` file. The list also shows the [Global Memory](/memory/#global) entries (marked **Global**) and the blank "vanilla CLI" entry.
+**New instruction set** creates one and **Import instruction set** brings in an `.abf` file. The list also shows the [Workspace instructions](/memory/#global) entries (marked **Global**) and the blank "vanilla CLI" entry.
 
 **Instruction sets…** (under **Advanced** in an agent's **My Agents** panel) picks which instruction sets that agent starts with, and links to **Settings → Agents → Advanced → Instruction sets**, but doesn't edit them itself.
 
