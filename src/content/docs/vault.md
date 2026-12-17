@@ -34,7 +34,7 @@ The Vault has its own row of sections:
 | **Personal data** | Social Security number, ITIN, Taxpayer ID, EIN, Date of birth, Passport, Driver's licence, Other ID number | The number or date | Whose; for an ID document also issued by and expiry; notes |
 | **Cards and banks** | Payment card, Bank account | Card number, expiry month and year, security code, name on card, billing ZIP or postal code; account and routing numbers | Whose; for a card its brand (worked out from the number) and **Default card**; for an account the bank; notes |
 | **API keys** | API key or token | The key | Service, environment variable (`STRIPE_API_KEY`), expiry, notes |
-| **Logins** | Login | Password, one-time code seed (see [One-time codes](#one-time-codes)) | Site, username, browser profile, expiry, notes |
+| **Logins** | Login, Passkey (see [Passkeys](#passkeys)) | Password, one-time code seed (see [One-time codes](#one-time-codes)); a passkey's key | Site, username, browser profile, expiry, notes |
 | **Notes** | Secret note | The text | Expiry |
 | **Kept by AgentMux** | Secrets AgentMux keeps for itself (account keys, the MuxBus sign-in, the **Vault key**), with where each is managed. They are kept where the Vault key is: in the OS credential store in the desktop app, and on a headless server in files only the server's own account can read (see [Where it is stored](#where-it-is-stored)). The Vault key's row shows its home and has **Back up…** and **Restore…** (see [Back up and restore the Vault key](#back-up-and-restore-the-vault-key)) | | |
 | **Activity** | Every change to the Vault and every use of an entry: when, who, what, which entry, where. Never a value | | |
@@ -155,6 +155,27 @@ An agent that is setting up an authenticator on a site can also keep the key rig
 - **Only a key is read.** Text that is not shaped like an authenticator key (letters A to Z and digits 2 to 7, in one piece or in groups) is not saved, and a picture that holds no code, or more than one, is refused.
 - **Only the site's own login.** The login must be saved for the very site the page is on; a look-alike address is another site.
 - **The same rules as a file.** A login flagged `person-only` or `master` takes none, the same key again changes nothing, a different key replaces the old one (kept 7 days), the agent is held to the same pace, and the History line is the agent's, with its reason. Nobody is asked.
+
+## Passkeys
+
+A **passkey** is a sign-in a site keeps without a password: your browser holds a key and proves it has it. The Vault can hold passkeys for agents: an agent signs in to a site with one you saved, or registers a new one on an account, in a browser pane, and never sees the key.
+
+A passkey is its own entry, in the **Logins** section, one for each passkey, with its site, its user name and a fingerprint icon. In the list it sits directly under the login of the same site and user name. Only the browser pane makes one, when an agent registers a passkey on a page (below); the pane has no form to make one by hand. Nobody is shown a passkey's key: not an agent, and not you (**Show or copy** is not offered for a passkey), and it is never part of an export file. What an agent is told is the label, the user name as the Vault masks it and the site.
+
+### How an agent uses a passkey
+
+The Browser tool's passkey action works in steps the agent asks for. Between steps nothing in the page answers a passkey request, so a site cannot use a passkey on its own.
+
+- **Sign in.** The agent asks to sign in with a passkey on the page it has open. The Vault finds the passkeys saved for that tab's browser profile and the page's exact site, and, when more than one fits, the agent names one. It goes ahead on the agent's reason, with no question, unless the passkey is tagged `person-only` or `master`: then it asks you each time, with **Deny** and **Allow once**, and no answer is a no. The pane's browser then holds the passkey for 30 seconds, the agent clicks the site's own sign-in-with-a-passkey button, and the step ends as soon as the site has used it. The agent can then ask how it ended.
+- **Register.** For an account that has a saved login for the site, the agent asks to make a passkey. The browser holds an empty authenticator for 120 seconds; the agent clicks the site's own create-a-passkey button, and the Vault keeps what the page makes as a new passkey entry for the same browser profile. You are asked first, with **Deny** and **Allow once**, unless the login is tagged `test-account` (the tag you give a throwaway account made for testing).
+- **What is written down.** Each use is a line in the passkey's History with the agent's reason (never the key), and a sign-in keeps the passkey's sign count, as a browser would. One passkey can be used 10 times an hour; a step in which the page never used it is given back.
+
+A few limits to know:
+
+- A passkey is offered only in tabs of the browser profile it was saved for, and never in a container agent's pane on your Personal profile.
+- Only passkeys of the common kind (ES256) are kept. A site that asks for another kind, or that needs a maker's certificate (attestation) from the device, refuses the Vault's passkey, and the agent is told so.
+- A passkey you made on your phone or in your browser or password manager cannot be moved here: it is tied to the place that made it. Register a new one for the account instead.
+- A passkey is sealed in the Vault like any entry, so a lost computer takes its passkeys with it unless the Vault is also kept somewhere else. Keep another way into a real account: a one-time code key on the same login counts, a recovery code is better.
 
 ## Expiry dates and reminders
 
@@ -617,6 +638,8 @@ Nothing is added until you press **Import**. First a preview lists what will com
 A Chrome-style export (Chrome, Edge, Brave or Google Password Manager) makes its logins usable in the browser. Each login's address is kept as its exact site (the address's origin, so a path or query is dropped), and the preview adds **Browser profile for the sign-ins**.
 
 The logins that have a site go to that profile's sign-in Vault, where the profile's browser offers them, whatever Vault **Import into** names; the rest go to **Import into**.
+
+Passkeys come in from three of these: Bitwarden's JSON export, a KeePassXC database, and a single `.passkey` file from KeePassXC. Each becomes a passkey entry, the same as one the browser makes. Only passkeys with an ES256 key come in; any other is listed as skipped, with the reason, and its key is kept nowhere. An imported passkey is kept for the browser profile you choose in the preview (Personal by default), and only a tab of that profile offers it on its site. A passkey you import twice is a duplicate, and a replace never lowers its use count. Proton Pass's passkeys are not imported.
 
 Folders and groups become tags, and notes and custom fields come in as secret notes. After importing a plaintext export, the Vault says the file holds every secret unencrypted and offers to delete it (not a secure erase).
 
