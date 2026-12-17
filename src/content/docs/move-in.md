@@ -178,7 +178,7 @@ While an agent runs those steps, it may read summaries and parts of your past co
 ## See also
 
 - [Conversation history](/history/): what AgentMux keeps of its agents' conversations
-- [Memory](/memory/): Personal Memory, Dreams and how a pass is reviewed
+- [Mind](/memory/): Personal Memory, Dreams and how a pass is reviewed
 - [The Vault](/vault/): the requests Move in opens and the entries you save
 - [Kanban](/kanban/): the **Move in** board and its cards
 - [Move in internals](/internals/move-in/): how the scan, import, grouping, team, ongoing watch and undo work
