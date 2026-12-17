@@ -277,6 +277,29 @@ An agent that finds a dead or stray entry, a test entry or a superseded value ti
 
 The strip of agent changes says "*agent* archived *label*. It is kept 30 days; Undo puts it back." **Undo** restores it. **Recently archived** in the list shows every entry still kept: who archived it, when, the agent's reason, and "Deleted for good on *date*". **Restore** brings one back. **Delete** asks in the row (**Delete** or **Keep**) and then deletes its value from this computer at once, for good.
 
+### Uses that stand out
+
+Agents use entries with no question, so the Vault shows you afterwards, quietly, the uses that stand out. They appear in a strip above the list, for the last 7 days, and never hold a value: an agent, an entry, a time and, for a host, its name.
+
+- **A first use.** An agent used an entry for the first time.
+- **A burst.** An agent used one entry 8 or more times within 10 minutes.
+- **Another computer.** An entry that had been used from one computer was used by an agent running on another.
+
+**This is fine** hides that kind of notice about that agent and that entry up to now; the next unusual use shows again. A second computer you have accepted stays quiet while it goes on being used. **Turn off for this agent** is the agent's own switch (see above).
+
+## To review
+
+The **To review** section of the Vault list gathers what is worth a look, with a chip for each kind and its count, and the entries under them. Each entry opens its row. The section is folded until you open it, is not there while nothing needs a look, and follows the Vault the list is narrowed to. It reads the entries' details only: nothing in it opens a value.
+
+- **Past their date.** Entries whose expiry date has passed.
+- **Refused by the site.** Logins a site turned down after they were filled.
+- **No site.** Logins that say no site, which an agent cannot use until one is set.
+- **Duplicates.** Logins for the same site, user name, profile and Vault, shown together.
+- **Unused for 90 days**, and **Never used** (an entry made more than 30 days ago and never opened).
+- **Proposed by agents.** Changes an agent asked for and you have not answered.
+
+Changes agents made that you have not looked at are counted there and shown in the strip above the list, as before. A link to the section is `agentmux://vault/review`.
+
 ## Machine copies and linked entries
 
 An entry can say where a copy of its value lives outside the Vault, for a service or a build to read: its **machine copy**. Only the place is kept, never the value.
