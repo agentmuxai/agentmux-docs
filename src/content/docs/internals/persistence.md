@@ -257,7 +257,7 @@ Re-importing into a fresh install: stop AgentMux, place the files back where the
 Things that are NOT stored in these four files:
 
 - **Settings** — JSON at the **channel-wide** `~/.agentmux/channels/<channel>/config/settings.json` (`~/.agentmux/channels/settings.json` for the stable channel); **not** under `versions/<version>/`, so settings survive version upgrades
-- **Agent working directories** — `~/.agentmux/agents/<slug>/`, shared by every channel (the agent *definitions* themselves live in `objects.db` locally and in the global registry — see above)
+- **Agent working directories** — `~/.agentmux/agents/<slug>/`, shared by every channel (the agent *definitions* themselves live in `objects.db` locally and in the channel's registry — see above)
 - **Accounts, instruction sets, memory, Skills and MCP catalogs** — the channel's `store.db` and `identity-store.db` (`~/.agentmux/shared/` for `stable`, `channels/<channel>/state/` for any other channel) (see [Data structure](/internals/data-structure/))
 - **Provider sign-ins** — provider login folders under the channel's `providers/` and `identities/` (`~/.agentmux/shared/` for `stable`); MuxBus tokens in the OS keychain
 - **Cookies and spell-check dictionaries** — Chromium's version-scoped `versions/<version>/cef-cache/`, copied forward to a new version on its first start

@@ -157,7 +157,7 @@ Source: `run_identity_store_schema` in [`migrations.rs`](https://github.com/agen
 | `db_work_card_prs`, `db_work_pr_unmatched` | The pull requests linked to each Kanban card, and the pull requests no rule matched to a card |
 | `db_dreams`, `db_dream_ops` | The record of Dreams, the memory organizer's passes, and the file changes each one proposes |
 | `db_sync_log`, `db_sync_chain`, `db_sync_collections`, `db_sync_keys`, `db_sync_lock` | The sync layer: its signed change log, each collection's membership chain and keys, and the computer-wide lock that lets one install act as the computer's member |
-| `db_host_lan_keys` | One LAN signing keypair per agent on this machine, shared by every channel and build, sealed with the Vault key |
+| `db_host_lan_keys` | One LAN signing keypair per agent on this machine, kept per channel, sealed with the Vault key |
 
 It also defines the instruction set, drone, cron, credential and native-memory tables for schema parity with `store.db`; they stay empty.
 

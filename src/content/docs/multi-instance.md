@@ -82,7 +82,7 @@ Provider auth-config dirs (OAuth tokens, API keys) are per channel too. `stable`
 
 So agents, accounts and auth follow you across upgrades of a channel. A brand-new per-build `local-*` channel, or a `dev-<branch>` channel, starts with none of them until you copy them with [`agentmux channel import`](/auth/#bringing-accounts-from-another-channel).
 
-An agent bound to an Account keeps working across a channel switch because the binding itself (`db_agent_identity_links`) lives in a separate, always-global identity store — see [Identity & Accounts → Persistence](/identity/#persistence) for that split.
+An agent bound to an Account keeps working across a version upgrade because the binding itself (`db_agent_identity_links`) lives in the channel's identity store, apart from the account store. A new channel starts with no bindings — see [Identity & Accounts → Persistence](/identity/#persistence) for that split.
 
 So, in practice:
 

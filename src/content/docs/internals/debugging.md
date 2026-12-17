@@ -224,7 +224,7 @@ Each instance has its own dynamic port and auth key (the isolation invariants in
 Two deliberate exceptions:
 
 - **`conversations` / `find`** reach other AgentMux **channels on the same host** via the shared reactive registry (not LAN or WAN content).
-- **`work`** shows items from *any* channel on the host, because the work queue deliberately lives in the always-global identity store. A per-channel queue would defeat its purpose.
+- **`work`** shows items from *any* channel on the host, because the work queue deliberately lives in the host's work store, not in a channel's own state. A per-channel queue would defeat its purpose.
 
 Full reference: [`docs/MUXSPECT.md`](https://github.com/agentmuxai/agentmux/blob/main/docs/MUXSPECT.md).
 

@@ -886,7 +886,7 @@ Dev builds (`task dev`) skip the version-scoping and use a single per-(branch, c
 |---|---|---|
 | Config (`settings.json`, per-provider auth-config-dir homes) | `~/.agentmux/channels/<channel>/config/` | Channel-wide |
 | Agent definitions and registry | `~/.agentmux/shared/agents/` (`stable`); `~/.agentmux/channels/<channel>/state/agents/` (any other channel) | Per channel |
-| Agent working folders | `~/.agentmux/agents/<slug>/` | Account-wide |
+| Agent working folders | `~/.agentmux/agents/<slug>/` | Machine-wide |
 | SQLite stores (objects, filestore, sagas) | `~/.agentmux/channels/<channel>/versions/<v>/data/db/` | Version-scoped |
 | Launcher event log (JSONL) | `~/.agentmux/channels/<channel>/versions/<v>/data/launcher-events.log` | Version-scoped |
 | Logs (rotated daily, 7-day retention) | `~/.agentmux/channels/<channel>/versions/<v>/logs/` | Version-scoped |
