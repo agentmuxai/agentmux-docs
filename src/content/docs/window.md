@@ -248,7 +248,7 @@ The figure in the status bar is the **Conversation history**: the compacted conv
 
 The CLI's own session files, archived sessions and the jekt audit trail are listed too, under **Not in the total**, so nothing is hidden. The free space inside the history file is listed as **Reclaimable free space** when there is some.
 
-AgentMux keeps history forever, so the total only grows. The panel says when it was measured. **Measure again** measures anew, and **Open Storage** opens the [Audit](/audit/) pane on its **Storage** section, where the free space can be given back.
+AgentMux keeps history forever, so the total only grows. The panel says when it was measured. **Measure again** measures anew, and **Open Storage** opens [Mind](/memory/#conversation-history) on its **Conversation history** tab, where the conversation history storage is shown.
 
 ### Host
 

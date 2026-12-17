@@ -1,6 +1,6 @@
 ---
 title: Conversation history
-description: "The Audit pane's Conversations, Typed and Storage sections: every agent's kept conversation, what was typed to each agent, and where the history is stored and for how long."
+description: "Conversation history: the Audit pane's Conversations, Typed and Storage sections and Mind's Conversation history tab — every agent's kept conversation, what was typed to each agent, and where the history is stored and for how long."
 ---
 
 :::caution[Alpha Software]
@@ -18,7 +18,7 @@ Conversation history is the record of what agents did, and it sits in three sect
 Open the Audit pane and choose a section from the row along its top:
 
 - Click **more** at the end of the widget bar and choose **Audit**, or choose **Open Audit** in the command palette (`open:audit`), then pick **Conversations**, **Typed** or **Storage**. `Ctrl+Shift+O` then `H` (`⌘⇧O` then `H` on macOS) opens it on **Conversations**.
-- **Open Storage** in **Settings → Advanced** (the **Where history is kept** row), or in the status bar's history panel, opens the Audit on **Storage**.
+- **Open Storage** in **Settings → Advanced** (the **Where history is kept** row), or in the status bar's history and low-disk panels, opens [Mind](/memory/#conversation-history) on **Conversation history**.
 
 A tab holds one Audit: choosing it again brings back the one already open. The section you chose is kept with the pane. A section loads when it is first shown.
 

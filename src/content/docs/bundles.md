@@ -53,7 +53,7 @@ Instruction sets are managed **app-wide only**:
 **Instruction sets…** (under **Advanced** in an agent's **My Agents** panel) picks which instruction sets that agent starts with, and links to **Settings → Agents → Advanced → Instruction sets**, but doesn't edit them itself.
 
 :::caution[Instruction sets are not Personal Memory]
-The **Global** and **Personal** sections of [Mind](/memory/), and the **Personal memory** item in an agent pane's right-click menu, do **not** open the instruction set editor described on this page. They open **Global Memory** and **Personal Memory**, different primitives covered on the [Mind](/memory/#personal) page.
+The **Workspace instructions** and **Agent memory** tabs of [Mind](/memory/), and the **Personal memory** item in an agent pane's right-click menu, do **not** open the instruction set editor described on this page. They open **Global Memory** and **Personal Memory**, different primitives covered on the [Mind](/memory/#personal) page.
 :::
 
 ## Native memory

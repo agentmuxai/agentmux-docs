@@ -48,7 +48,7 @@ To see what each one looks like, see the [widget gallery](/widget-gallery/).
 | **Sysinfo** | chart-line | `sysinfo` | Live system metrics graphs |
 | **Connectors** | plug | `connectors` | Accounts (sign-ins to providers and services), MCP servers and Remotes — see [Connectors](/connectors/) |
 | **Files** | folder-open | `files` | File browser with places, drives, remote hosts, previews and drag and drop — see [Files](#files) |
-| **Mind** | brain | `memory` | Global and Personal Memory, Dreams and Skills — see [Mind](/memory/). |
+| **Mind** | brain | `memory` | Skills, Workspace instructions, Agent memory, Dreams, Pollination and Conversation history — see [Mind](/memory/). |
 | **Editor** | file-code | `editor` | CodeMirror 6 editor with syntax highlighting + LSP diagnostics (TypeScript / JavaScript) + a file-tree explorer rooted at $HOME (with drives and mounts), and viewers for images, PDFs, audio and video — see [Editor](#editor) and [Media](#media) |
 | **Swarm** | people-group | `swarm` | Live tree of your agents, with or without a pane, with their subagents, todos and background commands, the agents of other instances and of your account's other machines, selection controls and a Broadcast box — see [Swarm](/subagent-watcher/) |
 | **Atlas** | map | `atlas` | Every agent on every machine as a map, with who reports to whom and the messages and tasks passing between them — see [Atlas](/atlas/) |
@@ -70,7 +70,7 @@ These views exist in the codebase but are **not** opened directly from the widge
 |---|---|
 | **Bring your history in** | The command palette (**Open Bring your history in**) or the `agentmux://move-in` link. It is not on the widget bar. It reads the sessions the other agent tools on this computer kept and copies them into AgentMux's history, with no change to their files — see [Conversation history](/history/#bringing-your-history-in). |
 | **Identity** | App-wide: **Connectors** → **Accounts**. An agent's own account is the login email in its composer strip (see [Composer strip](#composer-strip)). View registration (`view: "identity"`, the pane tab `identityPaneTab`) exists for `pane.open` RPC and right-click menu paths. |
-| **Global and Personal Memory** | App-wide: **Mind** → **Global** and **Personal**. For one agent, right-click its pane and choose **Personal memory** to open Mind → Personal on that agent. These are notes, not the instruction set editor. |
+| **Workspace instructions and Agent memory** | App-wide: **Mind** → **Workspace instructions** and **Agent memory**. For one agent, right-click its pane and choose **Personal memory** to open Mind → Agent memory on that agent. These are notes, not the instruction set editor. |
 | **Instruction sets** | App-wide: **Settings** → **Agents** → **Advanced** → **Instruction sets**. Per agent, **Instruction sets…** (under **Advanced** in its My Agents panel) picks which instruction sets it starts with, in order; it doesn't edit them. |
 | **MCP Servers** | App-wide: **Connectors** → **MCP servers**, where each server lists the agents it is bound to. |
 | **Skills** | App-wide: **Mind** → **Skills**, where each skill lists the agents it is bound to. |
@@ -720,7 +720,7 @@ A quick-launch pane, which has no saved agent, has none of the saved-agent items
 | **Seat** (role, lead and area, and **Import roster…**) | **Seat…**, from the My Agents panel or the pane's right-click menu. See [Seats](/first-agent/#seats). |
 | **Instruction sets** the agent starts with, in order | **Advanced** → **Instruction sets…** in the My Agents panel; saved on each change. See [An agent's instruction sets](/bundles/#an-agents-instruction-sets). |
 | **Environment** variables it starts with | **Environment…** in the My Agents panel. See [Environment variables](/first-agent/#environment-variables). |
-| **Personal Memory** | **Personal memory** in the pane's right-click menu opens [Mind → Personal](/memory/#personal) on this agent. There you can browse its files, see history and diffs, revert, and add a **New file** or **Create MEMORY.md**. |
+| **Personal Memory** | **Personal memory** in the pane's right-click menu opens [Mind → Agent memory](/memory/#personal) on this agent. There you can browse its files, see history and diffs, revert, and add a **New file** or **Create MEMORY.md**. |
 | **Account** | The login email in the composer strip (see [Composer strip](#composer-strip)). Which agents use an account is in [Connectors → Accounts](/connectors/#accounts). |
 | **MCP servers** and **Skills** | Each server's page in [Connectors → MCP servers](/connectors/#mcp-servers) and each skill's page in [Mind → Skills](/memory/#skills) list the agents it is bound to, each with **Unbind**, and bind another with **Bind to agent**. |
 | **Message-delivery registration** | A badge on the agent's row in the [Swarm](/subagent-watcher/#registration-badge), only when something is wrong. |

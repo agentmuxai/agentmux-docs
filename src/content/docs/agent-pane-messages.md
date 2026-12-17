@@ -68,7 +68,7 @@ A **deep link** names a place with ids, never labels, in the form `agentmux://vi
 | Link | Opens |
 |---|---|
 | `agentmux://settings/<section>` | A Settings tab: `appearance`, `animations`, `window`, `browser`, `terminal`, `keyboard`, `sounds`, `notifications`, `recording`, `devices`, `widgets`, `agents`, `supervisor`, `kanban` or `advanced` |
-| `agentmux://memory/<section>` | Mind on `global`, `personal`, `dreams` or `skills` |
+| `agentmux://memory/<section>` | Mind on `skills`, `global`, `personal`, `dreams`, `pollination` or `conversation-history`; `history` and `metrics` open Dreams at their group |
 | `agentmux://kanban/task/<n>` | Task #n's card (`agentmux://task/<n>` is the same) |
 | `agentmux://kanban/pulls` | The Kanban on the cards with open pull requests |
 | `agentmux://audit/<section>` | Audit on `events`, `conversations`, `typed` or `storage` |
