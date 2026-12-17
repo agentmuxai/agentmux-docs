@@ -46,7 +46,7 @@ A link in a reply, or anywhere AgentMux shows Markdown, opens inside AgentMux wh
 | A local folder (a path that ends in `/`, or one that lists) | A **Files** pane on it |
 | `agentmux://task/<n>` | The **Kanban** (the one open, else a new one) with task #n's card open |
 | `agentmux://agent/<id>` | That agent's pane |
-| A place in AgentMux, such as `agentmux://settings/recording` or `agentmux://vault` | That place: a Settings section, a Vault section, a Memory section, a file at a line and so on. A pane already open in the window is reused |
+| A place in AgentMux, such as `agentmux://settings/recording` or `agentmux://vault` | That place: a Settings section, a Vault section, a Mind section, a file at a line and so on. A pane already open in the window is reused |
 | Any other `agentmux:` link | Nothing: a link only navigates, so AgentMux never hands one to the system |
 | `mailto:`, `ssh:` and the like, and a relative link | The system's own handler, as before |
 
@@ -68,7 +68,7 @@ A **deep link** names a place with ids, never labels, in the form `agentmux://vi
 | Link | Opens |
 |---|---|
 | `agentmux://settings/<section>` | A Settings tab: `appearance`, `animations`, `window`, `browser`, `terminal`, `keyboard`, `sounds`, `notifications`, `recording`, `devices`, `widgets`, `agents`, `supervisor`, `kanban` or `advanced` |
-| `agentmux://memory/<section>` | Memory on `global`, `personal`, `dreams` or `skills` |
+| `agentmux://memory/<section>` | Mind on `skills`, `global`, `personal`, `dreams`, `pollination` or `conversation-history`; `history` and `metrics` open Dreams at their group |
 | `agentmux://kanban/task/<n>` | Task #n's card (`agentmux://task/<n>` is the same) |
 | `agentmux://kanban/pulls` | The Kanban on the cards with open pull requests |
 | `agentmux://audit/<section>` | Audit on `events`, `conversations`, `typed` or `storage` |
@@ -110,6 +110,7 @@ The same links appear in a Kanban card's text. A message from another computer m
 | **Canceled thought** (`markdown`, canceled) | A thought or reply that was cut off when the turn ended or the agent stopped. | Dimmed, headed "Canceled — partial thought" | Closed; click to open | One line |
 | **Tool row** (`tool`) | One call the agent made to a tool: a command, a file read or edit, a search, an MCP tool. Created when the call starts and updated in place with its output and result. See [Tool rows](#tool-rows). | One line: status icon, tool name, the path or command, how long it took | Open while it runs; held open when it finishes on screen; then closed. Pin to keep open | One line; open: a box capped at about 13 lines that scrolls |
 | **Browser series** (`hidden_run`) | Two or more `Browser` calls in a row on one pane, with nothing between them but the agent's thinking: a sign-in or a settings change is fifteen to thirty calls. One call alone stays an ordinary tool row. The rows, the history, search and copy still hold every call | One line: the Browser icon, the site, the step count ("4 steps"), "N failed" when some did, and the latest call with its state, which follows the series as it runs. A failed step, or one waiting on you, shows on the line in its own colour. Hover or focus the line to list every step in order with its state | Closed; click to open the calls in place, and again to close them | One line |
+| **Repeated call** (`hidden_run`) | Two or more calls in a row of the same tool that read the same on the line (the same tool name, file range and argument), for example the same file read again. A call that waits for your decision is never folded in. The rows, the history, search and copy still hold every call | One line: the repeated call's own header, a count, and the state of the group, with "N failed" when some did. Hover or focus the line to list every step in order | Closed; click to open the calls in place, and again to close them | One line |
 | **Question and answer** (`tool`, AskUserQuestion) | When an agent asked you something and you answered, the pair stays in the conversation. While it waits, see [Question panel](#around-the-transcript). | The question as a reply, then your answer as your message. A cancelled question says "Cancelled — no answer provided" | Fixed | A few lines |
 | **Shell** (`shell`) | A persistent shell the agent keeps in the [details drawer](/pane-types/#persistent-shell): one row per shell. | One line: title, status (running, exited ok, exited with an error, stopped) and elapsed time or exit code | Closed even while running; pin to open | One line; open: the live log, capped |
 | **Agent message** (`agent_message`) | A message sent between agents through the `mux` or `ject` route, in either direction. | A thin bar on the left (bright for incoming, dim for outgoing), the two names and a ▸/▾ chevron | Open; you can close it | One line, then a few lines |
@@ -260,16 +261,14 @@ These are not rows in the transcript. They sit above the message box, or float, 
 | **Question panel** | The agent called AskUserQuestion. Questions with options (one or many) or a free-text **Other**; the agent's recommendation is marked "(Recommended)". Buttons **Cancel**, **Accept Recommended** and **Submit answer** | A panel headed "The agent is asking", with a countdown "Auto-selects recommended in 30s" | You answer, or the countdown ends (`agent:askquestiontimeoutms`, default 30 s; it waits while you move the mouse or type). It works in a background tab |
 | **Queued messages** | Messages you sent while the agent was busy: "Queued — sends at the agent's next step; ↑ to edit, Esc to send now", then "Sending — reaching the agent any moment". A message AgentMux holds behind the agent's running turn reads "Waiting (1 message) — delivered when the agent's current turn ends" (with "N ahead" when others go first); while the agent's own command is what it waits for, **Stop it and send now** ends that command and sends. **↑** on an empty composer takes a message back into the composer, whether the pane or AgentMux holds it, unless it is already on its way | The message text in a box above the message box | It reaches the agent, or you take it back |
 | **Activity dock** | Work that is still going: shells, subagents, long-running tool calls (shown with a rotating slash beside the short phrase the agent gave the call) and cron jobs. Sorted running first, then newest | Up to three rows, each with a status icon, name, elapsed time and buttons; the rest fold into "▸ N more". A process, tool call or subagent row shows the first five words of its text, with "…" when it was cut; hover for the whole text | A finished row stays for a few seconds (8 s when done, 3 s when stopped, 15 s when it failed), then goes |
-| **Retry row** | "Can't reach the API. Retrying: attempt 3 of 10, next in 18 s." with a **Stop** button | One line, counting down | It connects, or you stop it |
+| **Can't-run panel** | The agent can't take a turn: it has no account, is signed out, is out of quota, its route or daily spend cap blocks it, its model API isn't answering, its account was removed or moved, or it is stopped or can't start. See [The can't-run panel](#the-cant-run-panel) | One panel with a title, one sentence and buttons, and an "N messages waiting" chip when messages are held | You act, dismiss it, or the cause ends |
 | **Preparing row** | A container agent is starting: **Preparing…** and the phase. Not a turn: it has no timer and what you type isn't queued behind it | A spinner line above the message box | The container is up |
 | **While you were away** | A one-line digest of what happened while the pane was hidden: "3 turns · 2 jekts (Agent1, Agent2) · 1 finished task" | One line with a close button and the seconds left | You close it, or it hides itself after 10 seconds |
 | **Session notices** (Claude Code) | "Session was interrupted by a restart. Your next message will resume it."; "Couldn't resume the previous conversation — started a new one." (goes after 15 s); "Session has X lines. Consider archiving…" with **Archive**; "Archived" with **Restore** and **Export** (a pane that has output is never shown as Archived; **Restore** never replaces a newer conversation with an older archive, and says what it restored or why it kept the live one) | Banners above the message box | You dismiss them or act |
-| **Stopped banner** | "This agent is stopped. Its conversation is kept; Start runs it again from where it left off." with **Start** | A banner | You start the agent |
 | **Disconnected banner** | "Disconnected from stream" and how long ago, with **Reconnect** | A banner | It reconnects |
 | **History failed banner** | "Couldn't load this conversation's earlier messages …", or "Earlier history couldn't be loaded: the saved copy is damaged. The agent's own conversation is intact, and new messages are saved." | A banner | Close and reopen the pane |
 | **Fork fallback banner** | "This provider doesn't support forking mid-conversation — started a fresh conversation instead of carrying history forward." | A banner | Stays |
 | **Desktop driving bar** | "Driving <app>" or "May drive <app>", with **Stop**, when you have given the agent control of a native app | A bar | You stop it, or the grant ends |
-| **Credentials revoked chip** | "Credentials revoked — this agent still holds tokens until restarted." | A chip with a close button | You dismiss it |
 | **Failure row** | The agent's process ended and AgentMux knows why. See [Failure rows](#failure-rows) | A row with an icon, a title, a left bar in an error colour, and buttons | You act or dismiss it |
 | **Side question** (`/btw`) | A floating panel for `/btw <question>`: the question and a streamed answer, which doesn't interrupt the agent's turn | An overlay with a close button | `Esc` |
 | **Loading row** | "Loading conversation…" while the history loads | One line over the transcript | It loads |
@@ -284,6 +283,33 @@ The dialogs that do this are:
 - **Shut down** (see [Closing and shutting down](/closing-and-shutting-down/))
 - the question that asks before **Replace pane with Shortcuts** (`Ctrl+Shift+K`) replaces a pane
 
+### The can't-run panel
+
+When an agent can't take a turn, one panel above the message box says why, in one sentence, with the button that fixes it. Only one shows at a time, and it appears once its cause has held for about a second and a half, so a blip doesn't flash it. It goes by itself when the cause ends: a sign-in, a limit passing or a clean turn clears it in every window showing the agent. While a sign-in is under way its own card is shown instead, and while the stream is disconnected the disconnected banner is.
+
+| Title | Why, and the buttons |
+|---|---|
+| **Can't start yet** | A message waits and AgentMux can't start the agent now; the sentence gives the reason. **Try again**, **Open My Agents**, **Details** |
+| **Stopped** | "This agent is stopped. Its conversation is kept." **Start** |
+| **No account linked** | The agent has no account for its provider. **Sign in**, **Use an existing account…** (when one fits), **Open Connectors → Accounts**, **Dismiss** |
+| **Sign-in expired** | The stored sign-in was refused when it was refreshed. **Sign in again**, **Use an existing account…**, **Details**, **Dismiss** |
+| **Signed out** | The provider refused the sign-in the agent was using. **Sign in again**, **Use an existing account…**, **Sign in via terminal**, **Copy details**, **Details**, **Dismiss** |
+| **The model route is out of credits** | The route the agent runs on has no credits left, so every agent on it waits. **Open Connectors → Accounts**, **Retry now**, **Copy details**, **Details**, **Dismiss** |
+| **The model route refused the request** | **Open Connectors → Accounts**, **Retry now**, **Copy details**, **Details**, **Dismiss** |
+| **No Antigravity license** or **Account not eligible** | Google says the account can't use Antigravity: a Google Workspace admin has to enable it, or use a personal Google account. **Add another account…**, **Open Connectors → Accounts**, **Copy details**, **Details**, **Dismiss** |
+| **Out of quota** | The 5-hour, weekly or monthly limit is used up; the sentence says until when, and messages sent meanwhile are kept and go out then. **Switch to** *account* (one other account fits) or **Switch account…**, else **Add another account…** or **Upgrade plan**; **Open Connectors → Accounts**, **Copy details**, **Details**, **Dismiss** |
+| **Daily spend cap reached** | The agent has used its daily cap (the day ends at 00:00 UTC). **Raise cap**, **Reset today**, **Details**, **Dismiss** |
+| **The route's daily cap is reached** | Every agent on the route waits. **Open Settings**, **Details**, **Dismiss** |
+| **Can't reach** *provider* | The provider's API isn't answering or is having trouble; AgentMux keeps trying and sends the waiting messages when it is back. **Retry now** (**Stop retrying** while it is retrying), **Copy details**, **Details**, **Dismiss** |
+| **Account removed** | The account the agent was running on was deleted or unlinked. It keeps working until it restarts. **Sign in**, **Details**, **Dismiss** |
+| **Moved to** *account* | AgentMux moved the agent to another account after the first hit its limit; its conversation goes on. **Undo** (while the old account is still usable) or **Switch account…**, **Details**, **Dismiss** |
+
+**Details** shows why the panel is showing, the reset time of a limit with its date and zone, a short code such as `usage_limit · seven_day`, and what the provider said. **Dismiss** hides that state in every window until it changes into a different one.
+
+An "*N* messages waiting" chip shows how many messages are held for the agent, the ones in the pane and the ones AgentMux holds. Open it to see the pane's held messages under **Messages waiting to be sent**, with **Send now** for all of them and **Cancel** on each. On a container or headless agent the sign-in states add "The sign-in opens in your browser; this agent has no display."
+
+A narrower pane keeps the panel readable: below about 520 px only two of the secondary buttons stay in the row, and below about 360 px the main button has the width and the rest are under **More**.
+
 ### Failure rows
 
 Each failure row has a title, a short explanation (with the exit code or signal, and "retryable" where it is), and the buttons that fit. Every row also has:
@@ -296,28 +322,27 @@ A message the pane refused because the agent is open in another pane is not lost
 
 | Failure | Icon | Button |
 |---|---|---|
-| Sign-in rejected (401) | 🔐 | **Log in** or **Login Again**, **Login via terminal**, and **Use account…** (or **Use <name>** when one signed-in account fits; **Connectors → Accounts** when none does) |
 | Rate limited (429) | ⏱ | **Retry now**, with a countdown: AgentMux retries by itself |
 | Overloaded (529) | 🌀 | **Retry now**, with a countdown |
 | Network | 🌐 | **Retry now**, with a countdown |
-| Usage limit | 🚫 | **Accounts (switch / upgrade)**. AgentMux also moves the agent to an account with quota by itself when its turn ends (see [Identity & Accounts](/identity/#when-an-agent-hits-its-usage-limit)) |
 | Context window full | 📏 | **New session**: resuming would fail again |
 | Turn limit (`--max-turns`) reached | 🔁 | **Continue** |
 | Killed (out of memory, or stopped from outside) | ⛔ | **Retry** |
 | Couldn't start the program | 🧩 | **Provider setup** |
 | Ended with no output | ❔ | **Retry** |
+| No answer yet | ❔ | **Retry**. The row says how long the agent has been silent since your message, and appears after two minutes without a reply, a thought or a tool call. The agent may still be working: the row goes at its first answer. OpenCode's own free models stop answering when their free usage limit is reached, and its row says so |
 | Ended with an unrecognised error | ⚠ | **Retry** |
 | The agent was deleted | 🗑 | none: Details and × only |
 | Running in another AgentMux | ⇄ | **Take over**: click once to arm, **Confirm take over** to stop it there and run it here |
 | Open in another pane | ⇄ | **Go there**, and **Move here**: click once to arm, **Confirm move here** |
 
-A failure row follows what is true now, so it does not stay on screen after its cause is gone. A completed turn clears any failure row. A **Sign-in rejected** row also clears when AgentMux sees that the agent can work again, and a **Usage limit** row also when the limit's reset time has passed.
+A failure row follows what is true now, so it does not stay on screen after its cause is gone. A completed turn clears any failure row.
 
-Only those two rows offer account buttons; a rate limit never does.
+A sign-in rejection, a usage limit, a refused model route and a refused account have no failure row: the [can't-run panel](#the-cant-run-panel) says them.
 
 When the automatic retries for a **Rate limited**, **Overloaded** or **Network** failure are used up, the row becomes one muted line. It has the failure's title and how long ago it happened, with "no longer retrying", **Retry** and **×**. That line goes at the next completed turn or when you dismiss it.
 
-When a login's sign-in has expired, AgentMux moves the agents on it to another valid login once their turn is over (see [First Agent Setup](/first-agent/#when-an-agent-fails)), so a **Sign-in rejected** row for it clears by itself.
+When a login's sign-in has expired, AgentMux moves the agents on it to another valid login once their turn is over (see [First Agent Setup](/first-agent/#when-an-agent-fails)), so the panel for it clears by itself.
 
 A turn that an upgrade or restart cut off in the middle of a tool call isn't a failure. It ends with "This turn was cut off mid-tool, so it didn't finish." instead of an error.
 

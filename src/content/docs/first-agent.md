@@ -12,7 +12,9 @@ This guide walks through creating and running an agent. In AgentMux an agent is 
 
 A **harness** is the CLI tool that runs an agent, such as Claude Code or Codex CLI. The UI and the code mostly call it a "provider". A harness is distinct from the **model vendor**, the LLM backend that actually serves its responses.
 
-AgentMux knows ten providers: Claude Code, Codex CLI, Antigravity CLI, Pi, GitHub Copilot CLI, OpenCode, Grok Build, DeepSeek Harness, Muse Code and Hermes Agent. They're defined in `frontend/app/view/agent/providers/catalog.ts` (`PROVIDERS`) and `crates/srv-core/src/backend/providers.rs`. The agent picker has a template for each. Gemini CLI is no longer offered for a new agent: Antigravity CLI replaces it. An agent already on Gemini CLI keeps working, and its card offers to move it to Antigravity CLI (a fresh session).
+AgentMux knows ten providers: Claude Code, Codex CLI, Antigravity CLI, Pi, GitHub Copilot CLI, OpenCode, Grok Build, DeepSeek Harness, Muse Code and Hermes Agent. They're defined in `frontend/app/view/agent/providers/catalog.ts` (`PROVIDERS`) and `crates/srv-core/src/backend/providers.rs`. The agent picker has a template for each.
+
+Gemini CLI is no longer offered for a new agent: Antigravity CLI replaces it. An agent already on Gemini CLI keeps working, and its card offers to move it to Antigravity CLI (a fresh session).
 
 Every harness runs in the agent pane: AgentMux reads the CLI's structured output and shows the conversation, tool calls and edits itself. AgentMux drives Muse Code over its own protocol, MSP.
 
@@ -22,10 +24,10 @@ Every harness runs in the agent pane: AgentMux reads the CLI's structured output
 | **Codex CLI** | `codex exec --json --dangerously-bypass-approvals-and-sandbox -`, once per turn | npm `@openai/codex` | OAuth |
 | **Antigravity CLI** | `agy acp --disable-telemetry` (ACP) | Google's own installer, run from the card at your click: AgentMux does not bundle it | Your Google account (the sign-in panel runs `agy acp --login`; paste the code it shows), or Google Cloud credentials found on this computer |
 | **GitHub Copilot CLI** | `copilot --acp` (ACP) | npm `@github/copilot` | OAuth |
-| **Pi** | `pi-acp` (ACP), an adapter that runs the `pi` CLI installed beside it | npm `pi-acp` and `@earendil-works/pi-coding-agent` | The CLI's own sign-in |
+| **Pi** | `pi-acp` (ACP), an adapter that runs the `pi` CLI installed beside it | npm `pi-acp` and `@earendil-works/pi-coding-agent` | The CLI's own sign-in: Claude, ChatGPT (Codex) or GitHub Copilot from the sign-in panel, any other provider with `/login` in the Pi window |
 | **OpenCode** | `opencode acp` (ACP) | npm `opencode-ai` | The CLI's own sign-in (`opencode auth login`). It runs signed out on OpenCode's free models. |
 | **Grok Build** | `grok agent stdio` (ACP) | xAI's release of `grok` | The CLI's own sign-in (`grok login --device-auth`, a Grok or X account), or `XAI_API_KEY` |
-| **DeepSeek Harness** | `dsh --profile acp` (ACP) | npm `@deepseek-ai/dsh` (a prerelease) | A DeepSeek API key, set in its web UI (`dsh web`) or as `DEEPSEEK_API_KEY` |
+| **DeepSeek Harness** | `dsh --profile acp` (ACP) | npm `@deepseek-ai/dsh` (a prerelease) | A DeepSeek API key: the Vault's **DeepSeek API key** entry, the harness's web UI (`dsh web`) or `DEEPSEEK_API_KEY` |
 | **Muse Code** | `muse serve --trust-workspace` (MSP) | Meta's release of `muse` | The CLI's own sign-in (`muse login`, a Meta account), or `META_API_KEY` |
 | **Hermes Agent** | `hermes acp` (ACP) | PyPI `hermes-agent`, the pinned wheel with its hash-locked dependencies | The CLI's own sign-in (`hermes setup`: a Nous Portal account or a provider key such as OpenRouter), or an OpenAI-compatible endpoint named in the agent's environment |
 
@@ -57,7 +59,11 @@ AgentMux manages its own agent CLIs and installs every one of them itself, at th
 
 The npm-based CLIs come from `npm install <package>@<version>` (never a global install). AgentMux uses the public npm registry for it and ignores your own `.npmrc`.
 
-Three harnesses aren't on npm. AgentMux downloads the pinned release of Grok Build and Muse Code from the vendor and checks it against a checksum built into AgentMux. Hermes Agent is a Python program: AgentMux downloads a pinned `uv` (checked against a checksum built into AgentMux), lets it fetch a private Python, and installs exactly the hash-locked `hermes-agent` wheel and its dependencies into a folder of its own, with no source builds. It never runs a vendor's installer script. Windows on ARM has no Hermes install yet: one of its dependencies has no wheel for it.
+Three harnesses aren't on npm. AgentMux downloads the pinned release of Grok Build and Muse Code from the vendor and checks it against a checksum built into AgentMux.
+
+Hermes Agent is a Python program. AgentMux downloads a pinned `uv` (checked against a checksum built into AgentMux) and lets it fetch a private Python. It installs exactly the hash-locked `hermes-agent` wheel and its dependencies into a folder of its own, with no source builds.
+
+It never runs a vendor's installer script. Windows on ARM has no Hermes install yet: one of its dependencies has no wheel for it.
 
 Only Hermes's coding agent runs. Its messaging gateway, cron jobs and Kanban are never started.
 
@@ -75,7 +81,7 @@ Click **Install now**; the agent's fields follow when it finishes. If it fails, 
 
 Closing the panel doesn't stop it: the card shows **Installing…**, and a notification says when it has finished. **Cancel install** stops it.
 
-The Toolchain pane lists each agent CLI with its version, where it runs from and its status. **Install** (or **Update to** the version AgentMux was tested with, when yours is behind) puts AgentMux's copy in place.
+The Toolchain pane lists each agent CLI with its version, where it runs from and its status. Use **Install** (or **Update to** the version AgentMux was tested with, when yours is behind) to put AgentMux's copy in place.
 
 **Uninstall** removes AgentMux's copy after you confirm, and leaves your own copy and your sign-in alone.
 
@@ -89,11 +95,19 @@ The npm-based CLIs need **Node.js** and **npm**. Some need a recent Node.js:
 
 Claude Code also needs **Git**.
 
-If one of these is missing when you pick a harness, AgentMux lists it with an install link, and for Git, Node.js, npm and Python a one-click install. The one-click install uses winget on Windows or Homebrew on macOS (if you have them), or your distribution's package manager on Linux. They show as the first step of the panel under the card; click **Check again** once the tool is installed.
+If one of these is missing when you pick a harness, AgentMux lists it with an install link, and for Git, Node.js, npm and Python a one-click install. The one-click install uses winget on Windows or Homebrew on macOS (if you have them), or your distribution's package manager on Linux. On Linux it runs through `sudo`, so it needs administrator rights; on Windows an installer may ask for administrator approval. They show as the first step of the panel under the card; click **Check again** once the tool is installed.
 
 A tool installed with one click may show "installed, restart AgentMux to use it" until you restart AgentMux. If the tool is installed somewhere AgentMux can't see on `PATH`, **Continue anyway** moves on.
 
 The Toolchain pane (the widget bar's **more** → **Toolchain**, or **Open Toolchain** in the command palette) shows the same information for all tools at any time.
+
+### Before you start with Muse Code
+
+Muse Code runs the commands it writes inside a sandbox of its own, and on two systems that sandbox needs something from you first:
+
+- **Windows:** a one-time setup that asks for administrator approval. Until it has run, Muse Code's shell can't run any command, and the agent's pane says so. Run it once with AgentMux's copy of Muse Code: `%USERPROFILE%\.agentmux\shared\cli\muse\<version>\bin\muse.exe sandbox windows setup`. `muse.exe sandbox windows check` shows whether it has run.
+- **Linux:** Bubblewrap (`bwrap`) must be installed, and your kernel must let programs create user namespaces. Most distributions package it as `bubblewrap`. Installing a package, or changing the user-namespace setting, needs administrator rights (`sudo`); most current distributions already have both, so you may have nothing to do.
+- **macOS:** no extra step and no administrator rights. Muse Code uses the sandbox that macOS has built in.
 
 ## Create an agent
 
@@ -101,7 +115,7 @@ Open an Agent pane. The starter layout already has one; you can also click **Age
 
 - A filter bar and sort control.
 - **My Agents**: agents you've already created. Click a tile to open a panel under it, and choose **Open** to relaunch the agent and continue its conversation. See [My Agents](#my-agents) for what each tile shows and what its panel does.
-- **New Agent**: one card per harness, the ones whose CLI is installed first. Each card is a template. Some cards carry **Free** and **Local** tags, and chips above the cards filter them (see below).
+- **New Agent**: one card per harness, each a template. The harnesses you already have an agent on come first, the one you use most first, then those whose CLI is installed, then the rest. Each group is A to Z by the name on the card. Some cards carry **Free** and **Local** tags, and chips above the cards filter them (see below).
 
 ![The agent picker with no agents yet: the New Agent cards, each with its Free and Local tags, and the Free, Local and Installed chips above them](../../assets/screenshots/agent/agent-picker.png)
 
@@ -141,11 +155,13 @@ It also has **See plans**, the steps to follow and when it was checked. The step
 
 Grok Build has no sign-in check AgentMux can run, so the guide stays until you have an account for it.
 
+### The card's panel
+
 Clicking a card opens a panel under it, pushing the cards below it down; click the card again, or press `Esc`, to close it.
 
 The panel shows only the steps that apply: the prerequisites and the install above, then the new agent's fields. It makes a new, independent agent and leaves the template unchanged, and what you type is kept if you open another card and come back.
 
-Fields, top to bottom:
+#### Fields, top to bottom:
 
 1. **Name**: required, and empty to start with. Name it for its job, like Reviewer or Docs writer.
    - Names must be unique among your agents (ignoring case).
@@ -156,9 +172,15 @@ Fields, top to bottom:
    - You can change it later, and the effort, from the pane's runtime picker.
 5. **Model Vendor / Custom Endpoint**: shown only for Claude Code. It redirects the harness to another API endpoint through `ANTHROPIC_BASE_URL`. Leave it blank to use the default.
 
+The form has no field for [instruction sets](/instruction-sets/): a new agent starts with none, and you pick them later from **Advanced** in its **My Agents** panel.
+
+#### Creating the agent
+
 Below the fields, directly above **Cancel** and **Create and start**, comes the free sign-up guide when it applies (see [Using a provider with a free sign-in](#using-a-provider-with-a-free-sign-in)).
 
 There's no account field. The agent takes the provider's first account from [Connectors → Accounts](/connectors/#accounts), and you can change it later from the login email in the agent's composer strip (see [Changing an agent's account](/identity/#changing-an-agents-account)). If you have none, a provider that needs an account (see [Sign in](#sign-in)) asks you to sign in when the agent starts.
+
+![The panel under the Claude Code card, with Runtime set to Container: Name, Runtime, Container image, Model, Model Vendor / Custom Endpoint, with Cancel and Create and start](../../assets/screenshots/agent/agent-create.png)
 
 Click **Create and start** (or press `Enter`). The agent is created and launched in the pane.
 
@@ -223,7 +245,7 @@ The chevron at the right of a tile opens the same panel. Besides the choices abo
 | **Duplicate** | Makes a copy: the same prompt as **Fork…**. Not shown for an agent that is open in a pane or running with none. |
 | **View History** | Opens the agent's whole recorded conversation, read-only. See [Agent History](/pane-types/#agent-history). |
 | **Seat…** | Opens the seat editor. See [Seats](#seats). |
-| **Advanced → Instruction sets…** | Picks the instruction sets the agent starts with, in order. See [Give an agent instruction sets](/instruction-sets/#give-an-agent-instruction-sets). |
+| **Advanced** | Opens **Instruction sets…**, which picks the instruction sets the agent starts with, in order. See [An agent's instruction sets](/instruction-sets/#give-an-agent-instruction-sets). |
 | **Environment…** | Edits the agent's extra environment variables (below). |
 | **Spend cap…** | Sets how many dollars a day the agent may use through its model route or API key. See [Spend caps](/model-routes/#spend-caps). |
 | **Shut down** | Shuts the agent down. Shown for a running agent, with a pane or without one. See [Closing and shutting down](/closing-and-shutting-down/). |
@@ -268,29 +290,44 @@ The archive is signed by the computer that wrote it, but the key that proves the
 
 ## Sign in
 
-Claude Code, Codex CLI, GitHub Copilot CLI, Grok Build and Muse Code (and an agent still on Gemini CLI) need an account bound to the agent (see [Connectors → Accounts](/connectors/#accounts)). AgentMux refuses to start them without one; it doesn't fall back to a login in a shared folder. The other providers use AgentMux's shared login for that provider. Antigravity CLI uses agy's own sign-in on this computer; an agent can also use a Google account of its own, added from the login email in its composer strip (**Sign in with another account…**), which keeps that sign-in in a folder of its own.
+Claude Code, Codex CLI, GitHub Copilot CLI, Grok Build and Muse Code (and an agent still on Gemini CLI) need an account bound to the agent (see [Connectors → Accounts](/connectors/#accounts)). AgentMux refuses to start them without one; it doesn't fall back to a login in a shared folder. The other providers use AgentMux's shared login for that provider.
 
-When an agent pane launches, AgentMux runs the CLI's own auth check. If the CLI isn't signed in, the pane shows **Not signed in**. If the provider needs an account and none is bound, it shows **No account linked**. Both rows have these actions:
+Antigravity CLI uses agy's own sign-in on this computer, or Google Cloud's credentials. An agent can also use a Google account of its own, added from the login email in its composer strip (**Sign in with another account…**). That sign-in is kept in a folder of its own, so an agent can use a different Google account from the others.
 
-- **Log in**: runs the provider's own login command.
-  - AgentMux opens the login link in your browser and shows it in the pane, with a box to paste an authorization code into if the CLI asks for one.
-  - If the CLI prints no link, a terminal window opens for the login instead.
-- **Login via terminal**: runs the login in a terminal window straight away.
-- **Connectors → Accounts**: opens the Connectors pane on its Accounts section. If you already have signed-in accounts for this provider, this action is replaced by **Use &lt;account&gt;** (one account) or **Use account…** (several), which attaches an existing account to this agent.
+When an agent pane launches, AgentMux runs the CLI's own auth check. If the agent can't take a turn because it has no account or its sign-in is refused, the pane shows its [can't-run panel](/agent-pane-messages/#the-cant-run-panel): **No account linked**, **Sign-in expired** or **Signed out**. Its buttons are:
 
-![A new agent that isn't signed in: Not signed in, with Log in, Login via terminal, Use dev@acme.example, Copy error and Details](../../assets/screenshots/agent/agent-sign-in.png)
+- **Sign in** (**Sign in again** when a turn has already been refused): runs the provider's own login command.
+  - AgentMux opens the login page in your browser and shows a **Sign in to *provider*** card in the pane. The card has the link, with **Open link** and **Copy link**, and a status line ("Waiting for you to authorize in the browser — we'll detect it automatically."). When the CLI asks for an authorization code, the card has a box to paste it into (**Paste & submit**).
+  - A harness that signs in with a device code (GitHub Copilot CLI) shows the code on the card, with **Copy code**. The page asks for it, the sign-in finishes by itself, and there is no code to paste.
+  - **Cancel login** stops the sign-in and everything it started, so the harness's callback port is free again.
+  - **Use terminal instead** opens the login in a **Sign in** pane, a terminal pane inside AgentMux. A sign-in never opens a window of your system's terminal.
+  - If the CLI prints no link, the **Sign in** pane opens on its own.
+- **Sign in via terminal**: runs the login in a **Sign in** pane straight away.
+- **Use an existing account…**: attaches an account you already have signed in for this provider, when one fits.
+- **Open Connectors → Accounts**: opens the Connectors pane on its Accounts section.
 
-For the six providers above, a successful login is saved as an account in Connectors → Accounts and bound to the agent. For the other providers, the login lands in AgentMux's shared folder for that provider. [Auth flows](/auth/) explains where credentials are kept.
+A successful login for the account-backed providers is saved as an account in Connectors → Accounts and bound to the agent. For the other providers, the login lands in AgentMux's shared folder for that provider. [Auth flows](/auth/) explains where credentials are kept.
 
-OpenCode, Grok Build, DeepSeek Harness, Muse Code and Hermes Agent have no status command AgentMux can rely on, so it can't tell before launch whether they're signed in. If one isn't, the CLI says so in the pane (for example "Authentication required").
+OpenCode, Grok Build, DeepSeek Harness, Muse Code and Hermes Agent have no status command AgentMux can rely on, so it can't tell before launch whether they're signed in. If one isn't, the CLI says so (for example "Authentication required") and the pane shows the sign-in panel.
 
-The logins of OpenCode, DeepSeek Harness, Muse Code and Hermes Agent are interactive, so AgentMux runs them in a terminal window.
+How each harness's **Sign in** works:
 
-Grok Build's **Log in** opens your browser on its device-code sign-in with the code filled in. The pane finishes the sign-in by itself, with no code to paste; **Login via terminal** runs the same command in a terminal window.
+| Harness | **Sign in** |
+|---|---|
+| Claude Code, Codex CLI | The browser page, with the link on the card and a box for the code the page shows |
+| GitHub Copilot CLI | The device-code sign-in: the card shows the link and a code. Once GitHub has authorized the device, the sign-in is done |
+| Grok Build | The device-code sign-in, with the code on the page's address; the pane finishes it by itself |
+| Muse Code | A Meta sign-in: the card shows the link, which carries its code, and AgentMux opens the page |
+| Pi | A choice of **Claude**, **ChatGPT (Codex)** or **GitHub Copilot**, each signed in through the card with its link and code. Any other provider is the Pi window's `/login`, under **Sign in via terminal** |
+| Hermes Agent | The Nous Portal sign-in in your browser, through the card. A provider key or another provider is set in the setup wizard, under **Sign in via terminal**. A new Hermes agent with no model provider shows the sign-in panel instead of an error |
+| Antigravity CLI | Your Google account. `agy` prints a link and a code to paste back |
+| OpenCode, DeepSeek Harness | In a **Sign in** pane. A DeepSeek agent with no key asks for it in a card: **Add it** opens the **DeepSeek API key** entry in the [Vault](/vault/) |
+
+On an AgentMux Headless server the sign-in opens no browser on the server: you sign in from the link, in your own browser. See [AgentMux Headless](/headless-server/).
 
 ## MCP servers and the startup file
 
-An agent's MCP servers come from [Connectors](/connectors/#mcp-servers), not from an [instruction set](/instruction-sets/). AgentMux writes an agent's MCP servers, plus its own `agentmux` server, to `.mcp.json` in the agent's working directory, the file Claude Code reads.
+An agent's MCP servers come from [Connectors](/connectors/#mcp-servers), not from an instruction set. AgentMux writes an agent's MCP servers, plus its own `agentmux` server, to `.mcp.json` in the agent's working directory, the file Claude Code reads.
 
 If you launch an agent in your own project and it already has a `.mcp.json`, AgentMux merges its servers into that file instead of replacing it:
 
@@ -304,7 +341,7 @@ The file holds the agent's message-signing key, so on Linux and macOS it's writt
 
 The startup file AgentMux writes for an agent (`CLAUDE.md`, `AGENTS.md` and the like, or `AGENTMUX_MEMORY.md` in the agent's `.claude` folder) is kept out of your commits. Each time AgentMux writes one in a git repository it adds the file to that repository's own `.git/info/exclude`, which is never committed or pushed. A file your project already tracks stays tracked.
 
-An instruction set works with any agent: the agent's own provider decides which harness it launches with, and an agent's provider is fixed once it's created (fork the agent to run it on another). An instruction set's instructions go into the agent's startup file after Global Memory. See [Instruction sets](/instruction-sets/).
+An instruction set works with any agent: the agent's own provider decides which harness it launches with, and an agent's provider is fixed once it's created (fork the agent to run it on another). An instruction set's instructions go into the agent's startup file after Global Memory. See [Instruction sets](/instruction-sets/) for the full configuration surface.
 
 ## The agent pane
 
@@ -409,13 +446,12 @@ To go back to closing a pane stopping its agent, set `agents:always_available` t
 
 ## When an agent fails
 
-AgentMux classifies each failure (`crates/srv-core/src/agents/failure.rs`) and shows a row with the actions that fit it (`frontend/app/view/agent/failure/failure-accessory.ts`):
+AgentMux classifies each failure (`crates/srv-core/src/agents/failure.rs`) and shows a row with the actions that fit it (`frontend/app/view/agent/failure/failure-accessory.ts`). A refused sign-in, a missing account, a usage limit and a refused model route are shown in the [can't-run panel](/agent-pane-messages/#the-cant-run-panel) instead, with the account buttons.
 
 | Failure | Actions |
 |---|---|
-| Not signed in, no account linked, or credentials rejected | **Log in** (**Login Again** after a turn has run), **Login via terminal**, **Connectors → Accounts** or **Use account…** |
 | Rate limited, API overloaded, network error | Retries automatically after about 5, 15, 30, 60 and then 120 seconds, then waits for you. **Retry now** at any time. |
-| Usage limit reached | **Accounts (switch / upgrade)**, which opens Connectors → Accounts. Retrying won't help until the limit resets. Unless you turned it off, AgentMux moves the agent to another signed-in account with quota by itself once its turn ends: see [Moving to another account when a limit is hit](/identity/#when-an-agent-hits-its-usage-limit). |
+| No answer yet | After two minutes with no reply from the agent's model. **Retry** sends the message again. |
 | Context window exceeded | **New session** |
 | Hit the turn limit | **Continue** |
 | CLI couldn't start | **Provider setup** |
@@ -425,11 +461,11 @@ AgentMux classifies each failure (`crates/srv-core/src/agents/failure.rs`) and s
 
 Rows with an explanation or captured CLI output also have **Details**, and every row has a dismiss button.
 
-A failure row follows what is true now, so it does not stay on screen after its cause is gone. A completed turn clears any failure row. A sign-in row also clears when AgentMux sees that the agent can work again, and a usage-limit row also when the limit's reset time has passed.
+A failure row follows what is true now, so it does not stay on screen after its cause is gone. A completed turn clears any failure row. The panel clears when AgentMux sees that the agent can work again, and an out-of-quota panel also when the limit's reset time has passed. Unless you turned it off, AgentMux moves an agent that hit a usage limit to another signed-in account with quota by itself once its turn ends: see [Moving to another account when a limit is hit](/identity/#when-an-agent-hits-its-usage-limit).
 
-Only those two rows offer account buttons; a rate limit never does. When the automatic retries for a rate limit, an overload or a network error are used up, the row becomes one muted line. It shows the failure's title and how long ago it happened, with "no longer retrying", **Retry** and **×**. See [What the agent pane shows](/agent-pane-messages/#failure-rows).
+The retry row of a rate limit, an overload or a network error is one muted line once the automatic retries are used up. It shows the failure's title and how long ago it happened, with "no longer retrying", **Retry** and **×**. See [What the agent pane shows](/agent-pane-messages/#failure-rows).
 
-When a login's sign-in expires or is refused, AgentMux does not leave its agents stopped on it. Once their turn is over, it moves them to another valid login of the same account, else to another signed-in account of the same provider that has quota. It never picks one marked off with **Fail over to this account** in its right-click menu. `agent:accountfailover` set to `false` turns the moves off.
+When a login's sign-in expires or is refused, AgentMux does not leave its agents stopped on it. Once their turn is over, it moves them to another valid login of the same account, else to another signed-in account of the same provider that has quota. It never picks one marked off with **Fail over to this account** in its right-click menu. `agent:accountfailover` set to `false` turns the moves off. The panel then says **Moved to** *account*, with **Undo**.
 
 An agent whose turn stopped on the expired login is told that its last step may not have finished and to check `git status` and its pull request before it carries on.
 
@@ -440,7 +476,7 @@ You get one notification that a login needs signing in again, and the [Swarm](/s
 
 **Native agents** run the CLI directly on your computer, with access to your files, environment and credentials.
 
-**Container agents** run each turn inside a Docker container that sees only the agent's workspace and its Personal Memory. Only Claude Code has a container runtime today; every other harness is Native-only.
+**Container agents** run each turn inside a Docker container that sees only the agent's workspace and its Personal Memory. Claude Code, Pi, OpenCode, Grok Build, Hermes Agent and DeepSeek Harness have a container build; Codex CLI, GitHub Copilot CLI, Antigravity CLI and Muse Code are Native-only, and their new-agent panel says so.
 
 The container option needs a container runtime running: Docker, or Podman through its Docker-compatible socket. If it's greyed out as "Docker not detected", start Docker Desktop or your runtime; the panel notices within a few seconds. [Container agents](/container-agents/#making-a-container-agent) lists the runtimes AgentMux looks for.
 
@@ -452,7 +488,7 @@ The first turn of a container agent can take minutes: the pane shows a **Prepari
 
 ## Skills
 
-Skills are reusable procedures an agent follows when they are relevant; only a skill's name and description are in its context until it uses one. AgentMux comes with one, `disk-cleanup`, and you add the rest in [Memory → Skills](/memory/#skills) (**+ New skill**).
+Skills are reusable procedures an agent follows when they are relevant; only a skill's name and description are in its context until it uses one. AgentMux comes with one, `disk-cleanup`, and you add the rest in [Mind → Skills](/memory/#skills) (**+ New skill**).
 
 A skill reaches the agents it is bound to and the agents its reach covers: every agent, or only agents created from then on, which is where a new skill starts. The **Agents and skills** grid there shows how each agent gets each skill, and lets you bind, unbind or opt one agent out. There are two kinds:
 
@@ -463,7 +499,7 @@ A skill reaches the agents it is bound to and the agents its reach covers: every
 
 See [Skills](/memory/#skills) for when to use a skill instead of Global Memory, and how binding works:
 
-![Memory → Skills: the skill list, with + New skill, Import a skill… and Agents and skills](../../assets/screenshots/memory/memory-skills.png)
+![Mind → Skills: the skill list, with + New skill, Import a skill… and Agents and skills](../../assets/screenshots/memory/memory-skills.png)
 
 AgentMux writes skills into the agent's working directory as Claude Code slash commands (`.claude/commands/`) and skills (`.claude/skills/`), so they take effect for Claude Code agents (`crates/srv-core/src/backend/agent_config.rs`, `build_config_files`).
 
@@ -555,6 +591,6 @@ Agents on other computers on your LAN show the seat that computer reports: [Swar
 ## Next Steps
 
 - [Auth flows](/auth/): sign-in and credential storage per provider
-- [Instruction sets](/instruction-sets/): reusable starting instructions and skills
+- [Instruction sets](/instruction-sets/): the full instruction set reference
 - [Pane Types](/pane-types/): all pane types, including agent panes
 - [Configuration](/config/): global and per-agent settings

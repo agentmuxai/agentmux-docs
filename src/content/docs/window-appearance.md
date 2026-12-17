@@ -28,6 +28,8 @@ The look is the same in every theme and only the colours change:
 
 A theme that can't be found shows as the default.
 
+A click on a theme repaints the tab you are looking at, and the window's title bar and status bar, in the next frame; your other window tabs follow right after, and the choice is saved a moment later.
+
 The choice is saved with the window, as `window:theme` in the window's own meta, so it comes back when you restart AgentMux.
 
 A window without a theme of its own uses **Settings ▸ Appearance ▸ Theme**, the `window:theme` key in `settings.json`. Changing that default changes every window that has no theme of its own, and leaves the others alone. With neither set, the theme is `omarchy-anduril-bluechip`, Anduril Bluechip. A theme's `window:theme` value is `omarchy-` and its name in lower case with dashes, for example `omarchy-tokyo-night`.
@@ -71,6 +73,8 @@ Floating panes have no AgentMux logo menu. Their opacity is set from the Instanc
 ## The app icon
 
 The AgentMux icon is flat and hard-edged: four flat blocks of one thickness on a dark square tile. It is the same on every surface (the launcher, the taskbar, the tray, the title-bar menu button, the Browser pane's loading mark). On macOS the Dock icon is the same tile on Apple's rounded shape.
+
+The four blocks turn in only two places: the startup splash and the cover that shows while you switch window tabs. Everywhere else, including a pane's loading cover and the Browser pane's loading mark, the mark is still.
 
 ## Platform support
 

@@ -9,9 +9,11 @@ AgentMux is **alpha software** and under heavy active development. Many features
 
 **AgentMux Headless** is AgentMux without the desktop app: your agents, tasks and memory run in a server on a machine, and the window is a browser on that machine's own loopback address. It is for a machine that has no screen of its own, or where you want the agents to keep running with no window open.
 
-A release has it for Windows (x64), macOS (Apple Silicon) and Linux (x86_64 and arm64). The desktop app is **Standard**; the two of the same version run side by side.
+A release has it for Windows (x64), macOS (Apple Silicon) and Linux (x86_64 and arm64). The desktop app is **Standard**.
 
-Headless runs on its own **channel**, `headless`, with its own data folder, settings, ports and agents, so it can run beside a desktop AgentMux of the same person without sharing anything with it.
+There is one AgentMux per computer. With AgentMux Headless running, a desktop app you open does not start a second one: it says "AgentMux Headless is already running", where to open it (`agentmux open` gives the sign-in link) and that `agentmux stop` (or stopping its service) lets the desktop app start. The other way round, `agentmux start` and `agentmux run` refuse while the desktop app runs on the computer, and say to quit it first.
+
+Headless runs on its own **channel**, `headless`, with its own data folder, settings, ports and agents.
 
 ## Install
 
@@ -79,12 +81,14 @@ It does not remove a [Windows service](#run-as-a-windows-service) and refuses wh
 | `agentmux status` | Says whether the server is running, its version, address, data folder, whether the login service is installed, how many browsers are signed in and how the recent sign-ins were confirmed, and, on an `account:` line, whether an AgentMux account is connected (see [AgentMux account](#agentmux-account)). It also says who can reach this computer: whether other AgentMux computers on the local network can find it, whether it is reachable through the relay, and whether it is listed among your devices. |
 | `agentmux open` | Signs a browser in (see [Sign a browser in](#sign-a-browser-in)). |
 | `agentmux logout` | Signs every browser out. |
+| `agentmux sessions` | Lists the browsers signed in to the server, each by a short label with when it was signed in, when it was last used and when it ends. `--end <label>` signs that one browser out and leaves the others. |
 | `agentmux account` | Says whether an AgentMux account is connected to this server, signs one in through your browser, or signs it out (see [AgentMux account](#agentmux-account)). |
 | `agentmux logs` | Shows the server's log. |
 | `agentmux version` | Shows the version. |
 | `agentmux update` | Upgrades this server to the latest release and follows it to the new version (see [Update](#update)). `--check` only says what it would do; `--rollback` goes back to the version before. |
 | `agentmux uninstall` | Removes what the install script put in place (see [Install](#install)). |
 | `agentmux jekt` | Sends a message to an agent (`agentmux jekt send --to <agent> --message <text>`) or reads the messages waiting for an agent (`agentmux jekt inbox`) through the running server, from a script or a helper program. Both take the agent's own token from `--token-file` or `--token-fd`, never from the command line or the environment. A send with no token goes through as unproven: labelled `TRUST=self-declared`, at the `info` tier, never starting a stopped agent. `jekt:tokenless_sends` set to `false` refuses those sends. The inbox needs a token. |
+| `agentmux vault-key backup <FILE>` / `restore <FILE>` | Backs up the Vault key to a passphrase-protected `.vaultkey` file, or restores it from one. `restore` needs the server stopped first (`agentmux stop`, restore, then `agentmux start`); `backup` works whether it is running or not. Both take `--passphrase-file <FILE>` (its first line) for a script; otherwise the passphrase is typed at the terminal without echo. See [Backing up and restoring the Vault key](/security/identity-credential-storage/#backing-up-and-restoring-the-vault-key). |
 | `agentmux run` | Runs the server in this terminal, which is what the login service (the Scheduled Task on Windows) runs. |
 
 `status`, `doctor` and `version` take `--json`. `doctor` checks the port `setup` kept (7380 when there is none) unless you give `--port <port>` (1024 to 65534; a server that is running is judged on the port it runs on).
@@ -104,6 +108,16 @@ Exit codes:
 `start` and `run` take `--port` (1024 to 65534), `--secret-store`, `--public-origin`, `--srv-bin` and `--web-dir`; their defaults are what `setup` kept. When a login service is installed, `start` and `restart` refuse these flags, because the service starts the server from the saved settings: change them with `agentmux setup` instead.
 
 `agentmux logs` shows the last 50 lines, and `--lines <n>` changes how many. `--since <age>` shows only what was written in the last while (a number and `s`, `m`, `h` or `d`, such as `30m`). `-f` keeps showing new lines until you interrupt it.
+
+### Vault key backup
+
+The Vault key is the one secret whose loss cannot be fixed by making a new one: it opens the Vault's entries and the machine's sealed secrets, including the LAN/WAN signing keys that are the server's identity and the pins other machines hold for it. On a headless server it lives in the owner-only file under `shared/secrets/` (sealed by `systemd-creds` or DPAPI where that is usable), or in the OS keychain if the server was set up with `--secret-store keychain`.
+
+- `agentmux vault-key backup <FILE>` writes a `.vaultkey` file encrypted to a passphrase (at least 8 characters; the account that runs the server can read the key). It works with the server running or stopped. It saves only the Vault key, not entries, data or signing keys; keep the file somewhere safe, since with its passphrase it opens everything sealed with the key.
+- `agentmux vault-key restore <FILE>` checks the backup key against every sealed row on this machine before writing it (the server must be stopped first: `agentmux stop`, restore, then `agentmux start`). A backup that does not match the data is refused and nothing changes; a stored key that already opens the data is never replaced; an already-stored matching key says so and writes nothing. Restoring does not bring back lost entries or data, and it never resets the machine's identity. If a key store entry or connector account still reports the key missing, restart the server once.
+- `--passphrase-file <FILE>` reads the passphrase from the first line of a file only the person can read (owner-only on Unix), for scripts; never pass a passphrase as an argument or environment variable. The passphrase is never printed, and each backup/restore attempt is recorded in the Vault's Activity without the key or file contents.
+
+See [Backing up and restoring the Vault key](/security/identity-credential-storage/#backing-up-and-restoring-the-vault-key) for what the backup protects and what it does not.
 
 ## Update
 
@@ -138,6 +152,10 @@ An agent's request to upgrade is not a prompt of its own: it is the banner descr
 
 The page then covers itself with "Upgrading to *x.y.z*", says where the upgrade is (waiting for agents, stopping the server, starting the new version) and reloads by itself when the new version answers. You stay signed in.
 
+The page also says which system prompt may appear on that computer and why: on Windows, a UAC prompt, only when Headless runs there as a Windows service, and a firewall question about `agentmux-srv` that you accept so the new version can start; on macOS, a Local Network prompt, because macOS treats each update as a new program. Accept it so the new version can find your other computers.
+
+When the upgrade signs this page out, it says "Signed out by the upgrade" with **Sign in**. When the new version has not taken the page over after two minutes, the page says so ("*x.y.z* has not taken this page over yet", and whether the server answers) and offers **Reload**.
+
 ### If the new version does not start
 
 AgentMux puts the old version back and starts it. The page says "The new version did not start; *x.y.z* is running again." with the reason, and `agentmux update` prints the same reason the next time you run it.
@@ -148,9 +166,7 @@ AgentMux puts the old version back and starts it. The page says "The new version
 
 Your agents, accounts and history live in a folder every AgentMux on your account shares, and two versions cannot write it at once.
 
-When another AgentMux of another version is running (a desktop app, or another Headless install), `agentmux update` and **Upgrade & restart** refuse before anything stops. The message names that AgentMux and says to update it to the same version or close it, then try again.
-
-When that other AgentMux is a desktop, updating the desktop first works too. A desktop that starts beside an older Headless asks that server to upgrade to the desktop's own version, like `agentmux update --yes`.
+When another Headless install of another version is running, `agentmux update` and **Upgrade & restart** refuse before anything stops. The message names that AgentMux and says to update it to the same version or close it, then try again.
 
 ### What it keeps
 
@@ -197,7 +213,9 @@ A rerun changes only what it is told to. The choices are kept in the channel's f
 
 `--public-origin` is for a browser that reaches the server on another address, such as the end of an SSH tunnel; it must be `http://127.0.0.1:<port>`.
 
-Models sign in where their command-line tools do: run the tool (for example `claude`) once in a terminal pane of the server.
+Agents sign in from their own pane: a harness that needs a sign-in shows the **Sign in** panel, with the harness's link (and its code, for a device-code sign-in). The server opens no browser on its own desktop for it, because there is none: you open the link in your own browser and finish there. A sign-in that needs a terminal step opens an AgentMux **Sign in** terminal pane in the page.
+
+A DeepSeek Harness agent with no key shows a card in its pane, one for each agent that waits. **Add it** on the card opens the form for the **DeepSeek API key** entry, which works in a browser signed in to the server; the other Vault requests an agent makes say "This one needs the AgentMux desktop app." The key goes into the Vault and reaches the agent's next turn.
 
 ### Check a machine before the first run
 
@@ -245,6 +263,8 @@ In a browser signed in to the server, click the computer's name in the status ba
 
 macOS shows no prompt for this. Open **System Settings > Privacy & Security > Local Network** and switch on the entry for AgentMux Headless, then run `agentmux restart`.
 
+The permission belongs to the AgentMux Headless app, which the service names as its own, so it is meant to stay on across upgrades. If macOS asks again after one, accept.
+
 To check that it worked, open AgentMux on another computer on the same network with LAN discovery on: this Mac is listed in its network popover (see [The network pill](/lan-discovery/#the-network-pill)).
 
 `agentmux status` reads the setting, not what macOS allows, so it says `local network: yes` even while macOS is blocking the announcement.
@@ -253,8 +273,8 @@ To check that it worked, open AgentMux on another computer on the same network w
 
 With `--service`, `setup` installs a **user service**, one that needs no root, on Linux and macOS:
 
-- a systemd user unit on Linux (`agentmux.service` in `~/.config/systemd/user`)
-- a launchd agent on macOS (in `~/Library/LaunchAgents`)
+- a systemd user unit on Linux (`agentmux.service` in `~/.config/systemd/user`), described as "AgentMux Headless"
+- a launchd agent on macOS (in `~/Library/LaunchAgents`), which names the AgentMux Headless app as its own, so the system's lists show one entry called AgentMux Headless with the AgentMux icon
 
 It starts the server at every login and starts it again if it stops with an error. A server on another channel gets a service of its own, with the channel in its name.
 
@@ -303,7 +323,7 @@ Nothing you can change from your own account runs as an administrator. The admin
 
 ### Service commands
 
-These commands are for the service. `install`, `update` and `uninstall` need the administrator step; `start` and `stop` do too; `status` does not:
+`agentmux --help` lists `service` only on Windows. These commands are for the service. `install`, `update` and `uninstall` need the administrator step; `start` and `stop` do too; `status` does not:
 
 | Command | What it does |
 |---|---|
@@ -331,7 +351,7 @@ Look in Event Viewer under Windows Logs > Application for source "AgentMux Headl
 
 ## Sign a browser in
 
-The server serves its own web UI on `http://127.0.0.1:<port>`, and a browser must sign in before it shows anything. Run this in a terminal on the server's machine, as the same user:
+The server serves its own web UI on `http://127.0.0.1:<port>`, and a browser must sign in before it shows anything. Its browser tab carries the AgentMux icon. Run this in a terminal on the server's machine, as the same user:
 
 ```bash
 agentmux open

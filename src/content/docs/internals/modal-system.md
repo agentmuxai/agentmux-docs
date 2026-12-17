@@ -38,7 +38,7 @@ The `scope` prop on `<Modal>` selects what region the modal locks. Mount point, 
 | Scope | Mounts into | Inert region | Backdrop covers | Used for |
 |---|---|---|---|---|
 | `window` (default) | The current window's `document.body` (Portal'd) | The whole body | Full window | App-wide dialogs (the command palette, Message, User input, and the desktop, upgrade and widget-install requests) |
-| `tab` | The active tab's content root (via `TabModalScope` context) | Just that tab's content | The tab's area only — title bar + tab bar stay live | Tab-coupled dialogs (the instruction-set import steps, the agent seat, environment and container-limit dialogs) |
+| `tab` | The active tab's content root (via `TabModalScope` context) | Just that tab's content | The tab's area only — title bar + tab bar stay live | Tab-coupled dialogs (the instruction set import steps, the agent seat, environment and container-limit dialogs) |
 | `pane` | A single pane's root (via `PaneModalScope` context) | Just that pane | The pane's area only — everything outside it stays live | Pane-scoped dialogs. Infrastructure exists; pane-scoped modals plug in by adding `<PaneModalScope.Provider>` at the pane root. |
 
 Falls back to `window` (with a console.warn) when `scope="tab"` is used but no `TabModalScope` provider is present. Same for `pane`.
@@ -59,11 +59,11 @@ import { Modal, ModalHeader, ModalBody, ModalFooter } from "@/element/modal";
 </Modal>
 ```
 
-Examples in the codebase: `command-palette.tsx`, `messagemodal.tsx`, `userinputmodal.tsx` (all in `frontend/app/modals/`), and the instruction-set import steps (`BundleImportSelectModal.tsx`, `BundleImportPreviewModal.tsx`, `BundleImportConfirmModal.tsx`).
+Examples in the codebase: `command-palette.tsx`, `messagemodal.tsx`, `userinputmodal.tsx` (all in `frontend/app/modals/`), and the instruction set import steps (`BundleImportSelectModal.tsx`, `BundleImportPreviewModal.tsx`, `BundleImportConfirmModal.tsx`).
 
 ### Tab-scope example
 
-The modal floats over the tab's content area only — the title bar and tab bar stay interactive. Used when the dialog is tightly coupled to a specific tab (e.g. the instruction-set import steps).
+The modal floats over the tab's content area only — the title bar and tab bar stay interactive. Used when the dialog is tightly coupled to a specific tab (e.g. the instruction set import steps).
 
 These modals run through `ModalLayer` (scoped to `"tab"` or `"pane"`). It wraps a tile layout (tab-scope) or a single pane (pane-scope), provides a `TabModalScope` or `PaneModalScope` for the mount point, and dispatches on a request kind.
 
@@ -206,7 +206,7 @@ Concrete behavior:
 
 ## Chained flows — `modalLayer.replace(next)`
 
-When a modal completes and the natural next step is **another** modal in the same flow (the three instruction-set import steps: select → preview → confirm), use `modalLayer.replace(next)` instead of `close()` followed by `open(next)`.
+When a modal completes and the natural next step is **another** modal in the same flow (the three instruction set import steps: select → preview → confirm), use `modalLayer.replace(next)` instead of `close()` followed by `open(next)`.
 
 ```tsx
 const modalLayer = useModalLayer();

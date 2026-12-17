@@ -29,16 +29,16 @@ The pane opens on cards, not on the canvas. A **Filter drones** box and a sort m
   - what it touches (**Tells an agent**, **Files a task**, **Changes something outside**, **Uses a Vault credential**, **Runs an agent**),
   - and its state: **Approved**, **Asks first**, **Changed since approved** or **Invalid**.
 
-  Click a template to approve it and fill in its settings under the card. **Blank** opens a new drone with one empty **Agent** block. The templates for developing AgentMux itself are folded under **For developing AgentMux ({count})**.
+  Click a template that is **Approved** to make your own copy of it at once: it opens on the canvas, switched off, and is listed under **My drones**. Click one that **Asks first** or has **Changed since approved** to read what it will do under the card and approve it; approving makes the drone and opens it the same way. Settings you have not given are left empty, to fill in on the canvas. **Blank** opens a new drone with one empty **Agent** block. The templates for developing AgentMux itself are folded under **For developing AgentMux ({count})**.
 
-A note under the templates says that a block that changes something outside AgentMux, or reads a credential from the Vault, is listed on its card. It asks for your OK the first time it runs.
+Above the cards a line says you can ask any of your agents to make a drone, and it appears here. A note under the templates says that a block that changes something outside AgentMux, or reads a credential from the Vault, is listed on its card. It asks for your OK the first time it runs.
 
 ### The open drone
 
 An open drone shows a top bar, a Trigger card and a canvas:
 
 - **Untitled Drone**: the drone's name.
-- One chip per block type: **Variables**, **Agent**, **Message**, **Task**, **Notify**, **App query**, **Spawn**, **API**, **Condition**, **Once**, **Approval** and **Response**. Drag a chip onto the canvas, or click it to add the block at the centre. In a thin pane the chips collapse to icons.
+- One chip per block type, all eighteen: **Variables**, **Agent**, **Message**, **Task**, **Notify**, **App query**, **Spawn**, **API**, **Run**, **Transform**, **Condition**, **Once**, **Join**, **For each**, **Wait**, **Drone**, **Approval** and **Response**. Drag a chip onto the canvas, or click it to add the block at the centre. In a thin pane the chips collapse to icons.
 - **Back to drones** returns to the cards. **New** starts a blank drone, **From a template…** opens [New from a template](#drone-templates), and **Save** saves it.
 - **▶ Run** saves the drone and runs it by hand. It is off until the drone has exactly one **Response** block, and its tooltip says what is missing. A run by hand has no dollar cap.
 
@@ -55,9 +55,9 @@ A run that waits for your answer shows an **Approval needed** card above the can
 
 ### Editing on the canvas
 
-Drag from a block's output port to another block's input port to wire them. Click a block to edit its fields in place: a field's heading is the ghost text inside it, and its example or explanation shows at once when you hover it.
+Drag from a block's output port to another block's input port to wire them. Click a block to edit its fields in place: a field's heading is the ghost text inside it, and its example or explanation shows at once when you hover it. The fields that name an agent (**To**, **For**, **Leader**, **Agent** and **Instance**) suggest your agents as you type: choose one with the arrow keys and Enter, or the pointer, and Escape closes the list. They stay ordinary text boxes, so a name that is not in the list can still be written.
 
-A **Runs** panel at the bottom lists the drone's runs with their status, a short id and the output or the error. The zoom buttons zoom in, zoom out and fit the view.
+A **Runs** panel at the bottom lists the drone's runs with their status, a short id and the output or the error. A run that is still going shows the steps it has got through so far, not only when it started. The zoom buttons zoom in, zoom out and fit the view.
 
 When an agent saves the drone you have open, a notice appears under the top bar.
 
@@ -66,7 +66,7 @@ When an agent saves the drone you have open, a notice appears under the top bar.
 
 Nothing you typed is replaced unless you choose **Use theirs**.
 
-The pane adds the twelve blocks above. A saved graph can also hold **Transform**, **Wait**, **Join**, **For each**, **Drone** and **Run** blocks, [error edges](#errors-retries-and-timeouts) and [loops](#loops). The engine runs them; the pane has no chip for them, so they come in with a [template](#drone-templates), a graph an agent saves with the [`Drone` tool](#the-drone-tool-for-agents), or a graph saved through the `upsertdrone` command.
+Every block has a chip. A block's first field is **Label**, a name for the step of up to 80 characters that the canvas shows in place of the block's kind; left empty, it shows the kind. [Error edges](#errors-retries-and-timeouts) and [loops](#loops) are part of the graph, and an agent can save a graph with all of them through the [`Drone` tool](#the-drone-tool-for-agents) (each node's `label` is optional there too), as can a graph saved through the `upsertdrone` command.
 
 ## Blocks
 
@@ -408,9 +408,12 @@ A drone can't call itself, directly or through the drones it calls, and calls ne
 
 ### Run
 
-A **Run** block runs `command`, a list (the program, then its arguments, no shell), in a container with no network, no mounts, no secrets and a read-only root.
+A **Run** block runs `command`, a list (the program, then its arguments, no shell), in a container with no network, a read-only root, and only the folders and secrets the block names.
 
 - `env` is an object of variables.
+- `secrets` is an object of variable names and Vault entries (`{"DEPLOY_TOKEN": "api-key-deploy"}`), at most 8. The value goes into that variable of the container when the command starts, and nowhere else: never into the command line, the graph, the run's record or a checkpoint. The first time, you are asked; **Always** is a grant for this drone, this entry and this program. The output has the value taken out before anything keeps it, but that hides accidental prints and nothing more, because a command can encode a value past any filter.
+- `mounts` are up to 4 host folders, `[{"path": "/srv/repo", "to": "/work", "write": false}]`. A folder is in the container at `to`, read-only unless `write` is `true`, and nothing else of the host is. AgentMux refuses your home folder, its own data, a system folder and a credential folder. A block that writes is listed with the graph's writes outside AgentMux, which is what you see when you turn the drone on.
+- `pin` is up to 8 files inside the mounts that must be exactly what the block was written against: `[{"path": "/work/build.sh", "sha256": "<64 lowercase hex characters>"}]`. A file can be at most 4 MB. AgentMux reads the file once and hashes it; a different file stops the block before it starts, and the container is given a read-only copy of the bytes it checked, so the file cannot be swapped between the check and the run. A program inside the image is pinned by naming the image by digest (`name@sha256:...`).
 - `cwd` is a directory inside the container.
 - `image` is a container image written in the graph (AgentMux's own base image when left out).
 - `ok_exit_codes` are the exit codes that aren't a failure (`[0]` when left out).
@@ -435,7 +438,7 @@ A block with effects says what it said before instead of doing it again, unless 
 
 ## Drone templates
 
-AgentMux ships sixteen Drone templates. A template runs only once you approve it. Its prompt names:
+AgentMux ships twenty-seven Drone templates: eleven small ones that each teach one idea, then sixteen for everyday work. A template runs only once you approve it. Its prompt names:
 
 - its trigger,
 - the size of its graph and how many blocks start an agent,
@@ -453,11 +456,27 @@ To use one, do any of these:
 
 The **New from a template** panel lists each template with its state: **Approved**, **Needs approval**, **Changed since approved** or **Invalid**.
 
-1. Choose **Review and approve** to read its prompt and approve it.
-2. Choose **Use**.
-3. Give the drone a **Name**, fill in the template's settings and choose **Make the drone** (**Back** returns to the list).
+1. Choose **Review and approve** to read its prompt and approve it. Approving makes the drone and opens it on the canvas.
+2. For a template that is already **Approved**, choose **Use**: it makes the drone and opens it the same way.
+3. If a setting cannot be left empty, the panel shows the template's settings under the reason. Fill them in and choose **Make the drone** (**Back** returns to the list).
 
-The drone opens on the canvas as an ordinary drone you can edit, and is listed under **My drones**; making it starts nothing. Then make a job whose action is that drone. An agent can do the same with `jobs.templates.make_drone` (the template's `id`, optional `version`, `params` and `name`).
+The drone takes the template's name and opens on the canvas as an ordinary drone you can edit, with the settings you have not given left empty to fill in there. It is listed under **My drones**; making it starts nothing. Then make a job whose action is that drone. An agent can do the same with `jobs.templates.make_drone` (the template's `id`, optional `version`, `params` and `name`).
+
+The eleven teaching templates come first in the list. Each has a short README that explains its steps, takes the `Learn:` prefix, and does one thing; their steps are labelled. Each sends its result as a message to the agent you name and costs at most $1 per run.
+
+| Template | Trigger | Shows |
+|---|---|---|
+| **Learn: start a drone with the Run button** | By hand | The smallest drone: one step. Pressing **Run** sends one message |
+| **Learn: start a drone on a schedule** | Every day 09:00 UTC | The schedule trigger; change the time to suit you |
+| **Learn: ask an agent and pass its answer on** | By hand | An agent answers a question and its answer is sent on, so one step's output becomes the next step's input |
+| **Learn: ask a website a question** | By hand | An **API** step reads the public details of a GitHub repository and a message tells you what it found |
+| **Learn: let a check decide what happens next** | By hand | A **Condition** on a web request's answer sends one message when the repository can be reached and another when it cannot |
+| **Learn: file a task from a drone** | By hand | A **Task** step files a Kanban task; a repeat run adds a note to the same task |
+| **Learn: try a request again before giving up** | By hand | A web request that may try again when the site is busy or fails, and a message that says plainly when it still did not work |
+| **Learn: use a credential without ever seeing it** | By hand | A web request signs in to GitHub with a token kept in the Vault; the first call asks you once, and the token is never written in the drone |
+| **Learn: start a drone when a file changes** | When a file in a folder you name appears or changes | The file change trigger |
+| **Learn: start a drone from a request** | A request to this computer's local hook | The local request trigger |
+| **Learn: start a drone when AgentMux does something** | Five minutes after AgentMux starts on a new version | The AgentMux event trigger |
 
 | Template | Trigger | Does |
 |---|---|---|
@@ -495,7 +514,7 @@ Agents have a `Drone` MCP tool. Every call takes an `action`, and a call names a
 | `create` | A new drone from `name` and `graph` (and `description`), or from a `template` and its `params`. It is stored only when `validate` finds nothing wrong, the agent becomes its owner, and a block with no position is laid out for it. A name picks one drone |
 | `update` | A change to `name`, `description` or `graph`, made from the `expected_revision` that `get` or `list` gave. If the drone has changed since, nothing is overwritten: the answer gives the current revision, who saved it and which blocks differ |
 | `delete` | Deletes a drone, from its `expected_revision`, when no job that is on runs it and no run is going |
-| `fire` | Starts a run, with `input` (a JSON object, at most 64 KB) as the run's payload; the run is recorded as the agent |
+| `fire` | Starts a run, with `input` (a JSON object, at most 64 KB) as the run's payload; the run is recorded as the agent. With `host`, it starts one of another computer's drones (`drone_id` is its id or exact name there): it runs there as the agent, never as you, that computer's owner is asked first as for a drone that is not the agent's own, and that computer's own check and caps apply. The computer must be a LAN peer that has pinned the agent's key and trusts this install |
 | `cancel` | Ends a run that is going, with a one-line `reason` |
 | `resume` | Ends a **Wait** that waits for an event, with a `payload` (at most 64 KB). `key` and `node` pick the wait when the run has more than one |
 | `skip` | Takes the step a run stopped on (`needs_attention`) as finished, with `output` (at most 64 KB) |

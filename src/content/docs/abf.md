@@ -69,7 +69,7 @@ An instruction set holds no MCP servers and no account requirements: MCP servers
 | `name` | The instruction set's name, as a folder-safe slug. |
 | `version` | The instruction set's own content version. AgentMux writes `0.1.0`; bump it yourself before you share it. |
 | `description` | The instruction set's description. |
-| `suggestedFor` | Which provider (`claude`, `codex`, `gemini`, …) and vendor (`anthropic`, `openai`, or `custom` for a non-default base URL) the instruction set was made for. A hint, left out when the instruction set has neither. The agent's own provider decides which CLI runs. |
+| `suggestedFor` | Which provider (`claude`, `codex`, `gemini`, …) and vendor (`anthropic`, `openai`, or `custom` for a non-default base URL) the instruction set was made for. A hint, left out when it has neither. The agent's own provider decides which CLI runs. |
 | `components` | What the archive holds, as paths inside it. `instructions` is an object with a `default` list and one list per provider. A key AgentMux doesn't know is ignored. |
 | `metadata` | Free-form, empty on export. |
 
@@ -89,15 +89,15 @@ An instruction set can carry the [widgets](/widgets/) its agents use. `bundle.js
 ```
 
 - Only **sandboxed** widgets travel in an instruction set; a trusted one is shown as not importable.
-- Importing offers each widget with its version, who signed it and what it may do. Each one you keep is copied in and **asks for your approval** like any widget. An import never approves a widget; declining one leaves the rest of the bundle imported.
+- Importing offers each widget with its version, who signed it and what it may do. Each one you keep is copied in and **asks for your approval** like any widget. An import never approves a widget; declining one leaves the rest of the instruction set imported.
 - A widget whose files don't match the hash `bundle.json` lists isn't offered.
 - At most 20 widgets and 100 MB of widget files per instruction set. Only a zip carries widgets.
 
 ## Importing
 
-**Import instruction set** (Settings → Agents → Advanced → Instruction sets) asks for an `.abf` file and reads it. Nothing is created until you confirm. The review shows:
+**Settings → Agents → Advanced → Instruction sets → Import instruction set** asks for an `.abf` file and reads it. Nothing is created until you confirm. The review shows:
 
-- **Instruction set name**, with a hint and a suggested alternative when one of that name already exists.
+- **Instruction set name**, with a hint and a suggested alternative when an instruction set of that name already exists.
 - **Include instructions**, with a preview of the text.
 - **Context files** the archive carries.
 - The skills, each of which you can leave out. A skill whose name is already in use is shown as a collision.
@@ -124,6 +124,6 @@ Every export lists what it could not carry: skills in the prompt format, a malfo
 ## See also
 
 - [Instruction sets](/instruction-sets/): what an instruction set is and how an agent takes several.
-- [Memory](/memory/): where skills and memory are managed.
+- [Mind](/memory/): where Global Memory, Personal Memory and skills are managed.
 - [Connectors](/connectors/): the accounts and MCP servers an instruction set doesn't carry.
 - [Widgets](/widgets/): the widget packages an instruction set can carry.

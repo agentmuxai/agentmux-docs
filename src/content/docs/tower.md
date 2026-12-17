@@ -51,6 +51,14 @@ When another AgentMux runs on this computer, a line says how much memory it uses
 
 Select a part or a row to chart it over **10 min** or **1 hour**. Memory is the first column in every table and the last to go when the pane is narrow, and tables sort by memory. Tower keeps the last hour, and notes in amber what grows unusually.
 
+### An agent's memory limit
+
+On Windows and Linux, the processes one agent starts together may use only a share of the machine's memory, so a runaway build cannot take the whole computer and AgentMux's own processes with it. Past the limit a process is refused memory or ended inside that agent's own tree. The agent sees an error such as "memory allocation failed", or a process that dies with no message.
+
+When an agent's processes reach the limit, AgentMux tells the agent in a note that names the limit, and puts one line in its pane for you ("*agent*'s processes reached their memory limit"). It says this at most once an hour per agent, and again only when the peak has grown.
+
+The setting is `agent:jobmemorylimitgb`, a number of GB. `0` turns the limit off. Left unset, the limit is 30% of what the machine can commit (RAM plus swap on Linux, RAM plus page file on Windows), at least 24 GB, and never more than three quarters of it. A change applies from the agent's next start. macOS has no limit.
+
 ## Agents
 
 A rail on the left lists each agent running here, in the agent's colour, with its CPU and memory totals and a short CPU sparkline. Below the agents come these entries, so they add up to the whole machine:

@@ -19,8 +19,8 @@ Before the provider CLI process starts, AgentMux assembles and writes a `CLAUDE.
 |---|---|---|
 | Soul | Agent definition | Core identity and behaviour instructions |
 | Agent MD | Agent definition | Per-agent task instructions |
-| Global Memory | Global entries (ordered) | `# [Workspace] <name>` sections every agent gets, after Operator Config's `# [AgentMux System]` ones |
-| The agent's instruction sets | Instruction sets picked for the agent (ordered) | `# [Bundle] <name>` sections, after Global Memory ([Give an agent instruction sets](/instruction-sets/#give-an-agent-instruction-sets)) |
+| Global Memory | Global bundles (ordered) | `# [Workspace] <name>` sections every agent gets, after Operator Config's `# [AgentMux System]` ones |
+| The agent's instruction sets | Instruction sets picked for the agent (ordered) | `# [Bundle] <name>` sections, after Global Memory ([An agent's instruction sets](/instruction-sets/#give-an-agent-instruction-sets)) |
 | Skills index | Installed skills | `# Available Skills` section listing callable skills |
 | Template vars | Runtime | `{{AGENT}}`, `{{AGENT_DISPLAY}}`, `{{AGENT_SLUG}}`, `{{AGENT_ID}}`, `{{DATE}}`, `{{WORKING_DIR}}` substituted at write time. |
 
@@ -90,7 +90,7 @@ Practical implications:
 The provider's cached system prompt entry is invalidated whenever the system prompt content changes. For AgentMux agents, this happens when:
 
 - The agent's soul or agentmd is edited, or an instruction set's instructions or Global Memory change
-- An instruction set is added to or removed from the agent's list
+- An instruction set is added to or removed from the agent's instruction sets list
 - The skills index changes (skill installed/removed)
 - The agent's working directory changes, when its soul or agentmd uses `{{WORKING_DIR}}` (the launch writes the instructions file with the directory substituted)
 - A new session is started without `--resume` (the session ID changes, and the CLI opens a fresh context)

@@ -1,6 +1,6 @@
 ---
 title: Conversation history
-description: "The Audit pane's Conversations, Typed and Storage sections: every agent's kept conversation, what was typed to each agent, and where the history is stored and for how long."
+description: "Conversation history: the Audit pane's Conversations, Typed and Storage sections and Mind's Conversation history tab — every agent's kept conversation, what was typed to each agent, and where the history is stored and for how long."
 ---
 
 :::caution[Alpha Software]
@@ -18,7 +18,7 @@ Conversation history is the record of what agents did, and it sits in three sect
 Open the Audit pane and choose a section from the row along its top:
 
 - Click **more** at the end of the widget bar and choose **Audit**, or choose **Open Audit** in the command palette (`open:audit`), then pick **Conversations**, **Typed** or **Storage**. `Ctrl+Shift+O` then `H` (`⌘⇧O` then `H` on macOS) opens it on **Conversations**.
-- **Open Storage** in **Settings → Advanced** (the **Where history is kept** row), or in the status bar's history panel, opens the Audit on **Storage**.
+- **Open Storage** in **Settings → Advanced** (the **Where history is kept** row), or in the status bar's history and low-disk panels, opens [Mind](/memory/#conversation-history) on **Conversation history**.
 
 A tab holds one Audit: choosing it again brings back the one already open. The section you chose is kept with the pane. A section loads when it is first shown.
 
@@ -79,6 +79,12 @@ Four settings in `settings.json` (see [Settings](/settings/#history-and-memory-s
 - `history:compactmigratedryrun` does the same as a check only: it reads every agent's saved conversation, plans and verifies the result, writes nothing and logs counts. It runs without `history:compactmigrate`.
 - `history:sessionfilereport` writes a table beside the history store that lists the Claude session files no segment log names, with each one's size and age and whether it can be removed, and why. It removes nothing and changes nothing.
 - `history:sessionfilesweep` removes the files of an agent's ended Claude sessions (the agent moved to another session, or its newest session went unused for `agent:rawsessionidledays`) once the history AgentMux keeps is proved to hold what they hold.
+
+## Bringing your history in
+
+The **Bring your history in** pane reads what the other agent tools on this computer kept, copies it into AgentMux's history, groups it, and can propose a team of agents from it. It reads your files and changes none of them. Open it with **Open Bring your history in** in the command palette, or with `agentmux://move-in`.
+
+The whole flow (the dry run, the import, the domain map, the proposed team, your agents, memory passes, Vault requests, ongoing import and undo) is described in [Bring your history in](/move-in/). The code behind it is described in [Move in internals](/internals/move-in/).
 
 ## See also
 

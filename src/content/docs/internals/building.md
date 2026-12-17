@@ -12,8 +12,8 @@ Build AgentMux from source on Windows, macOS, or Linux. AgentMux is a Rust deskt
 
 | Tool | Version | Purpose |
 |------|---------|---------|
-| **Node.js** | 24 LTS (`>=24.11.0`) | Frontend build (Vite + SolidJS) |
-| **Rust** | 1.99.1 (pinned by `rust-toolchain.toml`; rustup installs it on first use) | Backend, host, and launcher |
+| **Node.js** | 24 LTS (`>=24.11.0`; the repository pins 24.24.0 in `.nvmrc`) | Frontend build (Vite + SolidJS) |
+| **Rust** | 1.100.1 (pinned by `rust-toolchain.toml`; rustup installs it on first use) | Backend, host, and launcher |
 | **[Task](https://taskfile.dev/)** | Latest | Build orchestration |
 | **CMake** | 3.20+ | Required by `cef-dll-sys` (CEF C wrapper) |
 | **Ninja** | 1.10+ | Required by `cef-dll-sys` |

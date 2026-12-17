@@ -64,7 +64,7 @@ A `task dev` build has no version level: its per-version folders are at `~/.agen
 | `store.db` | `shared/` | Machine-wide | 12 | Accounts, instruction sets and Global Memory, drones, cron jobs, MuxBus sign-in metadata, native memory |
 | `identity-store.db` | `shared/` | Machine-wide | 11 | Agent ↔ account links, Skills and MCP catalogs, work queue, coordination posts, vault |
 | transcripts `filestore.db` | `shared/agents/transcripts/` | Machine-wide | 2 | Every agent's conversation, the Global Memory record, per-agent memory records |
-| `wan.db` | `channels/<ch>/wan-identity/` | Channel-wide | — (own counter, 5) | WAN instance and agent keys, peer records, replay guard |
+| `wan.db` | `channels/<ch>/wan-identity/` | Channel-wide | — (own counter, 7) | WAN instance and agent keys, peer records, replay guard |
 | `migrations.lock.db` | `shared/` and `versions/<v>/data/db/` | Both | — | No data: a lock held while migrations run |
 
 All eight use WAL journaling except the lock files. srv opens each with one writer connection; `filestore.db` also keeps a small pool of read-only readers and checkpoints its WAL from a background thread.
@@ -110,9 +110,9 @@ Objects point at each other by oid inside the JSON (client → windows → works
 
 | Table | Holds |
 |---|---|
-| `db_agent_tokens` | Each agent's identity token |
-| `db_agent_jekt_keys` | Per-agent key for signing host-tier messages |
-| `db_agent_lan_keys_by_uid`, `db_agent_wan_keys_by_uid` | Per-agent signing keys, keyed by uid |
+| `db_agent_tokens` | Each agent's identity token, sealed with the Vault key |
+| `db_agent_jekt_keys` | Per-agent key for signing host-tier messages, sealed with the Vault key |
+| `db_agent_lan_keys`, `db_agent_wan_keys`, and their `_by_uid` copies | Per-agent LAN and WAN signing keys, sealed with the Vault key |
 | `db_agent_key_tombstones` | Names of deleted agents, so a name can't silently inherit an old key |
 | `db_lan_peer_uid_pins`, `db_lan_peer_pubkey_pins` | Keys first seen for remote agents (trust on first use) |
 | `db_jekt_held` | Messages held for an agent that isn't running |
@@ -157,8 +157,9 @@ Source: `run_identity_store_schema` in [`migrations.rs`](https://github.com/agen
 | `db_work_card_prs`, `db_work_pr_unmatched` | The pull requests linked to each Kanban card, and the pull requests no rule matched to a card |
 | `db_dreams`, `db_dream_ops` | The record of Dreams, the memory organizer's passes, and the file changes each one proposes |
 | `db_sync_log`, `db_sync_chain`, `db_sync_collections`, `db_sync_keys`, `db_sync_lock` | The sync layer: its signed change log, each collection's membership chain and keys, and the computer-wide lock that lets one install act as the computer's member |
+| `db_host_lan_keys` | One LAN signing keypair per agent on this machine, shared by every channel and build, sealed with the Vault key |
 
-It also defines the instruction-set, drone, cron, credential and native-memory tables for schema parity with `store.db`; they stay empty.
+It also defines the instruction set, drone, cron, credential and native-memory tables for schema parity with `store.db`; they stay empty.
 
 ## `filestore.db` (per version and shared transcripts)
 
@@ -197,11 +198,11 @@ Source: [`wan_identity.rs`](https://github.com/agentmuxai/agentmux/blob/main/cra
 
 | Table | Holds |
 |---|---|
-| `wan_instance` | This install's instance keypair |
-| `wan_agent_keys`, `wan_agent_key_publications` | Agent WAN keys and where each is published |
+| `wan_instance` | This install's instance keypair, sealed with the Vault key |
+| `wan_agent_keys`, `wan_agent_key_publications` | Agent WAN keys (the private halves sealed with the Vault key) and where each is published |
 | `wan_peer_records`, `wan_known_instances` | Cached records of peers and instances seen |
 | `wan_seen_sigs` | Replay guard |
-| `wan_meta` | Its own schema counter (5); the schema only ever grows |
+| `wan_meta` | Its own schema counter (7); the schema only ever grows |
 
 ## Files that aren't databases
 
@@ -344,4 +345,4 @@ The oldest version that can upgrade directly is in the release notes as `min-upg
 - [Data layout](/internals/data-layout/) — how channels, versions and dev builds resolve their folders, and log discovery
 - [Persistence](/internals/persistence/) — how srv loads and writes `objects.db`, cross-channel agents, sagas
 - [Multi-instance & dev mode](/multi-instance/)
-- [Identity](/identity/) and [Memory](/memory/)
+- [Identity](/identity/) and [Mind](/memory/)
