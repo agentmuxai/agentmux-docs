@@ -1,0 +1,121 @@
+name: Pin bump
+
+# Opens the pull request that moves the `src/agentmux` pin to the AgentMux release that was just published, so the API
+# reference and the pages' source links follow each release.
+#
+# The pin is the code the pages were written against (plugins/source-links.mjs): source links, quoted line numbers,
+# checked facts and the generated API pages all read it, and pr-check.yml gates a pin move with the line-link,
+# doc-reference and catalog checks. So the deploy never moves it. This opens an ordinary pull request that changes
+# nothing but the pin and a changeset (scripts/pin-bump.mjs), and its checks say what the new code drifted from the
+# pages: green merges itself once it is reviewed; red is the drift pass for that release (CLAUDE.md, "Weekly drift pass").
+#
+# It runs when a release asks (a `repository_dispatch` of type `release`, sent by the release's own run in
+# agentmuxai/agentmux, the same one that starts deploy.yml, carrying the version) and by hand (no version: the latest
+# release). The pin only moves forward, and one pull request is opened per release (branch `pin-X.Y.Z`).
+#
+# The pull request is opened with a short-lived token for this repository alone from the actions broker, not with the
+# Actions token: a pull request opened with the Actions token starts no checks, and the Actions setting that lets a
+# workflow create pull requests also lets it approve them, so that setting stays off. The broker hands the token out
+# only to this file on main (a copy of it on a branch or in a pull request is refused). The token is asked for only
+# after everything that reads outside input has run, and after that only API calls use it.
+#
+# Every value that comes from outside (the version, the tag's commit) is checked against a strict pattern first and
+# reaches a script only through env:, never pasted into run: text.
+on:
+  repository_dispatch:
+    types: [release]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "AgentMux version X.Y.Z to pin to (empty: the latest release)"
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+  id-token: write # the OIDC token the actions broker checks
+
+concurrency:
+  group: pin-bump
+  cancel-in-progress: false
+
+jobs:
+  bump:
+    if: github.repository == 'agentmuxai/agentmux-docs'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+
+      - name: Install Node 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Is the pin behind this release?
+        id: decide
+        env:
+          # The release's own dispatch carries the version; a run by hand names one, or none.
+          VERSION: ${{ github.event.client_payload.version || inputs.version }}
+        run: |
+          set -euo pipefail
+          if [ -n "$VERSION" ]; then
+            node scripts/pin-bump.mjs decide --version "$VERSION" | tee -a "$GITHUB_OUTPUT"
+          else
+            node scripts/pin-bump.mjs decide | tee -a "$GITHUB_OUTPUT"
+          fi
+
+      - name: Nothing to open
+        if: steps.decide.outputs.action != 'bump'
+        env:
+          REASON: ${{ steps.decide.outputs.reason }}
+        run: echo "No pull request: $REASON" | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Ask the actions broker for a short-lived token that can open a pull request here
+        if: steps.decide.outputs.action == 'bump'
+        id: grant
+        uses: agentmuxai/agentmux/.github/actions/actions-broker@9b285145337e95325eea10a01b724ebdae2b9882
+        with:
+          broker-url: ${{ secrets.ACTIONS_BROKER_URL }}
+          entry: ci-docs-pin
+          mode: grant
+
+      - name: Read the token from the grant
+        if: steps.decide.outputs.action == 'bump'
+        id: token
+        env:
+          GRANT_FILE: ${{ steps.grant.outputs.grant-file }}
+        run: |
+          set -euo pipefail
+          # The broker masked every value it returned; this only moves the token to an output. A grant without one fails the job.
+          token="$(jq -r '.github.token // empty' "$GRANT_FILE")"
+          [ -n "$token" ]
+          echo "::add-mask::$token"
+          echo "token=$token" >> "$GITHUB_OUTPUT"
+
+      - name: Open the pull request
+        if: steps.decide.outputs.action == 'bump'
+        id: open
+        env:
+          GH_TOKEN: ${{ steps.token.outputs.token }}
+          VER: ${{ steps.decide.outputs.version }}
+          OLD: ${{ steps.decide.outputs.old }}
+          NEW: ${{ steps.decide.outputs.new }}
+        run: |
+          set -euo pipefail
+          node scripts/pin-bump.mjs open | tee -a "$GITHUB_OUTPUT"
+
+      # GitHub merges it once it has the review and the checks every pull request here needs, and no sooner: this
+      # approves nothing and skips nothing. A red pull request stays open for the drift pass.
+      - name: Ask the pull request to merge itself
+        if: steps.open.outputs.pr != ''
+        env:
+          GH_TOKEN: ${{ steps.token.outputs.token }}
+          PR: ${{ steps.open.outputs.pr }}
+        run: |
+          set -euo pipefail
+          gh pr merge "$PR" --repo "$GITHUB_REPOSITORY" --auto --squash
