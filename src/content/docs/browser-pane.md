@@ -333,6 +333,8 @@ With Dev mode on, the first **Inspect Element** opens Chromium DevTools for the 
 
 If the menu can't be shown, you get Chromium's native menu instead.
 
+Some sites handle right-click themselves and show their own menu (messengers do this for their messages). A plain right-click keeps the site's menu there. **Shift+right-click** always shows AgentMux's menu instead, wherever you click in the pane.
+
 ## Platform differences
 
 - **Selecting a pane by clicking in the page** works on Windows and macOS.
