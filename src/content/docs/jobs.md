@@ -11,6 +11,18 @@ The **Jobs** pane lists everything that runs by itself: scheduled jobs, [Drone](
 
 Each time a job was meant to run is a **run**, including the times it didn't (skipped or missed), each with its reason.
 
+## An agent job or a drone?
+
+A job is when something runs. It does one of two things: it wakes an agent with a prompt, or it runs a [drone](/drone/).
+
+Use a drone when the steps are the same every time: check a list, call an API, file a task, or message someone. Its runs are recorded step by step, and they don't use an agent's conversation. A sweep for approved pull requests every 2 hours is a drone.
+
+Use an agent job when each run needs an agent's judgement: read a console, compare, and recommend. A weekly ads report is an agent job.
+
+By default a run is skipped when its agent isn't running or is out of quota. The reason reads "agent not running". To deliver the newest missed run when the agent is back, set **if a run was missed** to run the latest one, or set the `Schedule` policy `catch_up` to `latest`. Use that for a one-time report that must not be lost.
+
+Open the pane with **Open Jobs** in the command palette (`open:jobs`).
+
 ## Where to find it
 
 Open it with **Open Jobs** in the command palette (`open:jobs`). The pane's title reads **Jobs**, and **Jobs · N failing** when N jobs are failing.

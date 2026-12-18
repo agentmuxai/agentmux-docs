@@ -7,7 +7,7 @@ description: "The Drone pane and the drones it builds: a graph of blocks that ru
 AgentMux is **alpha software** and under heavy active development. Many features described in these docs may be incomplete, unstable, or not yet implemented. Expect breaking changes between releases. We welcome bug reports and feedback on [GitHub Issues](https://github.com/agentmuxai/agentmux/issues) or [Discord](https://agentmux.ai/discord).
 :::
 
-A **drone** is a saved graph of blocks. Each block does one thing: run an agent, send a message, file a task, call a web API, test a condition. Edges between blocks say what runs next, and a block reads what the blocks before it said. A drone runs without anyone at the keyboard, so it is built for unattended work: you set it on a [job](/jobs/) and it runs when the job fires.
+A **drone** is a saved graph of blocks. Each block does one thing: run an agent, send a message, file a task, call a web API, test a condition. Edges between blocks say what runs next, and a block reads what the blocks before it said. A drone runs without anyone at the keyboard, so it is built for unattended work: you set it on a [job](/jobs/) and it runs when the job fires. When the work needs an agent's judgement instead, see [An agent job or a drone?](/jobs/#an-agent-job-or-a-drone).
 
 ## Where to find it
 
@@ -543,6 +543,6 @@ A drone is an agent's own when the agent made it or you gave it to the agent fro
 
 ## See also
 
-- [Jobs](/jobs/): triggers, caps, policy and the history of each run
+- [Jobs](/jobs/): triggers, caps, policy and the history of each run. [An agent job or a drone?](/jobs/#an-agent-job-or-a-drone) says which to use.
 - [Vault](/vault/): the entries an **API** block can send
 - [Kanban](/kanban/): where a **Task** block files its task
