@@ -126,6 +126,7 @@ From left to right:
 | ↑ ↓ | Network upload and download | — |
 | **R** **W** | Disk reads and writes | — |
 | **GFX** | Whether the window is drawn by the GPU (`HW`), in software (`SW`), or without WebGL. It turns red while this window's page is busy | The graphics panel |
+| **Notifications** (bell) | A bell with a count of the notifications you have not read. The bell turns red while an unread error is kept, and amber for an unread warning. It also counts the things under **To review** | The [notifications list](#the-notifications-bell) |
 | **Waiting on you** | One small button for each count above zero: a robot with the agents running (an agent counts as running when it has a process, with or without a pane), then, in the warning colour, the agents that ask you something, the Browser panes that need you, the Vault requests that wait on you, and the Kanban tasks that need you. A narrow bar shows one bell with the total instead. A bell-slash with a count shows asks that ended in the last 2 minutes | The list of what waits on you, one section each for **Asks**, **Browser**, **Vault** and **Tasks**, with who asks, what, how long it has waited and a button (**Go**, **Open** or **Answer**). With nothing waiting, it opens the [Swarm](/subagent-watcher/) |
 | **History** (clock icon) | How much agent history is kept on this computer. It sits just left of the token count | Where the history is kept |
 | ↑ ↓ (right) | Tokens your agents have sent and received this session in this window; other windows count their own | Token usage by service |
@@ -157,6 +158,24 @@ AgentMux watches MuxBus and the model API of each provider your agents use:
 Codex and Gemini join once one of their turns has reported. If an agent's CLI is pointed at a proxy or gateway, that address is watched as a service of its own, named with its host.
 
 On Windows, a change of network (a Wi-Fi switch, a VPN) is checked at once. Messages you type to an agent while its model API is out are held and sent when it answers; the agent's row in the [Swarm](/subagent-watcher/) says how many are held.
+
+### The notifications bell
+
+The bell keeps the toasts that appeared in this window, so one that went by while you were busy can be found again. They are kept on this computer for 30 days.
+
+The list opens above the bell and has two parts.
+
+**To review** is on top, when there is something to look at. A notice there is not a toast that happened; it is something AgentMux found that is worth a look, such as [Vault](/vault/) entries that are past their date, have no site, or that their site refused. Each notice has three buttons:
+
+- **Open** takes you to the thing, for a Vault notice the Vault's review list.
+- **Snooze** hides the notice for **1 day**, **1 week** or **Until the next update**. The choices open in the same card; **Cancel** closes them.
+- **Dismiss** removes the notice for the entries it names. If new entries turn up later, a new notice appears and counts only the new ones.
+
+**The history** is under it, newest first. Each row has its title, when it came, where it came from and a button that takes you to what it is about while that still exists, such as the pane, the settings or an agent. A toast you have not read has a marker. The filters above the list show **All**, **Unread** or only **Errors**. **Mark all read** clears the markers. **Clear…** asks before it empties the list.
+
+When AgentMux starts and there is something to review, one toast says how many things there are to look at and has an **Open** button for the list. Do Not Disturb holds it, and so does a window that is not in front.
+
+See [Settings](/settings/#notifications--tray) for the three switches.
 
 ### The token pill
 

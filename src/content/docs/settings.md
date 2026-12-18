@@ -232,6 +232,12 @@ This tab holds:
 - how much of a question a notification shows
 - a test notification
 
+**Notification history and review:**
+
+- keep a history of notifications, the list behind the [bell in the status bar](/window/#the-notifications-bell)
+- notices to review, such as Vault entries to look at, listed under **To review** in the bell
+- a toast at start that says how many things there are to look at (shown only while notices to review are on)
+
 **The system tray:** the tray icon, staying in the tray after the last window closes, and starting at login.
 
 See [Desktop notification settings](#desktop-notification-settings) and [App Settings](#app-settings).
@@ -741,6 +747,12 @@ See [What a paired device can see](/lan-discovery/#what-a-paired-device-can-see)
 | `notify:pause:allowattention` | boolean | `false` | While paused, still notify when an agent needs your input or review |
 | `notify:quiethours` | string | `""` | Daily quiet hours, local time, as `"HH:MM-HH:MM"` (it may span midnight, for example `"22:00-08:00"`). Works like a pause. Empty: none. |
 | `notify:taskbar:attention` | boolean | `true` | Badge the AgentMux taskbar button, and flash it once, while an agent needs you. Windows only. |
+
+| Setting | Type | Default | Description |
+|---------|------|---------|-------------|
+| `notify:history` | boolean | `true` | Keep each toast in the bell in the status bar, on this computer, for 30 days. Turning it off keeps what is already there. |
+| `notify:notices` | boolean | `true` | Look for things worth reviewing, such as Vault entries past their date, and list them under **To review** in the bell |
+| `notify:notices:toast` | boolean | `true` | Show one toast when AgentMux starts that says how many things there are to look at, with a button that opens the list. Do Not Disturb holds it. |
 
 On Windows, a notification can go straight to the Action Center with no banner drawn:
 
