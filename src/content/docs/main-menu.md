@@ -1,12 +1,12 @@
 ---
 title: Main menu & command palette
-description: The AgentMux logo menu in the top tab bar lists global actions and preferences; the command palette (Ctrl+Shift+P / ⇧⌘P) gives keyboard-driven access to a wider set of commands.
+description: The AgentMux logo menu in the top tab bar lists global actions and preferences; the command palette (Ctrl+Shift+P / ⇧⌘P) searches commands, places in the app, settings, agents, tasks, workspace files, Vault labels and what you typed into agents.
 ---
 
 AgentMux groups global actions into two surfaces:
 
 - The **AgentMux logo menu** (the AgentMux logo) at the start of the top tab bar — mouse-friendly, organized by category.
-- The **command palette** (`Ctrl+Shift+P` / `⇧⌘P`) — keyboard-driven, searchable list of every registered command.
+- The **command palette** (`Ctrl+Shift+P` / `⇧⌘P`) — keyboard-driven, searchable launcher for commands, views and sections, settings, agents, tasks, workspace files, Vault labels and input history.
 
 ## AgentMux logo menu
 
@@ -42,11 +42,24 @@ Quitting AgentMux doesn't close its windows: the next launch opens every window 
 
 ## Command palette (Ctrl+Shift+P / ⇧⌘P)
 
-Press `Ctrl+Shift+P` (Windows/Linux) or `⇧⌘P` (macOS) from anywhere to open the palette; `Ctrl+P` / `⌘P` also work outside a terminal, where `Ctrl+P` is the shell's history key. Each command shows its category and shortcut. Type to filter, arrow keys to navigate, Enter to run.
+Press `Ctrl+Shift+P` (Windows/Linux) or `⇧⌘P` (macOS) from anywhere to open the palette; `Ctrl+P` / `⌘P` also work outside a terminal, where `Ctrl+P` is the shell's history key. Each row shows its name and where it lives (a breadcrumb for places, settings and tasks), with a shortcut when it has one. Type to filter, arrow keys to navigate, Enter to run. Press `Shift+Enter` (or hold `Shift` and click) to open a destination, setting or file in a new pane or window where that applies.
+
+While the box is empty, rows are grouped: **recently used** first (the last picks, up to eight), then **open**, **view**, **settings**, **split**, **window**, **tab**, **pane**, **agent**, **tasks**, **files**, **vault**, **dev** and the rest. Typing ranks all results together: an exact name comes first, then a prefix, a word start or a word anywhere, then a match in the breadcrumb or keywords, with fuzzy matching for typos. Multi-word queries match across the breadcrumb ("sounds volume" finds **Volume** under **Sounds › Tool-call tones**).
 
 ![The command palette before typing: a search box and the list of commands, each with its category and shortcut](../../assets/screenshots/chrome/chrome-command-palette.png)
 
 ![The command palette filtered by "split": Split Down and Split Right](../../assets/screenshots/chrome/chrome-command-palette-filtered.png)
+
+The palette finds:
+
+- **Commands** — every command below, in its category. Press `Shift` with an entry to open a new pane.
+- **Views and sections** — every destination in the [deep-link](/deep-links/) registry, down to its section, with its full breadcrumb, such as **Connectors › Accounts**. Choosing one opens that pane or section; if it can't open, the refusal is shown.
+- **Settings** — every row of the Settings pane, with its path above it (for example **Volume** over **Sounds › Tool-call tones**). Choosing one opens Settings on its section and marks the row; a setting that lives in another pane opens that pane, and a setting that exists only in dev mode appears only while dev mode is on.
+- **Agents** — found by name, seat or state, each marked in the agent's colour with its provider's logo. Choosing one brings its pane forward, in whichever tab or window it is, or opens it if it has none.
+- **Kanban tasks** — each task's title and board, found by its title, number, board, stage, holder or the agents it names. Choosing one opens the Kanban on its board with the card marked. A task's prompt and result are never searched.
+- **Workspace files** — the files under the folder an open local Files pane is showing, by name and workspace-relative path, with the Files pane's own exclusions (hidden entries, `.git`, `node_modules`). Choosing one opens it in the Editor; `Shift+Enter` opens it in a new window. They appear only while you type, and no file contents are searched.
+- **Vault entries** — the labels of **Login**, **API key** and **Note** entries only, from the list a Vault view has already loaded, with the entry's section as its detail. Cards, bank accounts and ID entries, entries tagged `master` or `person-only`, and archived entries are left out. Choosing one opens the Vault on the entry and marks it; no value is ever fetched or shown. While the Vault is locked, its list has not loaded, or it changed since it was read, no Vault rows appear; opening the palette never asks for the Vault's unlock.
+- **Input history** — what you typed into agents, each row naming the agent it was sent to. These join only while you type, after a short pause, at most 20 and below the local results. Choosing one brings that agent's pane forward.
 
 Registered commands are grouped by category:
 
@@ -63,11 +76,9 @@ Registered commands are grouped by category:
 | **Dev** | Toggle DevTools (only while Dev mode is on) |
 | **Help** | Online Docs |
 
-After the commands the palette lists your agents, found by name, seat or state, each marked in the agent's colour with its provider's logo. Choosing one brings its pane forward, in whichever tab or window it is, or opens it if it has none.
-
 Searching for "accounts", "mcp" or "remotes" also finds **Connectors**, and "skills" finds **Mind**.
 
-The palette is **not exhaustive** — most navigation shortcuts (Connect Remote, Focus Block N, raw tab-switching, etc.) are reachable only via [keybindings](/keybindings/), not from the palette.
+The palette is **not exhaustive** — navigation shortcuts without a command or destination (Focus Pane N, raw tab-switching, and so on) are reachable only via [keybindings](/keybindings/), not from the palette.
 
 ## Why two surfaces?
 

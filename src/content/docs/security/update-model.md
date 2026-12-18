@@ -56,6 +56,8 @@ Releases are built by the `release.yml` workflow in the AgentMux repository and 
 
 The Windows installer is built with **Inno Setup** (`packaging/windows/agentmux.iss`). By default it installs for the current user, into `%LOCALAPPDATA%\Programs\AgentMux`, without an administrator prompt; its first dialog lets you install for all users instead. It adds a Start-menu shortcut and, if you tick the box, a desktop shortcut. It creates no firewall rules, services or scheduled tasks.
 
+An upgrade copies the new frontend to `runtime\frontend.next` beside the current one and swaps it into `runtime\frontend` only after the copy is complete, so an upgrade that stops early leaves the previous `index.html` and its assets usable. If the swap fails, setup puts the previous frontend back when it can and exits non-zero, so a silent upgrade reports the failure. If an earlier setup stopped between moving the old frontend aside and putting the new one in place, the next setup restores it before doing anything else. A packaged install started without its frontend refuses to start and shows an **AgentMux — install incomplete** notice naming the missing file and the installer to run again; see [Maintenance and updating](/window/#maintenance-and-updating) for the Windows upgrade hand-off, setup log and result file.
+
 Start-at-login is a separate, opt-in setting in the app. On Windows it creates a scheduled task named `AgentMux`. The uninstaller doesn't remove that task; turn the setting off before uninstalling, or remove it with `schtasks /Delete /TN "AgentMux" /F`.
 
 ## Code signing, per platform

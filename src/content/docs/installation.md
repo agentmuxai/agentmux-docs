@@ -344,6 +344,8 @@ You can also click the version in the status bar to open the instance panel and 
 
 Either way the file is checked against the release's signed manifest (see [Update model](/security/update-model/#signed-releases)). **Upgrade & restart** waits for your agents to finish their turns, installs it and starts AgentMux again. Your tabs come back and your agents resume. See [Window → Maintenance and updating](/window/#maintenance-and-updating) for the buttons and what each one does.
 
+On a Windows installer install, **Upgrade & restart** hands the update to a hidden installer script that waits for AgentMux to exit, verifies and runs the installer, checks the new files and launcher, and starts AgentMux again only when the install is complete. A failed or incomplete install is reported with its setup log; the previous version opens only if its frontend files are still in place, and when the installed files are incomplete nothing is started. If AgentMux is started with an incomplete install, it shows an **AgentMux — install incomplete** notice and does not open a window. See [Window → Maintenance and updating](/window/#maintenance-and-updating).
+
 ### The version panel
 
 The instance panel that opens from the version also tells you about this install, in plain words:

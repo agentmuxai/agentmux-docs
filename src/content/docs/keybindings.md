@@ -94,7 +94,7 @@ A Browser pane's page has its own per-site zoom ([Browser pane](/browser-pane/#z
 | Type into all terminals | ⇧⌘M | Ctrl+Alt+Shift+M |
 | Clear | ⌘K | Ctrl+Shift+L |
 | Copy | — | Ctrl+Shift+C |
-| Paste | — | Ctrl+Shift+V |
+| Paste | — | Ctrl+V, Ctrl+Shift+V |
 | Open the pane menu (a plain right-click goes to the program) | ⇧ + right-click | Shift + right-click |
 
 `Shift`+right-click is for a terminal whose program has asked for mouse reports (tmux with `mouse on`, vim). A plain right-click then goes to the program; without such a program a right-click opens the pane menu as usual. On macOS, **Settings ▸ Terminal ▸ Option as Meta (macOS)** makes `Option` send Meta, for `Option+B` and `Option+F` word moves in tmux, the shell and Emacs. See [Mouse, clipboard and the Option key](/pane-types/#mouse-clipboard-and-the-option-key).
@@ -213,7 +213,7 @@ Typing `/shutdown` (or `/quit`, or `/exit`) and sending it shuts the agent down 
 
 `Ctrl + F`, on every platform, opens or closes the search bar for the conversation. In the search bar, `Enter` goes to the next match, `Shift + Enter` to the previous one, and `Esc` closes it.
 
-The Shell drawer at the bottom of an Agent pane is a terminal. There, `Ctrl + Shift + V` pastes and `Ctrl + Shift + C` copies the selected text, on every platform, as in a Terminal pane (`frontend/app/view/agent/components/shell-drawer-keys.ts`, `handleShellDrawerKeydown`).
+The Shell drawer at the bottom of an Agent pane is a terminal. There, `Ctrl + V` or `Ctrl + Shift + V` pastes and `Ctrl + Shift + C` copies the selected text, on every platform, as in a Terminal pane (`frontend/app/view/agent/components/shell-drawer-keys.ts`, `handleShellDrawerKeydown`).
 
 ## Browser panes
 

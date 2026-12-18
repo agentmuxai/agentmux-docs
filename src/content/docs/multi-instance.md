@@ -234,6 +234,8 @@ This is independent of tear-off: it applies whenever two different versions laun
 
 A second one of another version waits about 20 seconds for it to leave (an upgrade restarts the server, and the old one may still be going). It then starts without the shared folder: its agents, accounts and history are the channel's own until you restart it alone, and AgentMux records an incident that says so.
 
+While it runs without the shared folder, the status bar shows a warning chip, **Running without your accounts**. Click it to see which AgentMux holds the folder (its version and channel, and its process id) and what to do: update the holder to this version or close it, then restart this one (when the holder is a Headless server that is being updated to this version, restart this one when that update has finished). Its **Version & updates** button opens the instance panel. Agents calling `Presence` or `Identity` also get the same warning line appended to their answer.
+
 When the new version first has to update the shared data and the other one still holds it, it does not start. The desktop shows a dialog, **AgentMux cannot start yet**, that names the running AgentMux (its version, and its channel when it has one) and says to close it and open AgentMux again.
 
 When the one that holds the folder is an older [AgentMux Headless](/headless-server/), the desktop first asks that server to upgrade to its own version, as `agentmux update --yes` does, and waits up to two minutes for it.
