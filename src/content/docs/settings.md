@@ -592,7 +592,7 @@ Token values are never shown to the Settings pane or to agents. Where `target` i
 
 ## Job Caps
 
-The spending caps every [job](/jobs/#caps) starts with. They have no control in Settings: set them in `settings.json`. A job can set lower figures of its own in its editor; only you raise one above these.
+The spending caps every [job](/drone/#caps) starts with. They have no control in Settings: set them in `settings.json`. A job can set lower figures of its own in its editor; only you raise one above these.
 
 | Setting | Type | Default | Description |
 |---------|------|---------|-------------|
@@ -733,7 +733,7 @@ See [What a paired device can see](/lan-discovery/#what-a-paired-device-can-see)
 | `notify:os:messageneedsreview` | boolean | `true` | Notify when an agent receives a message that needs your review before it acts. The notification never contains the message. |
 | `notify:os:cloudsignedout` | boolean | `true` | Notify once when this AgentMux is signed out of MuxBus and agents stop getting messages from other computers and GitHub |
 | `notify:os:accountunavailable` | boolean | `true` | Notify once per account when its agents reach a weekly usage limit or need you to sign in again. The notification never names the account. |
-| `notify:os:jobfailed` | boolean | `true` | Notify once when a [job](/jobs/) starts failing: one notification per streak, not per run. |
+| `notify:os:jobfailed` | boolean | `true` | Notify once when a [job](/drone/#jobs) starts failing: one notification per streak, not per run. |
 | `notify:os:vaultexpiring` | boolean | `true` | Notify when a [Vault](/vault/) entry's expiry date is 14 days away, 3 days away and on the day, once each. The notification names the entry by its label, never its value. |
 | `notify:os:summary` | boolean | `true` | Show what the agent is on as a small line under its notifications: its own status line when it is recent, else the Kanban task it holds. Left out when there is neither. |
 | `notify:os:preview` | string | `"redacted"` | How much of an agent's question the notification shows: `"redacted"`, `"full"` or `"none"`. Credential and destructive keywords always replace it with a generic message. |
