@@ -38,6 +38,7 @@ export default defineConfig({
 		'/armory': '/connectors',
 		'/warden': '/pane-types',
 		'/internals/warden': '/pane-types',
+		'/jobs': '/drone',
 	},
 	integrations: [
 		// Fails the build on a link into the agentmux source that doesn't resolve.
