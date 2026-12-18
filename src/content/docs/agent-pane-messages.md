@@ -293,7 +293,7 @@ When an agent can't take a turn, one panel above the message box says why, in on
 | **Stopped** | "This agent is stopped. Its conversation is kept." **Start** |
 | **No account linked** | The agent has no account for its provider. **Sign in**, **Use an existing account…** (when one fits), **Open Connectors → Accounts**, **Dismiss** |
 | **Sign-in expired** | The stored sign-in was refused when it was refreshed. **Sign in again**, **Use an existing account…**, **Details**, **Dismiss** |
-| **Signed out** | The provider refused the sign-in the agent was using. **Sign in again**, **Use an existing account…**, **Sign in via terminal**, **Copy details**, **Details**, **Dismiss** |
+| **Signed out** | The provider refused the sign-in the agent was using. **Sign in again**, **Use an existing account…**, **Sign in with terminal**, **Copy details**, **Details**, **Dismiss** |
 | **The model route is out of credits** | The route the agent runs on has no credits left, so every agent on it waits. **Open Connectors → Accounts**, **Retry now**, **Copy details**, **Details**, **Dismiss** |
 | **The model route refused the request** | **Open Connectors → Accounts**, **Retry now**, **Copy details**, **Details**, **Dismiss** |
 | **No Antigravity license** or **Account not eligible** | Google says the account can't use Antigravity: a Google Workspace admin has to enable it, or use a personal Google account. **Add another account…**, **Open Connectors → Accounts**, **Copy details**, **Details**, **Dismiss** |

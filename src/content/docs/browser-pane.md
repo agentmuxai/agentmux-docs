@@ -444,7 +444,7 @@ If the stopped address is the pane's very first page, or a redirect on the way t
   - The agent's answer says when you approved the click, and says so when no approval was asked because the click submits no form and its name says nothing that commits.
 - **Waiting for you.** A call that needs your answer (a committing click, a hand-off) waits about 8 seconds, so a quick **Approve** gives the agent the finished result.
   - If you haven't answered by then, the agent is told it is waiting for you and ends its turn, so you can ask it questions while you decide.
-  - When you answer, AgentMux carries out exactly what you approved, if the page still matches what you saw. A hidden field the page rewrites by itself, such as an anti-forgery token or a timestamp, doesn't count as a change.
+  - When you answer, AgentMux carries out exactly what you approved, if the page still matches what you saw. A hidden field the page rewrites by itself, such as an anti-forgery token or a timestamp, doesn't count as a change. If the same page re-rendered and replaced the element, AgentMux finds it again by its role and name when exactly one element matches, uses that one, and says so in the answer.
   - AgentMux tells the agent how it went: done, declined, timed out, void (the page changed or you took the pane over) or failed.
   - The agent's other actions on that pane are refused until then.
   - An agent that ended its turn with a request still open shows as waiting for you.
@@ -549,6 +549,7 @@ An agent fills a secret field in one of four ways:
   - On a form that also asks for the current password it changes the account's password, asks every time, and keeps the new password beside the saved one until the form is sent with it.
 - **With a saved sign-in.** `signin` types a Login you saved in the [Vault](/vault/) for this site and this tab's [profile](#profiles-and-incognito) into the sign-in form the page shows now.
   - The agent never sees the user name or the password.
+  - The answer names the account the page itself shows after the password is typed (up to four addresses, from an account chooser's tiles, an account heading or an account label), or says the page does not show which account this sign-in is for. When the page shows an account and it is not the Vault login's user name, the answer warns that submitting may sign in as that account and to take a snapshot before submitting; the warning names only what the page shows, never the login's user name.
   - It goes ahead on the agent's reason, with no question, when the form is of a site the login is saved for (see [Uses that need no question](/vault/#uses-that-need-no-question)).
   - It still asks, with **Deny**, **Allow once** and **Always for *agent* on *site***, for a login tagged `person-only` or `master`. A form of a site the login is not saved for, or a field in a frame of another site than its page, is refused rather than asked.
   - Under an **Always** you already gave, the pane shows "*agent* is signing in to *site* as *al\*\*\** with your saved sign-in" with a **Stop** button for 5 seconds before it types.
@@ -575,7 +576,7 @@ An agent's use of an API key, a login or a note goes ahead on its reason and is 
 - **Select.** `select` works on a native list and on a custom dropdown (a control with the `combobox` role, or one that opens a listbox), including one that draws its options in a layer elsewhere on the page.
   - If no option matches, AgentMux types the text into the control and takes the first match.
 - **Long dropdowns.** A closed dropdown with more than 12 options shows as `[N options]` in a snapshot instead of one line per option. A snapshot with `scope` on the dropdown lists them.
-- **Changed pages.** A click on an element the page has removed since the snapshot fails with "the page changed since the snapshot (the element is gone); take a new snapshot".
+- **Changed pages.** A click on an element the page has removed since the snapshot fails with "the page changed since the snapshot (the element is gone); take a new snapshot". If the same page re-rendered and replaced the node, AgentMux re-finds the element by its role and name when exactly one element matches, uses it, and says in the answer that the page re-rendered.
 - **Frames.** A snapshot waits briefly for iframes that are still loading, so a step that loads inside a frame isn't read as empty.
   - References inside a frame look like `f1e3`, and `scope` also takes one, such as `f1e12.e1`.
   - In a pane limited to some sites, frames from other sites show their contents with no references.

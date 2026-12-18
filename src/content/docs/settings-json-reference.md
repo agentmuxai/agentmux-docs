@@ -450,7 +450,7 @@ The families `app:*`, `term:*`, `window:*`, `widget:*`, `blockheader:*`, `teleme
 
 | Key | Type | Default | Allowed values | Platform | Description |
 |---|---|---|---|---|---|
-| `palette:recent` | list of strings | `[]` | — | All | The commands you ran from the command palette, newest first (the last 20), by command id. Kept by AgentMux; clear them with the palette command Clear Recently Used Commands. |
+| `palette:recent` | list of strings | `[]` | — | All | The entries you picked from the command palette, newest first (the last 20), by entry id (a command, destination, setting, task, file, Vault entry, agent or input history entry). Kept by AgentMux; clear them with the palette command Clear Recently Used Commands. |
 | `agentpicker:sortby` | string | Unset | `"recent"`, `"name"`, `"type"` | All | The order you last chose in the agent picker. Kept by AgentMux. When left out: unset until you choose one. |
 | `agentcreate:lastruntime` | string | Unset | `"host"`, `"container"` | All | The runtime you last chose yourself in the new-agent form, which the form preselects next time. Kept by AgentMux. When left out: unset until you choose one. |
 | `nativememory:sortby` | string | Unset | `"tokens"`, `"name"`, `"count"`, `"provider"` | All | The order you last chose in the Mind pane's agent list. Kept by AgentMux. When left out: unset until you choose one. |

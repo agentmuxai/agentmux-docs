@@ -25,7 +25,7 @@ The button and the command bring back the Kanban already open in the tab. If the
 
 Shift-click the button to open another.
 
-The pane's title counts the tasks that need you: **Kanban · 2 need you**. The board loads tasks only while the pane is shown.
+The pane's title counts the tasks that need you: **Kanban · 2 need you**. The board reads the task list once and then only the changes that arrive; while its window is hidden it reads nothing and catches up when the window is shown again, and while the window is visible but not in use it refreshes less often.
 
 Clicking an agent on a card, in the drawer or in the strip of agents shows that agent's own pane.
 
@@ -89,7 +89,7 @@ A build card shows a **spec #12** pill with the spec's state, and a spec card a 
 
 Any other task goes from Backlog to In progress, Review, Merged and Released. An agent files a feature as that pair in one call with `Tasks` `enqueue` and `first: "spec"` or `"research"`.
 
-AgentMux notices when a task's pull request merges, and, from the repository's public releases, when a release ships it. Finished tasks stay on the board for 7 days after they last changed; a release counts as a change. A private repository's tasks reach **Merged** when their agent completes them and never reach **Released**.
+AgentMux notices when a task's pull request merges, and, from the repository's public releases, when a release ships it. A finished task shows on the board for 7 days after it last changed (a release counts as a change); older finished tasks are still available, and **Show older finished tasks** at the bottom of a finished column loads them in pages. A private repository's tasks reach **Merged** when their agent completes them and never reach **Released**.
 
 In a narrow pane the board is one list, **Needs you** first, with **Merged** and **Released** folded. A bar at the top of the list has a link for each section with its name and count, which scrolls to it and opens it when it is folded. It also has **Collapse all**, which folds every section (the button then reads **Expand all**).
 

@@ -426,7 +426,7 @@ An action that makes or changes an entry takes a `reason`: one line of 8 to 300 
   - The question and an **Always** cover that frame on that page only (**Always on *page* (*frame* fields)**), so the same frame on another page asks again.
   - A field that ignores a value set on it is typed into key by key.
 - **Signing in:** the `Browser` tool's `signin` types a Login you saved for the site of the sign-in form the page shows, in that browser tab's profile, into the form.
-  - The agent never sees the user name or the password, and gets back only which entry was used and on which site.
+  - The agent never sees the user name or the password. It gets back which entry was used, the site, and the account the page itself shows (up to four addresses from the page's account chooser, heading or labels), or a line saying the page does not show which account the sign-in is for. If the page shows an address other than the login's user name, the answer warns that submitting may sign in as that account and to check the page first; the warning never reveals the login's user name.
   - If more than one saved sign-in fits the page, it names one by its id.
   - It goes ahead on the agent's reason, with no question, when the form is of a site the login is saved for (see [Uses that need no question](#uses-that-need-no-question)).
   - It still asks, with **Deny**, **Allow once** and **Always for *agent* on *site***, for a login tagged `person-only` or `master`. The prompt reads "*agent* wants to sign in to *site* as *al\*\*\**".
