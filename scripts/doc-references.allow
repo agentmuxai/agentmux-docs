@@ -28,3 +28,7 @@ unknown_recipient
 unsupported_body
 unsupported_critical
 jekt:require_sealed
+# Notification history and notices (agentmux 4ceb84e3a5): in the agentmux code from the pin that carries it; drop these three lines when the pin moves past it.
+notify:history
+notify:notices
+notify:notices:toast
