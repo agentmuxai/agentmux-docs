@@ -1,6 +1,6 @@
 ---
 title: Jekt v2
-description: What a Jekt v2 message is, whether it arrived, the Jekt card and fingerprint in Settings > Devices, allowing a service, and sealed bodies.
+description: What a Jekt v2 message is, whether it arrived and what happens when no receipt comes, messages in order, the Jekt card and fingerprint in Settings > Devices, allowing a service, and sealed bodies.
 ---
 
 :::caution[Alpha Software]
@@ -17,9 +17,28 @@ A v2 message starts with the same marker line as any jekt. It adds `V=2`, `KIND=
 
 ## Did it arrive?
 
-An agent that sent a v2 message can ask where it stands with the `Message` tool, action `receipt`, giving the message id the send answered with. The answer is one of `sent` (no receipt yet), `accepted`, `delivered`, `refused` with the reason (one of the [refusal codes](/internals/jekt-protocol/#refusal-codes)), or `expired`. A message sent as version 1, one older than this computer remembers, and one that was not the asking agent's all answer `unknown`.
+An agent that sent a v2 message can ask where it stands with the `Message` tool, action `receipt`, giving the message id the send answered with. The answer is one of:
 
-A message that was signed is delivered once. An exact repeat of it is refused, and the memory of what was delivered is kept across a restart.
+- `sent`: no receipt yet.
+- `resending`: no receipt has come, and the message is being sent again. The answer says how many attempts were made and when the next is due.
+- `accepted`: the receiving AgentMux has the message and will deliver it, or end it as `expired`.
+- `delivered`, or `delivered (probably)`: the receiver answered that the id was used before, and it is an AgentMux that takes no repeats, so the first attempt most likely arrived.
+- `refused` with the reason (one of the [refusal codes](/internals/jekt-protocol/#refusal-codes)), or `expired`.
+- `gave up`: every attempt was made and nothing was learned. The receiver may have the message; the sending agent is told once.
+
+A message sent as version 1, one older than this computer remembers, and one that was not the asking agent's all answer `unknown`.
+
+### When no receipt comes
+
+A v2 message to an AgentMux on the same network is kept until it is settled. When no receipt has come, it is sent again after 5 seconds, 15 seconds, 1 minute, 5 minutes, 15 minutes and then every 30 minutes, at most 24 times and never after its expiry (a message with no expiry is kept for a day). Each attempt is signed again and says the same thing. An `accepted` receipt ends the sending; the receipt that settles the message ends the entry. Messages waiting for a receipt are kept across a restart. A message to an AgentMux that takes no repeats is sent once. When this computer is already keeping as many messages as it may, a new one is refused and the sending agent is told.
+
+A message that was signed is delivered once, however many times it is sent. The receiving AgentMux answers each repeat with a fresh receipt and does not deliver it again. A different message under the id of one already taken is refused as `replayed`. The memory of what was delivered is kept across a restart.
+
+## Messages in order
+
+An agent that sends several messages to another agent can have them delivered in the order they were sent. AgentMux numbers the messages of a conversation (the same sender, the same recipient and the same thread) when the receiving AgentMux says it orders, and keeps the count across a restart. The receiving AgentMux delivers a message when the ones before it have been delivered. When one is missing it waits for at most 10 seconds, then delivers the rest and says so.
+
+The recipient reads this in the marker: `SEQ=<n>` is the message's number, and `ORDER=` is `in-order`, `late` (a message that was missing when the others went and came after them) or `after-gap:<k>` (delivered after the wait with `k` numbers still missing). Both are the receiving AgentMux's own record, never something the sender wrote. A message with no number is delivered as soon as it arrives. A message held for an agent that is not running is not ordered and arrives with neither field.
 
 ## The Jekt card and fingerprint
 

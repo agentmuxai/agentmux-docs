@@ -28,3 +28,6 @@ unknown_recipient
 unsupported_body
 unsupported_critical
 jekt:require_sealed
+
+# Jekt 2.1 (agentmux #10465): the refusal code of a full outbox is in the agentmux code from the pin that carries it; drop this line when the pin moves past it.
+outbox_full
