@@ -128,6 +128,7 @@ The `Message` tool returns exactly one of these:
 | `HELD for <to> (quota)` | Held because quota mode is tight and the agent has no turn in flight ([Durable hold](#durable-hold)). Send again with `urgent: true` only if it can't wait. |
 | `Message delivery failed (needs_login)` / `(unavailable)` / `(not_found)` | The agent could not start because it is not signed in, its account is out of quota, or no agent of that name was reachable, and the message could not be kept. |
 | `Message delivery failed: <reason>` | For example `agent not found`, an ambiguous name, `identity mismatch`, `rate limit exceeded`, `hold full`. |
+| `refused` with `outbox_full` | This computer is already keeping as many messages waiting for a receipt as it may ([When no receipt comes](/jekt-v2/#when-no-receipt-comes)). Send it again when some have been answered. |
 
 A sender MUST NOT resend a jekt that was `QUEUED` or `HELD`, except an `idle` or `quota` one that cannot wait.
 
@@ -300,7 +301,7 @@ The proof is a fact the scheduler sets in process, never read from a request. A 
 Every jekt is delivered wrapped in this block. `SEP` is 60 × U+2500 `─`.
 
 ```text
-[JEKT:V=<version> FROM=<from> TO=<to> TIER=<tier> DELIVERY=<delivery>[ HELD_FOR=<n>s] TRUST=<trust>[ SERVICE=<name>][ PERSON=<handle>:<id>][ JOB=<job> FOR=<for>][ INSTANCE=<label> INSTANCE_STATUS=<status>][ SIG=<sig>][ ESCALATE=<escalate>][ FILES=<n>][ KIND=<kind>] REPLY=<reply>[ EXPIRES=<unix-seconds>][ QUOTE=<status>[:<person>:<hash>]][ SENDER_MARKED=1] MSGID=<id> PRIORITY=<priority> TS=<unix-seconds>]
+[JEKT:V=<version> FROM=<from> TO=<to> TIER=<tier> DELIVERY=<delivery>[ HELD_FOR=<n>s] TRUST=<trust>[ SERVICE=<name>][ PERSON=<handle>:<id>][ JOB=<job> FOR=<for>][ INSTANCE=<label> INSTANCE_STATUS=<status>][ SIG=<sig>][ ESCALATE=<escalate>][ FILES=<n>][ KIND=<kind>] REPLY=<reply>[ EXPIRES=<unix-seconds>][ QUOTE=<status>[:<person>:<hash>]][ SEQ=<n> ORDER=<order>][ SENDER_MARKED=1] MSGID=<id> PRIORITY=<priority> TS=<unix-seconds>]
 SEP
 From: <from> | To: <to> | ts=<unix-seconds>
 [warning line, followed by a blank line]
@@ -322,6 +323,7 @@ Reply: mcp__agentmux__Message (action "send", to "<from>"), not a built-in SendM
 | `REPLY=` | Whether the sender wants an answer: `none`, `optional` or `required`. A reply to a message marked `REPLY=none` is refused. |
 | `EXPIRES=` | Present when the sender set a time after which the message must not be delivered (a Unix time). |
 | `SERVICE=` | Present only on a message from a [service the person allowed](/jekt-v2/#allowing-a-service): its name. |
+| `SEQ=` and `ORDER=` | Present when the sender numbered the message in its conversation and it was delivered in its turn ([Messages in order](/jekt-v2/#messages-in-order)). `SEQ` is the number. `ORDER` is `in-order`, `late` or `after-gap:<k>`. Both are written by the receiving AgentMux from its own record. |
 | `QUOTE=` | Present when the message carries words a person typed. Its first part is `person-attested`, `person-attested-stale`, `unattested` or `invalid`. Only `person-attested` is the person's own words, and the words shown after the body in a `[QUOTED …]` block come from the checked quote, never from the sender's text. |
 
 The priority, `KIND` and `REPLY` of a v2 message are signed, so a copy that was changed on the way does not arrive.
@@ -391,7 +393,8 @@ A receiving AgentMux refuses a v2 message with one of these codes. When more tha
 | `unsupported_critical` | The envelope marks a field as required that this AgentMux does not understand. |
 | `too_old` | The message was made longer ago than the signature window allows, or too far in the future. |
 | `expired` | The sender's own expiry time has passed. |
-| `replayed` | An exact copy of this message was already delivered. |
+| `replayed` | A different message under the id of one already taken. (A repeat of the same message is answered, not refused: [When no receipt comes](/jekt-v2/#when-no-receipt-comes).) |
+| `busy` | The receiving AgentMux is keeping as many messages as it may. It says nothing about the message: the sender keeps it and sends it again. |
 | `unknown_recipient` | No such agent on this install, or the body was sealed to another install. |
 | `not_permitted` | The recipient exists, but its person does not let this sender reach it, or a service sent a kind or tier it was not allowed. |
 | `unsupported_body` | The body is in a form this AgentMux cannot read. |
