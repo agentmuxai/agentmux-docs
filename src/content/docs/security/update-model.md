@@ -144,7 +144,7 @@ Hermes Agent is a Python program. AgentMux downloads a pinned `uv` (checked agai
 | Muse Code | Meta's release of `muse` | 1.4.14-R7309.1 |
 | Hermes Agent | PyPI `hermes-agent`, with its hash-locked dependencies | 0.19.0 |
 
-AgentMux runs its own copy at the pinned version, never one you installed yourself, unless you switch on **Use the CLI on my PATH** for that CLI in the Toolchain pane.
+AgentMux runs its own copy at the pinned version, never one you installed yourself, unless you switch on **Use my own installed harness** for that harness in the Toolchain pane.
 
 It turns off self-update where the CLI allows it, so the pinned version doesn't change under a running agent: Grok Build gets `GROK_DISABLE_AUTOUPDATER=1` and Muse Code `MUSE_NO_AUTO_UPDATE=1`. Hermes Agent runs with `HERMES_DISABLE_LAZY_INSTALLS=1`, so it installs nothing while it runs.
 

@@ -57,7 +57,7 @@ See `resolveEffectiveVendor()` in `frontend/app/view/agent/providers/catalog.ts`
 
 Before spawning, AgentMux resolves the CLI binary path via the `ResolveCliCommand` RPC. The resolution order is:
 
-1. **Your own copy**, only for a provider you switched on **Use the CLI on my PATH** for in the Toolchain pane (`cli:usepath`): the CLI on `PATH`, else in the folder its own installer uses by default (a running AgentMux keeps the `PATH` it started with).
+1. **Your own copy**, only for a provider you switched on **Use my own installed harness** for in the Toolchain pane (`cli:usepath`): the CLI on `PATH`, else in the folder its own installer uses by default (a running AgentMux keeps the `PATH` it started with).
    - AgentMux uses it as it is.
 2. **AgentMux-managed install**, for every provider: `~/.agentmux/shared/cli/<provider>/<pinned version>/`, shared by every AgentMux version and channel on the machine.
    - AgentMux installs it there at the pinned version the first time it's needed (`npm install` for the npm packages; a checksum-checked download for Grok Build and Muse Code; a pinned `uv` installing a hash-locked wheel into a private Python for Hermes Agent), so agents run a known, tested version regardless of what the user has globally installed.

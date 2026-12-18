@@ -10,7 +10,7 @@ This guide walks through creating and running an agent. In AgentMux an agent is 
 
 ## Harnesses and providers
 
-A **harness** is the CLI tool that runs an agent, such as Claude Code or Codex CLI. The UI and the code mostly call it a "provider". A harness is distinct from the **model vendor**, the LLM backend that actually serves its responses.
+AgentMux is a software factory, and a **harness** is one of its machines: the program that runs an agent on the factory floor, such as Claude Code or Codex CLI. The **model** is the brain that drives the machine; a model vendor is the LLM backend that actually serves its responses. The UI and the code mostly call a harness a "provider". Pick the machine first, then its brain; changing the brain later never changes the machine.
 
 AgentMux knows ten providers: Claude Code, Codex CLI, Antigravity CLI, Pi, GitHub Copilot CLI, OpenCode, Grok Build, DeepSeek Harness, Muse Code and Hermes Agent. They're defined in `frontend/app/view/agent/providers/catalog.ts` (`PROVIDERS`) and `crates/srv-core/src/backend/providers.rs`. The agent picker has a template for each.
 
@@ -53,9 +53,9 @@ AgentMux does not check this for you: each vendor's terms decide, and they chang
 
 [Model routes](/model-routes/) always bill per token, and AgentMux counts what they spend.
 
-## You don't need to preinstall the agent CLIs
+## You don't need to preinstall the harnesses
 
-AgentMux manages its own agent CLIs and installs every one of them itself, at the version it was tested with, into `~/.agentmux/shared/cli/<provider>/<version>/`.
+AgentMux sets up and keeps its own copy of each harness, apart from any you installed yourself, installing every one itself at the version it was tested with, into `~/.agentmux/shared/cli/<provider>/<version>/`. AgentMux keeps its files in its own folders. What it does outside them is what you choose or what the installer sets up: its folder on your PATH, a start-at-login entry you switch on, optional pairing with your other computers (your system may ask about it), and, on Windows, a small service that guards the Vault key. Agents are the one thing to know about: a native agent works with your account's permissions, like any program you run, while a container agent stays inside its fence and cannot leave it.
 
 The npm-based CLIs come from `npm install <package>@<version>` (never a global install). AgentMux uses the public npm registry for it and ignores your own `.npmrc`.
 
@@ -69,7 +69,7 @@ Only Hermes's coding agent runs. Its messaging gateway, cron jobs and Kanban are
 
 Every AgentMux version and channel on the machine shares that folder, so a CLI is installed again only when an AgentMux update changes its pinned version. AgentMux always uses that copy, never a CLI you installed yourself. It keeps each agent's login and settings in its own folders rather than in your `~/.claude`, `~/.codex` and similar.
 
-To run your own copy of a CLI instead, switch on **Use the CLI on my PATH** for it in the Toolchain pane (the widget bar's **more** → **Toolchain**). AgentMux then runs the copy it finds on your `PATH`, or in the folder the CLI's own installer uses, and never changes it.
+To run your own copy of a CLI instead, switch on **Use my own installed harness** for it in the Toolchain pane (the widget bar's **more** → **Toolchain**). AgentMux then runs the copy you installed: the one it finds on your `PATH`, or in the folder that harness's own installer uses, and never changes it.
 
 This isolates the tools, not what an agent can do: a Native agent still runs on your computer, with your files, your `HOME` and your `PATH`.
 
