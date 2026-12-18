@@ -120,7 +120,6 @@ export default defineConfig({
 								{ label: 'History', slug: 'history' },
 								{ label: 'Bring your history in', slug: 'move-in' },
 								{ label: 'Audit', slug: 'audit' },
-								{ label: 'Jobs', slug: 'jobs' },
 								{ label: 'Drone', slug: 'drone' },
 								{ label: 'Kanban', slug: 'kanban' },
 								{ label: 'Chat', slug: 'chat' },

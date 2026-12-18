@@ -746,7 +746,7 @@ The model requests AgentMux makes on its own (session titles, names, prompt sugg
 
 ## Drone
 
-The Drone pane builds and runs automations as a graph of blocks: variables, agents, API requests, conditions and loops, waits and joins, tasks and messages. Open it from the widget bar. You run a drone with **▶ Run**, or unattended from a [job](/jobs/). The blocks, their fields, the limits and the shipped templates are on the [Drone](/drone/) page.
+The Drone pane has two sections. **Jobs** comes first and opens by default: it lists everything that runs by itself (scheduled jobs, drone jobs and approved cloud jobs) with each job's trigger, history, caps and failures. **Drones** holds the cards and the builder, which builds and runs automations as a graph of blocks: variables, agents, API requests, conditions and loops, waits and joins, tasks and messages. Open the pane from the widget bar or with **Open Jobs** or **Open Drone**. On a drone's graph, **▶ Run** runs it by hand; it runs unattended from a [job](/drone/#jobs). The blocks, their fields, the limits and the shipped templates are on the [Drone](/drone/) page.
 
 ![The Drone widget when it first opens](../../assets/screenshots/widgets/widget-drone-small.png)
 

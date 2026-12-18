@@ -51,7 +51,7 @@ A task can start **after** other tasks. Nobody takes it until they are done, and
 
 ### Scheduled work
 
-`Schedule` `create` injects a prompt into an agent on a cron schedule, usually another agent's, and the job survives pane restarts. Every job has caps on by default: a spending cap per run, per job and per account each day, and 24 messages a day to other agents. See [Jobs](/jobs/).
+`Schedule` `create` injects a prompt into an agent on a cron schedule, usually another agent's, and the job survives pane restarts. Every job has caps on by default: a spending cap per run, per job and per account each day, and 24 messages a day to other agents. See [Jobs](/drone/#jobs).
 
 ## Leaders and seats
 
@@ -171,4 +171,4 @@ If Builder goes quiet in step 5, the quiet watch nudges it after 15 minutes and 
 - [Interagent communication](/internals/interagent-comms/): the `Agents` and `Message` tools in full
 - [Jekt in AgentMux](/internals/jekt-protocol/) and [Jekt v2](/jekt-v2/): trust, receipts and refusal codes
 - [Swarm](/subagent-watcher/): what each agent is doing now, and the Supervisor
-- [Jobs](/jobs/): scheduled work and its caps
+- [Jobs](/drone/#jobs): scheduled work and its caps

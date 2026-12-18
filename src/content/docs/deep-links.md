@@ -112,7 +112,11 @@ Agents: yes.
 | Link | Opens |
 |---|---|
 | `agentmux://atlas` | Atlas |
-| `agentmux://drone` | Drone |
+| `agentmux://drone` | Drone, on its Jobs view |
+| `agentmux://drone/jobs` | Drone, on its Jobs view |
+| `agentmux://drone/drones` | Drone, on its Drones view (the cards) |
+| `agentmux://drone/job/<job>` | Drone's Jobs view, with one job open |
+| `agentmux://drone/graph/<drone>` | Drone's Drones view, with that drone on the canvas |
 | `agentmux://toolchain` | Toolchain |
 | `agentmux://tower` | Tower |
 | `agentmux://help` | Help |
@@ -142,5 +146,7 @@ These are the same as a link above:
 | `agentmux://task/<n>` | `agentmux://kanban/task/<n>` |
 | `agentmux://reviews` | `agentmux://kanban/pulls` |
 | `agentmux://history` | `agentmux://audit/conversations` |
+| `agentmux://jobs` | `agentmux://drone/jobs` |
+| `agentmux://job/<job>` | `agentmux://drone/job/<job>` |
 
 `agentmux://task/<n>` and `agentmux://agent/<id>` (an agent's pane) are also read in a reply as a link to a task or an agent: see [Names, tasks, pull requests and files](/agent-pane-messages/#names-tasks-pull-requests-and-files).
