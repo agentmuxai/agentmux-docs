@@ -73,7 +73,9 @@ jobs:
         if: steps.decide.outputs.action != 'bump'
         env:
           REASON: ${{ steps.decide.outputs.reason }}
-        run: echo "No pull request: $REASON" | tee -a "$GITHUB_STEP_SUMMARY"
+        run: |
+          set -euo pipefail
+          echo "No pull request: $REASON" | tee -a "$GITHUB_STEP_SUMMARY"
 
       - name: Ask the actions broker for a short-lived token that can open a pull request here
         if: steps.decide.outputs.action == 'bump'
