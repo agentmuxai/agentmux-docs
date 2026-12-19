@@ -61,7 +61,7 @@ A new agent takes its provider's first account, and signing in from the agent pa
 1. Click the login email in the strip (**Account** or **Not logged in** when there is none).
    - The menu lists every signed-in account of the agent's provider, with the current one checked.
    - Beside an account that is out of quota, it says "out of quota until …" or "needs you to sign in again".
-2. Choose an account. A signed-out agent's menu also has **Log in**, which runs the browser sign-in; to sign in through a terminal, use **Sign in with terminal** on the agent's panel or failure row. A Claude agent's menu has **Sign in with another account…**, which signs a new account in and then moves the agent to it.
+2. Choose an account. A signed-out agent's menu also has **Log in**, which runs the browser sign-in; to sign in through a terminal, use **Sign in with terminal** on the agent's panel or failure row. A Claude, Codex, Grok or Antigravity agent's menu has **Sign in with another account…**, which signs a new account in and then moves the agent to it; Muse Code's menu does not offer it.
 
 If the agent is idle, it moves at once: its pane restarts on the new account and resumes the session. If a turn is running, the switch waits for the turn to end, and the chip shows `current → new` meanwhile.
 
@@ -69,7 +69,7 @@ Choosing the account the agent is already on cancels a queued switch. A notice s
 
 ### How an account is shown
 
-An account is shown by its email, in the menu, the cards and the pane. There is one login per email for each provider. Signing in again to an account doesn't add a second login. Duplicate logins of one account merge into the one that works, and their agents move to it after their turn.
+An account is shown by its email, in the menu, the cards and the pane. A Codex account shows the ChatGPT address from its login when the login carries one. There is one login per email for each provider. Signing in again to an account doesn't add a second login. Duplicate logins of one account merge into the one that works, and their agents move to it after their turn.
 
 An email in two organisations of a provider (a personal and a Team sign-in) is two accounts with separate quotas, never merged. Each shows its organisation after the email, `user@example.com (Acme Team)`.
 

@@ -381,7 +381,7 @@ An agent's pane that the agent has left alone for that long goes to sleep like a
 
 Agents control a browser pane with the `Browser` MCP tool. It works on a browser pane the agent opened itself (`Browser` `open`) and on the agent's own pane when that is a browser pane.
 
-A pane the agent didn't open, it takes with `Browser` `take_control`, naming the pane (**Pane layout** shows who drives each browser pane), and lets go with `release`. AgentMux asks you first, in the pane, when:
+A pane the agent didn't open, it takes with `Browser` `take_control`, naming the pane (**Pane layout** shows who drives each browser pane, popup windows included; a background tab it takes over comes to the front in its pane), and lets go with `release`. AgentMux asks you first, in the pane, when:
 
 - the pane shows your own sign-ins (the Personal profile);
 - another agent drives it;
@@ -442,6 +442,7 @@ If the stopped address is the pane's very first page, or a redirect on the way t
   - The name is the element's accessible name as well as its own text, so a button named by its title, an image or a child's label asks too, and so does a click whose name can't be read.
   - The banner shows what the agent wants to do, why it asks, the form's fields and where they go (a value the page already had is marked "already on the page"), with **Approve** and **Cancel**.
   - The agent's answer says when you approved the click, and says so when no approval was asked because the click submits no form and its name says nothing that commits.
+  - A Stripe test-mode payment says **Test payment, no real money** on its approval card. Approving a site's Pay click covers one following test-mode Pay inside Stripe's own page or frame for 5 minutes; a live Stripe payment always asks, and another site or pane is never covered. Test mode is read from the page's and frame's own addresses, never from what the page's script says.
 - **Waiting for you.** A call that needs your answer (a committing click, a hand-off) waits about 8 seconds, so a quick **Approve** gives the agent the finished result.
   - If you haven't answered by then, the agent is told it is waiting for you and ends its turn, so you can ask it questions while you decide.
   - When you answer, AgentMux carries out exactly what you approved, if the page still matches what you saw. A hidden field the page rewrites by itself, such as an anti-forgery token or a timestamp, doesn't count as a change. If the same page re-rendered and replaced the element, AgentMux finds it again by its role and name when exactly one element matches, uses that one, and says so in the answer.
