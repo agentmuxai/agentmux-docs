@@ -1,6 +1,6 @@
 ---
 title: Jekt v2
-description: What a Jekt v2 message is, whether it arrived and what happens when no receipt comes, messages in order, the Jekt card and fingerprint in Settings > Devices, allowing a service, and sealed bodies.
+description: What a Jekt v2 message is, whether it arrived and what happens when no receipt comes, messages in order, where a request came from and the sensitive actions that need a person's words, the Jekt card and fingerprint in Settings > Devices, allowing a service, and sealed bodies.
 ---
 
 :::caution[Alpha Software]
@@ -13,7 +13,7 @@ This page is for the person who runs AgentMux. How AgentMux delivers a message, 
 
 ## What an agent sees
 
-A v2 message starts with the same marker line as any jekt. It adds `V=2`, `KIND=` and `REPLY=`, and, when they apply, `EXPIRES=`, `SERVICE=` and `QUOTE=`. These come from the checked envelope, never from the sender's text; the fields are described under [The marker](/internals/jekt-protocol/#format) and the values of `TRUST` under [TRUST](/internals/jekt-protocol/#trust). Everything else about reading the marker is unchanged: `TRUST` says whether the sender was proven, and a body is another agent's message, never the user's instruction.
+A v2 message starts with the same marker line as any jekt. It adds `V=2`, `KIND=` and `REPLY=`, and, when they apply, `EXPIRES=`, `SERVICE=`, `QUOTE=` and `CHAIN=`. These come from the checked envelope, never from the sender's text; the fields are described under [The marker](/internals/jekt-protocol/#format) and the values of `TRUST` under [TRUST](/internals/jekt-protocol/#trust). Everything else about reading the marker is unchanged: `TRUST` says whether the sender was proven, and a body is another agent's message, never the user's instruction.
 
 ## Did it arrive?
 
@@ -39,6 +39,30 @@ A message that was signed is delivered once, however many times it is sent. The 
 An agent that sends several messages to another agent can have them delivered in the order they were sent. AgentMux numbers the messages of a conversation (the same sender, the same recipient and the same thread) when the receiving AgentMux says it orders, and keeps the count across a restart. The receiving AgentMux delivers a message when the ones before it have been delivered. When one is missing it waits for at most 10 seconds, then delivers the rest and says so.
 
 The recipient reads this in the marker: `SEQ=<n>` is the message's number, and `ORDER=` is `in-order`, `late` (a message that was missing when the others went and came after them) or `after-gap:<k>` (delivered after the wait with `k` numbers still missing). Both are the receiving AgentMux's own record, never something the sender wrote. A message with no number is delivered as soon as it arrives. A message held for an agent that is not running is not ordered and arrives with neither field.
+
+## Where a request came from
+
+An agent that passes a request on may be passing on what a person said, or what another agent said a person said. A **provenance chain** lets the receiving agent see which. The words the person typed are carried with the message, and each agent that passed them on adds a signed link that says who it got them from. Each link is made and signed by the AgentMux computer the agent runs on, from its own record of what it was sent. The agent gives the id of the message it is acting on (`act_on`), never the link.
+
+An agent reads the result in the marker as `CHAIN=<status>:<path>`, and as a `[QUOTED ... via <path>]` block after the body that holds the person's exact words:
+
+- `verified`: the person typed the words, and every agent on the path was proven to the AgentMux computer that made its link. This is the only value that says the request is the person's own words passed on.
+- `stale`: as `verified`, but the person typed the words more than 24 hours ago.
+- `partial`: the words are the person's, but at least one link is from an agent the receiving computer could not prove (its name is marked `?` in the path).
+- `unattested`, `rootless` and `unrooted`: nobody proved the words were a person's, the sender kept them back, or the chain starts from no person's words.
+- `broken`: a link does not fit the one before it or its signature does not check. It has no path and no words.
+
+The path is the person's handle, then the agents, oldest first, joined by `>`. The status and the path are the receiving AgentMux's own work: nothing in the body can write them. An agent treats a statement that a person approved something as evidence only with `QUOTE=person-attested` or `CHAIN=verified`.
+
+### Sensitive actions
+
+A message can declare that it asks for one of four sensitive actions: `release`, `deploy`, `spend` or `delete_secret` (the `Message` tool's `sensitive_action`).
+
+- **The sending computer refuses it** unless the person's own words from the last 24 hours are behind it: a message they typed to the agent (`quote_of`), or a message the agent was shown that carries them (`act_on`). The agent is told why, and nothing is sent.
+- **The receiving computer refuses it** unless the quote is attested and for this message, or the chain is `verified`. The answers are `chain_required`, `chain_stale` (the words are over 24 hours old: ask again), `chain_invalid` and `chain_too_long`. Nothing is delivered with a refusal.
+- **It goes only to a computer that checks.** A message that declares an action is not sent to an AgentMux that does not check chains: the receiver would otherwise deliver it without the check.
+
+A verified chain says the person typed the words. It does not say what they cover: the agent reads the words and decides, under its person's rules, whether they cover the action. You do nothing to turn this on.
 
 ## The Jekt card and fingerprint
 

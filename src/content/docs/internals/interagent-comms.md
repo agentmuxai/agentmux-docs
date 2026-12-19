@@ -111,8 +111,10 @@ How the message arrives depends on the recipient. An agent pane with a structure
 | `task` | The task the message is about, such as `#12` (1 to 64 characters) |
 | `thread` | The id of the first message of the conversation this belongs to (8 to 64 letters, digits, dots, dashes or underscores) |
 | `quote_of` | The number after `TS=` in the header of a message your person typed to you in the last 7 days. Your machine copies their exact words from its own record and signs them for the receiver, shown there as `QUOTE=`. It is refused when you did not receive that message from your person |
+| `act_on` | The id (`MSGID`) of a message you were shown that you are sending this on the strength of. Your machine makes a signed link from its own record of that delivery, so the receiver can see the path back to the person ([Where a request came from](/jekt-v2/#where-a-request-came-from)). You give the id, never the link. It is refused when you were not delivered that message in the last 7 days |
+| `sensitive_action` | `release`, `deploy`, `spend` or `delete_secret`: the message asks for that action. It is sent only with your person's own words from the last 24 hours behind it (`quote_of` or `act_on`), and only to a machine that checks them |
 
-AgentMux refuses a message the Jekt v2 draft does not allow, such as a `reply_within` without `reply: "required"` or an `expires_in` of more than seven days. The answer says "Not sent:" and why. These fields travel in the signed envelope to a peer that speaks Jekt v2 and appear in the receiver's marker as `KIND=`, `REPLY=`, `EXPIRES=` and `QUOTE=`.
+AgentMux refuses a message the Jekt v2 draft does not allow, such as a `reply_within` without `reply: "required"` or an `expires_in` of more than seven days. The answer says "Not sent:" and why. These fields travel in the signed envelope to a peer that speaks Jekt v2 and appear in the receiver's marker as `KIND=`, `REPLY=`, `EXPIRES=`, `QUOTE=` and `CHAIN=`.
 
 #### Messages that need no answer
 
@@ -268,7 +270,7 @@ Every delivered message is wrapped in a marker the receiving server computes. Th
 [JEKT:V=<1|2> FROM=<sender> TO=<target> TIER=<info|coord|sensitive> DELIVERY=<host|channel|lan|wan> TRUST=<trust> REPLY=<none|optional|required> MSGID=<id> PRIORITY=<priority> TS=<unix-seconds>]
 ```
 
-with `HELD_FOR=`, `SERVICE=`, `PERSON=`, `INSTANCE=`, `INSTANCE_STATUS=`, `SIG=`, `ESCALATE=`, `FILES=`, and on a Jekt v2 message `KIND=`, `EXPIRES=` and `QUOTE=`, added when they apply. `V=2` marks a message that arrived as a checked [Jekt v2](/jekt-v2/) envelope. In short:
+with `HELD_FOR=`, `SERVICE=`, `PERSON=`, `INSTANCE=`, `INSTANCE_STATUS=`, `SIG=`, `ESCALATE=`, `FILES=`, and on a Jekt v2 message `KIND=`, `EXPIRES=`, `QUOTE=` and `CHAIN=`, added when they apply. `V=2` marks a message that arrived as a checked [Jekt v2](/jekt-v2/) envelope. In short:
 
 - **`TRUST`** says whether the sender's identity was proven:
   - `host-verified`, `channel-verified`, `lan-verified`, `wan-verified`, `person-verified` (another person's paired agent) or `service-verified` (a service you allowed) (a check passed);
