@@ -1784,7 +1784,7 @@ The entries that existed before reach was added are "machine"; list shows each e
 
 Entries marked system are AgentMux's own Operator Config: listed so you know what is already in your context, never read, changed or removed here.
 
-Actions: list; read (filename, or id for global); write (filename and content; for global, name and content, with id to update an entry instead of creating one); reach (global only: id and reach "fleet" or "machine" set where an existing entry goes; write takes reach too, for a new entry that should stay here); remove (global only: takes the entry out of Global Memory, as the Mind pane's Remove does; the removal is kept as a version under your name, list shows it under removed, and history, diff and revert still reach it, so a revert restores it); history (every recorded version, newest first, with who or what wrote it); diff (two versions); revert (restore a version: it records a new version, history is never lost).
+Actions: list (global: every entry unless narrowed — `query` a case-insensitive substring of an entry's name or description, `since` only entries changed after that unix-millisecond time, `limit` at most that many; a long unfiltered list ends with a note saying how many entries there are and telling you to narrow it); read (filename, or id for global); write (filename and content; for global, name and content, with id to update an entry instead of creating one); reach (global only: id and reach "fleet" or "machine" set where an existing entry goes; write takes reach too, for a new entry that should stay here); remove (global only: takes the entry out of Global Memory, as the Mind pane's Remove does; the removal is kept as a version under your name, list shows it under removed, and history, diff and revert still reach it, so a revert restores it); history (every recorded version, newest first, with who or what wrote it); diff (two versions); revert (restore a version: it records a new version, history is never lost).
 
 Every write is kept as a version.
 
@@ -1796,6 +1796,9 @@ A personal file whose frontmatter has `deliver: always` is sent in full every ti
 |---|---|---|
 | `action` (required) | `"list"` \| `"read"` \| `"write"` \| `"remove"` \| `"reach"` \| `"history"` \| `"diff"` \| `"revert"` | What to do |
 | `scope` | `"personal"` \| `"global"` | personal (default): your own memory; global: the workspace's Global Memory |
+| `query` | `string` | global list: keep only entries whose name or description contains this, case-insensitive |
+| `since` | `number` | global list: keep only entries changed after this time, unix milliseconds (the unit of `updated_at`) |
+| `limit` | `number` | global list: at most this many entries |
 | `filename` | `string` | personal: the memory file (from list); write creates it if absent and overwrites it if present |
 | `id` | `string` | global: the entry id (from list); for write, omit to create a new entry |
 | `name` | `string` | global write: the entry's display name, also its heading in every agent's instructions |
