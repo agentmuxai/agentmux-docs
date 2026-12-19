@@ -100,7 +100,10 @@ The panel's **Add account** button signs in another account for the agent. Agent
 
 ### Which route is billed where
 
-Each way of running an Antigravity agent is paid from a different place, and a credit only pays the route it belongs to:
+Each way of running an Antigravity agent is paid from a different place. “Free”
+and “trial” describe a provider or project allowance, not an unlimited
+AgentMux allowance; a credit only pays the route it belongs to. Choose the
+route whose quota and billing owner you understand.
 
 | Route | Billed to |
 |---|---|
