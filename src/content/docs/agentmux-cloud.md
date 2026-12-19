@@ -25,7 +25,7 @@ An agent can change the setting the way it changes any other setting (`cloud:gat
 
 ## Where you are is always shown
 
-With production the status bar's cloud item stays quiet while messages arrive, as before. With any other gateway it always says where you are: **Cloud: staging** or **Cloud: gateway.example.org**, and its tip names the relay address that sign-in and messages go to.
+With production the status bar's cloud item stays quiet while messages arrive, as before. With any other gateway it always says where you are: **Cloud: staging** or **Cloud: gateway.example.org**, and its tip names the relay address that sign-in and messages go to. While the gateway is not production, the cloud item is a bright yellow pill with dark words, so a staging or custom-gateway instance stands out even when nothing is happening.
 
 ## A sign-in belongs to one gateway
 

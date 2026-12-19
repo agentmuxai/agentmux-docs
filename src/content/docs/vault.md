@@ -448,8 +448,10 @@ An action that makes or changes an entry takes a `reason`: one line of 8 to 300 
 
 ### In a command or an environment
 
-- **In a command:** the `Terminal` tool's `run` with `background: true` and `secrets: {"STRIPE_API_KEY": "<id>"}`.
+- **In a command:** the `Terminal` tool's `run` with `secrets: {"STRIPE_API_KEY": "<id>"}` (with `background: true`, or as a foreground run).
   - The value goes into that one process's environment, and the job's output is cleaned of it, shown as `[vault:<id>]`.
+  - A run with secrets is a job in a shell of its own, not the terminal drawer: `cmd.exe` on Windows and `sh` on Linux and macOS. (A background run over WSL uses the distro's `sh`, and over SSH the remote host's login shell; secrets are not delivered there.) The answer names the shell and lists the secret variable names with that shell's read syntax: `%NAME%` in `cmd.exe`; `$NAME` or `${NAME}` in `sh` and a POSIX login shell. `$env:NAME` is PowerShell syntax and no job shell here expands it unless the command starts a shell in that step.
+  - When the command names a given secret in a form that shell does not expand (`$NAME`, `${NAME}` or `$env:NAME` under `cmd.exe`; `%NAME%` or `$env:NAME` under `sh`), the answer warns with the exact forms found. The warning follows the outer shell's quoting: under a POSIX shell a `$env:NAME` is exempt only inside single quotes, and a child shell started in the same step may expand its own form.
   - Commands with secrets run only on this computer, not over WSL or SSH.
   - A login's one-time code is named `<login id>.totp`: the command gets the code of the moment, never the seed (see [One-time codes](#one-time-codes)).
 - **In a command, by another way in:** some tools won't read a key from the environment.
@@ -581,7 +583,7 @@ The Vault pane can hold several Vaults. Each entry is in one Vault, and a Vault 
 
 In the **Vaults** dialog you add a Vault with a **Name** and **Agents that may use its entries**: **All agents**, or **Named agents** with their ids separated by commas. An agent can't tell a Vault it may not use from one that doesn't exist; you can always use every entry.
 
-The picker above the list narrows it to one Vault, or **All Vaults**. **Move to** on an entry moves it to another Vault.
+The picker above the list narrows it to one Vault, or **All Vaults**. **Move to** on an entry moves it to another Vault. Opening a linked entry that is in another Vault switches to that Vault and clears the list filter and **Expiring soon** narrowing, so its row is shown and marked.
 
 When an agent makes an entry (`request`, `generate`, `import` or `import_batch`) it can name the Vault with `vault`. Otherwise the entry goes to the first Vault it may use. The exception is a batch of linked entries: it goes to a Vault named Fleet when you made one it may use.
 

@@ -1,23 +1,24 @@
 ---
 title: "Connectors"
-description: The Connectors pane — Accounts (sign-ins to providers and services) and MCP servers, the things agents connect to outside AgentMux.
+description: The Connectors pane — Accounts (sign-ins to providers and services), MCP servers, Remotes and Assistants, the things agents connect to outside AgentMux.
 ---
 
 :::caution[Alpha Software]
 AgentMux is **alpha software** and under heavy active development. Many features described in these docs may be incomplete, unstable, or not yet implemented. Expect breaking changes between releases. We welcome bug reports and feedback on [GitHub Issues](https://github.com/agentmuxai/agentmux/issues) or [Discord](https://agentmux.ai/discord).
 :::
 
-**Connectors** is the app-wide pane for what agents connect to outside AgentMux: the accounts they sign in with, the MCP servers they use, and the remote hosts they run on. Its companion pane, [Mind](/memory/), holds what agents know and carry: Skills, Workspace instructions, Agent memory, Dreams, Pollination and Conversation history.
+**Connectors** is the app-wide pane for what agents connect to outside AgentMux: the accounts they sign in with, the MCP servers they use, the remote hosts they run on, and the assistants that connect to their own boards. Its companion pane, [Mind](/memory/), holds what agents know and carry: Skills, Workspace instructions, Agent memory, Dreams, Pollination and Conversation history.
 
 ![The Connectors widget when it first opens, on Accounts](../../assets/screenshots/widgets/widget-connectors-small.png)
 
-Connectors is a regular pane (icon: `plug`), opened from the widget bar like any other. It has three sections, as tabs along the top of the pane (`frontend/app/view/connectors/connectors.tsx`):
+Connectors is a regular pane (icon: `plug`), opened from the widget bar like any other. It has four sections, as tabs along the top of the pane (`frontend/app/view/connectors/connectors.tsx`):
 
 | Section | What it manages |
 |---|---|
 | **Accounts** | Sign-ins to providers and services: AgentMux, GitHub, Google (Gmail, Calendar and Drive), AWS, OpenAI, Anthropic, xAI, Slack and a custom bearer token. Each account card says how many agents use it. |
 | **MCP servers** | The MCP server catalog: global servers plus any agent-private ones |
 | **Remotes** | The SSH hosts and WSL distributions AgentMux can open terminals, files and agents on. See [Remotes](#remotes). |
+| **Assistants** | The AI assistants connected as remote MCP clients, each working on its own board. See [Assistants](#assistants). |
 
 Connectors opens on **Accounts**. The pane title names the section, for example "Connectors · Accounts". In a narrow pane the tabs show only their icons; in a wide one they stop growing and sit at the left. `Ctrl` + mouse wheel zooms the pane.
 
@@ -26,7 +27,7 @@ The agents that use an account or a server are listed on its card or page here. 
 ## Opening Connectors
 
 - **Widget bar:** click **Connectors**. It is pinned by default. If a Connectors pane is already open in the tab, the click focuses it instead of opening another.
-- **Command palette:** run **Connectors**. Searching for "accounts", "mcp" or "remotes" also finds it.
+- **Command palette:** run **Connectors**. Searching for "accounts", "mcp", "remotes" or "assistants" also finds it.
 - **macOS app menu:** **Connectors…**.
 
 Links elsewhere in the app open Connectors on the right section:
@@ -185,6 +186,19 @@ Ambient provider credentials (used by agents with no Account explicitly bound) a
 ### Relationship to Identities
 
 The Accounts section is the **credential store**. To see which agents use an account, open its card. See [Identity & Accounts](/identity/) for how agents and accounts are linked.
+
+## Assistants
+
+The **Assistants** section connects an AI you already use — Claude, ChatGPT, Gemini, Grok, Meta Muse or another remote MCP client — to AgentMux. Each connected assistant works only on its own board, "Assistant: *name*", and the brief for outside assistants. What it reads here (task text, notes and the brief) is sent to that assistant's vendor under its terms, not ours.
+
+**Connect an assistant.** Click **Connect an assistant**, choose which assistant, and follow the steps on the card: add the address shown as a remote MCP server or custom connector in that assistant, then sign in to AgentMux when it asks. The card closes when the assistant signs in. Some entries say **May not work yet** when no live session has proved them with AgentMux yet. Grok and Meta Muse are public-only: they see nothing until you turn on **Its board holds public work only** for them. If an assistant asks for a connection token in a header, **Create a connection token**, name it and copy it at once: it is shown once and not kept in the Vault.
+
+**What a row shows.** Each connection has its name and vendor, a status (**Connected**, **Paused**, **Waiting for the assistant** until its first call, or paused by AgentMux after repeated refused calls), its board, its leader when one is bound, and the permissions it currently holds. A row whose brief changed says when, with the local time and why it was not served; it never shows the brief's content.
+
+- **Activity** lists the newest 200 calls for that connection, newest first, with no message content. A Tasks call that names a task opens that task on the assistant's board; refused calls are marked **Refused**. The box above the list filters it.
+- The row counts each tool's successful calls as reads and changes, and when it last called. A refused call is left out of the count.
+- **What it can do** switches the connection's scopes on or off: **See its tasks**, **Work on its tasks**, **Read its memory folder**, **Read the brief for outside assistants**, **Message its leader** and **Set its status line**. At least one stays on; to stop it, pause it or end the connection. Only you can turn a scope on: when the assistant asks for more, the row shows what it asks for with **Allow** and **Dismiss**.
+- **Pause** stops its calls without ending the connection; **Resume** lets them in again. **End connection** asks in a panel under the row; the connection stops at once, must be connected again to work, and any task it holds goes back to the board.
 
 ## MCP servers
 

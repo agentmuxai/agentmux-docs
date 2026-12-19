@@ -72,6 +72,8 @@ Antigravity CLI (`agy`) works with a personal Google account and with a Google W
 
 AgentMux shows which account an Antigravity agent is signed in as, and which kind it is: the address is on the sign-in line (**Logged in as …**) and in the tooltip of the account chip under the composer, with "personal Google account" for gmail.com and googlemail.com and "Workspace or other domain account" for any other address. Google doesn't say, so the kind is read from the address.
 
+When the agent runs on a Google Cloud project or a Gemini API key, the account chip's menu shows that route in a disabled row (its name only); **Sign in with another account…** changes the Google account but does not change the route.
+
 A new sign-in for the same agent replaces the old one, and the agent restarts on it.
 
 What a Google refusal means, and what to do. AgentMux shows each as a panel on the agent, with the fix in it, and never sends you round the sign-in again:
