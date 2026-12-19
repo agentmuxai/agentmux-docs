@@ -87,7 +87,7 @@ Everything in Global Memory is delivered whole, to every agent, every time. For 
 
 Agents can read and change Global Memory with the `Memory` MCP tool and `scope: "global"`. Its actions are:
 
-- `list`
+- `list` — every entry, unless narrowed: `query` keeps only entries whose name or description contains it (case-insensitive), `since` keeps only entries changed after that time (unix milliseconds, the unit of each entry's `updated_at`), and `limit` caps how many come back. A long unfiltered list ends with a note saying how many entries there are and telling the agent to narrow with `query` or `since`, so it does not pay for the whole index to find one entry.
 - `read`
 - `write`
 - `reach`
