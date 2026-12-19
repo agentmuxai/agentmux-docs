@@ -60,6 +60,42 @@ For Pi and the five newest harnesses (OpenCode, Grok Build, DeepSeek Harness, Mu
 - **Muse Code** takes `META_API_KEY`.
 - **Hermes Agent** keeps its sign-in, keys and settings in the folder `HERMES_HOME` points at. **Sign in** is the Nous Portal sign-in in your browser; a provider key such as OpenRouter is set with `hermes setup` under **Sign in with terminal**. Every Hermes agent has a Hermes home of its own, for its memory, skills and sessions, and reads the one sign-in the shared folder holds, never a copy of it. With no sign-in and no endpoint it says so when its session starts: "No LLM provider configured". An agent that names an OpenAI-compatible endpoint in its environment (`OPENAI_BASE_URL`, and `HERMES_MODEL` for the model it serves) gets a Hermes folder of its own, with only that endpoint in it, so two agents of one account can use different endpoints.
 
+## Antigravity authentication modes
+
+Antigravity CLI (`agy`) has three distinct ways to get model access. Choose
+the mode whose quota and billing owner you understand:
+
+| Mode | What it uses | Where usage is charged or limited |
+|---|---|---|
+| **Sign in with a Google account** | A Google account in agy's browser sign-in | That account's provider quota or plan |
+| **Use a Vertex AI project** | A selected Google Cloud project | The project's billing account and any trial credit |
+| **Use a Gemini API key** | A key from Google AI Studio | The AI Studio account's prepaid balance and limits |
+
+“Free” and “trial” describe a provider or project allowance, not an unlimited
+AgentMux allowance. When a mode's allowance runs out, requests stop until you
+change the mode, add allowance, or wait for the provider reset. Vertex and API
+key configuration are separate from account sign-in; neither opens a second
+agy login.
+
+The normal **Sign in** action opens the browser flow only. **Sign in with
+terminal** is the explicit action for a terminal flow. A failed browser launch
+does not silently open a terminal.
+
+### Fresh-user verification
+
+Each mode still needs a fresh-user run: setup, one short successful turn, and
+an observation of the usage owner. No key, token, password, or one-time code is
+recorded.
+
+| Mode | Status |
+|---|---|
+| Google account | Pending fresh-user run |
+| Vertex AI project | Pending Connector implementation |
+| Gemini API key | Pending fresh-user run |
+
+If a row cannot run, its report must name the blocking setup, consent, billing,
+or product gap rather than claiming success.
+
 ## Antigravity: personal and Google Workspace accounts
 
 Antigravity CLI (`agy`) works with a personal Google account and with a Google Workspace account, and the two get different plans.
@@ -108,7 +144,7 @@ Each way of running an Antigravity agent is paid from a different place, and a c
 | `agy`'s own Google sign-in, Workspace account | The free starter quota; there are no AI credits on a Workspace plan |
 | A Gemini API key (`GEMINI_API_KEY=vault:<entry id>`) | Google AI Studio's own prepaid balance. A Google Cloud credit, such as a free-trial credit, does not pay it: with no balance the key answers HTTP 402 ("prepayment credits are depleted") |
 | A Google Cloud project, with your own Application Default Credentials (above) | The project, on Vertex AI: its credit, a Gemini Enterprise license, or pay-as-you-go |
-| A service account kept in the Vault (below) | The project, on Vertex AI, as the line above, with no `gcloud` sign-in needed |
+| A service account kept in the Vault (below) | The project, on Vertex AI, as the line above |
 
 When an agent on a Gemini API key gets that 402, the notice says so and points at the two Vertex routes.
 
