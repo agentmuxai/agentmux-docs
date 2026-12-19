@@ -285,7 +285,7 @@ Agents use entries with no question, so the Vault shows you afterwards, quietly,
 - **A burst.** An agent used one entry 8 or more times within 10 minutes.
 - **Another computer.** An entry that had been used from one computer was used by an agent running on another.
 
-**This is fine** hides that kind of notice about that agent and that entry up to now; the next unusual use shows again. A second computer you have accepted stays quiet while it goes on being used. **Turn off for this agent** turns that agent off for the whole Vault, the same switch as **Turn off** in [Agents using the Vault](#agents-using-the-vault): every use it asks for is refused until you turn it back on.
+**This is fine** hides that kind of notice about that agent and that entry up to now; for **Another computer**, it hides only that computer, and the next unusual use or a different computer shows again. A computer you have accepted stays quiet while it goes on being used. If the Vault cannot read its activity for these notices, the strip shows the error instead of staying hidden. **Turn off for this agent** turns that agent off for the whole Vault, the same switch as **Turn off** in [Agents using the Vault](#agents-using-the-vault): every use it asks for is refused until you turn it back on.
 
 ## To review
 
@@ -451,7 +451,7 @@ An action that makes or changes an entry takes a `reason`: one line of 8 to 300 
 - **In a command:** the `Terminal` tool's `run` with `secrets: {"STRIPE_API_KEY": "<id>"}` (with `background: true`, or as a foreground run).
   - The value goes into that one process's environment, and the job's output is cleaned of it, shown as `[vault:<id>]`.
   - A run with secrets is a job in a shell of its own, not the terminal drawer: `cmd.exe` on Windows and `sh` on Linux and macOS. (A background run over WSL uses the distro's `sh`, and over SSH the remote host's login shell; secrets are not delivered there.) The answer names the shell and lists the secret variable names with that shell's read syntax: `%NAME%` in `cmd.exe`; `$NAME` or `${NAME}` in `sh` and a POSIX login shell. `$env:NAME` is PowerShell syntax and no job shell here expands it unless the command starts a shell in that step.
-  - When the command names a given secret in a form that shell does not expand (`$NAME`, `${NAME}` or `$env:NAME` under `cmd.exe`; `%NAME%` or `$env:NAME` under `sh`), the answer warns with the exact forms found. The warning follows the outer shell's quoting: under a POSIX shell a `$env:NAME` is exempt only inside single quotes, and a child shell started in the same step may expand its own form.
+  - When the command names a given secret in a form that shell does not expand (`$NAME`, `${NAME}` or `$env:NAME` under `cmd.exe`; `%NAME%` or `$env:NAME` under `sh`), the answer warns with the exact forms found. The warning follows the outer shell's quoting: under a POSIX shell a `$env:NAME` is exempt inside single quotes or when its `$` is escaped with an odd number of backslashes, a child shell started in the same step may expand its own form, and the `$` that starts the second half of `$$` is not a placeholder.
   - Commands with secrets run only on this computer, not over WSL or SSH.
   - A login's one-time code is named `<login id>.totp`: the command gets the code of the moment, never the seed (see [One-time codes](#one-time-codes)).
 - **In a command, by another way in:** some tools won't read a key from the environment.
@@ -569,7 +569,7 @@ The prompt names the agent, the entry, and the site and field, or the command an
 
 What happens when you don't answer depends on the entry.
 
-For an API key, a Login or a secret note, the prompt reads **Goes ahead in 0:30 unless you deny**. After 30 seconds without a **Deny** the use goes ahead once, never as an "Always". Reading or answering in the prompt holds the countdown a little longer.
+For an API key, a Login or a secret note, the prompt reads **Goes ahead in 0:30 unless you deny**. After 30 seconds without a **Deny** the use goes ahead once, never as an "Always" on silence. Reading or answering in the prompt holds the countdown a little longer. If you choose an **Always** answer after the agent's request has already given up waiting, that use is not performed, but the standing permission is saved for later uses unless the entry was changed while the prompt was open.
 
 The agent is told that no one answered and it went ahead, and Activity records the use as "approved: no answer in 30 s".
 

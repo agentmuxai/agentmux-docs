@@ -87,7 +87,7 @@ Everything in Global Memory is delivered whole, to every agent, every time. For 
 
 Agents can read and change Global Memory with the `Memory` MCP tool and `scope: "global"`. Its actions are:
 
-- `list` — every entry, unless narrowed: `query` keeps only entries whose name or description contains it (case-insensitive), `since` keeps only entries changed after that time (unix milliseconds, the unit of each entry's `updated_at`), and `limit` caps how many come back. A long unfiltered list ends with a note saying how many entries there are and telling the agent to narrow with `query` or `since`, so it does not pay for the whole index to find one entry.
+- `list` — every entry, unless narrowed: `query` keeps only entries whose name or description contains it (case-insensitive), `since` keeps only entries changed after that time (unix milliseconds, the unit of each entry's `updated_at`), and `limit` caps how many non-system entries come back (a fraction is dropped; system entries are always listed and do not count against the limit). A long unfiltered list ends with a note saying how many entries there are and telling the agent to narrow with `query` or `since`, so it does not pay for the whole index to find one entry.
 - `read`
 - `write`
 - `reach`
@@ -221,7 +221,7 @@ Each pass is a row, newest first, with:
 
 Click a row to open what the pass proposes for each file: **Add**, **Merge**, **Rewrite** or **Remove**. Each change shows the file's name, how many characters it changes, "Merged from" the files it combined, the reason, and a diff of the text. A flag marks a change that needs a look.
 
-A dream that is **Ready for review** has **Apply** and **Reject** under its changes; an **Applied** one has **Revert**. Apply writes the proposed changes to the agent's memory files.
+A dream that is **Ready for review** has **Apply** and **Reject** under its changes; an **Applied** one has **Revert**. Apply writes the proposed changes to the agent's memory files. A Global Memory apply does not move an existing entry that is not in Global Memory into it: if a proposed addition names such an entry, the apply is refused with a notice naming it.
 
 If a file is no longer as the dream found it, nothing is changed and the notice names the files ("Nothing was changed. These files are not as the dream found them: ...").
 

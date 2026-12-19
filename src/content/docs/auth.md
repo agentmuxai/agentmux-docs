@@ -117,6 +117,12 @@ route whose quota and billing owner you understand.
 
 When an agent on a Gemini API key gets that 402, the notice says so and points at the two Vertex routes.
 
+### Billing guardrails on Vertex prompts
+
+Billed prompts on either Vertex route (a Google Cloud project with your credentials, or a service account from the Vault) are guarded locally before they run. Until you confirm the project, a prompt is refused with a message naming the project and the two settings to set: `agy:vertex:owner_confirmed` (`true`) and `agy:vertex:confirmed_project` (the project ID). Set them in `settings.json` (or Settings).
+
+AgentMux keeps an estimate of Vertex spend for each project and UTC month, saved across restarts, and caps it at `agy:vertex:monthly_cap_usd` (default `150` dollars). Before a prompt it estimates that prompt's cost; a prompt whose estimate would pass the cap is refused, and the message gives the cap and the amounts used and requested. The estimate is local (from model prices and token counts), not Google's bill.
+
 ### Using a service account from the Vault
 
 For an agent that should run on a Google Cloud project's credit without your own `gcloud` sign-in, give it a service account whose key stays in the Vault:
@@ -210,7 +216,7 @@ The command shows the source channel and a count per group, then asks. Accounts 
 
 ### One AgentMux Cloud environment per channel
 
-A channel remembers which AgentMux Cloud gateway its sign-in was made on. If it starts against a different gateway, it starts signed out of AgentMux Cloud: the status bar shows **Cloud: signed out (other gateway)** and `agentmux account` prints the reason. Sign out to clear the record, then sign in on the new gateway. Signing in never carries over from another channel.
+A channel remembers which AgentMux Cloud gateway its sign-in was made on. If it starts against a different gateway, it starts signed out of AgentMux Cloud: the status bar shows **Cloud: signed out (other gateway)** and `agentmux account` prints the reason. Sign out to clear the record, then sign in on the new gateway. Signing in never carries over from another channel. While the record belongs to another gateway, the AgentMux tile hides the sign-in choices and offers only **Disconnect**; a gateway record written after AgentMux starts is picked up without a restart.
 
 ## Connectors: Accounts
 

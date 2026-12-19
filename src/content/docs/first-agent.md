@@ -247,7 +247,7 @@ The chevron at the right of a tile opens the same panel. Besides the choices abo
 | **Environment…** | Edits the agent's extra environment variables (below). |
 | **Spend cap…** | Sets how many dollars a day the agent may use through its model route or API key. See [Spend caps](/model-routes/#spend-caps). |
 | **Shut down** | Shuts the agent down. Shown for a running agent, with a pane or without one. See [Closing and shutting down](/closing-and-shutting-down/). |
-| **Delete** | Deletes the agent, after asking. |
+| **Delete** | Deletes the agent, after asking. Its open panes close at once and its name is removed from the agent list. |
 
 The pane's own right-click menu has **Seat…** and **Personal memory** for the agent in that pane (the instruction sets it starts with are picked under **Advanced** in its **My Agents** panel). See [Pane types → Subsections](/pane-types/#subsections).
 
@@ -285,6 +285,12 @@ The archive is signed by the computer that wrote it, but the key that proves the
 | "not signed, so from an unknown computer" | The archive has no signature |
 
 *Computer* is the name this computer's own record gives the key, never a name the archive claims for itself. An archive whose signature does not check out is refused: it was changed after it was written, or was not written by the computer it names. An archive that is not from a pinned computer, or that names a paid model route, is always asked about, even when your own message asked for the import.
+
+### Moving an agent to another computer
+
+An agent's leader moves it to another computer on your network with `Agents` `move` (the computer is named as `Agents list` shows it). With `dry_run: true`, nothing is stopped or sent: the answer says what the destination would receive, including how many conversations and how much history the source holds and whether all of it fits in the archive. History is carried in 64 MiB parts, newest first; the archive holds up to 8 GiB, and its history reserve and the agent's memory files count against that, so near the ceiling the newest part is carried and the rest stays on the source computer.
+
+A real move stops the agent here, marks it handed over, and registers it stopped at the destination with its conversation history, Personal Memory and seat. Start it there; its working folder is the destination's default for its name, so its memory is written there. The agent keeps its id and name. If a move stops partway, `resume` continues it, `move_status` says where it stands, and `bring_back` returns it to this computer.
 
 ## Sign in
 
