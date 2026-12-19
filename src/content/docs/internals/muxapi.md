@@ -623,13 +623,13 @@ retake (pane): when the user took a pane you were driving over (their Take over)
 
 While they are still using it, you are told to wait or ask them: there is no force. A retake does not bring back an auto-approve: ask for it again.
 
-take_control (pane, allowed_origins): drive a browser pane you did not open (Pane layout lists browser panes and who drives each, `driver`): a profile of your own, one the user lets agents use, or Incognito.
+take_control (pane, allowed_origins): drive a browser pane you did not open (Browser list names every pane, tab and popup window there is, with who drives each, as `driver`; a popup window's id works here too): a profile of your own, one the user lets agents use, or Incognito.
 
 A pane that shows the user's own sign-ins (Personal), one another agent drives, or one the user used in the last minute asks them first, in the pane, and the call waits up to 2 minutes for Allow or Not now (never ask again after Not now); a container agent can't take a Personal pane at all.
 
-The pane is limited to the site it is on unless you pass allowed_origins (a pane that shows no web page needs it); the user sees you driving it and can take it back at once.
+The pane is limited to the site it is on unless you pass allowed_origins (a pane that shows no web page needs it; a popup window instead keeps its opener pane's sites, and allowed_origins on one is refused); the user sees you driving it and can take it back at once.
 
-release (pane): stop driving a pane; it stays open for whoever uses it next.
+release (pane): stop driving a pane or a popup window you took over (its popup-… id works here too); it stays open for whoever uses it next.
 
 request_auto_approve (reason, minutes, powers): before a run of committing clicks the user has asked for (many deletes, say), ask them once in the pane to let you act without asking on this site for a while (15, 60 or 240 minutes); waits for their answer, unless they already gave you a standing grant for this site in Settings (Agents on sites), which answers at once with no banner; it may also arrive as "Always" on their answer.
 
@@ -690,8 +690,8 @@ The person is asked each time. You never see the seed or the digits, and a secon
 | `profile` | `string` | open: whose sign-ins the pane browses with. Omit for your default: your own profile, named after you and kept between panes, restarts and upgrades (the same for an agent on the user's machine and a container agent); "personal" for the user's own sign-ins (not for a container agent); "incognito" for a fresh jar gone when the pane closes; or a profile the user has let agents use (Settings &gt; Browser). The answer says which one the pane got |
 | `split` | `"right"` \| `"left"` \| `"up"` \| `"down"` | open: put the pane in a split beside yours. Left out, your first browser opens in a pane of its own below yours, and each later one is a new tab of that browser pane |
 | `title` | `string` | open: the pane's title |
-| `visible` | `boolean` | open: false opens a background session, a browser window kept off every screen (Windows and macOS only for now; default true). list names the browser panes you hold and which are background sessions; show (pane) makes a background session a floating pane the person sees; hide (pane) puts a floating browser pane you opened back in the background (it counts against the same caps) |
-| `floating` | `boolean` | handoff: float the pane first (see handoff). open: a floating window over the app instead of a docked pane (default false, unless the person turned on Settings &gt; Agents &gt; Agent browsers float, which floats every browser you open when you say nothing; floating: false keeps one docked). It shows without taking the user's focus and is 1040 x 760 flush right unless you give a size or place; at most 4 floating panes at a time; the answer says where it went (placed) |
+| `visible` | `boolean` | open: false opens a background session, a browser window kept off every screen (Windows and macOS only for now; default true). list names every browser pane and tab there is (yours first) with who drives each, popup tabs and popup windows included, and which of yours are background sessions; show (pane) makes a background session a floating pane the person sees; hide (pane) puts a floating browser pane you opened back in the background (it counts against the same caps) |
+| `floating` | `boolean` | handoff: float the pane first (see handoff; the page is made again in the new window, so it reloads and loses form input, pass it before filling anything). open: a floating window over the app instead of a docked pane (default false, unless the person turned on Settings &gt; Agents &gt; Agent browsers float, which floats every browser you open when you say nothing; floating: false keeps one docked). It shows without taking the user's focus and is 1040 x 760 flush right unless you give a size or place; at most 4 floating panes at a time; the answer says where it went (placed) |
 | `width` | `number or string` | open with floating: the window's width in CSS pixels (900) or a share of the work area ("60%") |
 | `height` | `number or string` | open with floating: the window's height in CSS pixels (900) or a share of the work area ("60%") |
 | `spot` | `"center"` \| `"right"` \| `"left"` \| `"top"` \| `"bottom"` \| `"top-right"` \| `"top-left"` \| `"bottom-right"` \| `"bottom-left"` | open with floating: a named place in the work area of the monitor the app window is on (default right) |
@@ -806,7 +806,7 @@ Never type a password or other secret: ask the user to, or name a Vault entry in
 | `cols` | `integer` | open, type: terminal columns (default 200) |
 | `env` | `object` | run with background: extra environment variables (they don't cross into SSH) |
 | `title` | `string` | run with background: the job's label in the conversation (default: the command) |
-| `secrets` | `object` | run: Vault entries to put in the command's environment, {"ENV_NAME": "entry id"} ("id.part" for a part other than the entry's main one; "&lt;login&gt;.totp" is the login's current one-time code, never its key, made when the command starts, and not allowed in secret_files; the Vault tool's list gives the ids). The person is asked the first time; you never see a value. Without background, run waits for the command and returns its exit_code and its output with every value cleaned out ([vault:&lt;id&gt;]); with background the output goes to the conversation, not to you. Local only. |
+| `secrets` | `object` | run: Vault entries to put in the command's environment, {"ENV_NAME": "entry id"} ("id.part" for a part other than the entry's main one; "&lt;login&gt;.totp" is the login's current one-time code, never its key, made when the command starts, and not allowed in secret_files; the Vault tool's list gives the ids). The person is asked the first time; you never see a value. Without background, run waits for the command and returns its exit_code and its output with every value cleaned out ([vault:&lt;id&gt;]); with background the output goes to the conversation, not to you. A run with secrets runs as a job in a shell of its own, not in the terminal drawer: cmd.exe on a Windows machine, sh on this machine elsewhere (a run with secrets is refused over WSL and SSH, so those shells never see one). A secret is an environment variable under the name you give, read with that shell's syntax: %NAME% in cmd.exe, $NAME in sh; sh does not expand $env:NAME (PowerShell syntax). The answer names the shell it ran in and warns when the command used a form that shell does not expand. Local only. |
 | `stdin_secret` | `string` | run: one Vault entry id (or id.part; &lt;login&gt;.totp is its current one-time code) whose value is written to the command's stdin, then a newline, then stdin closes: for docker login --password-stdin, gh auth login --with-token, gh secret set NAME. Asked and cleaned like secrets; local only; not with capture_stdin |
 | `secret_files` | `object` | run: Vault entries written to files only you (the user) can read, removed when the command ends: {"ENV_NAME": "entry id"}, the file's path in ENV_NAME. For tools that read a key only from a file (--key-file, GOOGLE_APPLICATION_CREDENTIALS). Asked and cleaned like secrets; local only |
 | `reason` | `string` | run, required with secrets, stdin_secret, secret_files or capture: why the command needs the Vault entries or stores a value, in one line of 8 to 300 characters (what and why, for which task), e.g. "deploy the docs site, task 27968". The person sees it in the approval as what you say, and it is kept in each entry's history. It is your own statement and decides nothing |
@@ -1253,7 +1253,9 @@ Optional key (a later post under the same key replaces it), targets (agent names
 
 `quota_mode`: with mode off or tight (and optionally min_priority, default 1), set the fleet's quota mode and tell every agent with one bulletin; while tight, Tasks claim with no id takes only the claimer's own tasks and ones at or above min_priority (a claim by id still works).
 
-`receipt`: where a Jekt v2 message you sent stands, by msgid (the id send answered with): sent (no receipt yet), accepted, delivered, refused with its reason, or expired; unknown when it went as version 1, is older than this machine remembers, or was not yours. With no mode, it answers the mode now.
+`receipt`: where a Jekt v2 message you sent stands, by msgid (the id send answered with): sent (no receipt yet), resending (a message to a LAN peer is sent again on a schedule until its receipt comes: the attempts made and the time of the next are given), accepted, delivered, delivered (probably) (an older peer said it had the id), refused with its reason, expired, or gave up (every attempt was made and nothing was learned: the receiver may have it, so ask it before sending the same thing again); unknown when it went as version 1, is older than this machine remembers, or was not yours.
+
+With no mode, it answers the mode now.
 
 `inbox`: your own waiting messages (messages held for you because they could not be delivered), oldest first, each with the real marker block a delivery would have carried (FROM, TRUST, TIER, ESCALATE, MSGID, SIG).
 
@@ -1274,6 +1276,8 @@ A message whose marker says ESCALATE=required is never released here: its marker
 | `task` | `string` | send: the task the message is about, for example #12 (1 to 64 characters). |
 | `thread` | `string` | send: the id of the first message of the conversation this belongs to. |
 | `quote_of` | `string` | send: quote what your person typed to you, as evidence for the receiver. Give the number after TS= in the header of that message of theirs (the header AgentMux wrote, for example 1796030203), never their words: your machine copies the exact words from its own record and signs them for the agent you send to. Refused when it is not a message your person typed to you in the last 7 days. Only between machines that speak Jekt v2. |
+| `act_on` | `string` | send: the id (MSGID) of a message you were shown that you are sending this on the strength of. Your machine makes a signed link from its own record of that delivery (who sent it, a digest of its words, how far it was proven, and any words of your person's it carried), so the receiver can see the path back to them; you give the id, never the link. Refused when you were not delivered that message in the last 7 days. Only between machines that speak Jekt v2. |
+| `sensitive_action` | `"release"` \| `"deploy"` \| `"spend"` \| `"delete_secret"` | send: declare that this message asks for a sensitive action: publishing a release, a production deploy, spending money or creating a paid resource, or deleting a stored secret. It goes only with your person's own words from the last 24 hours behind it: give quote_of (a message they typed to you) or act_on (a message you were shown that carries their words). Without one it is refused, and so is a receiver that cannot check it: ask your person. Only between machines that speak Jekt v2. |
 | `in_reply_to` | `string` | send: the id (MSGID) of the message you are answering. If that message asked for no reply, nothing is sent, unless this one is a question that needs an answer (kind question, reply required). |
 | `msgid` | `string` | receipt: the id a send answered with (the MSGID the receiver sees) |
 | `key` | `string` | bulletin: a name for a standing post (mode, priorities); a later post under the same key replaces it |
@@ -1782,6 +1786,8 @@ Each entry has a reach: "fleet" (a new entry's default) is sent to every proven 
 
 The entries that existed before reach was added are "machine"; list shows each entry's reach (read returns the text alone, so it can be written back as it is).
 
+Listing global returns every entry unless narrowed — thousands of tokens — so pass query (a case-insensitive substring of an entry's name or description), since (only entries changed after this unix time in milliseconds, the unit updated_at uses) or limit; a long unfiltered list says how many there are and tells you to narrow it.
+
 Entries marked system are AgentMux's own Operator Config: listed so you know what is already in your context, never read, changed or removed here.
 
 Actions: list; read (filename, or id for global); write (filename and content; for global, name and content, with id to update an entry instead of creating one); reach (global only: id and reach "fleet" or "machine" set where an existing entry goes; write takes reach too, for a new entry that should stay here); remove (global only: takes the entry out of Global Memory, as the Mind pane's Remove does; the removal is kept as a version under your name, list shows it under removed, and history, diff and revert still reach it, so a revert restores it); history (every recorded version, newest first, with who or what wrote it); diff (two versions); revert (restore a version: it records a new version, history is never lost).
@@ -1796,6 +1802,9 @@ A personal file whose frontmatter has `deliver: always` is sent in full every ti
 |---|---|---|
 | `action` (required) | `"list"` \| `"read"` \| `"write"` \| `"remove"` \| `"reach"` \| `"history"` \| `"diff"` \| `"revert"` | What to do |
 | `scope` | `"personal"` \| `"global"` | personal (default): your own memory; global: the workspace's Global Memory |
+| `query` | `string` | global list: only entries whose name or description contains this (case-insensitive) |
+| `since` | `integer` | global list: only entries changed after this unix time in milliseconds (the unit updated_at uses) |
+| `limit` | `integer` | global list: at most this many entries |
 | `filename` | `string` | personal: the memory file (from list); write creates it if absent and overwrites it if present |
 | `id` | `string` | global: the entry id (from list); for write, omit to create a new entry |
 | `name` | `string` | global write: the entry's display name, also its heading in every agent's instructions |
