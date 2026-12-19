@@ -72,6 +72,8 @@ See [Pane Management](/pane-types/#pane-management) for splitting, pane tabs, mo
 
 Clicking an agent (in the [Swarm](/subagent-watcher/), say) shows its pane, in whichever window holds it. When the pane is in a [workspace](/workspaces/) that no window has open, AgentMux opens a window on that workspace and shows the pane there. If it can't open one, a notice says the pane is in a workspace no window has open.
 
+The status bar's **Waiting on you** list does the same for the agents it names: **Go** reveals an agent's open pane, even when it moved to another window, and **Open** on a parked agent or one with no pane opens it. If the agent's pane is gone, AgentMux opens the agent in a new pane instead.
+
 The mouse's Back and Forward side buttons re-select the panes you had selected before and after, in any tab (see [Pane selection history](/pane-types/#pane-selection-history)).
 
 **A window that stopped switching tabs.** If a window shows nothing or stops following its tabs, AgentMux first tries to repair it. If that doesn't work, a notice at the bottom of the window says "This window stopped switching tabs." with a **Reload** button.
@@ -117,7 +119,7 @@ From left to right:
 
 | Item | Shows | Click it for |
 |------|-------|--------------|
-| Backend status | A status dot and how long the backend has been up | The backend panel |
+| Backend status | A status dot and how long the backend has been up. Its tooltip shows the uptime counting up as you hover, and holds still while the backend is offline | The backend panel |
 | **CPU** | Total CPU use | The load on each core |
 | **GPU** | GPU use, where the platform reports it | The graphics panel |
 | **Mem** | Memory used and total | — |
@@ -136,7 +138,7 @@ From left to right:
 
 While LAN discovery is searching, the ◇ shows a blue highlight running along its border, and so does the cloud dot while AgentMux connects to the cloud. The cloud dot also follows a sign-in or sign-out made in another window.
 
-On AgentMux Web, a hosted workspace that is about to stop shows **Stops in** and the time left at the right of the bar. Click it to see why it stops, and choose **Keep running** or **Stop now**.
+On AgentMux Web, a hosted workspace that is about to stop shows **Stops in** and the time left at the right of the bar. Click it to see why it stops, and choose **Keep running** or **Stop now**. While work is running, the workspace stays up: the bar shows an hourglass with **Work running** instead, and its hint reads "Work is still running, so this workspace is staying up. It will stop the idle minutes after the work ends, or after 4 hours of the same work." An in-flight turn (even while it writes no output), a running command, or agent output in the last 10 minutes holds it up; a work hold has no **Keep running** or **Stop now** buttons.
 
 Hover an item for a short description. Each panel closes with `Esc` or a click outside it. A panel taller than the room in the window scrolls inside itself.
 
@@ -182,7 +184,7 @@ These requests write the line under each agent in the [Swarm](/subagent-watcher/
 
 ### Backend
 
-The backend's status, process id, uptime and endpoint, and how the window is drawn: whether graphics are hardware accelerated, the WebGL version, and the graphics driver.
+The backend's status, process id, uptime and endpoint, and how the window is drawn: whether graphics are hardware accelerated, the WebGL version, and the graphics driver. Its uptime counts live while the panel is open and stays frozen while the backend is offline.
 
 The dot in the status bar turns to the warning colour while the backend is connecting or has a performance signal active. The panel lists each signal at its top, worst first, with how long it has lasted and what to do:
 
@@ -293,7 +295,7 @@ The order is kept by AgentMux, so it is the same in every window, and it comes b
 
 The **Maintenance** part of the panel shows whether a newer release is out. AgentMux checks in the background (a minute after start and about every six hours, unless `update:auto` is off), and **Check for update** (or **Check again**) asks at once.
 
-When one is out, the row reads "v*x* is out" with **What's new**, which opens that release's page on GitHub in your browser (the list of releases when the version isn't known), and **Download**.
+When one is out, the row reads "v*x* is out" with **What's new**, which opens that release's page on GitHub in your browser (the list of releases when the version isn't known), and **Download**. On a server that AgentMux Cloud updates, this browser has no installer, so no update chip or download and upgrade buttons appear; the row reads "Updated by AgentMux Cloud: restart your workspace to get the newest" instead.
 
 **Download** works for:
 
@@ -323,7 +325,7 @@ It lists what the restart would also stop, such as commands agents left running.
 
 When the agents are done, the launcher asks you in a dialog: "Restarting: answer the AgentMux dialog (No cancels)". Your agents resume after the restart, and an agent whose turn was cut off is told to carry on. The cut-off turn ends with "This turn was cut off mid-tool, so it didn't finish." instead of an error.
 
-On a Windows installer install, answering Yes starts a small window shaped like the splash: **Updating AgentMux…**, with **Updating to v*x*** and **AgentMux opens again by itself**; after 90 seconds it says **Still updating…**. A hidden PowerShell script waits for the old AgentMux to exit (up to two minutes), checks the downloaded installer's SHA-256, runs the installer silently and logs the setup to `setup.log` in a temporary folder under `%TEMP%`. It then checks that the new version's runtime program and frontend (`runtime/frontend/index.html`) exist and that the root launcher reports the new version, and writes the checks and outcomes to `result.txt` beside the log. If everything passes, AgentMux opens. If not, the updating window says **The update was not installed**, a dialog names the setup's exit code and the log's path, and the previous version opens only if its frontend is still in place; if the installed files are incomplete, nothing is started and the dialog says to run the installer again. A confirmed upgrade quit ends the old launcher instead of restarting the old program over the install.
+On a Windows installer install, answering Yes starts a small window shaped like the splash: **Updating AgentMux…**, with **Updating to v*x*** and **AgentMux opens again by itself**; after 90 seconds it says **Still updating…**. A hidden PowerShell script waits for the old AgentMux to exit (up to two minutes), checks the downloaded installer's SHA-256, runs the installer silently and logs the setup to `setup.log` in a temporary folder under `%TEMP%`. It then checks that the new version's runtime program and frontend (`runtime/frontend/index.html`) exist and that the root launcher reports the new version, and writes the checks and outcomes to `result.txt` beside the log. If everything passes, AgentMux opens. If not, the updating window says **The update was not installed**, and a dialog names the setup's exit code and the log's path. The launcher first tries to start the previous version if its frontend is still in place; the dialog says whether that version was started, or that it could not start. If the installed files are incomplete, nothing is started and the dialog says to run the installer again. A confirmed upgrade quit ends the old launcher instead of restarting the old program over the install.
 
 If AgentMux starts with an incomplete install (a packaged install with no `runtime/frontend/index.html`, for example after an upgrade that stopped partway), the launcher refuses to start the main window and shows an **AgentMux — install incomplete** dialog naming the missing file and, when one is staged, the installer to run again (the newest staged installer in the install's updates folder, including one left in an earlier version's data folder on the same channel). Otherwise it says to reinstall AgentMux. It then exits without starting the old version. Source builds skip this check.
 

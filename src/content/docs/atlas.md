@@ -35,6 +35,7 @@ The states are:
 - **Idle**
 - **Exited with an error**
 - **Out of quota**
+- **Provider busy**
 - **Signed out**
 - **Stopped**
 
