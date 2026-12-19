@@ -104,6 +104,7 @@ A pane started with no locale set gets a UTF-8 character set, so a program such 
 - **Right-click.** While a program in the terminal has asked for mouse reports (tmux with `mouse on`, vim), a right-click goes to that program, which may open its own menu.
   - `Shift`+right-click opens the pane menu (Copy, Paste, Split and the rest) instead.
   - With no program asking for the mouse, a right-click opens the pane menu as usual.
+- **Paste.** `Ctrl+V` or `Ctrl+Shift+V` pastes into a terminal on Windows and Linux; on macOS `⌘V` pastes. Choosing **Paste** in the pane menu pastes into the pane too. If the clipboard is empty or has no readable text, **Paste** says so in a notification instead of failing silently.
 - **Web addresses.** A web address in the output is a link that opens in your browser. It stays one link when a narrow pane wraps it over several rows, as a sign-in address often does, and no file link is drawn over any part of it.
 - **Copy from a program.** A program in the terminal can put text on your clipboard with the OSC 52 escape sequence, so tmux's copy mode and vim reach it, locally and over SSH.
   - It is write only: no program can read what you copied, a request to read is never answered, and text over about 768 KB is dropped.
@@ -650,7 +651,7 @@ The strip also shows the account the agent uses, as its login email (shortened t
 
 The menu lists every signed-in account of the agent's provider, with the current one checked and a note beside an account that is out of quota ("out of quota until Sun 7:00 PM"). Choose one to move the agent to it.
 
-A signed-out agent's menu also has **Log in**, and a Claude agent's has **Sign in with another account…**, which adds an account and moves the agent to it. Accounts that share a provider and an email are numbered (`user@example.com ·2`). A container agent's strip has the same menu, even before an account is linked.
+A signed-out agent's menu also has **Log in** (the browser sign-in), and a Claude agent's has **Sign in with another account…**, which adds an account and moves the agent to it. Accounts that share a provider and an email are numbered (`user@example.com ·2`). A container agent's strip has the same menu, even before an account is linked.
 
 If the agent is idle, it switches at once and restarts, keeping its session. If a turn is running, the switch waits: the chip reads `you@example.com → other@example.com`, and the agent moves when the turn ends. Choosing the account it is already on cancels a queued switch. See [Identity & Accounts](/identity/#changing-an-agents-account) (`frontend/app/view/agent/components/AgentComposerStrip.tsx`).
 
@@ -746,7 +747,7 @@ The model requests AgentMux makes on its own (session titles, names, prompt sugg
 
 ## Drone
 
-The Drone pane builds and runs automations as a graph of blocks: variables, agents, API requests, conditions and loops, waits and joins, tasks and messages. Open it from the widget bar. You run a drone with **▶ Run**, or unattended from a [job](/jobs/). The blocks, their fields, the limits and the shipped templates are on the [Drone](/drone/) page.
+The Drone pane has two sections. **Jobs** comes first and opens by default: it lists everything that runs by itself (scheduled jobs, drone jobs and approved cloud jobs) with each job's trigger, history, caps and failures. **Drones** holds the cards and the builder, which builds and runs automations as a graph of blocks: variables, agents, API requests, conditions and loops, waits and joins, tasks and messages. Open the pane from the widget bar or with **Open Jobs** or **Open Drone**. On a drone's graph, **▶ Run** runs it by hand; it runs unattended from a [job](/drone/#jobs). The blocks, their fields, the limits and the shipped templates are on the [Drone](/drone/) page.
 
 ![The Drone widget when it first opens](../../assets/screenshots/widgets/widget-drone-small.png)
 
@@ -895,7 +896,7 @@ A Shortcuts pane is a grid of tiles, one for every pane type and every installed
 
 Right-click a pane's header for its menu:
 
-- **Paste** (in a pane that takes typed input)
+- **Paste** (in a pane that takes typed input; says so in a notification when the clipboard has no readable text)
 - **Split Right** and **Split Down**
 - **Minimize to Header** (when the tab has more than one pane)
 - **Pin to window tab** (see [Window](/window/)); a pinned pane also shows a small pin mark in its header

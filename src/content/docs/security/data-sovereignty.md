@@ -122,7 +122,7 @@ MCP servers are programs your agents run. What they connect to is up to them. Ag
 On an isolated network, you have two options:
 
 - Install on a connected machine running the same AgentMux version and copy the folders: CLIs live in `~/.agentmux/shared/cli/<provider>/<pinned version>/`.
-- Switch on **Use the CLI on my PATH** for a CLI in the Toolchain pane and put your own copy on `PATH`.
+- Switch on **Use my own installed harness** for a harness in the Toolchain pane and put your own copy on `PATH`.
 
 Remove or pre-install the default MCP servers, which are otherwise downloaded on first use.
 

@@ -10,7 +10,7 @@ This guide walks through creating and running an agent. In AgentMux an agent is 
 
 ## Harnesses and providers
 
-A **harness** is the CLI tool that runs an agent, such as Claude Code or Codex CLI. The UI and the code mostly call it a "provider". A harness is distinct from the **model vendor**, the LLM backend that actually serves its responses.
+AgentMux is a software factory, and a **harness** is one of its machines: the program that runs an agent on the factory floor, such as Claude Code or Codex CLI. The **model** is the brain that drives the machine; a model vendor is the LLM backend that actually serves its responses. The UI and the code mostly call a harness a "provider". Pick the machine first, then its brain; changing the brain later never changes the machine.
 
 AgentMux knows ten providers: Claude Code, Codex CLI, Antigravity CLI, Pi, GitHub Copilot CLI, OpenCode, Grok Build, DeepSeek Harness, Muse Code and Hermes Agent. They're defined in `frontend/app/view/agent/providers/catalog.ts` (`PROVIDERS`) and `crates/srv-core/src/backend/providers.rs`. The agent picker has a template for each.
 
@@ -53,9 +53,9 @@ AgentMux does not check this for you: each vendor's terms decide, and they chang
 
 [Model routes](/model-routes/) always bill per token, and AgentMux counts what they spend.
 
-## You don't need to preinstall the agent CLIs
+## You don't need to preinstall the harnesses
 
-AgentMux manages its own agent CLIs and installs every one of them itself, at the version it was tested with, into `~/.agentmux/shared/cli/<provider>/<version>/`.
+AgentMux sets up and keeps its own copy of each harness, apart from any you installed yourself, installing every one itself at the version it was tested with, into `~/.agentmux/shared/cli/<provider>/<version>/`. AgentMux keeps its files in its own folders. What it does outside them is what you choose or what the installer sets up: its folder on your PATH, a start-at-login entry you switch on, optional pairing with your other computers (your system may ask about it), and, on Windows, a small service that guards the Vault key. Agents are the one thing to know about: a native agent works with your account's permissions, like any program you run, while a container agent stays inside its fence and cannot leave it.
 
 The npm-based CLIs come from `npm install <package>@<version>` (never a global install). AgentMux uses the public npm registry for it and ignores your own `.npmrc`.
 
@@ -69,7 +69,7 @@ Only Hermes's coding agent runs. Its messaging gateway, cron jobs and Kanban are
 
 Every AgentMux version and channel on the machine shares that folder, so a CLI is installed again only when an AgentMux update changes its pinned version. AgentMux always uses that copy, never a CLI you installed yourself. It keeps each agent's login and settings in its own folders rather than in your `~/.claude`, `~/.codex` and similar.
 
-To run your own copy of a CLI instead, switch on **Use the CLI on my PATH** for it in the Toolchain pane (the widget bar's **more** → **Toolchain**). AgentMux then runs the copy it finds on your `PATH`, or in the folder the CLI's own installer uses, and never changes it.
+To run your own copy of a CLI instead, switch on **Use my own installed harness** for it in the Toolchain pane (the widget bar's **more** → **Toolchain**). AgentMux then runs the copy you installed: the one it finds on your `PATH`, or in the folder that harness's own installer uses, and never changes it.
 
 This isolates the tools, not what an agent can do: a Native agent still runs on your computer, with your files, your `HOME` and your `PATH`.
 
@@ -105,7 +105,7 @@ The Toolchain pane (the widget bar's **more** → **Toolchain**, or **Open Toolc
 
 Muse Code runs the commands it writes inside a sandbox of its own, and on two systems that sandbox needs something from you first:
 
-- **Windows:** a one-time setup that asks for administrator approval (one Windows prompt). It adds local sandbox accounts and network rules to the computer, once per computer; Muse Code has no command to undo it. Until it has run, Muse Code's shell can't run any command, so AgentMux holds the new-agent panel's **Create** button until it is done: the panel explains the step, and its **Set up Muse's sandbox** button runs it in a terminal beside the panel. Create opens by itself when the setup ends. If you decline the Windows prompt or the setup fails, the terminal says why; choose **Check again**, then the button, to try again. If you made a Muse Code agent before this step was required, a notice under **To review** in the notifications bell says the setup is still to do and opens Connectors, where the Muse Code row has the same button. To run it by hand with AgentMux's copy of Muse Code: `%USERPROFILE%\.agentmux\shared\cli\muse\<version>\bin\muse.exe sandbox windows setup`; `muse.exe sandbox windows check` shows whether it has run.
+- **Windows:** a one-time setup that asks for administrator approval (one Windows prompt). It adds local sandbox accounts and network rules to the computer, once per computer; Muse Code has no command to undo it. Until it has run, Muse Code's shell can't run any command, so AgentMux holds the new-agent panel's **Create** button until it is done: the panel explains the step, and its **Set up Muse's sandbox** button runs it in a terminal beside the panel. Create opens by itself when the setup ends. If you decline the Windows prompt or the setup fails, the terminal says why; choose **Check again**, then the button, to try again. If you made a Muse Code agent before this step was required, a notice under **To review** in the notifications bell says the setup is still to do and opens Connectors, where the Muse Code row has the same button. While it is still to do, the Muse Code card in the agent picker and its row in the Toolchain pane say **Setup needed**, and an existing local Muse Code agent shows a one-line block above its composer with the same **Set up Muse's sandbox** button (with **Check again** while it runs). A Muse Code agent on another computer, watched in a remote pane, shows no block here: the setup belongs to that computer. The Toolchain pane's **Refresh** rechecks the setup. To run it by hand with AgentMux's copy of Muse Code: `%USERPROFILE%\.agentmux\shared\cli\muse\<version>\bin\muse.exe sandbox windows setup`; `muse.exe sandbox windows check` shows whether it has run.
 - **Linux:** Bubblewrap (`bwrap`) must be installed, and your kernel must let programs create user namespaces. Most distributions package it as `bubblewrap`. Installing a package, or changing the user-namespace setting, needs administrator rights (`sudo`); most current distributions already have both, so you may have nothing to do.
 - **macOS:** no extra step and no administrator rights. Muse Code uses the sandbox that macOS has built in.
 
@@ -294,13 +294,12 @@ Antigravity CLI uses agy's own sign-in on this computer, or Google Cloud's crede
 
 When an agent pane launches, AgentMux runs the CLI's own auth check. If the agent can't take a turn because it has no account or its sign-in is refused, the pane shows its [can't-run panel](/agent-pane-messages/#the-cant-run-panel): **No account linked**, **Sign-in expired** or **Signed out**. Its buttons are:
 
-- **Sign in** (**Sign in again** when a turn has already been refused): runs the provider's own login command.
+- **Sign in** (**Sign in again** when a turn has already been refused): runs the provider's own login command in the browser, for a harness that can produce a browser sign-in link.
   - AgentMux opens the login page in your browser and shows a **Sign in to *provider*** card in the pane. The card has the link, with **Open link** and **Copy link**, and a status line ("Waiting for you to authorize in the browser — we'll detect it automatically."). When the CLI asks for an authorization code, the card has a box to paste it into (**Paste & submit**).
   - A harness that signs in with a device code (GitHub Copilot CLI) shows the code on the card, with **Copy code**. The page asks for it, the sign-in finishes by itself, and there is no code to paste.
   - **Cancel login** stops the sign-in and everything it started, so the harness's callback port is free again.
-  - **Use terminal instead** opens the login in a **Sign in** pane, a terminal pane inside AgentMux. A sign-in never opens a window of your system's terminal.
-  - If the CLI prints no link, the **Sign in** pane opens on its own.
-- **Sign in via terminal**: runs the login in a **Sign in** pane straight away.
+  - A normal **Sign in** stays in the browser: if the CLI prints no login link, it stops with "Couldn't open a browser sign-in for this provider." and opens no terminal.
+- **Use terminal instead** (on the sign-in card) or **Sign in with terminal** (in the failure row, and in the panel when the provider refused the sign-in): the explicit terminal sign-in. It opens the login in a **Sign in** pane, a terminal pane inside AgentMux, straight away, and is the only way a browser-capable harness's sign-in runs in a terminal. A sign-in never opens a window of your system's terminal.
 - **Use an existing account…**: attaches an account you already have signed in for this provider, when one fits.
 - **Open Connectors → Accounts**: opens the Connectors pane on its Accounts section.
 
@@ -316,9 +315,9 @@ How each harness's **Sign in** works:
 | GitHub Copilot CLI | The device-code sign-in: the card shows the link and a code. Once GitHub has authorized the device, the sign-in is done |
 | Grok Build | The device-code sign-in, with the code on the page's address; the pane finishes it by itself |
 | Muse Code | A Meta sign-in: the card shows the link, which carries its code, and AgentMux opens the page |
-| Pi | A choice of **Claude**, **ChatGPT (Codex)** or **GitHub Copilot**, each signed in through the card with its link and code. Any other provider is the Pi window's `/login`, under **Sign in via terminal** |
-| Hermes Agent | The Nous Portal sign-in in your browser, through the card. A provider key or another provider is set in the setup wizard, under **Sign in via terminal**. A new Hermes agent with no model provider shows the sign-in panel instead of an error |
-| Antigravity CLI | Your Google account. `agy` prints a link and a code to paste back |
+| Pi | A choice of **Claude**, **ChatGPT (Codex)** or **GitHub Copilot**, each signed in through the card with its link and code. Any other provider is the Pi window's `/login`, under **Other providers, in the Pi window** in the **Log in** menu, or under **Sign in with terminal** |
+| Hermes Agent | The Nous Portal sign-in in your browser, through the card. A provider key or another provider is set in the setup wizard, under **Sign in with terminal**. A new Hermes agent with no model provider shows the sign-in panel instead of an error |
+| Antigravity CLI | Your Google account. `agy` runs its sign-in in a **Sign in** pane and prints a link and a code to paste back |
 | OpenCode, DeepSeek Harness | In a **Sign in** pane. A DeepSeek agent with no key asks for it in a card: **Add it** opens the **DeepSeek API key** entry in the [Vault](/vault/) |
 
 On an AgentMux Headless server the sign-in opens no browser on the server: you sign in from the link, in your own browser. See [AgentMux Headless](/headless-server/).

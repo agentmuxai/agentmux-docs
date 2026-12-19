@@ -130,6 +130,7 @@ From left to right:
 | **History** (clock icon) | How much agent history is kept on this computer. It sits just left of the token count | Where the history is kept |
 | ↑ ↓ (right) | Tokens your agents have sent and received this session in this window; other windows count their own | Token usage by service |
 | **Offline** or **Connection issues** | Shown only when a service AgentMux needs can't be reached. **Offline** (red): MuxBus or a model provider's API can't be reached at all. **Connection issues** (amber): some requests to one have kept failing for more than 30 seconds. Hover it for each service and since when. It clears when the service answers | — |
+| **Running without your accounts** | A warning chip shown when another AgentMux of a different version holds the shared folder, so this one started without it | Which AgentMux holds the folder (its version, channel and process id), what to do about it, and **Version & updates** |
 | Host name | This computer's name, with the LAN discovery indicator (◇) and the MuxBus Cloud dot | The host panel |
 | Version | The AgentMux version | The instance panel |
 
@@ -321,6 +322,10 @@ The row says "Waiting for *name*, an ACP harness that can't be asked to pause. I
 It lists what the restart would also stop, such as commands agents left running. **Restart now** skips the wait, and **Cancel** stops the upgrade.
 
 When the agents are done, the launcher asks you in a dialog: "Restarting: answer the AgentMux dialog (No cancels)". Your agents resume after the restart, and an agent whose turn was cut off is told to carry on. The cut-off turn ends with "This turn was cut off mid-tool, so it didn't finish." instead of an error.
+
+On a Windows installer install, answering Yes starts a small window shaped like the splash: **Updating AgentMux…**, with **Updating to v*x*** and **AgentMux opens again by itself**; after 90 seconds it says **Still updating…**. A hidden PowerShell script waits for the old AgentMux to exit (up to two minutes), checks the downloaded installer's SHA-256, runs the installer silently and logs the setup to `setup.log` in a temporary folder under `%TEMP%`. It then checks that the new version's runtime program and frontend (`runtime/frontend/index.html`) exist and that the root launcher reports the new version, and writes the checks and outcomes to `result.txt` beside the log. If everything passes, AgentMux opens. If not, the updating window says **The update was not installed**, a dialog names the setup's exit code and the log's path, and the previous version opens only if its frontend is still in place; if the installed files are incomplete, nothing is started and the dialog says to run the installer again. A confirmed upgrade quit ends the old launcher instead of restarting the old program over the install.
+
+If AgentMux starts with an incomplete install (a packaged install with no `runtime/frontend/index.html`, for example after an upgrade that stopped partway), the launcher refuses to start the main window and shows an **AgentMux — install incomplete** dialog naming the missing file and, when one is staged, the installer to run again (the newest staged installer in the install's updates folder, including one left in an earlier version's data folder on the same channel). Otherwise it says to reinstall AgentMux. It then exits without starting the old version. Source builds skip this check.
 
 A `.deb` or `.rpm` upgrade asks for your password in your desktop's own prompt. If the new version can't be kept running, AgentMux offers, for 7 days after the upgrade, to go back to the version before it; that asks for your password too.
 

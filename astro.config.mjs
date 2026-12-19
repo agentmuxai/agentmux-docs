@@ -38,6 +38,7 @@ export default defineConfig({
 		'/armory': '/connectors',
 		'/warden': '/pane-types',
 		'/internals/warden': '/pane-types',
+		'/jobs': '/drone',
 	},
 	integrations: [
 		// Fails the build on a link into the agentmux source that doesn't resolve.
@@ -120,7 +121,6 @@ export default defineConfig({
 								{ label: 'History', slug: 'history' },
 								{ label: 'Bring your history in', slug: 'move-in' },
 								{ label: 'Audit', slug: 'audit' },
-								{ label: 'Jobs', slug: 'jobs' },
 								{ label: 'Drone', slug: 'drone' },
 								{ label: 'Kanban', slug: 'kanban' },
 								{ label: 'Chat', slug: 'chat' },

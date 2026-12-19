@@ -58,7 +58,7 @@ For Pi and the five newest harnesses (OpenCode, Grok Build, DeepSeek Harness, Mu
 - **Grok Build** refuses to start a session until you sign in. It also takes `XAI_API_KEY`.
 - **DeepSeek Harness** starts signed out but needs a DeepSeek API key for its first prompt. Set it on the Models page of `dsh web`, or as `DEEPSEEK_API_KEY`.
 - **Muse Code** takes `META_API_KEY`.
-- **Hermes Agent** keeps its sign-in, keys and settings in the folder `HERMES_HOME` points at. **Sign in** is the Nous Portal sign-in in your browser; a provider key such as OpenRouter is set with `hermes setup` under **Sign in via terminal**. Every Hermes agent has a Hermes home of its own, for its memory, skills and sessions, and reads the one sign-in the shared folder holds, never a copy of it. With no sign-in and no endpoint it says so when its session starts: "No LLM provider configured". An agent that names an OpenAI-compatible endpoint in its environment (`OPENAI_BASE_URL`, and `HERMES_MODEL` for the model it serves) gets a Hermes folder of its own, with only that endpoint in it, so two agents of one account can use different endpoints.
+- **Hermes Agent** keeps its sign-in, keys and settings in the folder `HERMES_HOME` points at. **Sign in** is the Nous Portal sign-in in your browser; a provider key such as OpenRouter is set with `hermes setup` under **Sign in with terminal**. Every Hermes agent has a Hermes home of its own, for its memory, skills and sessions, and reads the one sign-in the shared folder holds, never a copy of it. With no sign-in and no endpoint it says so when its session starts: "No LLM provider configured". An agent that names an OpenAI-compatible endpoint in its environment (`OPENAI_BASE_URL`, and `HERMES_MODEL` for the model it serves) gets a Hermes folder of its own, with only that endpoint in it, so two agents of one account can use different endpoints.
 
 ## Antigravity: personal and Google Workspace accounts
 
@@ -100,7 +100,10 @@ The panel's **Add account** button signs in another account for the agent. Agent
 
 ### Which route is billed where
 
-Each way of running an Antigravity agent is paid from a different place, and a credit only pays the route it belongs to:
+Each way of running an Antigravity agent is paid from a different place. “Free”
+and “trial” describe a provider or project allowance, not an unlimited
+AgentMux allowance; a credit only pays the route it belongs to. Choose the
+route whose quota and billing owner you understand.
 
 | Route | Billed to |
 |---|---|
@@ -124,7 +127,7 @@ The agent never holds the key. AgentMux reads it, gets a one-hour access token f
 
 ## Signing in from an agent pane
 
-When an agent pane launches, AgentMux runs the CLI's auth check. If the agent can't take a turn for want of an account or a sign-in, the pane shows the [can't-run panel](/agent-pane-messages/#the-cant-run-panel) with **Sign in** (**Sign in again** after a turn has been refused), **Sign in via terminal** and **Open Connectors → Accounts**. When an existing account for the provider can be used instead, **Use an existing account…** is offered. See [First Agent Setup](/first-agent/#sign-in).
+When an agent pane launches, AgentMux runs the CLI's auth check. If the agent can't take a turn for want of an account or a sign-in, the pane shows the [can't-run panel](/agent-pane-messages/#the-cant-run-panel) with **Sign in** (**Sign in again** after a turn has been refused) and **Open Connectors → Accounts**; when the provider refused the sign-in, it also offers **Sign in with terminal**. When an existing account for the provider can be used instead, **Use an existing account…** is offered. See [First Agent Setup](/first-agent/#sign-in).
 
 **Sign in** goes through `frontend/app/view/agent/flows/run-provider-login.ts` (`runProviderLogin`):
 
@@ -134,14 +137,15 @@ When an agent pane launches, AgentMux runs the CLI's auth check. If the agent ca
    - If it finds one, it opens it in your browser and shows the link on a **Sign in to *provider*** card in the pane. When the CLI asks for an authorization code, the card has a box for pasting it, which is passed to the running login command. A device code (GitHub Copilot CLI) is shown on the card with **Copy code**, and nothing is pasted.
    - Claude Code runs the login in a pseudo-terminal.
    - AgentMux then waits up to 5 minutes for the login to finish. **Cancel login** stops the login and everything it started.
-3. If the CLI prints no link, or you choose **Use terminal instead**, AgentMux opens the login in a **Sign in** pane, a terminal pane inside AgentMux, never a window of your system's terminal.
+3. A normal **Sign in** or **Connect** never opens a terminal by itself. If the CLI prints no link, it stops with "Couldn't open a browser sign-in for this provider."; only a harness whose CLI never prints a browser link runs in a **Sign in** pane on a normal **Sign in**.
+   - Choosing **Use terminal instead** on the card, or **Sign in with terminal** in the agent's failure row or panel when the provider refused the sign-in, opens the login in a **Sign in** pane, a terminal pane inside AgentMux, never a window of your system's terminal.
    - For the account-backed providers it waits up to 5 minutes for the CLI's auth check to succeed in the account directory.
    - For the other providers it can't detect completion: finish the login in the pane, then sign in again from the agent.
 4. On success, the account is saved and linked to the agent.
 
 With the setting **Sign-in test mode** on (`browser:signintestmode`, see [Settings](/settings/)), step 2 opens the page in an AgentMux browser pane the agent owns instead of your own browser.
 
-**Sign in via terminal** skips step 2 and goes straight to the **Sign in** pane.
+**Sign in with terminal** skips step 2 and goes straight to the **Sign in** pane.
 
 For every other provider, no account is created: the login writes to the ambient directory described next. OpenCode, DeepSeek Harness and the sign-ins that need a terminal run in the **Sign in** pane. Pi, Muse Code and Hermes Agent sign in through the card (Pi for Claude, ChatGPT (Codex) and GitHub Copilot, Hermes Agent for Nous Portal).
 
@@ -227,7 +231,7 @@ Clicking any other tile offers **Connect with OAuth**, **Add API key / token**, 
 - **xAI → Connect with OAuth** runs Grok Build's own login (`grok login --device-auth`) with a Grok or X account.
   - AgentMux opens the sign-in page in your browser with the device code already on its address, the sign-in finishes by itself, and there is no code to paste.
   - The tile has no key to add: set `XAI_API_KEY` on the agent instead.
-  - The new-agent panel offers the same one-click sign-in, and **Sign in via terminal** runs the same command in a **Sign in** pane.
+  - The new-agent panel offers the same one-click sign-in, and **Sign in with terminal** runs the same command in a **Sign in** pane.
 - **GitHub → Connect** uses AgentMux's own GitHub App through AgentMux Cloud, so it needs an AgentMux Cloud sign-in.
   - Without one the tile says **Sign in to AgentMux Cloud to connect GitHub** and offers the sign-in.
   - If you save an OAuth app of your own for GitHub (its client ID), Connect uses GitHub's device flow with it, and needs no sign-in.
