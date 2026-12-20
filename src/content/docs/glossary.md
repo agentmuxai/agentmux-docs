@@ -53,6 +53,8 @@ Each [pane tab](#pane-tab) is one block. The layout records which blocks sit in 
 
 Opened from the widget bar or the command palette. See [Connectors](/connectors/).
 
+<a id="factory-pane"></a>**Factory pane** — A pane of its own: a board's stages as one read-only graph, each stage with how many tasks wait in it and how long the oldest has waited, and the gates between stages (spec approval, checks, review, the merge queue, a look check, your word) drawn as gates. It carries the same counted strip as the [Kanban](#kanban) header. Choose **Factory** in a pane tab's **+** picker, or open it by **Open Factory** in the command palette or an `agentmux://factory` [deep link](#deep-link). See [Factory pane](/factory/).
+
 ### container agent to host
 
 <a id="container-agent"></a>**container agent** — An agent that runs inside a Docker container that sees only its own workspace, chosen as **Container (runs in Docker)** when you create the agent. The other choice is a [Native agent](#native-agent). See [Container agents](/container-agents/).

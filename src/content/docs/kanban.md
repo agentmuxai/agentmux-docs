@@ -95,6 +95,8 @@ In a narrow pane the board is one list, **Needs you** first, with **Merged** and
 
 **Collapse a column** with the control in its header: it folds to a thin strip with the column's name written down it and its count, held tasks and the age of its oldest task. Click the strip to open the column again. The choice is kept with the pane, so it survives a restart.
 
+Above the board, a counted strip shows every stage with how many tasks wait in it; click a stage there to show only it, and click it again to show the board. The same strip is the header of the [Factory pane](/factory/), which draws the stages as one graph with the gates between them.
+
 A card shows, in this order:
 
 - Its number (`#12`, or `work#12` on another board) at the start of its title, on the same line so the title has the card's full width.
