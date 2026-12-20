@@ -806,6 +806,8 @@ AgentMux clears Rust build caches inside agent working folders (`~/.agentmux/age
 | `dreams:enabled` | boolean | `false` | Let [Dreams](/memory/#dreams) run: a queued dream reads one agent's memory notes and asks a model to tidy them. Off: nothing is sent to a model and queued dreams wait. A dream only proposes; nothing changes until you apply it in the Mind pane. The switch at the top of Mind ▸ Dreams sets it |
 | `dreams:model` | string | `"claude-sonnet-5-5"` | The model a Dreams pass runs on, on the sign-in of the agent whose memory it reads |
 | `dreams:maxtokens` | integer | `120000` | The most tokens one Dreams pass reads. Notes that do not fit are left out of the pass, and its entry in the Mind pane says which |
+| `dreams:groups` | list of objects | `[]` | Which agents the automatic Dreams cover, by groups of include and exclude clauses (agent ids, provider, model, seat, runtime, host, privacy level, or all). Empty: every agent. A dream you queue yourself ignores it. See [Dreams](/memory/#dreams) |
+| `dreams:never` | list of strings | `[]` | Agents, by id, that never dream on their own, whatever the groups say |
 | `history:compactmigrate` | boolean | `false` | Rewrite each agent's saved conversation into its compact form in the background. See [History](/history/#maintenance-switches) |
 | `history:compactmigratedryrun` | boolean | `false` | Run that rewrite as a check only: nothing is written, counts are logged |
 | `history:sessionfilereport` | boolean | `false` | Write a table of the Claude session files no segment log names, with why each can or cannot be removed. Removes nothing |
