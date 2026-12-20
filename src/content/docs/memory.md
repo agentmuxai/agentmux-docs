@@ -206,6 +206,11 @@ In the top row:
 - In **Passes**, **Dream now** queues a dream: choose an agent under **Agent to dream** and press the button.
   - "Queued. It starts within a minute." appears when Dreams are on, and "Queued. It waits until Dreams are turned on." when they are off.
   - An agent has one dream queued or running at a time.
+- **Which agents dream on their own.** The nightly pass and the pass after a compaction dream every agent unless you say otherwise. Two settings narrow that; a dream you queue yourself with **Dream now** ignores both.
+  - `dreams:groups` is a list of groups. A group has an `include` list and an optional `exclude` list of clauses, and a clause names agent `ids`, a `provider`, a `model` (a leading `!` means not), a `seat` word, a `runtime` (`native` or `container`), a `host`, a `privacy` level (`private`, `trusted` or `limited`), or `all`. An agent that no group includes is not dreamed on its own; unset or empty, every agent is.
+  - An agent in more than one group belongs to the one that names it most closely: ids first, then any other clause, then `all`. A tie goes to the group listed first.
+  - `dreams:never` lists agents, by id, that never dream on their own, whatever the groups say.
+  - A groups value that cannot be read is ignored, and every agent dreams as before.
 - In the autonomous mode, **Passes** also has **Agent to hold back**: choose an agent and switch **Wait for me on this agent** on so its dreams wait for you whatever the mode above.
 
 ### Reading the list of passes
