@@ -7,7 +7,7 @@ description: "Run AgentMux with no desktop app, on Windows, macOS or Linux: inst
 AgentMux is **alpha software** and under heavy active development. Many features described in these docs may be incomplete, unstable, or not yet implemented. Expect breaking changes between releases. We welcome bug reports and feedback on [GitHub Issues](https://github.com/agentmuxai/agentmux/issues) or [Discord](https://agentmux.ai/discord).
 :::
 
-**AgentMux Headless** is AgentMux without the desktop app: your agents, tasks and memory run in a server on a machine, and the window is a browser on that machine's own loopback address. It is for a machine that has no screen of its own, or where you want the agents to keep running with no window open.
+**AgentMux Headless** is AgentMux without the desktop app: your agents, tasks and memory run in a server on a machine, and the window is a browser on that machine's own loopback address. It is for a machine that has no screen of its own, or where you want the agents to keep running with no window open. When the computer has a desktop session, Headless also shows a tray icon (menu bar item) with its status, **Open in browser** and update controls; see [Tray icon](#tray-icon).
 
 A release has it for Windows (x64), macOS (Apple Silicon) and Linux (x86_64 and arm64). The desktop app is **Standard**.
 
@@ -348,6 +348,21 @@ The page of a service shows that a newer release is ready and says to run `agent
 **Logs.** The service's `server.log` is in its data folder.
 
 Look in Event Viewer under Windows Logs > Application for source "AgentMux Headless". The Windows Event Log writes an entry when the service starts running, when Windows asks it to stop, when it stops, and when the server exits on its own or fails to start. `agentmux doctor` has a **windows service** line: the state, the account, the program, the version and the time of its last start.
+
+## Tray icon
+
+When AgentMux Headless runs in a desktop session, it shows a tray icon: in the notification area on Windows, in the menu bar on macOS, and in the StatusNotifier/AppIndicator tray on Linux (or the X11 system tray where there is no StatusNotifier host). It uses the AgentMux mark with a small corner badge so you can tell it apart from the desktop app; the tooltip and the menu heading read **AgentMux Headless v*x.y.z***, with the channel in parentheses on a channel other than `headless`.
+
+There is no icon when there is no desktop session: on a server with no display, in a container, or when Headless runs as a [Windows service](#run-as-a-windows-service). On Windows, use the per-user Scheduled Task from [Start at login](#start-at-login) to have the icon in your own session. On Linux, if neither a StatusNotifier host nor an X11 system tray is running, Headless starts without an icon and logs one line, with no error.
+
+The menu is short:
+
+- **Status:** **Running — *n* agents working**, **Running — idle**, or either with **(degraded)**; **Starting…** while the server starts, and **Not answering** when it stops answering.
+- **Update line:** **Update available: v*y*** when a newer release is known; **Restart to update to v*y*** when it is downloaded and ready, which starts the same upgrade as `agentmux update` and **Upgrade & restart** (see [Update](#update)). While the restart waits for agents, the menu shows **Updating to v*y* — waiting for agents** and disables the update and **Stop AgentMux Headless**. An install that cannot update itself this way (a Windows service, a package-managed or read-only folder) shows **Update available: v*y* — run `agentmux update`** instead.
+- **Open in browser:** opens the Headless page at its local address, signed in through the same local sign-in as `agentmux open` (see [Sign a browser in](#sign-a-browser-in)). The browser shows its check phrase, and the menu adds **Confirm browser sign-in: *phrase*** and **Cancel** for 60 seconds. If no browser can be opened, the menu says to run `agentmux open --print`.
+- **Stop AgentMux Headless:** stops the server as `agentmux stop` does and removes the icon. The login service stays installed, so the next sign-in (or `agentmux start`) starts Headless and its icon again.
+
+The icon appears when Headless starts, including from the login service after you sign in or reboot, and goes away when the server stops. During an upgrade it disappears while the server stops, and the new version starts its own icon; if the upgrade rolls back, the old version starts its icon again. `agentmux uninstall` removes the tray program with the rest of the install.
 
 ## Sign a browser in
 
