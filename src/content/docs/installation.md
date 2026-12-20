@@ -223,6 +223,22 @@ A Wayland desktop that starts Xwayland itself can have a dead one: the X socket 
 
 On Hyprland, AgentMux shows no splash screen, because the X11 splash can make Hyprland's Xwayland exit for the rest of the session; `AGENTMUX_SPLASH=on` shows it anyway.
 
+On Hyprland, AgentMux can bring its window to the front only when `misc:focus_on_activate` is `true`. Omarchy sets it by default; plain Hyprland defaults to `false`. On plain Hyprland, add it to your Hyprland config:
+
+```ini
+misc {
+    focus_on_activate = true
+}
+```
+
+With a Lua config, use:
+
+```lua
+hl.config({ misc = { focus_on_activate = true } })
+```
+
+With this setting on, any app may take focus when it asks, so actions that raise the AgentMux window, such as **Switch to existing** or **Open it** on an agent, can bring it to the front.
+
 When the window cannot start and the desktop has no dialog tool (`zenity` or `kdialog`) to say so, AgentMux sends the failure as a desktop notification (through `notify-send`). With neither, it prints it in the terminal.
 
 Desktop notifications on Linux carry the AgentMux icon, so it shows on a first install without restarting your desktop shell.
