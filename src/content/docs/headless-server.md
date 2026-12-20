@@ -351,9 +351,9 @@ Look in Event Viewer under Windows Logs > Application for source "AgentMux Headl
 
 ## Tray icon
 
-When AgentMux Headless runs in a desktop session, it shows a tray icon: in the notification area on Windows, in the menu bar on macOS, and in the StatusNotifier/AppIndicator tray on Linux (or the X11 system tray where there is no StatusNotifier host). It uses the AgentMux mark with a small corner badge so you can tell it apart from the desktop app; the tooltip and the menu heading read **AgentMux Headless v*x.y.z***, with the channel in parentheses on a channel other than `headless`.
+When AgentMux Headless runs in a desktop session, it shows a tray icon: in the notification area on Windows, in the menu bar on macOS, and in the StatusNotifier/AppIndicator tray on Linux (GNOME with the AppIndicator extension, or KDE), or the X11 system tray where there is no StatusNotifier host. It uses the AgentMux mark with a small corner badge so you can tell it apart from the desktop app; the tooltip and the menu heading read **AgentMux Headless v*x.y.z***, with the channel in parentheses on a channel other than `headless`.
 
-There is no icon when there is no desktop session: on a server with no display, in a container, or when Headless runs as a [Windows service](#run-as-a-windows-service). On Windows, use the per-user Scheduled Task from [Start at login](#start-at-login) to have the icon in your own session. On Linux, if neither a StatusNotifier host nor an X11 system tray is running, Headless starts without an icon and logs one line, with no error.
+There is no icon when there is no desktop session: on a server with no display, in a container, or when Headless runs as a [Windows service](#run-as-a-windows-service). On Windows, use the per-user Scheduled Task from [Start at login](#start-at-login) to have the icon in your own session. On Linux it needs a desktop tray host: with no display, or with neither a StatusNotifier host nor an X11 system tray, Headless starts without an icon and nothing fails.
 
 The menu is short:
 
