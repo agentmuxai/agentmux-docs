@@ -485,7 +485,7 @@ An **Agent** block starts its CLI with only the tools it is allowed.
 
 - With no `allow_commands`, or `false`, that is the reading tools (Read, Grep and Glob) and no MCP servers.
 - `allow_commands` can hold one command line or a list of them. The agent then also gets Bash for exactly those lines, still with no MCP servers, and none of your user, project or local settings.
-- `true` gives AgentMux's own limit up and leaves only the provider's permission settings, which are not a sandbox..
+- `true` gives AgentMux's own limit up and leaves only the provider's permission settings, which are not a sandbox.
 
 A `{{reference}}` in a command line is filled in before the run, so the line that runs is the line that was allowed.
 
