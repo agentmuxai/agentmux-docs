@@ -7,7 +7,7 @@ description: "The Factory pane: your board's stages as one live graph — how mu
 AgentMux is **alpha software** and under heavy active development. Many features described in these docs may be incomplete, unstable, or not yet implemented. Expect breaking changes between releases. We welcome bug reports and feedback on [GitHub Issues](https://github.com/agentmuxai/agentmux/issues) or [Discord](https://agentmux.ai/discord).
 :::
 
-The **Factory pane** is the whole flow on one screen: your board's **stages** in order, how many tasks wait in each, the gates between them, and where work is piling up. It is read-only — it changes nothing on the board; it shows you the board.
+The **Factory pane** is the whole flow on one screen: your board's **stages** in order, how many tasks wait in each, the gates between them, and where work is piling up. It is read-only — it changes nothing on the board; it shows you the board. To set a factory up from a template, staff it or change it, see [Set up a factory](/factory-setup/).
 
 At the top is the same counted strip the [Kanban](/kanban/) carries above its board: each stage with its waiting count. Below it, the stages are drawn as one connected graph, left to right in flow order, and **Needs you** sits apart underneath — it is not a step in the flow but an overlay on work already under way.
 

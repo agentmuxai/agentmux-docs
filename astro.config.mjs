@@ -124,6 +124,7 @@ export default defineConfig({
 								{ label: 'Drone', slug: 'drone' },
 								{ label: 'Kanban', slug: 'kanban' },
 								{ label: 'Factory pane', slug: 'factory' },
+								{ label: 'Set up a factory', slug: 'factory-setup' },
 								{ label: 'Chat', slug: 'chat' },
 								{ label: 'How agents work together', slug: 'how-agents-work-together' },
 								{ label: 'Atlas', slug: 'atlas' },
