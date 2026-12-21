@@ -53,6 +53,7 @@ To see what each one looks like, see the [widget gallery](/widget-gallery/).
 | **Swarm** | people-group | `swarm` | Live tree of your agents, with or without a pane, with their subagents, todos and background commands, the agents of other instances and of your account's other machines, selection controls and a Broadcast box — see [Swarm](/subagent-watcher/) |
 | **Atlas** | map | `atlas` | Every agent on every machine as a map, with who reports to whom and the messages and tasks passing between them — see [Atlas](/atlas/) |
 | **Drone** | diagram-project | `drone` | Visual DAG-of-blocks automation engine (Agent / API / Condition / Variables / Response blocks) |
+| **Factory** | factory | `factory` | Your board's stages as one live graph, with the gates work passes through — see [Factory pane](/factory/) |
 | **Help** | circle-question | `help` | Built-in documentation |
 | **Audit** | list-check | `audit` | Four sections: Events (messages between agents, fleet and pane actions, agent registrations, and what agents did with your secrets), Conversations (every agent's kept conversation), Typed (what was typed to each agent) and Storage (where the history is stored) — see [Audit](/audit/) |
 | **Kanban** | table-columns | `kanban` | The tasks agents are working on, what waits for them and what needs you — see [Kanban](/kanban/) |
@@ -626,6 +627,8 @@ A pick moves the harness's open session to it right away and is kept on the pane
 
 The strip shows these controls only once the harness has reported its models, and the lists are read again whenever the popup opens.
 
+On Antigravity CLI, an agent on **Gemini 4 Neon** whose pool stays busy through three tries of a turn moves its running session to **Gemini 4 Carbon**, which has a pool of its own. The pane says so ("*model* stayed busy for 3 tries, so this agent moved to *model* and sends the turn again there. Its saved model is unchanged."), and the turn is sent again on the new model. Only the session moves: after a restart the agent is on its own model again.
+
 The strip shows the **context reading**, how much of the model's context window the conversation uses (for example `104k / 200k`; a Claude pane with history and no reading yet shows **session**). Its colour moves from calm to warning as the reading nears the point where the agent compacts.
 
 Click it for the session's cost, turns, duration and token totals. Hover it for the details:
@@ -747,7 +750,7 @@ The model requests AgentMux makes on its own (session titles, names, prompt sugg
 
 ## Drone
 
-The Drone pane has two sections. **Jobs** comes first and opens by default: it lists everything that runs by itself (scheduled jobs, drone jobs and approved cloud jobs) with each job's trigger, history, caps and failures. **Drones** holds the cards and the builder, which builds and runs automations as a graph of blocks: variables, agents, API requests, conditions and loops, waits and joins, tasks and messages. Open the pane from the widget bar or with **Open Jobs** or **Open Drone**. On a drone's graph, **▶ Run** runs it by hand; it runs unattended from a [job](/drone/#jobs). The blocks, their fields, the limits and the shipped templates are on the [Drone](/drone/) page.
+The Drone pane has two sections. **Drones** comes first and opens by default: it holds the cards and the builder, which builds and runs automations as a graph of blocks: variables, agents, API requests, conditions and loops, waits and joins, tasks and messages, with a **When to run** card for what starts the drone. **Runs** lists every run, with its trigger, history, caps and failures. Open the pane from the widget bar or with **Open Drone** or **Open Runs**. On a drone's graph, **▶ Run** runs it by hand; it runs unattended from a [trigger](/drone/#when-to-run). The blocks, their fields, the limits and the shipped templates are on the [Drone](/drone/) page.
 
 ![The Drone widget when it first opens](../../assets/screenshots/widgets/widget-drone-small.png)
 

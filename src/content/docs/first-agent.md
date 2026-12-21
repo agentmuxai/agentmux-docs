@@ -119,6 +119,16 @@ Open an Agent pane. The starter layout already has one; you can also click **Age
 
 ![The agent picker with no agents yet: the New Agent cards, each with its Free and Local tags, and the Free, Local and Installed chips above them](../../assets/screenshots/agent/agent-picker.png)
 
+### Agents Omarchy installed
+
+On a Linux computer with Omarchy installed, the picker also shows a group, **On this computer (Omarchy)**, with Omarchy's version when it is known. It lists the agents Omarchy installed that AgentMux can run. A card there runs the copy already on this computer; the cards under **New Agent** run AgentMux's own copy, and you can use either.
+
+- Omarchy's default agent comes first, tagged **Omarchy default**. If the default isn't one AgentMux can run, the group says so; if you haven't chosen one, it shows the command to choose it, `omarchy default agent <name>`.
+- Each card says **Signed in** (with the plan, when Omarchy's record has one) or **Sign-in needed**. That comes from Omarchy's own record; AgentMux reads no credential for it.
+- A card whose command isn't on `PATH` says AgentMux can't run this computer's copy yet.
+
+For Claude Code, Codex CLI and Grok Build, an agent made from an Omarchy card starts through Omarchy's own account command and uses the sign-in you already have, with no config folder of AgentMux's. Switch accounts in Omarchy's agents panel, and sign in on this computer first when the card says **Sign-in needed**. The other harnesses keep their own sign-in in AgentMux, so you sign in once more when you create one.
+
 ### Free and Local tags
 
 A **Free** tag on a card means the harness has a way to use it at no cost: GitHub Copilot CLI, OpenCode and Grok Build.
@@ -206,6 +216,8 @@ An ACP harness's list is what the harness reports itself, read again whenever th
 - If the agent is already open in another pane, the panel says where ("*Name* is already open in another pane.") and offers **Switch to existing** and **Fork…**.
   - When the agent is idle it also offers **Open here**, which moves the agent into this pane with its session kept and closes the pane that had it.
 - If it is running with no pane, the panel says "*Name* is running with no pane." and offers **Open it**, which attaches this pane to the running agent, and **Fork…**.
+- **Switch to existing** shows the agent's pane, in whichever tab or window it is, and puts the cursor in its message box. If it can't, the panel says why: "It is not open in another pane any more." or "Couldn't switch to its pane: *reason*." (for example "its window could not be brought to the front"). The same report appears when you open an agent whose pane was parked in another window and that window can't come to the front.
+- If the agent is signed out, the panel says "*Name* is signed out and needs you to sign in again." and offers **Login** in place of **Switch to existing** or **Open it**. **Login** opens the agent so its pane shows the sign-in panel. When that pane is in another window, **Login** brings the window to the front first.
 - **Fork…** suggests a name for the copy ("Name for new session:"); click **Start** to open a fork of the conversation as a new agent.
 
 When you open an agent from **My Agents**, the Swarm's **Open** or the agent picker, it starts with a short update of at most three lines:
@@ -515,11 +527,12 @@ An agent's **seat** says where it sits in your team: what kind of agent it is, w
 | **Role** | **Leader**, **Worker**, **Specialist**, **Platform tester**, **Analyst** or **Super agent**. Required. Only one agent can be the **Super agent**: the one that reviews sensitive operations, such as an agent's request to upgrade AgentMux, to install a widget it built or to control a desktop app. Giving the role to another agent moves it, and the first goes back to the role it had. |
 | **Qualifier** | Optional, up to 40 characters, shown after the role: "Leader · product". |
 | **Reports to** | The agent's **lead**: another agent on this computer, or the operator (you). An agent can't be its own lead, and following the leads up must end at you. |
+| **Also reports to** | Optional, up to 4 more agents the agent works for (**Add**, **Remove**, **Choose an agent**). A further lead assigns and unblocks its work; only the agent it reports to holds the powers below. |
 | **Area** | Optional, one line of up to 120 characters: what the agent owns, such as "user docs, changelog". |
 
-Seats are labels, with one exception: the **Super agent** seat decides which agent reviews sensitive operations.
+Seats are mostly labels: the Kanban doesn't refuse a task outside an agent's area. Two things follow from a seat. The **Super agent** seat decides which agent reviews sensitive operations. And the agent an agent **Reports to** holds a lead's powers over it: it can change its seat, retire or export it, read its history, change its scheduled jobs and mute it. A further lead (**Also reports to**) holds none of these.
 
-Setting or changing a seat never renames an agent and never moves its memory or keys. Nothing else is allowed or refused because of a seat: the Kanban doesn't refuse a task outside an agent's area, and a lead gets no say over its reports. AgentMux doesn't add the seat to the agent's startup instructions either; agents read seats with the `Agents` tool (see [Where seats show](#where-seats-show)).
+Setting or changing a seat never renames an agent and never moves its memory or keys. AgentMux doesn't add the seat to the agent's startup instructions either; agents read seats with the `Agents` tool (see [Where seats show](#where-seats-show)).
 
 ### Setting a seat
 
@@ -528,7 +541,7 @@ You set a seat from the UI (an agent can also set seats, with the `Agents` tool'
 - In the agent's pane: right-click the pane and choose **Seat…**.
 - In **My Agents**: the tile's panel → **Seat…**. It opens the same editor in the panel, so the agent doesn't have to be open.
 
-The editor says "*name*'s seat: its role, whom it reports to and what it owns. Only you set it; agents read it." Choose a **Role**, fill in **Qualifier**, **Reports to** and **Area** if you want them, and click **Save**. **Clear** removes the seat.
+The editor says "*name*'s seat: its role, whom it reports to and what it owns. Only you set it; agents read it." Choose a **Role**, fill in **Qualifier**, **Reports to**, **Also reports to** and **Area** if you want them, and click **Save**. **Clear** removes the seat.
 
 The seat is kept on the agent's definition, so every version of the channel shows the same one. An agent with no saved definition can't have a seat; the editor says so.
 
@@ -556,7 +569,8 @@ Click **Preview**. Each agent, and each lead, is matched by uid or by exact name
 ### Where seats show
 
 - **My Agents**: a role badge next to the agent's name ("Worker" for the Docs writer above), and a line under its account: "reports to Planner · user docs, changelog".
-- **The pane header**: hovering over an agent's tab shows its seat in the tooltip: "Leader · product — reports to the operator — roadmap, specs".
+- **The pane header**: hovering over an agent's tab shows its seat in the tooltip: "Leader · product — reports to the operator — roadmap, specs". An agent with further leads has "also reports to" and their names after the first lead: "Leader · product — reports to the operator — also reports to Reviewer — roadmap, specs". The same line shows when you hover over the seat badge in the Swarm and an owner on a Kanban card.
+- **[Atlas](/atlas/)**: a line of long dashes from each further lead to the agent it also leads.
 - **[Swarm](/subagent-watcher/)**: the role badge after each agent's name. Once an agent there has a seat, a **Group by** control appears above the list, with **None** and **Lead**.
   - With **Lead**, the agents that report to you are listed under **The operator**, each followed by its own reports, one step in.
   - Agents whose lead has no pane open are grouped under that lead's name, agents with no seat under **No seat**, and agents of other AgentMux instances that report no seat under **Other instances**.
@@ -568,6 +582,9 @@ Click **Preview**. Each agent, and each lead, is matched by uid or by exact name
 - **Agents can set seats too.** The `Agents` tool's `set_seat` sets or clears the seats of agents on this computer in one call, checked together and written all or none, and recorded under the caller's name.
   - A seat's lead can be given as `Name@host` for an agent on another computer on your LAN (`Reviewer@laptop`): the name has to be in the LAN list, and `Agents` `list` and the Swarm show it that way.
   - A lead on another computer set this way is kept when you edit the seat's other fields in the UI.
+  - Further leads are given the same way, in the seat's `also_leads`.
+  - Who may change a seat: an agent changes its own, but can't give itself the **Leader** role. Another agent's seat changes only by the agent it reports to, by a **Leader** or by the **Super agent**; a further lead can't. The **Super agent** seat moves only from its holder, or by you. A refusal says why and whom to ask, and the whole call is refused.
+  - An agent on another computer on your LAN that sets a seat here counts as a **Leader** or the **Super agent** only when its own computer lists it with that role to the LAN.
 - **MuxAPI**: in the `Agents` tool's `list`, each entry in `host.agents` has a `seat`: `{role, qualifier, lead: {id, name}, area}`, or `null` when it has none.
   - A `lead` of `null` means the agent reports to you.
   - Agents on LAN peers have theirs in the `lan` entry's `agent_seats`.

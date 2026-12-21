@@ -205,6 +205,7 @@ In the message box at the bottom of an Agent pane (`frontend/app/view/agent/comp
 | `↑` / `↓` | Step through messages you sent before. On an empty box, `↑` first takes back the most recently queued message, whether it is still held in the pane or already waiting for the agent's running turn to end. What you typed meanwhile stays below it. A message that has already reached the agent can't be taken back. |
 | `Ctrl + R` | Search the messages sent to this agent (a pane with an agent of its own): type to filter, `Enter` to use one, `Shift + Del` to forget one, `Esc` to close |
 | `Tab` or `→` | Accept the suggested next prompt (empty box only) |
+| `Alt + ↑` / `Alt + ↓` (`⌥↑` / `⌥↓` on macOS) | Jump to your previous or next message in the transcript. In the message box only when the draft is empty or the caret is on its first (`↑`) or last (`↓`) line. See [Jump between your own messages](/agent-pane-messages/#what-else-you-can-do-with-a-row) |
 | `↑` / `↓`, `Tab`, `Enter`, `Esc` | In the `/` command list: move, fill in, run, dismiss |
 
 In an Agent pane, **Alt+V** cycles what the pane shows (Full, Standard, Replies) and **Alt+Shift+V** gives the pane back to the default view. The keys are matched by key position, so they work on macOS, where Option+V types a character. See [Choosing what the pane shows](/agent-pane-messages/#choosing-what-the-pane-shows).

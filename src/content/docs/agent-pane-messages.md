@@ -425,6 +425,7 @@ Changing a switch also clears the folds and holds you made by hand on the rows i
 - **Fold a row** you are done with: click its header or press `e`. This is per row and is remembered for the pane.
 - **Pin a row open** to keep it out of the way of the auto-close, and visible in any view.
 - **Hover** for a preview of a row's time and size.
+- **Jump between your own messages.** The up arrow in the composer strip, left of the **View** eye, scrolls the transcript to your last message and marks it with a yellow border. Click it again, or press `Alt+↑` (`⌥↑` on macOS), to step to the message before. It is greyed with "No earlier message" at the oldest. `Alt+↓` (`⌥↓`) steps to the next one, and past the newest goes to the bottom. Messages that start the session, system notes and Supervisor messages are skipped. The palette has **Jump to previous message** and **Go to next message**. In the message box the keys jump only when the draft is empty or the caret is on its first line (`↑`) or last line (`↓`), so they keep moving the caret in a longer draft.
 - **Agent History** opens the recorded conversation in a separate tab ([Agent History](/pane-types/#agent-history)).
 
 ## See also
