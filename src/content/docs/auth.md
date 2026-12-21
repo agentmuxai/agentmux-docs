@@ -123,6 +123,8 @@ Billed prompts on either Vertex route (a Google Cloud project with your credenti
 
 AgentMux keeps an estimate of Vertex spend for each project and UTC month, saved across restarts, and caps it at `agy:vertex:monthly_cap_usd` (default `150` dollars). Before a prompt it estimates that prompt's cost; a prompt whose estimate would pass the cap is refused, and the message gives the cap and the amounts used and requested. The estimate is local (from model prices and token counts), not Google's bill.
 
+**Settings → Advanced → Google Cloud billing** has the same guardrails as a panel, **Antigravity Vertex monthly cap**. It shows the connected **Project** ("No Vertex project connected" until a Vertex account is connected), the **Service account** ("Not available" when there is none) and the **Monthly cap (USD)**, and says the cap resets at the start of each UTC month. **Confirm billing guardrails** sets `agy:vertex:owner_confirmed` and `agy:vertex:confirmed_project` for the connected project, and the panel then reads "Billing guardrails confirmed". Changing the cap clears the confirmation, so you confirm again.
+
 ### Using a service account from the Vault
 
 For an agent that should run on a Google Cloud project's credit without your own `gcloud` sign-in, give it a service account whose key stays in the Vault:

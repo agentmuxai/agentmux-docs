@@ -56,6 +56,10 @@ The view registration (`view: "identity"`, the pane tab `identityPaneTab`) exist
 
 A new agent takes its provider's first account, and signing in from the agent pane (**Log in**) saves the login as an account and links it. See [At launch](#at-launch). After that, an agent's account is changed from its composer strip, whether or not an account is linked yet.
 
+On Codex, Grok Build, Muse Code and Antigravity CLI, a sign-in is the computer's login for that provider, so signing in to an account also links every agent of that provider that has no account yet to it, and the sign-in reaches them. An agent already linked to another account of the provider keeps it, and an API key account is never linked this way. Claude agents are left out: an agent with no account runs on the computer's own Claude login.
+
+A Muse Code agent starts on the folder of the login it is linked to, so a new login or an account switch reaches a running Muse Code agent at its next message, without a stop and start.
+
 ### From the composer strip
 
 1. Click the login email in the strip (**Account** or **Not logged in** when there is none).
@@ -111,6 +115,8 @@ It never picks:
 - an account of another provider.
 
 If no account qualifies, the agent stays on its account, the pane shows the usage-limit row, and a message sent to it is held and delivered once the limit resets. Set `agent:accountfailover` to `false` in [settings](/settings/#agent-settings) to turn automatic moves off for every account.
+
+A Muse Code turn that fails because the plan's quota is used up ("Subscription quota exhausted. Your usage window resets at …") is a usage limit with the reset time Muse gave, not a rate limit to retry.
 
 ## When a login expires
 

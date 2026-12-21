@@ -207,10 +207,20 @@ In the top row:
   - "Queued. It starts within a minute." appears when Dreams are on, and "Queued. It waits until Dreams are turned on." when they are off.
   - An agent has one dream queued or running at a time.
 - **Which agents dream on their own.** The nightly pass and the pass after a compaction dream every agent unless you say otherwise. Two settings narrow that; a dream you queue yourself with **Dream now** ignores both.
-  - `dreams:groups` is a list of groups. A group has an `include` list and an optional `exclude` list of clauses, and a clause names agent `ids`, a `provider`, a `model` (a leading `!` means not), a `seat` word, a `runtime` (`native` or `container`), a `host`, a `privacy` level (`private`, `trusted` or `limited`), or `all`. An agent that no group includes is not dreamed on its own; unset or empty, every agent is.
+  - `dreams:groups` is a list of groups. A group has an `id` (unique), a `name` and a `selector` with an `include` list (required) and an optional `exclude` list of clauses, and a clause names agent `ids`, a `provider`, a `model` (a leading `!` means not), a `seat` word, a `runtime` (`native` or `container`), a `host`, a `privacy` level (`private`, `trusted` or `limited`), or `all`. An agent that no group includes is not dreamed on its own; unset or empty, every agent is.
   - An agent in more than one group belongs to the one that names it most closely: ids first, then any other clause, then `all`. A tie goes to the group listed first.
   - `dreams:never` lists agents, by id, that never dream on their own, whatever the groups say.
   - A groups value that cannot be read is ignored, and every agent dreams as before.
+- **Which models take a group's passes.** A group can also carry `proposers`, `checkers`, `mode` and `order`. A group with no runners keeps the pass's own model.
+  - `proposers` and `checkers` are lists of runners. A runner has an `id` (lower-case letters, digits, `-` or `_`, unique across both lists), a `kind` (`harness` or `route`), a `model`, and for a harness runner its `harness`, for a route runner its `route`. Its `credential` is `own` (the dreamed agent's own account, the default for a harness), `account` with an account `id`, or `vault` with an optional `label` (a route runner's Vault key; without a label, the route's own). Optional `caps` limit it: `pass_usd`, `agent_day_usd`, `night_usd` and `max_input_tokens`. `spend_down: true` lets credit you want used up be spent past the reserve. A checker is always a route runner.
+  - `mode` is `autonomous`, `review` or `wait`, and says what the second check does for this group. Left out, `dreams:mode` applies. `order` is `fixed` or `quota`.
+  - The whole list is checked when the setting is read. A runner that could not be called (an unknown harness or route, a model the route does not serve, a credential of the wrong kind, two runners with one id) makes the whole value unreadable, so it is ignored as above, rather than failing in the middle of a pass.
+  - A pass tries the proposers in the order listed and uses the first that answers, trying at most three. A runner that a rule keeps out is skipped and recorded with its reason: the agent's privacy level is above the runner's, its account is marked to never fail over, it is not signed in, it is out of quota, or a cap is reached.
+  - Once a proposer has answered, the checkers are tried the same way. The first checker from another maker than the proposer checks the pass; a checker whose maker is the same, or unknown, is skipped.
+  - A harness runner that withholds none of its tools by a switch of its own needs a fresh passing runner test, no older than 14 days, before it may take any pass.
+  - Only route runners are called. A harness runner is selected and recorded, and its call is recorded as skipped.
+  - A pass whose proposer or checker could not be called is never applied. It waits for a later trigger or for you.
+  - A pass run by a group's runners is checked and waits for you with the checker's verdicts shown; none applies on its own yet.
 - In the autonomous mode, **Passes** also has **Agent to hold back**: choose an agent and switch **Wait for me on this agent** on so its dreams wait for you whatever the mode above.
 
 ### Reading the list of passes
@@ -239,6 +249,7 @@ The **History dream** group shows what the history dream understood of one agent
 - A topic list sits beside the entries; click a topic, or **All topics**, to filter them.
 - Each entry shows its kind (**Decision**, **Outcome**, **Open question**, **Fact** or **Other**), its topic, when it was kept, the words it stands on as a quote, and the messages and conversation it came from.
 - The passes that wrote the entries are listed under the entries with how many parts were read, entries kept, entries dropped, failures and waiting parts.
+- **Undo this pass** on a pass row asks "Undo this pass?" in the row, with **Undo pass** and **Keep it**. The entries that pass wrote are marked undone, so an earlier version shows again, or the entry leaves the list when the pass created it. Nothing is deleted. The undo covers only the chosen agent's entries, and the row then shows an **Undone** pill, which stays.
 - If history reading is off, the group asks **Read conversations?** in the pane; **Turn on** sets `dreams:history`. Once history is on, it asks **Write lessons into memory?**; **Turn on lessons** sets `dreams:lessons`.
 - History reading cannot start while Dreams is off or while the private cloud route is unavailable; the warning says which.
 
