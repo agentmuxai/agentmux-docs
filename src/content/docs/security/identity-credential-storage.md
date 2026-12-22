@@ -88,8 +88,6 @@ The CLI writes and refreshes its own tokens there, in its own format. The direct
 
 What protects those sign-ins is the disk's own encryption. AgentMux reads whether the disk holding its data is encrypted — BitLocker on Windows, FileVault on macOS, and on Linux a dm-crypt/LUKS volume under the data folder, an fscrypt or ecryptfs home, or a FUSE-encrypted mount — **without elevation and without asking you anything**, and answers `on`, `off` or `unknown`, never a guess: a container's overlay, a network mount or a stripped-down system is `unknown`. `App` health carries the answer. When it is `off`, a quiet notice does: **Settings → Devices** has a *This computer* row at the top with the state, and the [Vault](/vault/)'s note on where its key is kept says the same in one line. AgentMux has no way to turn the encryption on for you.
 
-AgentMux reads one of these tokens itself: at each launch it uses the Claude login from `shared/providers/claude/` to fetch the current model list from Anthropic. See [Data sovereignty](/security/data-sovereignty/).
-
 ### `PlaintextDev`: debug builds only
 
 The value is stored as-is in the database. `resolve_secret` returns it only in debug builds (`cfg(debug_assertions)`); release builds refuse it with an error.

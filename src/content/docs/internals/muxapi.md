@@ -1124,7 +1124,7 @@ The answer lists what it carries, what was not taken, blockers and warnings. A c
 | `icon` | `string` | update: its icon |
 | `auto_start` | `boolean` | update: start it when AgentMux starts |
 | `restart_on_crash` | `boolean` | update: start it again when it crashes |
-| `idle_timeout_minutes` | `integer` | update: stop it after this many idle minutes (0: never; at most 10080) |
+| `idle_timeout_minutes` | `integer` | update: stop it after this many idle minutes when no pane shows it (-1: never; 0: the host setting, the default; at most 10080) |
 | `spend_cap_usd` | `number or string` | update: the most the agent may use through its model route in a UTC day, in dollars (default 50, set in Settings); 0 or "none" for no cap. Its leader sets it; an agent may only lower its own |
 | `reset_spend_today` | `boolean` | update: zero the spend counted for the agent today, for a figure that was wrong (its leader only) |
 | `runtime` | `"native"` \| `"container"` | list, status: only native or only container agents. spawn, create: where it runs: native (on the host) or container. Left out, a Claude Code agent runs in a container when Docker answers (the user's agents:defaultruntime setting can say native), and as you or its template run otherwise; say native when it must read or write host files, run host programs or build on the host. A container needs Docker. import, move: where the agent runs on arrival; left out, as it ran before (a change of runtime is never implied, and the person at the destination is shown it) |
@@ -1527,12 +1527,15 @@ The assistants the person has connected to their AgentMux (Claude, ChatGPT, Gemi
 
 `scopes`: set what it may do to the list you give, which may only take scopes away (id, scopes: the ones to keep, from tasks, tasks:write, memory:own, memory:brief, message:leader, status); a wider list is refused, because giving an assistant more is the person's consent, as it is on the page they connected it from.
 
-`ask_scopes`: ask for more (id, scopes: the ones it lacks); nothing changes, the request shows on that connection's row in Connectors, Assistants, where the person allows or dismisses it. Each change is recorded as you.
+`ask_scopes`: ask for more (id, scopes: the ones it lacks); nothing changes, the request shows on that connection's row in Connectors, Assistants, where the person allows or dismisses it.
+
+`leader`: choose which of this computer's leader agents receives its messages and may answer it (id, leader: that agent's id). Each change is recorded as you.
 
 | Parameter | Type | Description |
 |---|---|---|
-| `action` (required) | `"list"` \| `"pause"` \| `"resume"` \| `"revoke"` \| `"scopes"` \| `"ask_scopes"` | What to do |
-| `id` | `string` | The connection's id from list. pause, resume, revoke, scopes, ask_scopes |
+| `action` (required) | `"list"` \| `"pause"` \| `"resume"` \| `"revoke"` \| `"scopes"` \| `"ask_scopes"` \| `"leader"` | What to do |
+| `id` | `string` | The connection's id from list. pause, resume, revoke, scopes, ask_scopes, leader |
+| `leader` | `string` | leader: the id of the leader agent to choose |
 | `scopes` | `array of string` | scopes: the scopes to keep (none that it lacks). ask_scopes: the scopes to ask for |
 
 ### Work and schedules

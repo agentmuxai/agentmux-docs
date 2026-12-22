@@ -1,6 +1,6 @@
 ---
 title: People
-description: "The People section: the people you have paired with, what you share with each of them (a Kanban board, the Atlas map), and how to stop sharing, rename, merge or remove a person."
+description: "The People section: the people you have paired with, what you share with each of them (a Kanban board), and how to stop sharing, rename, merge or remove a person."
 ---
 
 :::caution[Alpha Software]
@@ -47,10 +47,7 @@ The page shows:
 
 ## Share something
 
-You can share two things from this release's panes. Both are read-only.
-
-- **A Kanban board.** The Kanban pane's header has a **Share** button beside the board picker, for the selected board. Next to it are the faces of the people who can already see the board; hover them for their names.
-- **The Atlas map.** The Atlas bar has the same **Share** button and faces. The map a person gets shows names, states and the lines between agents, and nothing else: no summaries, tools, tokens, accounts, panes or task text.
+You can share a Kanban board, read-only. The Kanban pane's header has a **Share** button beside the board picker, for the selected board. Next to it are the faces of the people who can already see the board; hover them for their names.
 
 **Share** opens a panel inside the pane, listing your people with a switch for each one. Switch a person on to share, off to stop. The panel's own line says "They can look. They cannot change anything." With no one in your list it says "No one yet. Add a person in People to share with."
 
@@ -80,4 +77,4 @@ A share is recorded on your computer, and what you set is what the person is all
 
 - [Pairing](/pairing/): pair a computer and choose whose it is.
 - [LAN discovery](/lan-discovery/): how computers on your network find each other.
-- [Kanban](/kanban/) and [Atlas](/atlas/): the panes you can share from.
+- [Kanban](/kanban/): the pane you can share from.
