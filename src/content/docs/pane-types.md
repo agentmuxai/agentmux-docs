@@ -675,7 +675,7 @@ What the agent receives:
   - The limits are up to 20 inline images per message (`attachments:claudeinlinemax`) and 50 MB of inline images per session (`attachments:claudesessioninlinemb`).
   - Beyond those limits, files are listed by path for the agent to open.
 
-Container agents can't take attachments yet: files dropped or pasted into their pane are copied into the agent's working folder instead, with an `@name` reference in the message box. Attachment files are kept for 30 days after they were last used, and files never sent are removed after 7 days (`attachments:retentiondays`).
+Container agents can't take attachments yet: files dropped or pasted into their pane are copied into the agent's working folder instead, with an `@name` reference in the message box. A file you sent stays with the conversation history and isn't removed by age. A file you attached but never sent is removed after 7 days, or sooner if `attachments:retentiondays` is lower than that.
 
 ### Side questions (`/btw`)
 

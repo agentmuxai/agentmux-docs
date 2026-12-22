@@ -247,7 +247,7 @@ Source: [`wan_identity.rs`](https://github.com/agentmuxai/agentmux/blob/main/cra
 | `data/incidents.jsonl`, `data/background-audit.jsonl` | Recent incidents; background-work audit |
 | `data/srv.lock`, `data/ipc-port-<hash>` | srv's lock (with its pid); the host's IPC port |
 | `data/authkey.dev` | Connection details for local tools. Sensitive: readable by the owner only |
-| `data/attachments/` | Files attached to agent messages; 30 days by default (`attachments:retentiondays`) |
+| `data/attachments/` | Files attached to agent messages. A sent file isn't removed by age; one never sent is removed after 7 days (or `attachments:retentiondays`, if fewer) |
 | `data/updates/<version>/` | Update downloads and installers |
 | `data/agents/`, `data/shell/` | Reactive registry for this instance; shell helper scripts |
 | `data/*.flag` | Markers left by one-time migrations |
@@ -334,10 +334,32 @@ The oldest version that can upgrade directly is in the release notes as `min-upg
 
 ## Backing up and restoring
 
+:::caution[A copy of these folders does not hold the Vault key]
+The desktop app keeps the Vault key in the operating system's credential store (Windows Credential Manager, the macOS Keychain, or the Linux keyring), not in `~/.agentmux`. On another computer, or after reinstalling the operating system, the copy alone can't open your Vault entries, sealed agent environments, connector tokens and sealed sign-ins, or this machine's LAN and WAN keys.
+
+Back the key up as well, **before** you wipe or give up the old computer:
+
+1. Open the [Vault](/vault/) and open **Kept by AgentMux**.
+2. On the **Vault key** row, choose **Back up…**.
+3. Type a passphrase twice (at least 8 characters), and save the `.vaultkey` file. Keep the file and the passphrase somewhere safe that isn't only this computer.
+
+On a headless server, run `agentmux vault-key backup <FILE>`. Its key is a file under `shared/secrets/`, which may open only on the machine that wrote it, so it needs this backup too. To use the copy and the key together, see [Moving to another computer](/internals/data-structure/#moving-to-another-computer-or-reinstalling).
+:::
+
 - **Close AgentMux first** for a complete copy. Copy all of `~/.agentmux/shared/`, `~/.agentmux/channels/` and `~/.agentmux/agents/`. Copying only a version's `data/` misses the shared databases, which most of your accounts, agents and conversations depend on.
 - **While AgentMux is running**, copy a single database with `sqlite3 <file> ".backup <copy>"` or `VACUUM INTO`. A plain file copy can miss recent writes, which sit in the `-wal` file until a checkpoint.
 - **To restore**, stop AgentMux, put the files back, and remove any `-wal` and `-shm` files left beside them. A database restored from a newer version than the build you run is refused (`SchemaTooNew`).
 - **Automatic copies** are in `shared/backups/` (`store.db`, `identity-store.db` and `objects.db`, before migrations, kept 30 days) and, when srv prepares its data itself, `versions/<v>/data/snapshots/` (the per-version databases, before a schema change). Neither covers the transcripts store or `wan.db`.
+
+### Moving to another computer, or reinstalling
+
+1. On the old computer, back up the Vault key as above.
+2. Close AgentMux and copy `~/.agentmux/shared/`, `~/.agentmux/channels/` and `~/.agentmux/agents/`. On a headless server, leave out `shared/secrets/` and `channels/<channel>/state/secrets/`: a key file written on the old machine can stop the restore.
+3. On the new computer, install AgentMux, close it if it started, and put the three folders in `~/.agentmux/`. Do this on a computer where you haven't used AgentMux, so there is nothing of its own to overwrite.
+4. Restore the Vault key. In the desktop app, open the Vault, then **Kept by AgentMux**, choose **Restore…** on the **Vault key** row, pick the `.vaultkey` file and type its passphrase. On a headless server, with the server stopped, run `agentmux vault-key restore <FILE>`, then `agentmux start`.
+5. Sign in again where AgentMux or an agent asks. What the operating system keeps for you isn't in the copy: the AgentMux Cloud sign-in, and any account key still in the credential store (on a headless server, whatever was in the `secrets` folders you left out). On Windows, browser-pane cookies don't open on another computer.
+
+Stop using AgentMux on the old computer: two running copies would act as the same machine.
 
 ## See also
 

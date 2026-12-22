@@ -38,7 +38,7 @@ The file is JSON with `//` comments. A new install starts from a file that lists
 
 - **Copy and paste work on the whole file.** Copy `settings.json` to keep your settings, paste it over the file on another machine or a later version, and save: it applies at once.
   - Keys that do not belong are kept and flagged, a wrong value falls back key by key, and a paste that is not valid JSON changes nothing and says where it is broken.
-- **A secret key** has no default here, and its value is hidden in logs, error messages and exports.
+- **A secret key** has no default here, and its value is hidden in logs, error messages and exports. The file itself holds it as plain text: remove secrets, such as chat bridge tokens, before you copy `settings.json` to someone else or commit it.
 - **Platform:** a key marked for one platform applies there only. On another platform it stays in the file and is not flagged as unrecognized.
 
 The families `app:*`, `term:*`, `window:*`, `widget:*`, `blockheader:*`, `telemetry:*`, `conn:*` and `notify:*` are also accepted, as booleans. Keys nothing reads are listed under [Keys AgentMux doesn't read](/settings/#keys-agentmux-doesnt-read), and are not repeated here.
@@ -239,7 +239,7 @@ The families `app:*`, `term:*`, `window:*`, `widget:*`, `blockheader:*`, `teleme
 | `attachments:sendmaxedge` | integer | `2000` | 256 to 8000 | All | Long edge, in pixels, of the copy of each image the agent receives. Default 2000, the most Claude accepts once a request has more than 20 images. |
 | `attachments:claudeinlinemax` | integer | `20` | 0 to 100 | All | Images Claude receives inline in one message; the rest are listed by path for it to open. 0 sends paths only. Default 20. |
 | `attachments:claudesessioninlinemb` | number | `50` | 0 or more | All | Megabytes of inline images (base64) one Claude session may receive; after that images go by path only. Bounds the size of Claude Code's own transcript. Default 50. |
-| `attachments:retentiondays` | number | `30` | more than 0 | All | Days an attachment's files are kept after last use. Images that were never sent are removed after 7 days (or this, if shorter). Default 30. |
+| `attachments:retentiondays` | number | `30` | more than 0 | All | How long a file you attached but never sent is kept: 7 days, or this many days if fewer. A file you sent is not removed by age. |
 
 ## Agents
 

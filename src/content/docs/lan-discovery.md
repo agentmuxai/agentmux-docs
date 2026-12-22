@@ -168,7 +168,7 @@ Hide an agent in **Settings ▸ Paired devices ▸ Hidden from devices**: choose
 
 While you are signed in to MuxBus Cloud, this computer tells the cloud it is online, so your signed-in devices can list it from anywhere, not only on your network. The setting is **Settings ▸ Paired devices ▸ Publish this computer to my devices** (`cloud:publishpresence`), on by default.
 
-Your devices see this computer go offline at once when you quit AgentMux, sign out of MuxBus Cloud or turn the setting off. Dev builds, headless installs and isolated homes never publish, whatever the setting says, and Settings says why.
+Your devices see this computer go offline at once when you quit AgentMux, sign out of MuxBus Cloud or turn the setting off. A headless server publishes as the desktop does. Dev builds and isolated homes don't, whatever the setting says, and Settings says why.
 
 ### The cloud tier in the Swarm
 

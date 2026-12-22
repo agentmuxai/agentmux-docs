@@ -570,7 +570,7 @@ Keys in `settings.json` that connect AgentMux to a chat service, so messages the
 
 A bridge starts when AgentMux starts, only if its `enabled` key is `true` and its token keys are set; with a token missing, AgentMux logs a warning and doesn't start it.
 
-Token values are never shown to the Settings pane or to agents. Where `target` is unset, incoming messages are logged, not forwarded.
+Token values are never shown to the Settings pane or to agents. In `settings.json` itself they are stored as plain text, so anything that can read the file can read them: remove them before you copy the file to someone else or commit it. Where `target` is unset, incoming messages are logged, not forwarded.
 
 | Key | Type | Default | What it does |
 |---|---|---|---|
@@ -661,7 +661,7 @@ See [Dropping files onto panes](/pane-types/#dropping-files-onto-panes) and [Att
 | `attachments:sendmaxedge` | integer | `2000` | Long edge, in pixels, of the copy of each image the agent receives. |
 | `attachments:claudeinlinemax` | integer | `20` | Images Claude receives inline in one message; the rest are listed by path. `0` sends paths only. |
 | `attachments:claudesessioninlinemb` | number | `50` | Megabytes of inline images one Claude session may receive; after that, images go by path only. |
-| `attachments:retentiondays` | number | `30` | Days an attachment's files are kept after last use. Files never sent are removed after 7 days. |
+| `attachments:retentiondays` | number | `30` | How long a file you attached but never sent is kept: 7 days, or this many days if fewer. A file you sent is not removed by age. |
 
 ## Shell Environment
 
