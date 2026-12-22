@@ -195,6 +195,8 @@ If the site asks again within 15 seconds of an automatic sign-in, it has turned 
 
 AgentMux matches a prompt to a saved login by the site that asked (the server that answered, never the page that asked for the resource) and the realm the site named. You never type a realm: AgentMux captures it.
 
+A login also answers a site's prompt on a host it lists in `also_sites` (exact `https` origins, no wildcards), for the same realm. A login saved for that host as its site comes first, and a proxy's prompt is never answered through a listed host. Your remembered **Approve** stays with the login's own site, so a listed host asks you. A shared login's standing yes covers its listed hosts, unless the login is tagged `person-only` or `master`. A first use on a listed host does not write the realm onto the login.
+
 A login saved for the exact site that names no realm yet answers the first prompt it meets, once, and only when all of these hold:
 
 - the site is `https` (or on this computer);
