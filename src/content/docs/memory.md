@@ -186,7 +186,7 @@ AgentMux also writes each file through to the `db_agent_native_memory` mirror on
 - Below it is the one-line explainer: "Compact shortens what the agent is working with now. Dream tidies what it remembers. Prune clears old saved conversation to free space."
 - Below that are three collapsible groups: **Passes**, **History dream** and **Metrics**. Click a group's name to open or close it; a group loads when it first opens. Hover a group's name for its one-sentence tooltip; the longer explanations are there instead of on the page.
 
-A dream reads one agent's own memory notes once, asks a model to tidy them (merge duplicates, drop stale notes) and proposes the changes. It never changes a note by itself: you apply or reject what it proposes.
+A dream reads one agent's own memory notes once, asks a model to tidy them (merge duplicates, drop stale notes) and proposes the changes. Unless the mode below lets a checked change apply on its own, nothing changes until you apply it.
 
 ### Turning dreams on
 
@@ -211,17 +211,88 @@ In the top row:
   - An agent in more than one group belongs to the one that names it most closely: ids first, then any other clause, then `all`. A tie goes to the group listed first.
   - `dreams:never` lists agents, by id, that never dream on their own, whatever the groups say.
   - A groups value that cannot be read is ignored, and every agent dreams as before.
-- **Which models take a group's passes.** A group can also carry `proposers`, `checkers`, `mode` and `order`. A group with no runners keeps the pass's own model.
-  - `proposers` and `checkers` are lists of runners. A runner has an `id` (lower-case letters, digits, `-` or `_`, unique across both lists), a `kind` (`harness` or `route`), a `model`, and for a harness runner its `harness`, for a route runner its `route`. Its `credential` is `own` (the dreamed agent's own account, the default for a harness), `account` with an account `id`, or `vault` with an optional `label` (a route runner's Vault key; without a label, the route's own). Optional `caps` limit it: `pass_usd`, `agent_day_usd`, `night_usd` and `max_input_tokens`. `spend_down: true` lets credit you want used up be spent past the reserve. A checker is always a route runner.
-  - `mode` is `autonomous`, `review` or `wait`, and says what the second check does for this group. Left out, `dreams:mode` applies. `order` is `fixed` or `quota`.
-  - The whole list is checked when the setting is read. A runner that could not be called (an unknown harness or route, a model the route does not serve, a credential of the wrong kind, two runners with one id) makes the whole value unreadable, so it is ignored as above, rather than failing in the middle of a pass.
-  - A pass tries the proposers in the order listed and uses the first that answers, trying at most three. A runner that a rule keeps out is skipped and recorded with its reason: the agent's privacy level is above the runner's, its account is marked to never fail over, it is not signed in, it is out of quota, or a cap is reached.
-  - Once a proposer has answered, the checkers are tried the same way. The first checker from another maker than the proposer checks the pass; a checker whose maker is the same, or unknown, is skipped.
-  - A harness runner that withholds none of its tools by a switch of its own needs a fresh passing runner test, no older than 14 days, before it may take any pass.
-  - Only route runners are called. A harness runner is selected and recorded, and its call is recorded as skipped.
-  - A pass whose proposer or checker could not be called is never applied. It waits for a later trigger or for you.
-  - A pass run by a group's runners is checked and waits for you with the checker's verdicts shown; none applies on its own yet.
+- **Which models take a group's passes.** A group can name them: see [Choosing the models for a group](#choosing-the-models-for-a-group).
 - In the autonomous mode, **Passes** also has **Agent to hold back**: choose an agent and switch **Wait for me on this agent** on so its dreams wait for you whatever the mode above.
+
+### Choosing the models for a group
+
+A group in `dreams:groups` can name the models that take its agents' passes. The app has no editor for this: write it in [`settings.json`](/settings/).
+
+Besides its `id`, `name` and `selector`, a group takes:
+
+- `proposers`: the runners that propose changes, in the order they are tried.
+- `checkers`: the runners that check those changes.
+- `mode`: `autonomous`, `review` or `wait`.
+
+A **runner** is one model and the credential it is called with:
+
+- `id`: your name for it, in lower-case letters, digits, `-` or `_` (40 at most). No two runners of a group share one.
+- `kind`: `route`. (A `harness` runner can be listed too: see below.)
+- `route`: `openrouter` or `bedrock`, one of the [model routes](/model-routes/).
+- `model`: a model that route serves.
+- `credential`: required, as `{ "kind": "vault" }`. It uses the route's own key, or the Vault entry you name with `label`. The call is billed to that key, not to the agent's plan.
+- `caps` (optional): `agent_day_usd` is the most the runner may cost for one agent in 24 hours, and `night_usd` for all agents together. `pass_usd`, `max_input_tokens` and `spend_down` are accepted and have no effect.
+
+```json
+"dreams:groups": [
+  {
+    "id": "everyone",
+    "selector": { "include": [{ "all": true }] },
+    "proposers": [
+      { "id": "haiku", "kind": "route", "route": "bedrock",
+        "model": "anthropic.claude-haiku-5-5", "credential": { "kind": "vault" } }
+    ],
+    "checkers": [
+      { "id": "gpt-oss", "kind": "route", "route": "bedrock",
+        "model": "openai.gpt-oss-120b-1:0", "credential": { "kind": "vault" } }
+    ],
+    "mode": "review"
+  }
+]
+```
+
+One runner that is wrong (an unknown route, a model the route does not serve, a missing credential) makes AgentMux ignore the whole `dreams:groups` value.
+
+**Harness runners are not called.** A `harness` runner names a `harness` (`claude` or `muse`) and runs on a login: `credential` is `own` or an `account`. The setting accepts it, but every pass skips it, so a Muse login cannot run a dream. If a group's proposers are all harness runners, its passes are held. A checker is always a route runner.
+
+#### Which passes use them
+
+- Every pass over the notes of one of the group's agents, including one you start with **Dream now**.
+- Not a Global Memory pass or a lessons pass. Those keep the usual model.
+- A group with no `proposers` keeps the usual model, and its `checkers` are not used.
+
+#### How a pass picks a runner
+
+Proposers are tried in order until one answers, with three calls at most. Checkers are then tried the same way. The first one from a **different maker** than the proposer checks the pass.
+
+A rule can keep a runner out:
+
+| Reason | When |
+| --- | --- |
+| `privacy_refused` | The runner's privacy level is below the agent's. A DeepSeek model is also refused unless the agent runs on DeepSeek |
+| `cap_reached` | A 24-hour cap of the runner is spent |
+| `same_maker`, `maker_unknown` | A checker whose maker is the proposer's, or is not known |
+| `trust_review_only` | A checker that may not approve changes that apply on their own |
+
+By default `bedrock` is `private`, the Claude and Codex harnesses are `trusted`, and `openrouter` is `limited`. So an `openrouter` runner is refused for a Claude or Codex agent unless you raise [`model:privacy:openrouter`](/settings-json-reference/).
+
+If no proposer can be called, the pass is **Held** and its row says why. If no checker can be called, nothing applies on its own.
+
+#### When a group's pass applies on its own
+
+The group's `mode` decides. Without one, your `dreams:mode` choice applies. With neither, the mode is `review`.
+
+- `wait`: no checker is called, and the pass waits for you.
+- `review`: a checker reads each change, then the pass waits for you with its verdicts.
+- `autonomous`: a change applies on its own only when all of these hold:
+  - The proposer has earned it. `anthropic.claude-haiku-5-5` on `bedrock` starts with it. Another model earns it after at least 5 checked passes, with the checker agreeing with 90% or more of its changes.
+  - The checker is `openai.gpt-oss-120b-1:0` on `bedrock`.
+  - The agent is not in `dreams:reviewfirst`.
+  - The checker and the rules both pass the change.
+
+A model loses that standing, and starts counting again, in three cases. You revert one of its passes. A rule refuses one of its changes. Or the checker's agreement over its last 10 passes falls under 70%.
+
+A group with no `checkers` has no second check: its passes wait for you in every mode.
 
 ### Reading the list of passes
 
