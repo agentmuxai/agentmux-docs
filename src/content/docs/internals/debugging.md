@@ -334,6 +334,8 @@ grep -E "HiddenSinceOpen|HwndWithoutBrowser|WRR-DRIFT|wfr:gate|wfr:runner|pendin
 
 ## Sidecar crash dumps
 
+A dump can hold passwords, keys or other text that was in use when it was written. Don't attach one to a public issue or to Discord; [say that you have one](/report-issues/).
+
 The sidecar runs as a separate process auto-spawned by the launcher (which owns its lifecycle).
 
 On Windows it starts a second copy of itself with `--crash-monitor`, an out-of-process crash monitor ([`crates/srv/src/crash_monitor.rs`](https://github.com/agentmuxai/agentmux/blob/main/crates/srv/src/crash_monitor.rs)). When the sidecar crashes (an access violation, heap corruption, a panic that aborts), the monitor writes a minidump to your own profile folder, one folder per instance:

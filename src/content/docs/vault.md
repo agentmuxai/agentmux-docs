@@ -621,19 +621,19 @@ Everything else agents do with an entry, and everything you do, is in Activity a
 
 ### Export
 
-**Export the Vault** saves a file of the entries you choose (all are selected). Pick a **File format**:
+**Export the Vault** saves a file of the entries you choose (all are selected). Passkeys are left out of every format (see [Passkeys](#passkeys)): before you wipe or give up a computer, add another way in to the accounts that use them. Pick a **File format**:
 
 | Format | What it is |
 |---|---|
-| **AgentMux Vault file** (`.vault`, recommended) | Every kind, part and detail, protected by a passphrase you type twice (at least 8 characters; **Suggest one** makes one from random words). It is an [age](https://age-encryption.org) file, so you can open your own export without AgentMux with `age -d`. |
+| **AgentMux Vault file** (`.vault`, recommended) | Every kind, part and detail except passkeys, protected by a passphrase you type twice (at least 8 characters; **Suggest one** makes one from random words). It is an [age](https://age-encryption.org) file, so you can open your own export without AgentMux with `age -d`. |
 | **KeePass database** (`.kdbx`) | A KDBX 4.1 file protected by a password, for KeePassXC, KeePassDX or Strongbox. A KeePass app from before 2022 can't open it. |
 | **Linked entries only** (`.vault`) | Offered when the Vault has a linked entry. A passphrase-protected `.vault` file of the linked entries alone: where each key lives and who reads it. No value is in the file. |
 | **CSV, unencrypted** (`.csv`) | Bitwarden's layout, which most managers import. |
-| **JSON, unencrypted** (`.json`) | Every kind and detail; AgentMux imports it back. |
+| **JSON, unencrypted** (`.json`) | Every kind and detail except passkeys; AgentMux imports it back. |
 
-A `.vault` or `.kdbx` export holds every value, label and detail, but not permissions or Activity. Anyone with the file and its passphrase can read every secret in it.
+A `.vault` or `.kdbx` export holds every value, label and detail of the entries you chose except passkeys, but not permissions or Activity. Anyone with the file and its passphrase can read every secret in it.
 
-The two unencrypted formats hold every secret in plain text, so they ask more of you:
+The two unencrypted formats hold their secrets in plain text, so they ask more of you:
 
 - Type `export` to confirm.
 - Then confirm it is you as for **Reveal**.
@@ -675,7 +675,7 @@ Folders and groups become tags, and notes and custom fields come in as secret no
   - A [headless server](/headless-server/) keeps it in a file only the server's own account can read, unless you set the server up to use the machine's keychain.
 - **Each entry** is one row in `shared/identity-store.db`. Its secret parts are encrypted together with that key (ChaCha20-Poly1305, tied to the entry's id); its id, kind, label, plain details and tags are stored as they are. No column holds a value, and Activity never records one.
 
-Each channel has its own Vault and its own Vault key, and an update keeps them. A channel other than `stable` starts with an empty Vault; [`agentmux channel import --from <channel> --vault <filter>`](/auth/#bringing-accounts-from-another-channel) copies entries once. It is not synced anywhere: a `.vault` export is how it moves to another computer. On macOS, the keychain may ask whether AgentMux may use the Vault key; the note in the Vault says when. See [Identity & credential storage](/security/identity-credential-storage/#the-vault) for what protects it.
+Each channel has its own Vault and its own Vault key, and an update keeps them. A channel other than `stable` starts with an empty Vault; [`agentmux channel import --from <channel> --vault <filter>`](/auth/#bringing-accounts-from-another-channel) copies entries once. It is not synced anywhere: a `.vault` export is how its entries move to another computer, except passkeys, so add another way in to those accounts before you wipe the old one. On macOS, the keychain may ask whether AgentMux may use the Vault key; the note in the Vault says when. See [Identity & credential storage](/security/identity-credential-storage/#the-vault) for what protects it.
 
 ## Back up and restore the Vault key
 

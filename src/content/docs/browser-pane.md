@@ -152,7 +152,7 @@ Choosing an entry opens a **new tab in the same pane**, at the current page (or 
     - `personal` for your own sign-ins (not for a container agent);
     - `incognito` for a fresh jar that is gone when the pane closes;
     - or a profile you have let agents use in Settings ▸ Browser.
-- **An Incognito tab** has its own cookie jar, separate from your normal browsing and from every other Incognito tab. Nothing is saved, and it's gone when the tab closes.
+- **An Incognito tab** has its own cookie jar, separate from your normal browsing and from every other Incognito tab. Its cookies, history and site data are kept in memory only, and are gone when the tab closes. A file you download stays on your disk.
 
 An agent can browse as a profile only if you switch on **Agents may use it** for that profile in Settings ▸ Browser.
 

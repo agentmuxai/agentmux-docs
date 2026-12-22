@@ -101,6 +101,7 @@ AgentMux stores the secret's name or ARN and, for a JSON secret, the path of one
 | Credential | Where | At rest |
 |---|---|---|
 | MuxBus Cloud sign-in (access, refresh and ID tokens) | OS secret store; email and expiry in `shared/store.db`. On Windows the tokens are split into chunks across several Credential Manager entries, because one entry holds at most 2,560 bytes (`crates/srv-core/src/backend/storage/muxbus.rs`) | OS secret store |
+| Chat bridge tokens and secrets (Discord, Telegram, Slack, WhatsApp) | `settings.json` (see [Messaging bridge settings](/settings/#messaging-bridge-settings)) | **Plaintext** |
 | Per-agent MuxBus machine credentials (client id, client secret, cached access token) | `shared/store.db`, table `db_agent_credentials` | **Plaintext** |
 | Browser-pane cookies and site storage | `cef-cache/` | **Windows:** Chromium encrypts the values with a key protected by your Windows account (DPAPI). **macOS and Linux:** Chromium is started with `--password-store=basic` (and, on macOS, `--use-mock-keychain`) so it never touches the OS keychain, and its cookie key is then a fixed one with no secret behind it, which is obfuscation, not protection. There, what keeps someone with the disk out is your disk's own encryption (FileVault on macOS, a LUKS or similar encrypted volume on Linux), not AgentMux. |
 | Agents' signing keys: HMAC key, LAN and WAN Ed25519 private keys | `objects.db` (HMAC, LAN, and WAN keys minted before `wan.db` existed), `wan.db` (WAN), and `shared/identity-store.db` (the host's shared LAN keys). They are in no file of the agent's working directory | **Sealed** with the Vault key, tied to the row (see [the machine's signing keys](#the-machines-signing-keys)) |
@@ -167,7 +168,7 @@ Nothing is replaced and nothing is guessed:
 #### Limits
 
 - The process an agent starts receives the values in its environment, so the agent and anything it runs can read them.
-- An agent export writes each environment as text, so the exported file holds the values in the clear.
+- The `exportagents` command writes each agent definition's environment as text, so its output holds the values in the clear. An agent archive (`Agents` `export`) and an instruction set export leave environments out.
 - A copy of the data folder, a backup or a crash dump made before an environment was sealed can still hold it.
 - An older build, or another channel that does not have this Vault key, reads a sealed environment as text it cannot use. Saving in its My Agents would replace the environment with that text, so keep one build on a data folder once it has sealed. There is no way back to the plain text.
 
