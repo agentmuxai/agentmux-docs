@@ -283,6 +283,18 @@ Click a row to open it: the giver's reason, why it ended, where the receiver hol
 
 A **Kept** or **Merged** offer has **Undo**. It undoes the receiver's change, and the giver's pointer first, so both notes are as they were. If either note was edited since, nothing is undone and the notice names the files ("Edited since it was written: ... Nothing was undone."); open the pass in **Dreams** to see the difference first.
 
+### Entries proposed for Global Memory
+
+A lesson can be something every agent should know, not only the agent that learned it. With Pollination on and [history reading and lessons](#history-dream) on, a lessons pass over an agent's memory may propose such a lesson as a new entry of [Global Memory](#global), at most two a pass. The model gives a title, the instructions, why, and a quote from a conversation the pass read; AgentMux checks that the quote is really there and drops a proposal that:
+
+- repeats the title of an entry Global Memory has, or of one already waiting;
+- carries a command, a link, a credential, a marker or a rule that lets an agent act without asking, because every agent reads Global Memory;
+- does not stand on a quote from a conversation of a person or the agent.
+
+A proposal never changes Global Memory by itself. It is held as a **Ready for review** pass for **Global Memory** in [Dreams](#reading-the-list-of-passes), where **Apply** adds the entry and **Reject** drops it; an applied one has **Revert**. A new entry is shared with no limited provider until you mark it.
+
+The Pollination tab lists them under **Proposed for Global Memory**, with how many wait ("2 waiting for you, 5 in all"). Each row shows the entry's title, how it stands (**Waiting for you**, **Added**, **Rejected** or **Taken out**) and why it was proposed; click it to read **What would be added to Global Memory**. **Review in Dreams** opens Dreams, where you apply or reject it.
+
 ## Conversation history
 
 **Conversation history** is the record of what agents did: their kept conversations, what was typed to each agent, and where the history is kept. The full lists and the typed-message history are in the [Audit](/audit/) pane; Mind's **Conversation history** tab shows the storage side:
