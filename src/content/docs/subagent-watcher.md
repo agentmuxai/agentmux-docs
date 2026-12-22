@@ -112,7 +112,7 @@ An agent row shows:
 | Notes | **Holding the build slot · 12 min · cargo test** while the agent holds this computer's build slot, so other builds wait for it; **Running … · 12 min** while one tool call runs long; **2 held** for messages typed to it that wait to be sent, in order, while its model API is out, its usage limit has a known reset still to come, it needs to sign in, or it isn't running. Information only |
 | Current tool | The tool the agent is running right now, while it is working |
 | Quiet note | **quiet 22 min** (muted) when the agent holds work and has done nothing for that long. Information only: the agent's state is unchanged |
-| Supervisor chip | Claude agents only: the [Supervisor](#supervisor) mode and what it is doing. Click to change it. |
+| Supervisor chip | The [Supervisor](#supervisor) mode and what it is doing. Click to change it. |
 | Model tag | On a line of its own under the header: the model the agent is running now, as a short label such as "Sonnet 5.5" in a colour for its family. Hover it for the rest. Not shown while the model isn't known |
 
 **Clicking an agent row focuses that agent** (`frontend/app/view/swarm/swarm-view.tsx`, `frontend/app/util/reveal-block.ts`): AgentMux switches to the agent's tab, brings its pane tab to the front if the pane has several tabs, and focuses its pane. If the agent is in another window, that window is brought forward.
@@ -382,7 +382,7 @@ See [MuxAPI](/internals/muxapi/) for the full tool reference.
 
 The **Supervisor** keeps an agent working until it is done or needs you. Agents often end a turn with "shall I continue?", or stop short of work they had planned, and then sit idle until you notice.
 
-With the Supervisor on, each time the agent ends a turn AgentMux reads the end of its conversation and asks a small model (Haiku) whether it should go on. It then either sends the agent a message to continue or stops and tells you why.
+With the Supervisor on, each time the agent ends a turn AgentMux reads the end of its conversation and asks a small model whether it should go on (see [Who judges](#who-judges)). It then either sends the agent a message to continue or stops and tells you why.
 
 You turn it on in Settings, and set each agent's mode and watch it in Swarm (`frontend/app/view/swarm/`); the decisions are made by AgentMux's server.
 
@@ -394,7 +394,7 @@ While it is off, nothing is judged or continued. **Steady** and **Drive** are gr
 
 While agents are selected and the switch is off, the selection's row says "Supervisor is off." with a **Turn it on in Settings.** link. Every mode menu ends with **Supervisor settings…**, which opens that section.
 
-With the switch on, the mode is set per agent, and every agent starts **Off**. Each Claude agent's row has a Supervisor chip (a shield icon). Click it and pick a mode:
+With the switch on, the mode is set per agent, and every agent starts **Off**. Each agent's row has a Supervisor chip (a shield icon). Click it and pick a mode:
 
 | Mode | What the menu says |
 |---|---|
@@ -404,9 +404,8 @@ With the switch on, the mode is set per agent, and every agent starts **Off**. E
 
 To set several agents at once, tick their rows and choose **Mode** on the selection's row, which offers the same three modes under the header "Supervisor mode for 3 agents". There is no confirmation step; the result panel reports each agent, as for Broadcast and Stop.
 
-- **Claude agents only.** Other providers' rows have no chip. If AgentMux can't supervise a pane, the chip's tooltip says "the Supervisor works with Claude agents only for now".
 - **This AgentMux's own agents only.** Each AgentMux supervises its own agents, so **Mode** leaves out selected agents of another instance.
-- **Only you set it.** No MuxAPI tool sets the mode, so an agent can't put itself, or another agent, in Drive.
+- **Agents can set it too.** With the `Supervisor` tool an agent sets the mode for itself or for an agent it leads. It can't change a Steady or Drive that you turned on, and it can't change one its lead turned on for it.
 
 Setting a mode starts a new run and is recorded in the agent's history. If the agent is idle at that moment, its last turn is judged at once. Turning on Drive for an agent that just asked "shall I continue?" gets it going without waiting for another turn.
 
@@ -437,9 +436,19 @@ After a verdict of **continue**, the Supervisor waits before it sends the contin
 
 While it waits, the chip shows **waiting** and its reason reads "Continuing after a 30 s wait: …". If AgentMux restarts during the wait, the reason reads "Not continued: AgentMux restarted." and nothing is sent.
 
-The judge runs on the agent's own CLI and sign-in, and has 90 seconds per verdict. A call that fails or times out is tried once more, while the turn is still the latest and the agent still idle.
+The judge has 90 seconds per verdict. A call that fails or times out is tried once more, while the turn is still the latest and the agent still idle.
 
 If there is still no usable answer, nothing is sent and you get the ordinary "finished" notification: the Supervisor never continues on a guess. If the agent starts a new turn while the judge is working (you reply, or a message arrives), that judgement is dropped.
+
+### Who judges
+
+The judge reads the end of the agent's conversation, so that text goes to whoever runs the judge. With `supervisor:judge` at `auto`, the default:
+
+1. A Claude agent is judged by Haiku on its own sign-in, when that account can run. One pointed at its own model server is judged through that server.
+2. Any other agent, and a Claude agent whose account is signed out or out of quota, is judged on the account of another signed-in Claude agent on this computer.
+3. With no such account, the route model named in `supervisor:judge:route` and `supervisor:judge:model` judges, or else the model server named in `supervisor:judge:local`.
+
+`claude`, `route` and `local` use only that one. Choose `local` to keep conversations on your own model server, on this computer or your network. With no judge available, nothing is judged and the pane says so.
 
 ### The continuation
 
