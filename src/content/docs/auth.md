@@ -157,7 +157,7 @@ With the setting **Sign-in test mode** on (`browser:signintestmode`, see [Settin
 
 **Sign in with terminal** skips step 2 and goes straight to the **Sign in** pane.
 
-For every other provider, no account is created: the login writes to the ambient directory described next. OpenCode, DeepSeek Harness and the sign-ins that need a terminal run in the **Sign in** pane. Pi, Muse Code and Hermes Agent sign in through the card (Pi for Claude, ChatGPT (Codex) and GitHub Copilot, Hermes Agent for Nous Portal).
+For every other provider, no account is created: the login writes to the ambient directory described next. OpenCode, DeepSeek Harness and the sign-ins that need a terminal run in the **Sign in** pane. Pi, Muse Code and Hermes Agent sign in through the card (Pi for ChatGPT (Codex), or with an API key for Claude or OpenRouter; Hermes Agent for Nous Portal).
 
 On a [headless server](/headless-server/) the login opens no browser on the server: the card shows the link, and you sign in from it in your own browser.
 

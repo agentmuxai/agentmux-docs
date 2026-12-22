@@ -41,7 +41,7 @@ The page shows:
 
 - Their name and chips. When you have renamed them, the page also shows "Their machine says: *name*".
 - A **Message** button when you already have a direct chat with them.
-- **You share with *name***: one row for each thing you share, with its kind (Board, Audit, Files, Atlas, Message agent), what it is, its mode (read, or message for an agent), and **Revoke**.
+- **You share with *name***: one row for each thing you share, with its kind (Board, Audit, Files, Message agent), what it is, its mode (read, or message for an agent), and **Revoke**.
 - **Agents they may message**: the agents of yours that person may send messages to (set when you pair; see [Another person's agents](/pairing/#another-persons-agents)).
 - **Rename**, **Merge with another entry** and **Remove from your people**.
 
