@@ -24,7 +24,7 @@ Every harness runs in the agent pane: AgentMux reads the CLI's structured output
 | **Codex CLI** | `codex exec --json --dangerously-bypass-approvals-and-sandbox -`, once per turn | npm `@openai/codex` | OAuth |
 | **Antigravity CLI** | `agy acp --disable-telemetry` (ACP) | Google's own installer, run from the card at your click: AgentMux does not bundle it | Your Google account (the sign-in panel runs `agy acp --login`; paste the code it shows), or Google Cloud credentials found on this computer |
 | **GitHub Copilot CLI** | `copilot --acp` (ACP) | npm `@github/copilot` | OAuth |
-| **Pi** | `pi-acp` (ACP), an adapter that runs the `pi` CLI installed beside it | npm `pi-acp` and `@earendil-works/pi-coding-agent` | The CLI's own sign-in: Claude, ChatGPT (Codex) or GitHub Copilot from the sign-in panel, any other provider with `/login` in the Pi window |
+| **Pi** | `pi-acp` (ACP), an adapter that runs the `pi` CLI installed beside it | npm `pi-acp` and `@earendil-works/pi-coding-agent` | The CLI's own sign-in: ChatGPT (Codex) from the sign-in panel, an API key there for Claude or OpenRouter, any other provider with `/login` in the Pi window |
 | **OpenCode** | `opencode acp` (ACP) | npm `opencode-ai` | The CLI's own sign-in (`opencode auth login`). It runs signed out on OpenCode's free models. |
 | **Grok Build** | `grok agent stdio` (ACP) | xAI's release of `grok` | The CLI's own sign-in (`grok login --device-auth`, a Grok or X account), or `XAI_API_KEY` |
 | **DeepSeek Harness** | `dsh --profile acp` (ACP) | npm `@deepseek-ai/dsh` (a prerelease) | A DeepSeek API key: the Vault's **DeepSeek API key** entry, the harness's web UI (`dsh web`) or `DEEPSEEK_API_KEY` |
@@ -192,9 +192,7 @@ There's no account field. The agent takes the provider's first account from [Con
 
 Click **Create and start** (or press `Enter`). The agent is created and launched in the pane.
 
-The model lists are built into AgentMux. For Claude Code, AgentMux also asks Anthropic's models API for the current models at startup and again whenever a model menu opens, so a new version shows without a restart.
-
-It needs a Claude login for that: it tries this channel's folder (`~/.agentmux/shared/providers/claude/` on `stable`) and each Claude account's own folder (the most recent login first, at most four), and the `CLAUDE_CODE_OAUTH_TOKEN` environment variable. Any signed-in account's login will do. Without one, the built-in list stays.
+The model lists are built into AgentMux.
 
 An ACP harness's list is what the harness reports itself, read again whenever the form is for it.
 
@@ -333,7 +331,7 @@ How each harness's **Sign in** works:
 | GitHub Copilot CLI | The device-code sign-in: the card shows the link and a code. Once GitHub has authorized the device, the sign-in is done |
 | Grok Build | The device-code sign-in, with the code on the page's address; the pane finishes it by itself |
 | Muse Code | A Meta sign-in: the card shows the link, which carries its code, and AgentMux opens the page |
-| Pi | A choice of **Claude**, **ChatGPT (Codex)** or **GitHub Copilot**, each signed in through the card with its link and code. Any other provider is the Pi window's `/login`, under **Other providers, in the Pi window** in the **Log in** menu, or under **Sign in with terminal** |
+| Pi | A choice of **Claude**, **ChatGPT (Codex)** or **OpenRouter**. ChatGPT is signed in through the card with its link, or takes an API key. Claude and OpenRouter take an API key: a Claude model in Pi goes by an Anthropic API key or a cloud provider such as Amazon Bedrock, not a Claude subscription. Any other provider is the Pi window's `/login`, under **Other providers, in the Pi window** in the **Log in** menu, or under **Sign in with terminal** |
 | Hermes Agent | The Nous Portal sign-in in your browser, through the card. A provider key or another provider is set in the setup wizard, under **Sign in with terminal**. A new Hermes agent with no model provider shows the sign-in panel instead of an error |
 | Antigravity CLI | Your Google account. `agy` runs its sign-in in a **Sign in** pane and prints a link and a code to paste back |
 | OpenCode, DeepSeek Harness | In a **Sign in** pane. A DeepSeek agent with no key asks for it in a card: **Add it** opens the **DeepSeek API key** entry in the [Vault](/vault/) |

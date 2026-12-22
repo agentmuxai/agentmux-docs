@@ -20,7 +20,7 @@ The per-provider values come from `frontend/app/view/agent/providers/catalog.ts`
 | Antigravity CLI | `cli-managed` | `agy acp --login` (a link, then a code pasted back) | an account's folder, given to agy as `--gemini-dir`, with its file-token-storage switch on |
 | Gemini CLI (an agent made before Antigravity CLI replaced it) | `oauth` | `gemini auth login` | `GEMINI_CLI_HOME` (plus `GEMINI_FORCE_FILE_STORAGE=true`) |
 | GitHub Copilot CLI | `oauth` | `copilot login --device-code` (a link and a code) | `COPILOT_HOME` |
-| Pi | `cli-managed` | `pi auth login --no-browser <provider>` for Claude, ChatGPT (Codex) or GitHub Copilot; `pi-acp --terminal-login` for the rest | `PI_CODING_AGENT_DIR` |
+| Pi | `cli-managed` | `pi auth login --no-browser openai-codex` for ChatGPT (Codex); an API key for Claude or OpenRouter; `pi-acp --terminal-login` for the rest | `PI_CODING_AGENT_DIR` |
 | OpenCode | `cli-managed` | `opencode auth login` | `XDG_DATA_HOME` |
 | Grok Build | `oauth` | `grok login --device-auth` | `GROK_HOME` |
 | DeepSeek Harness | `cli-managed` | `dsh web` (set the key on its Models page) | `DSH_HOME` |
@@ -157,7 +157,7 @@ With the setting **Sign-in test mode** on (`browser:signintestmode`, see [Settin
 
 **Sign in with terminal** skips step 2 and goes straight to the **Sign in** pane.
 
-For every other provider, no account is created: the login writes to the ambient directory described next. OpenCode, DeepSeek Harness and the sign-ins that need a terminal run in the **Sign in** pane. Pi, Muse Code and Hermes Agent sign in through the card (Pi for Claude, ChatGPT (Codex) and GitHub Copilot, Hermes Agent for Nous Portal).
+For every other provider, no account is created: the login writes to the ambient directory described next. OpenCode, DeepSeek Harness and the sign-ins that need a terminal run in the **Sign in** pane. Pi, Muse Code and Hermes Agent sign in through the card (Pi for ChatGPT (Codex), or with an API key for Claude or OpenRouter; Hermes Agent for Nous Portal).
 
 On a [headless server](/headless-server/) the login opens no browser on the server: the card shows the link, and you sign in from it in your own browser.
 

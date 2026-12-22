@@ -80,7 +80,7 @@ The **Layout** control above the map has two choices, kept with the pane:
 
 The **Swarm's filter** sits at the left of the same bar and narrows the agents drawn the way it narrows the Swarm.
 
-The wheel zooms the map about the pointer, a drag on the background pans it, and the zoom buttons and **Fit all** do the rest. Ctrl or Cmd with the wheel zooms the whole pane, not the map.
+The wheel zooms the map about the pointer, a drag on the background pans it, and the zoom buttons and **Fit all** do the rest. **Refit** lays the map out again for the shape the pane has now, and fits the view to it. Ctrl or Cmd with the wheel zooms the whole pane, not the map.
 
 ### Lines
 
@@ -131,12 +131,6 @@ The selection is the Swarm's own, so it carries over to the Swarm. Stopped agent
 A cloud machine's agents are display only: a broadcast or stop that includes one says it could not reach it.
 
 See [Broadcast](/subagent-watcher/#broadcast) and [Supervisor](/subagent-watcher/#supervisor) for what each does. Supervisor modes apply to the selected agents of this AgentMux only.
-
-## Sharing the map
-
-**Share** at the right of the bar above the map, with the faces of the people who can see it beside it, opens a panel with a switch for each person you have added in the People pane. It shares the whole map, read-only: they can look and cannot change anything. Switching a person off stops the sharing from their next request, and **Undo** in the panel puts it back for ten seconds.
-
-A person sees a copy of the map that holds only names, states and the lines between agents. It has no summary lines, tools, tokens, spend, accounts, containers, panes, tasks or message text. Nothing is shared until you switch it on.
 
 ## See also
 
