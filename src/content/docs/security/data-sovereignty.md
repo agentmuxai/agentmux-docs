@@ -53,6 +53,7 @@ What AgentMux doesn't change:
 | AgentMux update check and download | `github.com` (the releases page and API, then the release file and its signed manifest) | An ordinary HTTPS request for the latest release | A minute after start and about every six hours, with the download in the background; switch off with `update:auto` and `update:autodownload`. See [Update model](/security/update-model/) |
 | DeepSeek account balance | `https://api.deepseek.com/user/balance` | The DeepSeek API key from the Vault entry labelled **DeepSeek API key**, in one request header | About every five minutes, only while an agent runs on the DeepSeek Harness and the Vault holds that entry (`crates/srv-core/src/backend/dsh_balance.rs`) |
 | Background model calls | Anthropic, through the Claude agent's own CLI | Excerpts of that agent's conversation | See [Background model calls](#background-model-calls) |
+| Supervisor verdicts | Anthropic, on the judging Claude account (or that agent's own model server), or the route model or local model server that [`supervisor:judge`](/subagent-watcher/#who-judges) uses | The end of the supervised agent's conversation and, when it holds Kanban tasks, their titles, the start of their briefs and the state of their pull requests | Only for agents the Supervisor is on for, when a turn ends or looks stuck. **Off by default** (`supervisor:enabled`); once on, a worker holding a task is put in Steady unless `supervisor:autoworkers` is off |
 | Link favicons | `https://www.google.com/s2/favicons?domain=<host>` | The hostname of each result | Whenever an agent's web-search or web-fetch results are shown |
 | Markdown images | The image's own server | An ordinary image request | Whenever rendered Markdown contains an image URL |
 | Browser pane Home page | `https://agentmux.ai` | An ordinary page load | When a browser pane opens without a URL |
@@ -104,6 +105,7 @@ MCP servers are programs your agents run. What they connect to is up to them. Ag
 | `cloud:publishpresence` | On (needs a MuxBus Cloud sign-in) | This computer's entry in your device list |
 | `swarm:sharesummaries` | On | Each agent's one-line summary of its work, shown to your signed-in devices and, with LAN discovery on, to your network |
 | `agent:continuity` (per agent pane) | On for Claude agents with a definition | Continuity-summary model calls |
+| `supervisor:enabled` | Off | Supervisor verdicts, which send an agent's conversation to a judge |
 | Voice engine | Groq (inactive without a key) | Where audio is sent |
 | Messaging bridges | Off | Discord, Telegram, Slack, WhatsApp |
 | Crash reporting | Not applicable: it doesn't exist | — |
