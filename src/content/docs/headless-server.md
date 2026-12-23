@@ -138,7 +138,8 @@ agentmux update [--check] [--yes] [--now] [--version <x.y.z>] [--rollback]
   - An agent on an ACP harness such as the DeepSeek Harness cannot be asked to pause, so it has its turn cancelled after 2 minutes.
   - Ctrl-C while it waits for agents cancels the upgrade; the server keeps running.
   - `--now` does not wait for the agents' turns.
-  - `--yes` skips the question, for scripts; with no terminal and no `--yes` it refuses and changes nothing.
+  - `--yes` skips the question, for a script you start yourself; with no terminal and no `--yes` it refuses and changes nothing.
+  - On Linux a scheduled job (cron, a systemd timer) can't upgrade the server, with or without `--yes`: the server upgrades only for a run it can tie to you, such as one in your terminal or over ssh. You don't need a job for it: a server installed with the install command installs new releases by itself (see above).
 - `--version <x.y.z>` names the release to install. It must be the latest release and newer than the one running; to install another version, run the install command again.
 - With no server running, `agentmux update` upgrades the install and starts the server again.
 - Run it in your own terminal. A terminal inside an AgentMux agent does not upgrade the server: it asks for the upgrade (or, with `--rollback`, the rollback) instead, and says so.
