@@ -171,6 +171,8 @@ Clicking a card opens a panel under it, pushing the cards below it down; click t
 
 The panel shows only the steps that apply: the prerequisites and the install above, then the new agent's fields. It makes a new, independent agent and leaves the template unchanged, and what you type is kept if you open another card and come back.
 
+![The New Claude Code agent panel: Name, Runtime, Model and Model Vendor / Custom Endpoint fields, above Cancel and Create and start](../../assets/screenshots/agent/agent-new-form.png)
+
 #### Fields, top to bottom:
 
 1. **Name**: required, and empty to start with. Name it for its job, like Reviewer or Docs writer.
