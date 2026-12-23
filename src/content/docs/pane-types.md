@@ -565,7 +565,7 @@ A row shows a glyph for its kind while it runs (`$` for a command), then ✓ (do
 
 A finished row leaves the dock after a few seconds: 8 s when done, 3 s when stopped, 15 s when failed. A failed row can be dismissed sooner with **×**.
 
-A background command's row ends when the agent is told it finished, or when Claude Code reports that it ended, which is what clears rows for commands a subagent started. The same background commands also appear in [Fleet](/fleet/#background) pane.
+A background command's row ends when the agent is told it finished, or when Claude Code reports that it ended, which is what clears rows for commands a subagent started. The same background commands also appear in the [Fleet](/fleet/#background) pane.
 
 ### Agent History
 
