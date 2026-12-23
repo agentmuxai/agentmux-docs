@@ -105,6 +105,8 @@ Sent with the `Message` MCP tool (action `send`). See [Jekt in AgentMux](/intern
 
 Must be an agent on the same computer, not the agent itself, and following the leads up must end at you.
 
+An agent can also have up to four further leads (**Also reports to**): they assign and unblock its work, and only its lead holds a lead's other powers over it.
+
 A spawned worker with no seat of its own has the agent that spawned it as its lead. Swarm can group agents by lead, and the Kanban filters tasks by it. See [Seats](/first-agent/#seats).
 
 

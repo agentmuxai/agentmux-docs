@@ -73,6 +73,7 @@ export default defineConfig({
 			social: [
 				{ icon: 'github', label: 'GitHub', href: 'https://github.com/agentmuxai/agentmux' },
 				{ icon: 'discord', label: 'Discord', href: 'https://agentmux.ai/discord' },
+				{ icon: 'external', label: 'AgentMux website', href: 'https://agentmux.ai' },
 			],
 			sidebar: [
 				{

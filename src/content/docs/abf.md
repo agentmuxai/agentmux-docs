@@ -41,7 +41,7 @@ my-set/
 | Project instructions | The instruction files the agent was reading in its repository, recorded for reference. An import lists them and never installs them. |
 | Session history | The agent's conversations from AgentMux's own record, in its compact form, one `.jsonl` file per session. Only the export with history writes them. |
 
-An instruction set holds no MCP servers and no account requirements: MCP servers belong to [Connectors](/connectors/#mcp-servers) and are bound to agents there. An export never contains a secret.
+An instruction set holds no MCP servers and no account requirements: MCP servers belong to [Connectors](/connectors/#mcp-servers) and are bound to agents there. An export adds no accounts, sign-ins or Vault entries of its own, but it does not check what is written in the files it carries: see [Before you share a file](#before-you-share-a-file).
 
 ## `bundle.json`
 
@@ -120,6 +120,18 @@ There is no export button in the app yet. Export is a MuxAPI command, so an agen
 | `bundle.export_for_agent_with_history` | The same, plus the agent's session transcripts under `history/`, newest first, until 500 MB in all. A transcript over 200 MB is skipped whole, with a warning. It always returns a zip. |
 
 Every export lists what it could not carry: skills in the prompt format, a malformed context-file list, two paths that would collide. Read the warnings in the response before you share the file.
+
+## Before you share a file
+
+An `.abf` file is a zip of files that you and your agents wrote. The three commands above don't look for keys or passwords in them:
+
+- Instructions, context files, skills, widget files and project instruction files go in as they are.
+- Personal Memory goes in as it is.
+- Session history hides only the values AgentMux itself holds secret (see [Kept out of conversations](/security/identity-credential-storage/#kept-out-of-conversations)). A key or password that someone pasted into a conversation stays in.
+
+Open the zip and read it before you give it to anyone.
+
+The agent archive that the `Agents` tool's `export` writes is a different file (see [Importing an agent from another computer](/first-agent/#importing-an-agent-from-another-computer)). It also withholds anything shaped like a key by default, but a password that doesn't look like one stays in, so read it too.
 
 ## See also
 

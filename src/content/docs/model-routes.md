@@ -17,7 +17,7 @@ AgentMux offers two routes, **OpenRouter** and **Bedrock**. Which harnesses a ro
 | Grok Build | yes | yes |
 | OpenCode | yes | yes |
 | Pi | yes | yes |
-| Hermes Agent | yes | no |
+| Hermes Agent | yes | yes, on **Amazon Ergo** and **DeepSeek V3.2** |
 | Codex CLI (a Native agent) | yes | no |
 
 Other harnesses run only on their own sign-in or key. A Codex agent that runs in a container can't use a route; run it as a Native agent, or take it off the route.
@@ -69,6 +69,8 @@ When OpenRouter returns a rate limit on a free model, AgentMux gives the agent o
 | **Claude Haiku 5.5** | 1M | yes |
 | **Amazon Ergo** | 1M | no |
 | **DeepSeek V3.2** | 164K | no |
+
+Hermes Agent talks Chat Completions, so on Bedrock it is offered only the two models that answer on that wire, **Amazon Ergo** (what it gets when it names none) and **DeepSeek V3.2**. The other harnesses can use every model in the list.
 
 The Bedrock route sends the agent's requests to AWS Bedrock in the region you choose. **Settings ▸ Advanced ▸ Agent panes** has two settings for it:
 

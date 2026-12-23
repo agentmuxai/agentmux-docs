@@ -76,11 +76,11 @@ The **Layout** control above the map has two choices, kept with the pane:
 | Layout | What it shows |
 |---|---|
 | **By machine** | The agents of each computer stand together. Within a computer, an agent with reports stands above them, and agents with no lead and no reports stand in a grid below. |
-| **By seat** | Every agent in one picture, under the agent it reports to, across machines. |
+| **By seat** | Every agent in one picture, under the agent it reports to, across machines. Further leads place nothing: an agent stands under only the agent it reports to. |
 
 The **Swarm's filter** sits at the left of the same bar and narrows the agents drawn the way it narrows the Swarm.
 
-The wheel zooms the map about the pointer, a drag on the background pans it, and the zoom buttons and **Fit all** do the rest. Ctrl or Cmd with the wheel zooms the whole pane, not the map.
+The wheel zooms the map about the pointer, a drag on the background pans it, and the zoom buttons and **Fit all** do the rest. **Refit** lays the map out again for the shape the pane has now, and fits the view to it. Ctrl or Cmd with the wheel zooms the whole pane, not the map.
 
 ### Lines
 
@@ -88,6 +88,7 @@ The wheel zooms the map about the pointer, a drag on the background pans it, and
 |---|---|
 | A solid line from one agent to another | The second reports to the first. A line is drawn only when both agents are on the map; a lead that is stopped, unknown or named in a way that fits two agents leaves the agent without one. |
 | A dashed line from one agent to another | The second is a worker the first started, rather than one given a seat |
+| A line of long dashes from one agent to another | The first is one of the second's further leads (**Also reports to** in its [seat](/first-agent/#seats)): it assigns and unblocks the second's work, and the second does not stand under it. It is drawn only when both agents are on the map, moves no node, and goes behind the nodes. A key beside the map names it **also reports to** while the map draws one. Where the further lead is itself a report of the agent it also leads, the line leaves the lower card's right side and runs up beside the column, clear of both cards and of the solid line between them. |
 | A line that appears from a sender to a receiver and fades after about 12 seconds | A message between the two agents. Its colour says what happened: delivered, held or queued for later, or refused. A message with only one end on the map rings that end instead. |
 | A dotted line with a number such as `#12` | A task one agent filed for, moved to or started on another, or handed back. It stays for about 5 minutes. Two numbers that would land on the same spot sit next to each other. |
 
@@ -130,12 +131,6 @@ The selection is the Swarm's own, so it carries over to the Swarm. Stopped agent
 A cloud machine's agents are display only: a broadcast or stop that includes one says it could not reach it.
 
 See [Broadcast](/subagent-watcher/#broadcast) and [Supervisor](/subagent-watcher/#supervisor) for what each does. Supervisor modes apply to the selected agents of this AgentMux only.
-
-## Sharing the map
-
-**Share** at the right of the bar above the map, with the faces of the people who can see it beside it, opens a panel with a switch for each person you have added in the People pane. It shares the whole map, read-only: they can look and cannot change anything. Switching a person off stops the sharing from their next request, and **Undo** in the panel puts it back for ten seconds.
-
-A person sees a copy of the map that holds only names, states and the lines between agents. It has no summary lines, tools, tokens, spend, accounts, containers, panes, tasks or message text. Nothing is shared until you switch it on.
 
 ## See also
 

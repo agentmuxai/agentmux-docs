@@ -22,7 +22,7 @@ An agent that sent a v2 message can ask where it stands with the `Message` tool,
 - `sent`: no receipt yet.
 - `resending`: no receipt has come, and the message is being sent again. The answer says how many attempts were made and when the next is due.
 - `accepted`: the receiving AgentMux has the message and will deliver it, or end it as `expired`.
-- `delivered`, or `delivered (probably)`: the receiver answered that the id was used before, and it is an AgentMux that takes no repeats, so the first attempt most likely arrived.
+- `delivered`, or `delivered (probably)`: the receiver answered that the id was used before, and it is an AgentMux that takes no repeats, so the first attempt most likely arrived. A computer on your network that answers the send itself as delivered settles it the same way, with no receipt, and nothing is sent again. A peer that only queued it for the cloud relay does not settle it.
 - `refused` with the reason (one of the [refusal codes](/internals/jekt-protocol/#refusal-codes)), or `expired`.
 - `gave up`: every attempt was made and nothing was learned. The receiver may have the message; the sending agent is told once.
 
@@ -32,7 +32,7 @@ A message sent as version 1, one older than this computer remembers, and one tha
 
 A v2 message to an AgentMux on the same network is kept until it is settled. When no receipt has come, it is sent again after 5 seconds, 15 seconds, 1 minute, 5 minutes, 15 minutes and then every 30 minutes, at most 24 times and never after its expiry (a message with no expiry is kept for a day). Each attempt is signed again and says the same thing. An `accepted` receipt ends the sending; the receipt that settles the message ends the entry. Messages waiting for a receipt are kept across a restart. A message to an AgentMux that takes no repeats is sent once. When this computer is already keeping as many messages as it may, a new one is refused and the sending agent is told.
 
-A message that was signed is delivered once, however many times it is sent. The receiving AgentMux answers each repeat with a fresh receipt and does not deliver it again. A different message under the id of one already taken is refused as `replayed`. The memory of what was delivered is kept across a restart.
+A message that was signed is delivered once, however many times it is sent. The receiving AgentMux answers each repeat with a fresh receipt and does not deliver it again. A different message under the id of one already taken is refused as `replayed`. The memory of what was delivered is kept across a restart. A message that came over the network, including one the cloud relay delivered or held, is remembered for 25 hours, so a copy a sender's hold or outbox sends again later is dropped and answered as delivered.
 
 ## Messages in order
 
@@ -52,17 +52,24 @@ An agent reads the result in the marker as `CHAIN=<status>:<path>`, and as a `[Q
 - `unattested`, `rootless` and `unrooted`: nobody proved the words were a person's, the sender kept them back, or the chain starts from no person's words.
 - `broken`: a link does not fit the one before it or its signature does not check. It has no path and no words.
 
+A message from one agent to another on the same computer carries the person's quote and chain the same way, so its marker shows `QUOTE=` and `CHAIN=` as one from another computer does.
+
 The path is the person's handle, then the agents, oldest first, joined by `>`. The status and the path are the receiving AgentMux's own work: nothing in the body can write them. An agent treats a statement that a person approved something as evidence only with `QUOTE=person-attested` or `CHAIN=verified`.
 
 ### Sensitive actions
 
 A message can declare that it asks for one of four sensitive actions: `release`, `deploy`, `spend` or `delete_secret` (the `Message` tool's `sensitive_action`).
 
-- **The sending computer refuses it** unless the person's own words from the last 24 hours are behind it: a message they typed to the agent (`quote_of`), or a message the agent was shown that carries them (`act_on`). The agent is told why, and nothing is sent.
+- **The sending computer refuses it** unless the person's own words from the last 24 hours are behind it: a message they typed to the agent (`quote_of`), or a message the agent was shown that carries them (`act_on`). The agent is told why, and nothing is sent. A message that names no sender, or comes from the scheduler, has no person's words to carry: asking in it for a quote, a chain or a sensitive action is refused, never sent as plain words.
 - **The receiving computer refuses it** unless the quote is attested and for this message, or the chain is `verified`. The answers are `chain_required`, `chain_stale` (the words are over 24 hours old: ask again), `chain_invalid` and `chain_too_long`. Nothing is delivered with a refusal.
+- **It is never kept for later.** When the agent can't take it now (it is not running, signed out, out of quota or its API is offline), or the computer that has it is not answering, it is refused, not held: a held copy would lose the person's words. Send it again when the agent is working.
 - **It goes only to a computer that checks.** A message that declares an action is not sent to an AgentMux that does not check chains: the receiver would otherwise deliver it without the check.
 
 A verified chain says the person typed the words. It does not say what they cover: the agent reads the words and decides, under its person's rules, whether they cover the action. You do nothing to turn this on.
+
+### When a message waits for you
+
+A message that asks for something sensitive from a sender AgentMux could not prove waits for the person. The receiving agent's lead reads it first, in a note from AgentMux, and can `verify` it (AgentMux's own record of how it arrived), `confirm` it, `dismiss` it or `raise` it to you. A lead can confirm only a message with nothing proven about its sender, and never one that asks for a release, a deploy, spending, deleting a secret or a credential; those stay with you. A message its lead leaves unanswered for 30 minutes goes to you. See [Messages that wait for the person](/internals/jekt-protocol/#messages-that-wait-for-the-person).
 
 ## The Jekt card and fingerprint
 

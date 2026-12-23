@@ -31,9 +31,11 @@ Each stage covers one or more of the board's task sources; every source is in ex
 
 It checks the plan before writing anything. A plan that breaks a rule (fewer than two stages or more than eight, a source in two stages or none, or a gate or seat it cannot read) is refused with every reason, and nothing is written. Otherwise it makes the board, sets its stages, writes the factory record, and returns a change set id, the summary shown in the pane's ledger, the steps it took and the suggested staffing.
 
-`staff` is `none` or `suggest` (the default). `suggest` returns the template's proposed seats with a harness, a suggested model and instructions, and creates no agents. `create` is not offered: make each agent with Agents create (you are asked for each one), then seat it with the Factory tool's `staff` action.
+`staff` on `create` is `none` or `suggest` (the default). `suggest` returns the template's proposed seats with a harness, a suggested model and instructions, and creates no agents. `create` is not offered: make each agent with Agents create (you are asked for each one), then seat it with the Factory tool's `staff` action.
 
-For example, an agent asks for `create` with template `research`, name "Report line" and `staff: "suggest"`; it gets the board and the suggested researcher, writer and reviewer seats. After you make those agents with Agents create, the agent seats each one with `staff`.
+`staff` takes the board, one of the factory's seats (for example a stage's seat from the `create` answer) and an agent's id or slug. It writes the seat on the agent the way Agents set_seat does, carrying the factory seat in the agent's qualifier or area when that is free, and records a change set; an agent that already has both is refused until you clear one. Undo puts the seat back while it has not been changed since; retire clears the seats the factory set.
+
+For example, an agent asks for `create` with template `research`, name "Report line" and `staff: "suggest"`; it gets the board and the suggested researcher, writer and reviewer seats. After you make those agents with Agents create, the agent seats one with `staff`: board "Report line", seat `researcher`, and that agent's id or slug.
 
 ## Read the line
 

@@ -48,7 +48,7 @@ A new browser pane opens its configured URL if it has one, otherwise your Home p
 | Bookmark icon | Opens the [bookmarks menu](#bookmarks-and-home-page) |
 | Profile button | Shows who the tab is browsing as, and opens a new tab as someone else. See [Profiles and Incognito](#profiles-and-incognito). |
 
-The bookmark and profile buttons sit at the right end, bookmarks just left of profile. In a pane narrower than about 390 px the navigation and profile buttons stay in one row and the address bar takes a full-width row under them, with the bookmark button at its right end. `Ctrl`+scroll over the toolbar zooms AgentMux's own interface, not the page (see [Zoom](#zoom)).
+The bookmark and profile buttons sit at the right end, bookmarks just left of profile. In a pane narrower than about 390 px the address bar takes a full-width row on top, with the bookmark button at its right end, and the navigation and profile buttons stay in one row under it. `Tab` then starts at the address bar. `Ctrl`+scroll over the toolbar zooms AgentMux's own interface, not the page (see [Zoom](#zoom)).
 
 Clicking into the address bar selects the whole address, as in Chrome, so typing replaces it. A second click places the cursor, and a drag selects just what you drag over.
 
@@ -152,7 +152,7 @@ Choosing an entry opens a **new tab in the same pane**, at the current page (or 
     - `personal` for your own sign-ins (not for a container agent);
     - `incognito` for a fresh jar that is gone when the pane closes;
     - or a profile you have let agents use in Settings ▸ Browser.
-- **An Incognito tab** has its own cookie jar, separate from your normal browsing and from every other Incognito tab. Nothing is saved, and it's gone when the tab closes.
+- **An Incognito tab** has its own cookie jar, separate from your normal browsing and from every other Incognito tab. Its cookies, history and site data are kept in memory only, and are gone when the tab closes. A file you download stays on your disk.
 
 An agent can browse as a profile only if you switch on **Agents may use it** for that profile in Settings ▸ Browser.
 
@@ -177,7 +177,7 @@ Limitations:
 
 ## Sign-in prompts (HTTP authentication)
 
-When a site or proxy asks for HTTP authentication, a sign-in dialog appears over that pane only; the rest of AgentMux stays usable (`frontend/app/view/browser/components/BrowserAuthModal.tsx`). It shows "*origin* says: *realm*", **Username** and **Password** fields, a **Save this credential** checkbox (off by default), and **Cancel** / **Sign in**.
+When a site or proxy asks for HTTP authentication, a sign-in dialog appears over that pane only; the rest of AgentMux stays usable (`frontend/app/view/browser/components/BrowserAuthModal.tsx`). It shows "*origin* says: *realm*", **Username** and **Password** fields, a **Save this credential** checkbox (off by default), and **Cancel** / **Sign in**. The card stays inside the pane, and a long address wraps.
 
 ### Saving a credential
 
@@ -435,7 +435,7 @@ If the stopped address is the pane's very first page, or a redirect on the way t
   - Click **Done** when you have finished, and the agent is told the names of the files you attached in the page's file inputs, never where they are or what is in them.
   - A file chooser the agent left waiting on the page is let go when the pane is handed to you.
   - An agent can ask for the hand-off to float the pane, so the step is in a window in front of you; the page reloads there.
-  - The agent's answer and the pane's Log say who answered and how long the banner was up ("the person clicked Done after 7 s").
+  - The agent's answer and the pane's Log say who answered and how long the banner was up ("the person clicked Done after 7 s"). When you press **Done**, the agent is also told whether the page had changed since the banner appeared ("the person pressed Done after 4 s, page unchanged").
   - A Done in under 5 seconds tells the agent to check that the page really changed.
 - **Committing clicks.** A click that submits a form or is named like Submit, Send, Pay, Delete or Confirm waits for you in the pane.
   - A name that saves or changes a setting counts too (Save, Update, Apply, Approve, Enable, Disable, Revoke, Reset, Upgrade), whether or not the button is in a form.
@@ -607,6 +607,7 @@ An agent's use of an API key, a login or a note goes ahead on its reason and is 
   - It must name the pane, so it can never close its own, and it can't close a pane it doesn't drive.
   - Only the tab it names closes: the other tabs of that pane stay, and the pane closes with it only when it was the last tab.
   - You have 10 seconds to keep the tab open, and the agent is told whether you did.
+  - A pane the agent signed in on with `signin` that holds the only signed-in session its profile has for that site is not closed: the agent is told that closing it signs you out, and it closes only if it asks again with `force`. Another pane of the same profile signed in to the site, or a pane that signed in nowhere, closes as usual. An Incognito pane counts as the only one, since it has its own jar.
 
 ### Pause all agent browsing
 

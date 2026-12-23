@@ -20,7 +20,7 @@ The per-provider values come from `frontend/app/view/agent/providers/catalog.ts`
 | Antigravity CLI | `cli-managed` | `agy acp --login` (a link, then a code pasted back) | an account's folder, given to agy as `--gemini-dir`, with its file-token-storage switch on |
 | Gemini CLI (an agent made before Antigravity CLI replaced it) | `oauth` | `gemini auth login` | `GEMINI_CLI_HOME` (plus `GEMINI_FORCE_FILE_STORAGE=true`) |
 | GitHub Copilot CLI | `oauth` | `copilot login --device-code` (a link and a code) | `COPILOT_HOME` |
-| Pi | `cli-managed` | `pi auth login --no-browser <provider>` for Claude, ChatGPT (Codex) or GitHub Copilot; `pi-acp --terminal-login` for the rest | `PI_CODING_AGENT_DIR` |
+| Pi | `cli-managed` | `pi auth login --no-browser openai-codex` for ChatGPT (Codex); an API key for Claude or OpenRouter; `pi-acp --terminal-login` for the rest | `PI_CODING_AGENT_DIR` |
 | OpenCode | `cli-managed` | `opencode auth login` | `XDG_DATA_HOME` |
 | Grok Build | `oauth` | `grok login --device-auth` | `GROK_HOME` |
 | DeepSeek Harness | `cli-managed` | `dsh web` (set the key on its Models page) | `DSH_HOME` |
@@ -123,6 +123,8 @@ Billed prompts on either Vertex route (a Google Cloud project with your credenti
 
 AgentMux keeps an estimate of Vertex spend for each project and UTC month, saved across restarts, and caps it at `agy:vertex:monthly_cap_usd` (default `150` dollars). Before a prompt it estimates that prompt's cost; a prompt whose estimate would pass the cap is refused, and the message gives the cap and the amounts used and requested. The estimate is local (from model prices and token counts), not Google's bill.
 
+**Settings → Advanced → Google Cloud billing** has the same guardrails as a panel, **Antigravity Vertex monthly cap**. It shows the connected **Project** ("No Vertex project connected" until a Vertex account is connected), the **Service account** ("Not available" when there is none) and the **Monthly cap (USD)**, and says the cap resets at the start of each UTC month. **Confirm billing guardrails** sets `agy:vertex:owner_confirmed` and `agy:vertex:confirmed_project` for the connected project, and the panel then reads "Billing guardrails confirmed". Changing the cap clears the confirmation, so you confirm again.
+
 ### Using a service account from the Vault
 
 For an agent that should run on a Google Cloud project's credit without your own `gcloud` sign-in, give it a service account whose key stays in the Vault:
@@ -155,7 +157,7 @@ With the setting **Sign-in test mode** on (`browser:signintestmode`, see [Settin
 
 **Sign in with terminal** skips step 2 and goes straight to the **Sign in** pane.
 
-For every other provider, no account is created: the login writes to the ambient directory described next. OpenCode, DeepSeek Harness and the sign-ins that need a terminal run in the **Sign in** pane. Pi, Muse Code and Hermes Agent sign in through the card (Pi for Claude, ChatGPT (Codex) and GitHub Copilot, Hermes Agent for Nous Portal).
+For every other provider, no account is created: the login writes to the ambient directory described next. OpenCode, DeepSeek Harness and the sign-ins that need a terminal run in the **Sign in** pane. Pi, Muse Code and Hermes Agent sign in through the card (Pi for ChatGPT (Codex), or with an API key for Claude or OpenRouter; Hermes Agent for Nous Portal).
 
 On a [headless server](/headless-server/) the login opens no browser on the server: the card shows the link, and you sign in from it in your own browser.
 

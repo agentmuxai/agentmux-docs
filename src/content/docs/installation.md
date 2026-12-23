@@ -61,6 +61,8 @@ Download `AgentMux-<version>-x64-setup.exe` and run it. It's an Inno Setup insta
 - By default it installs for the current user into `%LOCALAPPDATA%\Programs\AgentMux`, with no administrator prompt.
 - It also offers an install for all users, into Program Files, which needs administrator rights.
 - It adds a Start menu entry, and a desktop shortcut if you tick that box.
+- Each version's program files go in a folder of their own, `runtime\<version>` inside the install folder, so installing never replaces the files of a version that is still running, such as a staging build. The newest older version stays as the way back; the rest are removed, by setup when it finishes and by AgentMux once the new version has run for ten minutes.
+- If a program of the version being installed is still running from the install folder, setup names it, says to close it, and offers **Retry** and **Cancel**. **Cancel** stops setup with the install folder untouched. A silent setup waits 20 seconds for it to end, then stops the same way.
 
 The installer, and the programs in the portable build, are signed with AgentMux Corp's certificate, so Windows names AgentMux Corp as the publisher. If SmartScreen still shows "Windows protected your PC", choose **More info**, then **Run anyway**.
 
@@ -360,7 +362,14 @@ You can also click the version in the status bar to open the instance panel and 
 
 Either way the file is checked against the release's signed manifest (see [Update model](/security/update-model/#signed-releases)). **Upgrade & restart** waits for your agents to finish their turns, installs it and starts AgentMux again. Your tabs come back and your agents resume. See [Window → Maintenance and updating](/window/#maintenance-and-updating) for the buttons and what each one does.
 
-On a Windows installer install, **Upgrade & restart** hands the update to a hidden installer script that waits for AgentMux to exit, verifies and runs the installer, checks the new files and launcher, and starts AgentMux again only when the install is complete. A failed or incomplete install is reported with its setup log; the launcher first tries to start the previous version if its frontend files are still in place, and the dialog says whether that version was started or could not start. When the installed files are incomplete, nothing is started and the dialog says to run the installer again. If AgentMux is started with an incomplete install, it shows an **AgentMux — install incomplete** notice and does not open a window. See [Window → Maintenance and updating](/window/#maintenance-and-updating).
+On a Windows installer install, **Upgrade & restart** hands the update to a hidden installer script that waits for AgentMux to exit, verifies and runs the installer, checks the new files and launcher, and starts AgentMux again only when the install is complete. The script shows no dialog and waits for no click. While it runs, an "Updating to v*x.y.z*" window stands in for AgentMux. If the install fails or is incomplete, that window says "Could not update to v*x.y.z*" for a few seconds, and the script starts the version you had when its files are still in place.
+
+The next start of AgentMux then shows the failure as a notice, **AgentMux did not update**, in the update chip's panel and in the [version panel](#the-version-panel), with the reason:
+
+- When your old version is running again, it reads "AgentMux could not update to v*x.y.z*. You are still on v*a.b.c*." with **Try again**, which is offered again a minute after the failed try and looks the release up afresh, and **Dismiss**. If another AgentMux was still running from the install folder, the reason says so: close it, then try again.
+- When nothing could be started, it reads "AgentMux was not updated to v*x.y.z*." with **Download the installer** and **Dismiss**.
+
+The notice stays until you dismiss it or an upgrade to that version, or a newer one, has worked. When the installed files are incomplete and nothing can start, AgentMux shows an **AgentMux — install incomplete** notice and does not open a window. See [Window → Maintenance and updating](/window/#maintenance-and-updating).
 
 ### The version panel
 

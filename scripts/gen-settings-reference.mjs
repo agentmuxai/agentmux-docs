@@ -34,6 +34,7 @@ const isFamily = (key) => /[*@<]/.test(key);
 /** Descriptions that are worded for the file's comment in a way the docs cannot use as they are: they tell the story of an
  *  earlier behaviour, or name code. The words here are the current behaviour only. */
 const REWORDED = {
+    "attachments:retentiondays": "How long a file you attached but never sent is kept: 7 days, or this many days if fewer. A file you sent is not removed by age.",
     "attachments:enabled": "Paste or drop files (images and any other kind) into the agent composer as attachments, shown as tiles above the text. When false, pasted and dropped files are copied into the working folder.",
     "agent:turnscopedtail": "Agent panes keep only the turn in flight (plus anything still running) always mounted; older messages are virtualized. When false, the last 50 messages stay mounted. Takes effect when a pane is next opened.",
     "agents:always_available": "Closing an agent's pane does not stop the agent: it keeps running and can still be messaged, until the idle and cap limits stop it. Off by false, \"false\", \"off\", \"no\", \"0\" or 0.",
