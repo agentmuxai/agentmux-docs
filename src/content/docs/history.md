@@ -89,4 +89,4 @@ The whole flow (the dry run, the import, the domain map, the proposed team, your
 ## See also
 
 - [Audit](/audit/): the pane these sections are in, and its **Events** section
-- [Swarm](/subagent-watcher/): what agents are doing now
+- [Fleet](/fleet/): what agents are doing now

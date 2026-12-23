@@ -20,7 +20,7 @@ The same list is in the app: press F1, or open the Help pane. A terminal keeps e
 | Open as a floating window | ⌘+click | Ctrl+click |
 | Open Terminal | ⌘⇧O then T | Ctrl+Shift+O then T |
 | Open Files | ⌘⇧O then F | Ctrl+Shift+O then F |
-| Open Swarm | ⌘⇧O then S | Ctrl+Shift+O then S |
+| Open Fleet | ⌘⇧O then S | Ctrl+Shift+O then S |
 | Open Kanban | ⌘⇧O then K | Ctrl+Shift+O then K |
 | Open Vault | ⌘⇧O then V | Ctrl+Shift+O then V |
 | Open Audit: Conversations | ⌘⇧O then H | Ctrl+Shift+O then H |

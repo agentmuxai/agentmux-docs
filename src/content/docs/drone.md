@@ -813,4 +813,4 @@ A `policy` holds `catch_up` (`skip` or `latest`), `overlap` (`skip`, `buffer_one
 - [Audit](/audit/): messages between agents, including the messages a drone sends
 - [Vault](/vault/): the entries an **API** block can send
 - [Kanban](/kanban/): where a failure's task goes, and where a **Task** block files its task
-- [Swarm](/subagent-watcher/): cron jobs shown under each agent
+- [Fleet](/fleet/): cron jobs shown under each agent

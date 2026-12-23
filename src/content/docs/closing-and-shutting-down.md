@@ -69,7 +69,7 @@ You can shut an agent down from:
 - **My Agents:** click the agent's tile; its panel has **Shut down**. It is there for every running agent, with a pane or without one.
 - **The agent pane's right-click menu:** **Shut down**.
 
-Other ways to end an agent keep their places: **Stop** in the [Swarm](/subagent-watcher/#selection-controls) selection controls and the `Stop` tool, which asks you for 30 seconds when another agent uses it.
+Other ways to end an agent keep their places: **Stop** in [Fleet](/fleet/#selection-controls) selection controls and the `Stop` tool, which asks you for 30 seconds when another agent uses it.
 
 When an agent closes a browser pane (`Stop` `pane`, or `Browser` `close`) you have 10 seconds to keep it. Only the tab it names closes: the pane's other tabs stay, and the pane closes with it only when that was its last tab.
 

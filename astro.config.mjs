@@ -20,6 +20,7 @@ export default defineConfig({
 		],
 	},
 	redirects: {
+		'/subagent-watcher/': '/fleet/',
 		'/architecture-overview': '/internals/architecture',
 		'/reducer-stack': '/internals/reducer-stack',
 		'/wrr': '/internals/wrr',
@@ -113,7 +114,7 @@ export default defineConfig({
 								{ label: 'Instruction sets', slug: 'instruction-sets' },
 								{ label: 'AgentMux file (.abf)', slug: 'abf' },
 								{ label: 'Identity & Accounts', slug: 'identity' },
-								{ label: 'Subagent Watcher', slug: 'subagent-watcher' },
+								{ label: 'Fleet', slug: 'fleet' },
 								{ label: 'Running multiple instances', slug: 'multi-instance' },
 								{ label: 'LAN discovery', slug: 'lan-discovery' },
 								{ label: 'Pairing', slug: 'pairing' },

@@ -19,7 +19,7 @@ The Sysinfo pane displays live system metrics for the machine AgentMux runs on, 
 - Press `Ctrl+Shift+O` then `I` (`⌘⇧O` then `I` on macOS).
 - Press `Ctrl+Shift+K` to turn the focused pane into the widget launcher, then choose **Sysinfo**.
 
-The starter layout on first launch, and in each new window, includes a Sysinfo pane above Swarm, next to the Agent pane.
+The starter layout on first launch, and in each new window, includes a Sysinfo pane above Fleet, next to the Agent pane.
 
 ## Available Metrics
 

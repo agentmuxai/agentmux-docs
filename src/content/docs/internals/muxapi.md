@@ -89,7 +89,7 @@ They are exposed and dispatched over the WebSocket JSON-RPC transport described 
 | Command | Purpose |
 |---|---|
 | `agent.process-list` | List OS processes tracked for an agent block, with tracking confidence. |
-| `agent.tracked-blocks` | List every block currently tracked (swarm aggregate view). |
+| `agent.tracked-blocks` | List every block currently tracked (Fleet aggregate view). |
 | `agent.kill-process` | Terminate a single tracked PID within a block's process tree. |
 | `agent.kill-tree` | Terminate a block's entire process tree (job object / cgroup / killpg). |
 
@@ -327,7 +327,7 @@ Your place in the AgentMux UI, and the panes you show the user. Every call takes
 
 `layout`: the UI around you, read-only, by query: layout (every window with its workspace, tabs and panes [block_id, view, title; floating: true, rect {x, y, width, height, display_scale: CSS pixels from the work area's top-left} and always_on_top (the person's tack) for a floating pane you opened, rect null with the reason when its window is hidden; share (0 to 1, the fraction of its tab's area) for a docked pane, as the layout stores it, and size {width, height} in CSS pixels as drawn for a docked pane in the tab its window is showing (size null with size_unavailable and the reason for any other, or when the window does not answer in 2 s); hibernated: true for a browser pane asleep to save memory, which the next Browser call wakes], and which tab is active), windows, workspaces, or tabs (those in your workspace).
 
-`open`: show the user a place in AgentMux next to this conversation, by link (agentmux://view/place?key=value#anchor: a Settings section or one setting, the Vault or one of its sections, Connectors, Memory, a Kanban task, the Swarm, your own Audit rows, History, Help and the other views; the user documentation's Deep links page lists them), or by view with place, params and anchor, which write the same link; it answers opened, reused (the pane already showed it), queued (the person was typing, or the window is starting) or refused, with the reason and what would work.
+`open`: show the user a place in AgentMux next to this conversation, by link (agentmux://view/place?key=value#anchor: a Settings section or one setting, the Vault or one of its sections, Connectors, Memory, a Kanban task, Fleet, your own Audit rows, History, Help and the other views; the user documentation's Deep links page lists them), or by view with place, params and anchor, which write the same link; it answers opened, reused (the pane already showed it), queued (the person was typing, or the window is starting) or refused, with the reason and what would work.
 
 It never takes the person's focus, opens only in your own tab, and at most ten a minute.
 
@@ -854,7 +854,7 @@ If one still fails to open, the panes this call created are closed again and the
 
 It starts a real provider process (a container agent's runs in its container) and spends tokens like any pane the user opens. Returns {block_id, tab_id, agent_id, provider, controller_type, status, created}; the agent can then be messaged.
 
-`spawn`: open a worker, a new agent you coach, with no pane by default (it runs parked: message it, find it in the Swarm and in Agents status, and the person opens its pane from the Swarm when they want to watch it; pass pane: true for a pane to the right of yours instead): built from your own definition (your instructions, skills and provider), on the model you name, and send it brief as its first message, from you, so it can report back with Message send.
+`spawn`: open a worker, a new agent you coach, with no pane by default (it runs parked: message it, find it in Fleet and in Agents status, and the person opens its pane from Fleet when they want to watch it; pass pane: true for a pane to the right of yours instead): built from your own definition (your instructions, skills and provider), on the model you name, and send it brief as its first message, from you, so it can report back with Message send.
 
 It is not a fork (the pane's Fork is an exact copy that keeps your conversation): it starts without your conversation or your Personal Memory, with your definition, Global Memory, its own workspace and the brief you send, so the brief must stand on its own (name the spec's absolute path, what done means, and when to report).
 
@@ -1012,7 +1012,7 @@ You may set your own seat (but not give yourself the leader role); another agent
 
 A refusal says whom to ask.
 
-`rename`: give the agent in agent (its id or slug, on this machine or on host) the displayed name in name, by the path the window's rename takes, so its pane, My Agents, the Swarm, seats, the Kanban and message addressing show the new name at once.
+`rename`: give the agent in agent (its id or slug, on this machine or on host) the displayed name in name, by the path the window's rename takes, so its pane, My Agents, Fleet, seats, the Kanban and message addressing show the new name at once.
 
 Its agent id, slug (AGENTMUX_AGENT_ID), signing keys and workspace folder do NOT change: they are fixed when it launches. The old name keeps reaching it, so a message addressed to it still arrives, and no other agent may take that name; a name another agent has now is refused.
 
@@ -1085,7 +1085,7 @@ The answer lists what it carries, what was not taken, blockers and warnings. A c
 | Parameter | Type | Description |
 |---|---|---|
 | `action` (required) | `"list"` \| `"status"` \| `"conversations"` \| `"transcript"` \| `"open"` \| `"spawn"` \| `"create"` \| `"workers"` \| `"routes"` \| `"start"` \| `"stop"` \| `"detach"` \| `"delete"` \| `"watch"` \| `"search_history"` \| `"context"` \| `"compact"` \| `"fresh"` \| `"ready"` \| `"env_get"` \| `"env_set"` \| `"set_seat"` \| `"ask_go_ahead"` \| `"ask_pin_change"` \| `"ask_service"` \| `"pins"` \| `"rename"` \| `"update"` \| `"bundles"` \| `"hide"` \| `"unhide"` \| `"update_container"` \| `"message_stats"` \| `"set_container_limits"` \| `"container_caches"` \| `"migrate_ids"` \| `"rotate_token"` \| `"mute_quiet"` \| `"export"` \| `"import"` \| `"bring_back"` \| `"move_status"` \| `"move"` \| `"retire"` \| `"retire_keep"` \| `"retire_now"` \| `"retire_restore"` \| `"retired"` | What to do |
-| `view` | `boolean` | open with host: true shows that computer's agent in a pane on your own window instead of opening it there. The computer must already be paired with this one (its person pairs it in the Swarm). The pane watches only: you can't turn on driving, only the person in the pane can. host is then the computer's name as Agents list shows it (name, or name/channel when it runs several AgentMux instances); agent names the agent on it. |
+| `view` | `boolean` | open with host: true shows that computer's agent in a pane on your own window instead of opening it there. The computer must already be paired with this one (its person pairs it in Fleet). The pane watches only: you can't turn on driving, only the person in the pane can. host is then the computer's name as Agents list shows it (name, or name/channel when it runs several AgentMux instances); agent names the agent on it. |
 | `host` | `string` | move: the computer to move the agent to, by the name Agents list shows (srv asks that computer; nothing runs there as a result of host alone). list, status: a LAN peer's name, or all for this machine and every peer. start, open, stop, set_seat, rename, update (model and effort), env_get, env_set: another machine, by the name Agents list shows, to run it there instead of here; agent (or seats) then names agents on that machine. An open there goes in a tab of its own named for you, made if missing, without focus: it never uses the person's tab, and tab_id, focus and split settings are not used. Named on each call, never remembered; it must be a LAN peer that has pinned your key and whose install this machine trusts. The answer says which machine gave it; a stop of an agent there still waits for its user's keep-running window. Absent means this machine; the other actions refuse it. |
 | `reason` | `string` | host: one line, why; the other machine shows it as yours. mute_quiet: why, in a few words. ask_pin_change: why the pin should change, one sentence, at most 300 characters; the person reads it |
 | `minutes` | `integer` | mute_quiet: how long the agent will be quiet, 1 to 240; 0 lifts the mute |
@@ -1360,7 +1360,7 @@ The answer lists agents (you excluded), strongest first, each with matches of ki
 
 `release`: drop your claim by id, or all of yours. If someone else is changing the same thing, message them before you change it.
 
-`status`: set the one line the Swarm and Agents conversations show for what you are doing now.
+`status`: set the one line the Fleet pane and Agents conversations show for what you are doing now.
 
 Set it when you start a task, when your plan changes, when you are blocked or waiting for an answer (give the question), and when you are done (give the result); not for every step. 5 to 10 words (at most 80 characters), verb first, name the thing (a task #, PR, file or feature): "Fixing the stale-site restore loop", "Waiting: which account should it use?", "Done: PR #6190 merged".
 

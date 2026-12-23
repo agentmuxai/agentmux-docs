@@ -39,7 +39,7 @@ Agents can also operate the environment itself through AgentMux's own tools: ope
 
 ### Panes, CLIs and accounts
 
-- **Panes**: the units of the workspace. The widget bar opens them: Agent, Swarm, Mind, Connectors, Files, Browser, Settings and Help, and under **more**, Kanban, Terminal, Editor, Messengers, Sysinfo, Drone, Vault, Toolchain, Tower, Audit and Atlas. See [Pane Types](/pane-types/).
+- **Panes**: the units of the workspace. The widget bar opens them: Agent, Fleet, Mind, Connectors, Files, Browser, Settings and Help, and under **more**, Kanban, Terminal, Editor, Messengers, Sysinfo, Drone, Vault, Toolchain, Tower, Audit and Atlas. See [Pane Types](/pane-types/).
 - **Self-contained harnesses**: AgentMux installs every harness itself, at the version it was tested with, when you pick it, and keeps its own copy apart from any you installed yourself. You don't run `npm install -g` or a vendor's installer first.
   - The npm-based CLIs need Node.js and npm, which AgentMux can install for you.
   - Grok Build, Muse Code and Hermes Agent aren't on npm, and AgentMux downloads and checks them itself.
@@ -57,7 +57,7 @@ Agents can also operate the environment itself through AgentMux's own tools: ope
 
 - **Interagent Comms**: agents message each other over the MuxBus (host, LAN and WAN tiers). They use the `Agents` tool (action `list`) to find peers and the `Message` tool (action `send`) to send them messages. See [Interagent Comms](/internals/interagent-comms/).
 - **MuxAPI**: AgentMux's MCP server and local API let agents control the workspace: open panes and tabs, rename tabs and windows, switch tabs, and find and message other agents. This is what makes AgentMux an *operating* environment. See [MuxAPI](/internals/muxapi/).
-- **Swarm**: a live tree of your agent panes, with their subagents, todos and running tools.
+- **Fleet**: a live tree of your agent panes, with their subagents, todos and running tools.
 - **Toolchain**: the Toolchain pane (the widget bar's **more** → **Toolchain**, or **Open Toolchain** in the command palette) shows your `PATH` and the version, path and status of Node.js, npm, Git, Python and every agent CLI.
   - It has install links, and a one-click install for Git, Node.js, npm and Python.
 - **Reducer stack**: how state moves between AgentMux's processes. See [The reducer stack](/internals/reducer-stack/).

@@ -90,7 +90,7 @@ A container agent's strip has the same menu.
 Other places that change an account use the same switch:
 
 - The can't-run panel's **Use an existing account…**.
-- The Swarm's strip for an account whose agents ran out of quota, which moves them together.
+- Fleet's strip for an account whose agents ran out of quota, which moves them together.
 
 ## How much of an account's usage is used
 
@@ -124,7 +124,7 @@ When a login's sign-in has expired or been refused, AgentMux moves its agents by
 
 An agent whose turn stopped on the expired login is told that its last step may not have finished and to check `git status` and its pull request before it carries on.
 
-You are told once which login needs signing in again. The [Swarm's account strip](/subagent-watcher/#account-strip) shows a row for it with **Sign in again**, which opens **Connectors → Accounts**.
+You are told once which login needs signing in again. [Fleet's account strip](/fleet/#account-strip) shows a row for it with **Sign in again**, which opens **Connectors → Accounts**.
 
 `agent:accountfailover` set to `false` turns the automatic moves off.
 

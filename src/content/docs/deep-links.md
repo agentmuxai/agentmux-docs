@@ -84,14 +84,14 @@ Agents: yes.
 | `agentmux://kanban/pulls` | The cards with open pull requests |
 | `agentmux://kanban/board/<board>/task/<task>` | A task on a board |
 
-## Swarm
+## Fleet
 
 Agents: yes.
 
 | Link | Opens |
 |---|---|
-| `agentmux://swarm` | Swarm |
-| `agentmux://swarm/<section>` | `supervisor` or `broadcast`: either opens the Swarm |
+| `agentmux://swarm` | Fleet |
+| `agentmux://swarm/<section>` | `supervisor` or `broadcast`: either opens Fleet |
 
 ## Audit
 
