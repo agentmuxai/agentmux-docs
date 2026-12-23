@@ -25,7 +25,7 @@ const END = "<!-- end generated -->";
 /** The order the groups appear in (the order of the generated settings.json); a section not listed fails. */
 export const SECTION_ORDER = [
     "Terminal", "Drag and drop", "Animations", "Window", "Panes and tabs", "Keyboard", "Shell environment", "App",
-    "Telemetry", "Connections", "Notifications", "Voice input", "Attachments", "Agents", "Fleet supervisor",
+    "Telemetry", "Connections", "Notifications", "Voice input", "Attachments", "Agents", "Swarm supervisor", "Fleet supervisor",
     "Kanban", "Browser panes", "Jobs", "Disk cleanup", "Desktop control", "Files pane", "Editor", "Network", "Cloud and sharing", "Messaging", "Remembered choices",
 ];
 const PLATFORM = { windows: "Windows", macos: "macOS", linux: "Linux" };
@@ -45,10 +45,13 @@ const REWORDED = {
     "supervisor:enabled": "The Fleet Supervisor's master switch. While off, nothing is judged or continued, a pane can't be set to Steady or Drive, and a mode set earlier is not read.",
 };
 
+/** The released app calls the Swarm pane Fleet; a description or group name in the pinned source may not yet. */
+const paneName = (text) => text.replace(/\bSwarm\b/g, "Fleet");
+
 /** A description is written for the comment in settings.json; the pointers to specs are for the code's readers, not the docs'. */
 export function forReaders(text, key) {
     if (REWORDED[key]) return REWORDED[key];
-    return String(text)
+    return paneName(String(text))
         .replace(/[;,]?\s*[Ss]ee docs\/specs\/.*$/s, "")
         .replace(/\s*\((?:see )?(?:docs\/specs\/|SPEC_)[^)]*\)/g, "")
         .replace(/\s*Default (?:true|false)\.(?=\s|$)/g, "")
@@ -126,7 +129,7 @@ export function tables(schema, baselineText) {
     for (const section of SECTION_ORDER) {
         const rows = by.get(section);
         if (!rows) continue;
-        out.push(`## ${section}`, "", "| Key | Type | Default | Allowed values | Platform | Description |", "|---|---|---|---|---|---|");
+        out.push(`## ${paneName(section)}`, "", "| Key | Type | Default | Allowed values | Platform | Description |", "|---|---|---|---|---|---|");
         for (const [key, def] of rows) {
             const platform = (def["x-platform"] ?? []).map((p) => PLATFORM[p] ?? p).join(", ") || "All";
             const left = def["x-nodefault"] && def["x-secret"] !== true && !REWORDED[key] ? ` When left out: ${def["x-nodefault"]}.` : "";
