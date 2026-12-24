@@ -75,7 +75,7 @@ You'll see the agent's reply stream in, each tool call as it runs, and diffs of 
 
 To start without paying, open the card of GitHub Copilot CLI, Grok Build or OpenCode: a **Use *name* for free** guide links its sign-up page and lists the next steps (see [Using a provider with a free sign-in](/first-agent/#using-a-provider-with-a-free-sign-in)).
 
-See [First Agent Setup](/first-agent/) for the details of every step.
+See [First agent setup](/first-agent/) for the details of every step.
 
 ## 4. Add more panes
 
@@ -104,8 +104,8 @@ An instruction set works with any agent, whatever harness it runs. Add it later 
 
 ## Next Steps
 
-- [First Agent Setup](/first-agent/): every provider and option in detail
+- [First agent setup](/first-agent/): every provider and option in detail
 - [Auth flows](/auth/): how sign-in works per provider
 - [Keybindings](/keybindings/): all keyboard shortcuts
-- [Pane Types](/pane-types/): all available pane types
+- [Pane types](/pane-types/): all available pane types
 - [Configuration](/config/): customize settings

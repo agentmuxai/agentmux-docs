@@ -1,5 +1,5 @@
 ---
-title: "System Metrics"
+title: System metrics
 description: The Sysinfo pane plots this machine's CPU, memory, network and disk usage live.
 ---
 
@@ -221,6 +221,6 @@ The same collector also measures the CPU and memory used by each pane's processe
 
 ## See Also
 
-- [Pane Types](/pane-types/) — every pane type
+- [Pane types](/pane-types/) — every pane type
 - [The window](/window/#status-bar) — the status bar's CPU, memory and disk figures, and the panels they open
 - [Settings reference](/settings/) — where settings live

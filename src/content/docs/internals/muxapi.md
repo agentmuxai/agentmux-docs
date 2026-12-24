@@ -2658,4 +2658,4 @@ On another machine it can do what it can do on its own, once that machine has pr
 - [Trust model](/security/trust-model/) — full trust boundary description
 - [Reactive event bus](/security/reactive-event-bus/) — auth model and endpoint reference for the messaging layer
 - [Connectors](/connectors/) and [Mind](/memory/) — the app-wide UI for Accounts and MCP servers, and for Global and Personal memory, Dreams and Skills
-- [Pane Types](/pane-types/) — pane types `Pane` `open` can create
+- [Pane types](/pane-types/) — pane types `Pane` `open` can create

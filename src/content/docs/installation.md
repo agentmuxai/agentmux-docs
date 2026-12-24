@@ -280,7 +280,7 @@ The dialog needs `zenity` or `kdialog`. Without either, AgentMux prints the expl
 
 The first window opens a starter layout of three panes:
 
-- **Agent** (left): the agent picker, where you create or relaunch agents. See [First Agent Setup](/first-agent/).
+- **Agent** (left): the agent picker, where you create or relaunch agents. See [First agent setup](/first-agent/).
 - **Sysinfo** (top right): live system metrics.
 - **Fleet** (bottom right): a live tree of your agent panes, with their subagents, todos and running tools.
 
@@ -413,5 +413,5 @@ When AgentMux restarts its window after the window stopped unexpectedly, a notic
 ## Next Steps
 
 - [Quickstart](/quickstart/): your first agent in a few minutes
-- [First Agent Setup](/first-agent/): connect your first AI agent
+- [First agent setup](/first-agent/): connect your first AI agent
 - [Configuration](/config/): customize your settings

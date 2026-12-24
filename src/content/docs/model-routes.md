@@ -99,7 +99,7 @@ Without it, the route's models in the **Model** popup are greyed with **key miss
 
 ## Put an agent on a route
 
-- **In the agent's pane:** open the **Model** popup in the composer strip and pick a model under the route's name (see [Pane Types](/pane-types/#composer-strip)). The agent keeps its conversation and restarts after its turn. Grok Build is the exception: moving onto or off a route starts a new session.
+- **In the agent's pane:** open the **Model** popup in the composer strip and pick a model under the route's name (see [Pane types](/pane-types/#composer-strip)). The agent keeps its conversation and restarts after its turn. Grok Build is the exception: moving onto or off a route starts a new session.
 
   Your pick is your approval: that agent now spends your OpenRouter key. A **Back to *model*** row returns it to where it was.
 
@@ -214,6 +214,6 @@ An agent on its own provider key, with no route, is told the same way for itself
 ## See also
 
 - [The Vault](/vault/): where the route's key lives, and its activity
-- [Pane Types](/pane-types/#composer-strip): the **Model** popup in the agent pane
+- [Pane types](/pane-types/#composer-strip): the **Model** popup in the agent pane
 - [The `Agents` tool](/internals/muxapi/#agents): `routes`, `spawn`, `create`, `update` with `route`, `model` and `spend_cap_usd`
 - `crates/srv-core/src/backend/model_gateway/cap.rs`: the caps, and `frontend/app/view/agent/spend-stopped.ts`: the card and the chip

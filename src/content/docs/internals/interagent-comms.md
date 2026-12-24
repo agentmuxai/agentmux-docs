@@ -1,5 +1,5 @@
 ---
-title: "Interagent Communication"
+title: Interagent communication
 description: "The MuxBus — how agents discover each other and send messages on one machine, across the LAN, and through MuxBus Cloud."
 ---
 

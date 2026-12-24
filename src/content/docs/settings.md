@@ -1,5 +1,5 @@
 ---
-title: "Settings Reference"
+title: Settings reference
 ---
 
 :::caution[Alpha Software]
@@ -671,7 +671,7 @@ See [Dropping files onto panes](/pane-types/#dropping-files-onto-panes) and [Att
 
 ## Telemetry Settings
 
-These drive the local Sysinfo pane. Nothing is sent off your computer. See [System Metrics](/system-metrics/).
+These drive the local Sysinfo pane. Nothing is sent off your computer. See [System metrics](/system-metrics/).
 
 | Setting | Type | Default | Description |
 |---------|------|---------|-------------|
@@ -912,4 +912,4 @@ See [Data layout](/internals/data-layout/) and [Multi-instance & dev mode](/mult
 - [Configuration](/config) — Settings overview with examples
 - [Keybindings](/keybindings) — Keyboard shortcuts
 - [Instruction sets](/instruction-sets/) — Per-agent configuration
-- [System Metrics](/system-metrics) — The Sysinfo settings explained
+- [System metrics](/system-metrics) — The Sysinfo settings explained

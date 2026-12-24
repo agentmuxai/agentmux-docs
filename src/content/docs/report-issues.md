@@ -1,5 +1,5 @@
 ---
-title: "Report Issues"
+title: Report issues
 ---
 
 :::caution[Alpha Software]

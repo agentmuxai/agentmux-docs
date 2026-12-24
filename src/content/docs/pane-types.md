@@ -1,5 +1,5 @@
 ---
-title: "Pane Types"
+title: Pane types
 ---
 
 :::caution[Alpha Software]
@@ -60,7 +60,7 @@ To see what each one looks like, see the [widget gallery](/widget-gallery/).
 | **People** | users | `people` | The people you work with: conversations with them and with your agents |
 | **Vault** | lock | `vault` | Your secrets, which agents use by name without seeing them — see [The Vault](/vault/) |
 | **Tower** | tower-observation | `tower` | Read-only task manager: the CPU and memory each agent and everything it started uses, and every process on the machine — see [Tower](/tower/) |
-| **Toolchain** | wrench | `toolchain` | The CLIs and system tools AgentMux uses, with their versions, where they're installed and how to install what's missing — see [First Agent Setup](/first-agent/#system-prerequisites) |
+| **Toolchain** | wrench | `toolchain` | The CLIs and system tools AgentMux uses, with their versions, where they're installed and how to install what's missing — see [First agent setup](/first-agent/#system-prerequisites) |
 | **Settings** | cog | `settings` | The settings UI — see [Settings reference](/settings/) |
 
 ### Not pane types
@@ -157,7 +157,7 @@ Characters appear locally the moment you type — before the PTY round-trip comp
 
 Password prompts and TUI apps (vim, less, htop) are safe: the predictor observes echo state and disarms automatically when it detects echo is off or a full-screen app takes over.
 
-To disable: set `term:predictiveecho = false` in your settings. See [Settings Reference](/settings/).
+To disable: set `term:predictiveecho = false` in your settings. See [Settings reference](/settings/).
 
 ### Dropping files
 
@@ -521,7 +521,7 @@ This split eliminates measurement lag during token streams, which would otherwis
 
 See [internals/agent-pane-virtualization](/internals/agent-pane-virtualization/) for the architecture and the spec at `docs/specs/SPEC_AGENT_PANE_VIRTUALIZATION_REDESIGN.md` in the main repo.
 
-Runtime limits for agent panes are controlled by the `term:agentmaxruntimehours` and `term:agentidletimeoutmins` settings — see the [Settings Reference](/settings/#terminal-settings).
+Runtime limits for agent panes are controlled by the `term:agentmaxruntimehours` and `term:agentidletimeoutmins` settings — see the [Settings reference](/settings/#terminal-settings).
 
 ### Scrolling past a preview
 
@@ -758,7 +758,7 @@ The Drone pane has two sections. **Drones** comes first and opens by default: it
 
 ![The Sysinfo widget showing CPU, memory and network](../../assets/screenshots/widgets/widget-sysinfo-small.png)
 
-Live system metrics for the machine AgentMux runs on, plotted over time. See [System Metrics](/system-metrics/) for the plots, how to open the pane and the settings that control it. It monitors only this machine, not remote connections.
+Live system metrics for the machine AgentMux runs on, plotted over time. See [System metrics](/system-metrics/) for the plots, how to open the pane and the settings that control it. It monitors only this machine, not remote connections.
 
 ## Voice input
 

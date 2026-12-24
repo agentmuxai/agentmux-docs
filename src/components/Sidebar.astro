@@ -1,0 +1,29 @@
+---
+/*
+  Starlight's own menu without its SidebarPersister, which reopens on every page the groups that were open on the last
+  one: after a link to another section, the old group stayed open and the new page's own group was closed. Here each
+  page opens only the group it is in, as the HTML is built, so nothing moves after the first paint.
+*/
+import MobileMenuFooter from 'virtual:starlight/components/MobileMenuFooter';
+import SidebarSublist from '@astrojs/starlight/components/SidebarSublist.astro';
+
+const { sidebar } = Astro.locals.starlightRoute;
+---
+
+<SidebarSublist sublist={sidebar} />
+
+<div class="md:sl-hidden">
+  <MobileMenuFooter />
+</div>
+
+{/* The persister also kept the menu's scroll position. In a low window, bring the current page's link into view instead,
+    before the first paint. Only the menu scrolls, never the page. */}
+<script is:inline aria-hidden="true">
+  (() => {
+    const pane = document.getElementById('starlight__sidebar');
+    const link = pane?.querySelector('[aria-current="page"]');
+    if (!link) return;
+    const p = pane.getBoundingClientRect(), l = link.getBoundingClientRect();
+    if (l.bottom > p.bottom) pane.scrollTop += l.top - p.top - p.height / 2;
+  })();
+</script>

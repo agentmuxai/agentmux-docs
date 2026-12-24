@@ -418,5 +418,5 @@ If three checks haven't revealed the cause, **stop investigating in isolation**.
 - [Multi-instance & dev mode](/multi-instance/) — log path resolution
 - [Reducer stack](/internals/reducer-stack/) — what the dispatch ring records
 - [Persistence](/internals/persistence/) — where durable state lives, including the cross-process session lease
-- [Report Issues](/report-issues/) — when to file a bug
+- [Report issues](/report-issues/) — when to file a bug
 - [`docs/MUXLOG.md`](https://github.com/agentmuxai/agentmux/blob/main/docs/MUXLOG.md) / [`docs/MUXSPECT.md`](https://github.com/agentmuxai/agentmux/blob/main/docs/MUXSPECT.md) — full tool references in the app repo

@@ -534,7 +534,7 @@ Fleet itself spends a small number of tokens: when you open it, AgentMux asks a 
 
 ## See also
 
-- [Pane Types](/pane-types/) — every pane type, including the agent pane's dispatch cards
+- [Pane types](/pane-types/) — every pane type, including the agent pane's dispatch cards
 - [Kanban](/kanban/) — the work agents are doing
 - [Audit](/audit/) and [Conversation history](/history/) — the delivery feed, and agents' kept conversations
 - [Interagent Communication](/internals/interagent-comms/) — how jekts are delivered

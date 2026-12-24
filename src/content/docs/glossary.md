@@ -149,7 +149,7 @@ An agent running with no pane has a **no pane** tag. See [My Agents](/first-agen
 
 <a id="pane"></a>**pane** — A UI slot in a [window tab](#window-tab)'s layout. A pane holds one or more [pane tabs](#pane-tab).
 
-Panes have types: terminal, agent, editor (which also shows images, audio and video), browser, fleet, system metrics and more (see [Pane Types](/pane-types/)).
+Panes have types: terminal, agent, editor (which also shows images, audio and video), browser, fleet, system metrics and more (see [Pane types](/pane-types/)).
 
 You arrange a tab's panes in a grid by splitting them. The `browser` type is a special case — see [browser pane](#browser-pane).
 
