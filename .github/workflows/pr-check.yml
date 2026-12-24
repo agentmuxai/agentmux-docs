@@ -113,6 +113,9 @@ jobs:
       - name: Navigation paint (no empty-content frame on a first visit)
         run: node scripts/check-navigation-paint.mjs
 
+      - name: Menu memory (groups a reader opened stay open, and nothing in the menu moves after the first paint)
+        run: node scripts/check-menu-memory.mjs
+
       - name: Accessibility (WCAG 2.2 A/AA, dark and light themes)
         # axe-core on every built page except the generated /api/ reference, in the Chromium
         # installed above. Fails on serious or critical violations, apart from the two known

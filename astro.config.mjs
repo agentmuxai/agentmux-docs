@@ -78,8 +78,9 @@ export default defineConfig({
 				{ icon: 'external', label: 'AgentMux website', href: 'https://agentmux.ai' },
 			],
 			// The menu. A page is listed by its slug alone, so its label is always the page's own title. Every page is here
-			// once. A group holds about eight links at most; above that it gets a second level, never a third. Every group is
-			// closed except the one holding the page being read (src/components/Sidebar.astro keeps it so).
+			// once. A group holds about eight links at most; above that it gets a second level, never a third. Every group
+			// starts closed except the one holding the page being read; what a reader opens or closes is remembered by the group's
+			// label (src/components/Sidebar.astro), so renaming a group forgets that for it.
 			sidebar: [
 				{
 					label: 'Getting started',
