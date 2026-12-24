@@ -18,7 +18,7 @@ AgentMux runs as four processes. [Architecture overview](/internals/architecture
 
 <img src="/architecture.svg" alt="The four processes: agentmux-launcher (one per channel) starts agentmux-cef, the host that embeds Chromium, and agentmux-srv, the backend. The SolidJS frontend runs in the main renderer and talks to srv over a WebSocket." />
 
-<CardGrid stagger>
+<CardGrid>
   <Card title="Architecture overview" icon="setting">
     The four-process topology — launcher / host / sidecar / renderer — and how they communicate.
 
