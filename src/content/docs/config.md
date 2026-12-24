@@ -1,6 +1,5 @@
 ---
-title: "Configuration
-"
+title: Configuration
 ---
 
 :::caution[Alpha Software]
@@ -96,5 +95,5 @@ See [Connectors](/connectors/#mcp-servers) for binding servers to agents.
 ## See Also
 
 - [Keybindings](/keybindings) — Every shortcut, and the `keybindings` setting for your own
-- [Settings Reference](/settings) — Complete settings list
+- [Settings reference](/settings) — Complete settings list
 - [Instruction sets](/instruction-sets/) — Per-agent configuration

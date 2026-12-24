@@ -1,5 +1,5 @@
 ---
-title: "Getting Started with AgentMux"
+title: Introduction
 ---
 
 import { Tabs, TabItem } from '@astrojs/starlight/components';
@@ -39,11 +39,11 @@ Agents can also operate the environment itself through AgentMux's own tools: ope
 
 ### Panes, CLIs and accounts
 
-- **Panes**: the units of the workspace. The widget bar opens them: Agent, Swarm, Mind, Connectors, Files, Browser, Settings and Help, and under **more**, Kanban, Terminal, Editor, Messengers, Sysinfo, Drone, Vault, Toolchain, Tower, Audit and Atlas. See [Pane Types](/pane-types/).
+- **Panes**: the units of the workspace. The widget bar opens them: Agent, Swarm, Mind, Connectors, Files, Browser, Settings and Help, and under **more**, Kanban, Terminal, Editor, Messengers, Sysinfo, Drone, Vault, Toolchain, Tower, Audit and Atlas. See [Pane types](/pane-types/).
 - **Self-contained harnesses**: AgentMux installs every harness itself, at the version it was tested with, when you pick it, and keeps its own copy apart from any you installed yourself. You don't run `npm install -g` or a vendor's installer first.
   - The npm-based CLIs need Node.js and npm, which AgentMux can install for you.
   - Grok Build, Muse Code and Hermes Agent aren't on npm, and AgentMux downloads and checks them itself.
-  - See [First Agent Setup](/first-agent/#you-dont-need-to-preinstall-the-harnesses).
+  - See [First agent setup](/first-agent/#you-dont-need-to-preinstall-the-harnesses).
 - **Accounts**: provider logins and API keys, managed in [Connectors → Accounts](/connectors/#accounts). A new agent takes the provider's first account; you change it later from the account chip in the agent's composer strip.
   - Claude Code, Codex CLI, Gemini CLI, GitHub Copilot CLI, Grok Build and Muse Code agents need a bound account.
   - The other providers can run on AgentMux's shared login folder for the provider instead.
@@ -51,7 +51,7 @@ Agents can also operate the environment itself through AgentMux's own tools: ope
 - **Instruction sets**: reusable sets of instructions and skills that work with any agent. Manage them in **Settings → Agents → Advanced → Instruction sets**. An agent takes several, in order, picked under **Advanced** in its **My Agents** panel.
 - **Harness vs. model vendor**: the *harness* is the CLI driving a session (Claude Code, Codex CLI, Antigravity CLI, …); the *model vendor* is the LLM backend serving its responses.
   - A harness talks to its default vendor unless you redirect it; today only Claude Code can be pointed at a custom endpoint.
-  - See [First Agent Setup](/first-agent/#create-an-agent).
+  - See [First agent setup](/first-agent/#create-an-agent).
 
 ### Agents working together
 
@@ -85,6 +85,6 @@ Agents can also operate the environment itself through AgentMux's own tools: ope
 
 - [Installation](/installation/): platform-specific install details
 - [Quickstart](/quickstart/): your first agent in a few minutes
-- [First Agent Setup](/first-agent/): connect your first AI agent
+- [First agent setup](/first-agent/): connect your first AI agent
 - [Configuration](/config/): customize AgentMux settings
 - [Keybindings](/keybindings/): keyboard shortcuts reference

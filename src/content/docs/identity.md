@@ -176,7 +176,7 @@ Per `SPEC_IDENTITY_STORE_SPLIT_2026_08_17.md`, **the two tables live in differen
 ## See also
 
 - [Instruction sets](/instruction-sets/) — the other half of agent composition (instructions + context files)
-- [First Agent Setup](/first-agent/) — provider login flows
+- [First agent setup](/first-agent/) — provider login flows
 - [Auth flows](/auth/) — per-provider auth-dir isolation, and how each channel keeps its own sign-ins
 - [Connectors](/connectors/#accounts) — the Accounts section, where you add, edit and delete accounts
-- [Pane Types](/pane-types/) — where Identity surfaces in the UI
+- [Pane types](/pane-types/) — where Identity surfaces in the UI

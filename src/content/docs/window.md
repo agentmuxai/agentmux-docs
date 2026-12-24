@@ -340,6 +340,6 @@ Closing a window keeps it in the workspace as a closed window (see [Workspaces](
 ## See also
 
 - [Main menu & command palette](/main-menu/)
-- [Pane Types](/pane-types/) and [Pane Management](/pane-types/#pane-management)
+- [Pane types](/pane-types/) and [Pane Management](/pane-types/#pane-management)
 - [Settings reference](/settings/)
-- [System Metrics](/system-metrics/): the Sysinfo widget's graphs
+- [System metrics](/system-metrics/): the Sysinfo widget's graphs
