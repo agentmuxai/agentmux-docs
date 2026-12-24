@@ -282,4 +282,4 @@ A terminal on a remote machine names the remote in its pane tab: the nickname yo
 - [Auth flows](/auth/) — per-provider OAuth flows, API key storage, and credential storage model
 - [Identity & Accounts](/identity/) — how agents and accounts are linked
 - [MuxAPI](/internals/muxapi/) — `mcp.*` and `identity.*` RPC catalogs
-- [First Agent Setup](/first-agent/) — connecting your first provider
+- [First agent setup](/first-agent/) — connecting your first provider

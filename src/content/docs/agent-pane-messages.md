@@ -342,7 +342,7 @@ A sign-in rejection, a usage limit, a refused model route and a refused account 
 
 When the automatic retries for a **Rate limited**, **Overloaded** or **Network** failure are used up, the row becomes one muted line. It has the failure's title and how long ago it happened, with "no longer retrying", **Retry** and **×**. That line goes at the next completed turn or when you dismiss it.
 
-When a login's sign-in has expired, AgentMux moves the agents on it to another valid login once their turn is over (see [First Agent Setup](/first-agent/#when-an-agent-fails)), so the panel for it clears by itself.
+When a login's sign-in has expired, AgentMux moves the agents on it to another valid login once their turn is over (see [First agent setup](/first-agent/#when-an-agent-fails)), so the panel for it clears by itself.
 
 A turn that an upgrade or restart cut off in the middle of a tool call isn't a failure. It ends with "This turn was cut off mid-tool, so it didn't finish." instead of an error.
 

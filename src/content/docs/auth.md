@@ -137,7 +137,7 @@ The agent never holds the key. AgentMux reads it, gets a one-hour access token f
 
 ## Signing in from an agent pane
 
-When an agent pane launches, AgentMux runs the CLI's auth check. If the agent can't take a turn for want of an account or a sign-in, the pane shows the [can't-run panel](/agent-pane-messages/#the-cant-run-panel) with **Sign in** (**Sign in again** after a turn has been refused) and **Open Connectors → Accounts**; when the provider refused the sign-in, it also offers **Sign in with terminal**. When an existing account for the provider can be used instead, **Use an existing account…** is offered. See [First Agent Setup](/first-agent/#sign-in).
+When an agent pane launches, AgentMux runs the CLI's auth check. If the agent can't take a turn for want of an account or a sign-in, the pane shows the [can't-run panel](/agent-pane-messages/#the-cant-run-panel) with **Sign in** (**Sign in again** after a turn has been refused) and **Open Connectors → Accounts**; when the provider refused the sign-in, it also offers **Sign in with terminal**. When an existing account for the provider can be used instead, **Use an existing account…** is offered. See [First agent setup](/first-agent/#sign-in).
 
 **Sign in** goes through `frontend/app/view/agent/flows/run-provider-login.ts` (`runProviderLogin`):
 
@@ -293,7 +293,7 @@ This doesn't work for the six account-backed providers: a login in the ambient d
 
 ## See also
 
-- [First Agent Setup](/first-agent/): provider install and sign-in
+- [First agent setup](/first-agent/): provider install and sign-in
 - [Identity & Accounts](/identity/): per-agent account binding
 - [Multi-instance & dev mode](/multi-instance/): instance and channel layout
 - [Settings reference](/settings/): settings and environment variables

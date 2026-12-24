@@ -154,6 +154,6 @@ Under the Memory figures, **Over days** charts the record AgentMux keeps: one li
 
 ## See also
 
-- [System Metrics](/system-metrics/): Sysinfo's machine-wide graphs and the per-pane CPU and memory badges
+- [System metrics](/system-metrics/): Sysinfo's machine-wide graphs and the per-pane CPU and memory badges
 - [Swarm](/subagent-watcher/): what each agent is doing, rather than what it costs
-- [Pane Types](/pane-types/): every pane type
+- [Pane types](/pane-types/): every pane type

@@ -1,5 +1,5 @@
 ---
-title: "First Agent Setup"
+title: First agent setup
 ---
 
 :::caution[Alpha Software]
@@ -612,5 +612,5 @@ Agents on other computers on your LAN show the seat that computer reports: [Swar
 
 - [Auth flows](/auth/): sign-in and credential storage per provider
 - [Instruction sets](/instruction-sets/): the full instruction set reference
-- [Pane Types](/pane-types/): all pane types, including agent panes
+- [Pane types](/pane-types/): all pane types, including agent panes
 - [Configuration](/config/): global and per-agent settings

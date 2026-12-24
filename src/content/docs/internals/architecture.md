@@ -145,5 +145,5 @@ If you're new, read in this order:
 1. **You're here.** This page.
 2. [Multi-instance & dev mode](/multi-instance/) — gets you to a running AgentMux you can poke at.
 3. [Reducer stack](/internals/reducer-stack/) — explains how state actually flows through the four processes.
-4. [Pane Types](/pane-types/) — the user-visible building blocks.
+4. [Pane types](/pane-types/) — the user-visible building blocks.
 5. The [MuxAPI reference](/internals/muxapi/) when you're ready to drive AgentMux from an agent.

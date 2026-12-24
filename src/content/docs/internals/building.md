@@ -1,5 +1,5 @@
 ---
-title: "Building from Source"
+title: Building from source
 ---
 
 :::caution[Alpha Software]
