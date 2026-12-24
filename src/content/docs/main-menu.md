@@ -66,7 +66,7 @@ Registered commands are grouped by category:
 | Category | Commands |
 |----------|----------|
 | **Open** | Open Terminal, Open Agent, Open System Info, Open Tower (Task Manager), Open Kanban, Open Vault, Open Audit, Open Runs, Open Help, Open Atlas, Open Fleet, Open Files, Open Remotes, Open Toolchain, Open Editor, Open Browser, Open Drone, and one entry for each other widget in the bar, such as Discord or Slack. Open Tower, Kanban, Vault, Audit, Help, Fleet, Atlas, Toolchain and Drone bring back the pane that is already open (with it in another tab of the window, they open a new one here); Open Runs opens the Drone pane on its Runs section; New Tower, New Kanban, New Help and New Fleet always open another. Press `Shift` with an entry to open a new pane. |
-| **Split** | Split Right, Split Down |
+| **Split** | Split Left, Split Right, Split Up, Split Down |
 | **Window** | New Window, Close Window, Minimize Window, Toggle Maximize, Reload Window, Reload Window (Free Memory), Sign Out of This Browser and Sign Out of Every Browser (only in a browser signed in to a [headless server](/headless-server/)), Hibernate Hidden Browser Panes, Wake Sleeping Browser Panes, Restart Backend, Open Settings File, Open Widgets File, Open Settings File in System Editor |
 | **Workspace** | New Workspace…, Open Workspace…, Rename Workspace…, Delete Workspace… |
 | **Tab** | New Tab, Close Tab, Next Tab, Previous Tab |

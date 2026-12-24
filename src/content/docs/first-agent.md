@@ -283,6 +283,8 @@ It can also set `GOOGLE_CLOUD_PROJECT`, `GOOGLE_CLOUD_LOCATION` and `CLOUD_ML_RE
 
 An agent archive (an `.abf` file that the `Agents` tool's `export` writes) brings an agent into My Agents from another computer. An agent runs `Agents` `import` with the file, and AgentMux reads it without trusting it: every part is checked against the archive's manifest first.
 
+The agent is listed in My Agents before its first start. Its own instructions travel with it (up to 256 KiB each). Skills and picked instruction sets the file does not hold are named on the importing computer, and the export's warnings are shown to whoever decides.
+
 The agent arrives **stopped**: nothing starts it until someone does, and its Personal Memory has an `arrival-note.md` that says where it came from. Like creating an agent, the import asks you first.
 
 The archive is signed by the computer that wrote it, but the key that proves the signature is inside the archive. So a signature that checks out only says the file was signed by the key it names. AgentMux words where the archive is from by what this computer already knows:
@@ -302,7 +304,7 @@ The archive is signed by the computer that wrote it, but the key that proves the
 
 An agent's leader moves it to another computer on your network with `Agents` `move` (the computer is named as `Agents list` shows it). With `dry_run: true`, nothing is stopped or sent: the answer says what the destination would receive, including how many conversations and how much history the source holds and whether all of it fits in the archive. History is carried in 64 MiB parts, newest first; the archive holds up to 8 GiB, and its history reserve and the agent's memory files count against that, so near the ceiling the newest part is carried and the rest stays on the source computer.
 
-A real move stops the agent here, marks it handed over, and registers it stopped at the destination with its conversation history, Personal Memory and seat. Start it there; its working folder is the destination's default for its name, so its memory is written there. The agent keeps its id and name. If a move stops partway, `resume` continues it, `move_status` says where it stands, and `bring_back` returns it to this computer.
+A real move stops the agent here, marks it handed over, and registers it stopped at the destination with its conversation history, Personal Memory and seat. Start it there; its working folder is the destination's default for its name, so its memory is written there. The agent keeps its id and name. A move runs as its own task, so it carries on if the pane or the caller that started it goes away. If a move stops partway, `resume` continues it, `move_status` says where it stands, and `bring_back` returns it to this computer.
 
 ## Sign in
 

@@ -36,6 +36,7 @@ The member count in the conversation's head opens its **Members** panel:
 Type in the box at the bottom and send. A message can be up to 8 kB of text.
 
 - **Files.** **Attach a file** adds up to 10 files to one message. A file or a message over its size limit is refused with the limit stated, and nothing is stored.
+  - A file you send an agent in a direct message reaches it, with your words or on its own. An agent that is busy gets it after its turn, and one that isn't running gets it when it next runs.
 - **State.** A message you send shows **Sending…**, then is delivered. If the person or machine it is for is away, it shows **Held: it is delivered when they are back.** If it can't be sent, it says **Not sent** with the reason, and **Send again** retries it.
 - **Edited and deleted.** An edited message is marked **(edited)**. A deleted one leaves **This message was deleted.** in its place.
 - **Search.** **Search this conversation** finds messages in the conversation you have open. It looks only in your own copy; it never searches anyone else's private messages.

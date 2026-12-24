@@ -107,7 +107,7 @@ A new entry is `fleet`, whether you add it in this pane or an agent writes it. T
 
 Open an entry in this pane and the switch **Where this memory goes** shows its reach and changes it:
 
-- **Every machine**: sent to every proven machine, newest write wins.
+- **Every host on the network**: sent to every proven host (computer), newest write wins.
 - **This machine only**: it stays here; a copy another machine sends is skipped.
 
 AgentMux's own system entries have no switch, because they never leave the machine.
@@ -206,6 +206,7 @@ In the top row:
 - In **Passes**, **Dream now** queues a dream: choose an agent under **Agent to dream** and press the button.
   - "Queued. It starts within a minute." appears when Dreams are on, and "Queued. It waits until Dreams are turned on." when they are off.
   - An agent has one dream queued or running at a time.
+- **Groups** shows the dream groups in the order that ranks them: which agents each picks, which of them dream under it and which dream elsewhere or never, and the runners it tries, each with its privacy level. It is read-only; you write groups in settings.json, as below.
 - **Which agents dream on their own.** The nightly pass and the pass after a compaction dream every agent unless you say otherwise. Two settings narrow that; a dream you queue yourself with **Dream now** ignores both.
   - `dreams:groups` is a list of groups. A group has an `id` (unique), a `name` and a `selector` with an `include` list (required) and an optional `exclude` list of clauses, and a clause names agent `ids`, a `provider`, a `model` (a leading `!` means not), a `seat` word, a `runtime` (`native` or `container`), a `host`, a `privacy` level (`private`, `trusted` or `limited`), or `all`. An agent that no group includes is not dreamed on its own; unset or empty, every agent is.
   - An agent in more than one group belongs to the one that names it most closely: ids first, then any other clause, then `all`. A tie goes to the group listed first.

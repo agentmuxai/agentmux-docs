@@ -80,7 +80,9 @@ The **Layout** control above the map has two choices, kept with the pane:
 
 The **Fleet's filter** sits at the left of the same bar and narrows the agents drawn the way it narrows Fleet.
 
-The wheel zooms the map about the pointer, a drag on the background pans it, and the zoom buttons and **Fit all** do the rest. **Refit** lays the map out again for the shape the pane has now, and fits the view to it. Ctrl or Cmd with the wheel zooms the whole pane, not the map.
+The whole map is fitted to the pane, whatever its shape, and stays fitted as agents start and stop, until you zoom or drag it. The wheel zooms the map about the pointer, a drag on the background pans it, and there are zoom buttons too. **Refit** brings the whole map back. Ctrl or Cmd with the wheel zooms the whole pane, not the map.
+
+In a small pane the toolbar is one short row: the search and the computers open from a button, and the two layouts are icons. Cards that would be too small to read show only the agent's state and name; zoom in for the rest.
 
 ### Lines
 
