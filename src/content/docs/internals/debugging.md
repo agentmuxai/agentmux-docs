@@ -112,7 +112,7 @@ Full reference: [`docs/MUXLOG.md`](https://github.com/agentmuxai/agentmux/blob/m
 
 `muxlog` is history — logs already written to disk. `muxspect` is its **live** sibling.
 
-It answers "what is this instance's agent pane doing **right now**": controller lifecycle, the OS process tree behind a block, and how stale that view is. It reads the same `ProcessBroker` computation the app's own Swarm pane uses, so it never invents a second, independent view of process/turn state.
+It answers "what is this instance's agent pane doing **right now**": controller lifecycle, the OS process tree behind a block, and how stale that view is. It reads the same `ProcessBroker` computation the app's own Fleet pane uses, so it never invents a second, independent view of process/turn state.
 
 ```bash
 node ~/.agentmux/shell/muxspect.mjs list

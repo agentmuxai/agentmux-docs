@@ -89,7 +89,7 @@ They are exposed and dispatched over the WebSocket JSON-RPC transport described 
 | Command | Purpose |
 |---|---|
 | `agent.process-list` | List OS processes tracked for an agent block, with tracking confidence. |
-| `agent.tracked-blocks` | List every block currently tracked (swarm aggregate view). |
+| `agent.tracked-blocks` | List every block currently tracked (Fleet aggregate view). |
 | `agent.kill-process` | Terminate a single tracked PID within a block's process tree. |
 | `agent.kill-tree` | Terminate a block's entire process tree (job object / cgroup / killpg). |
 

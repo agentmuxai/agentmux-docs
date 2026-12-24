@@ -27,7 +27,7 @@ A link to an agent's audit, a message or a sound opens it on **Events**.
 The **Events** section is the record of what happened between agents, newest first (`frontend/app/view/audit/`). It is read from a file AgentMux only appends to, so it reaches back past restarts, and you can page back through all of it. It holds:
 
 - every [jekt](/glossary/#jekt) delivery, from any tier, with sender and recipient, size in bytes, and success or failure. Failed rows are tinted red and show the error;
-- agent stops from the [Swarm's selection controls](/subagent-watcher/#selection-controls) or `Stop` `agents`, and `Stop` `pane` calls in which an agent closed a pane that holds no agent;
+- agent stops from [Fleet's selection controls](/fleet/#selection-controls) or `Stop` `agents`, and `Stop` `pane` calls in which an agent closed a pane that holds no agent;
 - agents shut down or quitting themselves (`/shutdown`, `/quit`, `/exit`, **Shut down** in My Agents or a pane's menu, or `Stop` `self`), including a self-quit that has to wait for your 15-second override;
 - the 30-second override window that an agent's `Stop` `agents` or its `Stop` `pane` opens for you: one row when it is requested ("pending user override…") and one with the outcome (shut down, superseded, failed, or kept by the user);
 - [remote operations](/lan-discovery/#remote-operations):
@@ -82,7 +82,7 @@ The feed refreshes while you are at the newest entries and the pane is shown:
 
 Once you page back, the list stays where it is until you change a filter. A stopped or hidden Audit doesn't refresh.
 
-Which agents are registered to receive messages is shown in the [Swarm](/subagent-watcher/). An agent that another AgentMux instance on the same machine also claims, or whose messages were refused for an identity mismatch, carries a badge on its row. The row menu has **Stop receiving messages** for it.
+Which agents are registered to receive messages is shown in [Fleet](/fleet/). An agent that another AgentMux instance on the same machine also claims, or whose messages were refused for an identity mismatch, carries a badge on its row. The row menu has **Stop receiving messages** for it.
 
 ### Secrets
 
@@ -102,5 +102,5 @@ Showing this block doesn't read the Vault's entries, so it never makes the OS as
 
 - [The Vault](/vault/): your secrets, and its own Activity
 - [Conversation history](/history/): the Conversations, Typed and Storage sections
-- [Swarm](/subagent-watcher/): registered agents, the selection controls and the Supervisor
+- [Fleet](/fleet/): registered agents, the selection controls and the Supervisor
 - [Interagent communication](/internals/interagent-comms/): how jekts are delivered

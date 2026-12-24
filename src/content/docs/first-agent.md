@@ -203,7 +203,7 @@ An ACP harness's list is what the harness reports itself, read again whenever th
 **My Agents** lists every agent you have created, whether or not it is open, as one tile each. Each tile shows:
 
 - The agent's name, with its provider's logo.
-- Its **runtime state** as a chip: **stopped**, **starting**, **idle**, **working** (red, as in the [Swarm](/subagent-watcher/)), **waiting on you**, **limited**, **signed out** or **error**. Hover over a **limited** or **signed out** chip for why ("Out of usage until it resets", "Signed out: sign in to continue").
+- Its **runtime state** as a chip: **stopped**, **starting**, **idle**, **working** (red, as in [Fleet](/fleet/)), **waiting on you**, **limited**, **signed out** or **error**. Hover over a **limited** or **signed out** chip for why ("Out of usage until it resets", "Signed out: sign in to continue").
 - A dot when the agent is shown in a pane; hover over it to see where.
 - A **no pane** tag, a dashed border and no dot when the agent is running but no pane shows it (see [Agents keep running without a pane](#agents-keep-running-without-a-pane)).
 - A **NATIVE** or **CONTAINER** tag, and a role badge if the agent has a [seat](#seats).
@@ -220,7 +220,7 @@ An ACP harness's list is what the harness reports itself, read again whenever th
 - If the agent is signed out, the panel says "*Name* is signed out and needs you to sign in again." and offers **Login** in place of **Switch to existing** or **Open it**. **Login** opens the agent so its pane shows the sign-in panel. When that pane is in another window, **Login** brings the window to the front first.
 - **Fork…** suggests a name for the copy ("Name for new session:"); click **Start** to open a fork of the conversation as a new agent.
 
-When you open an agent from **My Agents**, the Swarm's **Open** or the agent picker, it starts with a short update of at most three lines:
+When you open an agent from **My Agents**, Fleet's **Open** or the agent picker, it starts with a short update of at most three lines:
 
 - what it did since your last message to it
 - what is in flight
@@ -243,7 +243,7 @@ The **status bar** shows a robot icon with how many agents are running, and icon
 - Vault requests
 - Kanban tasks
 
-An agent counts as running in every state except stopped and error, so one that is out of quota or signed out still counts. Each icon is hidden while its count is zero. While anything waits, a click opens **Waiting on you**; with nothing waiting it opens the [Swarm](/subagent-watcher/). See [The window](/window/).
+An agent counts as running in every state except stopped and error, so one that is out of quota or signed out still counts. Each icon is hidden while its count is zero. While anything waits, a click opens **Waiting on you**; with nothing waiting it opens [Fleet](/fleet/). See [The window](/window/).
 
 ### The tile panel
 
@@ -390,7 +390,7 @@ Closing an agent pane, with its close button or a shortcut, does **not** end its
 
 - `/shutdown` in its message box
 - **Shut down** in its tile panel in **My Agents** (which also reaches an agent with no pane) or in the right-click menu of its pane
-- **Stop** in the [Swarm](/subagent-watcher/#selection-controls) selection controls
+- **Stop** in [Fleet](/fleet/#selection-controls) selection controls
 - the `Stop` tool
 
 See [Closing and shutting down](/closing-and-shutting-down/).
@@ -449,7 +449,7 @@ Open it again from **My Agents** and you see the conversation, whether the agent
   - Change the limit with `agents:max_running` (`0` for no limit).
   - On Windows a start is also refused, or the longest-idle agent stopped, when memory commitment is over 85% of the limit (`agents:commit_limit_pct`, `0` to turn the check off).
 - **A stopped agent shows a banner** above its message box, "This agent is stopped. Its conversation is kept; Start runs it again from where it left off.", with a **Start** button.
-- **Swarm lists every agent**, not only the ones with a pane: agents that aren't running appear under **Stopped agents**, each with **Start** (runs it with no pane) and **Open** (starts it in a pane). See [Swarm](/subagent-watcher/#stopped-agents).
+- **Fleet lists every agent**, not only the ones with a pane: agents that aren't running appear under **Stopped agents**, each with **Start** (runs it with no pane) and **Open** (starts it in a pane). See [Fleet](/fleet/#stopped-agents).
 
 ### When AgentMux restarts
 
@@ -484,7 +484,7 @@ When a login's sign-in expires or is refused, AgentMux does not leave its agents
 
 An agent whose turn stopped on the expired login is told that its last step may not have finished and to check `git status` and its pull request before it carries on.
 
-You get one notification that a login needs signing in again, and the [Swarm](/subagent-watcher/) shows a row for that login with **Sign in again**, which opens **Connectors → Accounts**.
+You get one notification that a login needs signing in again, and [Fleet](/fleet/) shows a row for that login with **Sign in again**, which opens **Connectors → Accounts**.
 
 <a id="host-and-container-agents"></a>
 ## Native and container agents
@@ -569,18 +569,18 @@ Click **Preview**. Each agent, and each lead, is matched by uid or by exact name
 ### Where seats show
 
 - **My Agents**: a role badge next to the agent's name ("Worker" for the Docs writer above), and a line under its account: "reports to Planner · user docs, changelog".
-- **The pane header**: hovering over an agent's tab shows its seat in the tooltip: "Leader · product — reports to the operator — roadmap, specs". An agent with further leads has "also reports to" and their names after the first lead: "Leader · product — reports to the operator — also reports to Reviewer — roadmap, specs". The same line shows when you hover over the seat badge in the Swarm and an owner on a Kanban card.
+- **The pane header**: hovering over an agent's tab shows its seat in the tooltip: "Leader · product — reports to the operator — roadmap, specs". An agent with further leads has "also reports to" and their names after the first lead: "Leader · product — reports to the operator — also reports to Reviewer — roadmap, specs". The same line shows when you hover over the seat badge in Fleet and an owner on a Kanban card.
 - **[Atlas](/atlas/)**: a line of long dashes from each further lead to the agent it also leads.
-- **[Swarm](/subagent-watcher/)**: the role badge after each agent's name. Once an agent there has a seat, a **Group by** control appears above the list, with **None** and **Lead**.
+- **[Fleet](/fleet/)**: the role badge after each agent's name. Once an agent there has a seat, a **Group by** control appears above the list, with **None** and **Lead**.
   - With **Lead**, the agents that report to you are listed under **The operator**, each followed by its own reports, one step in.
   - Agents whose lead has no pane open are grouped under that lead's name, agents with no seat under **No seat**, and agents of other AgentMux instances that report no seat under **Other instances**.
   - A LAN computer's agents that report a seat are grouped by their lead like the rest, within their own machine and channel.
-  - Each Swarm pane remembers its choice (`frontend/app/view/swarm/swarm-seat-groups.ts`).
+  - Each Fleet pane remembers its choice (`frontend/app/view/swarm/swarm-seat-groups.ts`).
 - **[Kanban](/kanban/)**: hovering over a card's owner shows the owner's seat. Once an agent has a seat, the toolbar has a **Reports to** filter: anyone, the operator, or one lead.
   - It keeps the tasks whose owner (the agent holding the task, or else the one it waits for) reports to that lead.
   - The lead's own tasks aren't included (`frontend/app/view/kanban/kanban-seats.tsx`).
 - **Agents can set seats too.** The `Agents` tool's `set_seat` sets or clears the seats of agents on this computer in one call, checked together and written all or none, and recorded under the caller's name.
-  - A seat's lead can be given as `Name@host` for an agent on another computer on your LAN (`Reviewer@laptop`): the name has to be in the LAN list, and `Agents` `list` and the Swarm show it that way.
+  - A seat's lead can be given as `Name@host` for an agent on another computer on your LAN (`Reviewer@laptop`): the name has to be in the LAN list, and `Agents` `list` and Fleet show it that way.
   - A lead on another computer set this way is kept when you edit the seat's other fields in the UI.
   - Further leads are given the same way, in the seat's `also_leads`.
   - Who may change a seat: an agent changes its own, but can't give itself the **Leader** role. Another agent's seat changes only by the agent it reports to, by a **Leader** or by the **Super agent**; a further lead can't. The **Super agent** seat moves only from its holder, or by you. A refusal says why and whom to ask, and the whole call is refused.
@@ -606,7 +606,7 @@ Each computer keeps the seats of its own agents, so set an agent's seat on the c
 
 A lead is usually an agent on the same computer; an agent on another computer on your LAN can be a lead too, set as `Name@host` with `Agents` `set_seat`.
 
-Agents on other computers on your LAN show the seat that computer reports: [Swarm](/subagent-watcher/#agents-on-other-instances) shows their role badge and groups them by their lead. Agents you reach only through MuxBus Cloud show no seat.
+Agents on other computers on your LAN show the seat that computer reports: [Fleet](/fleet/#agents-on-other-instances) shows their role badge and groups them by their lead. Agents you reach only through MuxBus Cloud show no seat.
 
 ## Next Steps
 

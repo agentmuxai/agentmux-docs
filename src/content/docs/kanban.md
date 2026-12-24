@@ -13,13 +13,13 @@ Agents file tasks, take them, report progress, ask you questions and hand them i
 
 You start tasks on agents, answer, accept or send work back.
 
-The Kanban is a pane of its own (`frontend/app/view/kanban/`). The [Swarm](/subagent-watcher/) shows what each agent is doing right now; the Kanban shows the work.
+The Kanban is a pane of its own (`frontend/app/view/kanban/`). [Fleet](/fleet/) shows what each agent is doing right now; the Kanban shows the work.
 
 ## Where to find it
 
 - **Kanban** in the widget bar's **more** menu (right-click it there and choose **Pin to bar** to keep it on the bar). It is a pane of its own, one per tab (`defwidget@kanban` in `crates/srv-core/src/config/widgets.json`, view `kanban`).
 - **Open Kanban** in the command palette (`open:kanban`), or press `Ctrl+Shift+O` then `K` (`⌘⇧O` then `K` on macOS).
-- On a [Swarm](/subagent-watcher/) row, the chip of the task an agent is on opens the Kanban with that task shown.
+- On a [Fleet](/fleet/) row, the chip of the task an agent is on opens the Kanban with that task shown.
 
 The button and the command bring back the Kanban already open in the tab. If the tab has none, they open one.
 
@@ -110,7 +110,7 @@ A card shows, in this order:
 - Who asked for it ("from you, via Agent1").
 - How long since it last moved: in minutes or hours for the first 48 hours, then in days, then in weeks from 14 days. Hover it for the exact age and the date and time the card last moved.
 
-A task whose holder has been idle with the work for a while shows **quiet 22 min**, the same figure the [Swarm](/subagent-watcher/) row shows. A card with an open pull request has one more line: [who it waits on, with review and checks chips](#what-a-card-says-about-its-pull-requests).
+A task whose holder has been idle with the work for a while shows **quiet 22 min**, the same figure the [Fleet](/fleet/) row shows. A card with an open pull request has one more line: [who it waits on, with review and checks chips](#what-a-card-says-about-its-pull-requests).
 
 ### Stages
 
@@ -325,5 +325,5 @@ A sandboxed [widget](/widgets/) with the `tasks:read` permission can list the Ka
 ## See also
 
 - [How agents work together](/how-agents-work-together/): dispatch, dependencies, messages and loop protection, with a worked example
-- [Swarm](/subagent-watcher/): what each agent is doing right now
+- [Fleet](/fleet/): what each agent is doing right now
 - [Widgets from widgets.json](/widgets/): how the Kanban button is declared, and how to add your own

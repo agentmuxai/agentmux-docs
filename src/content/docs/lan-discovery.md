@@ -52,7 +52,7 @@ The `lan_key` is sent in cleartext, so **treat it as known to every device on th
 - send a message into any of your agents' conversations, with files if the message carries a valid signature.
   - The message is marked `DELIVERY=lan` and, when it carries no signature that could be checked, `TRUST=network-claimed`; it is not flagged sensitive unless its content triggers that.
   - A message whose signature was checked and failed is marked `TRUST=unverified` and flagged sensitive;
-- list your agents' names, with each agent's state and, unless you turn that off (see [Swarm summary lines](#swarm-summary-lines)), its one-line summary of what it's working on;
+- list your agents' names, with each agent's state and, unless you turn that off (see [Fleet summary lines](#fleet-summary-lines)), its one-line summary of what it's working on;
 - look up one agent's registration details and public signing key;
 - ask whether a given agent is running on this machine, and since when;
 - send a request for a [remote operation](#remote-operations). The key only gets the request to the door: the operation runs only if the request is signed by an agent key this machine has pinned.
@@ -127,7 +127,7 @@ With discovery on, each AgentMux found on your network is a row in the popover. 
 |---|---|
 | **Address** | The peer's IP address and port |
 | **Runs** | Its operating system and channel |
-| **Agents** | How many agents it has, with **Show in Swarm** |
+| **Agents** | How many agents it has, with **Show in Fleet** |
 | **Last seen** | How long ago the peer was last seen |
 
 After an AgentMux upgrade on a peer, the list shows that computer once: the older release's entry, which stays until its record expires (about 75 minutes), is hidden while the newer one answers. Two computers that look alike in everything a name can say are listed with the port added (`name:port`), and a `host` argument accepts either form.
@@ -170,9 +170,9 @@ While you are signed in to MuxBus Cloud, this computer tells the cloud it is onl
 
 Your devices see this computer go offline at once when you quit AgentMux, sign out of MuxBus Cloud or turn the setting off. A headless server publishes as the desktop does. Dev builds and isolated homes don't, whatever the setting says, and Settings says why.
 
-### The cloud tier in the Swarm
+### The cloud tier in the Fleet
 
-The same list works the other way. While you are signed in to MuxBus Cloud, the [Swarm](/subagent-watcher/#agents-on-other-instances) and the [Atlas](/atlas/) list your account's other machines that publish and are not on this network, with the badge **cloud**.
+The same list works the other way. While you are signed in to MuxBus Cloud, [Fleet](/fleet/#agents-on-other-instances) and the [Atlas](/atlas/) list your account's other machines that publish and are not on this network, with the badge **cloud**.
 
 Each row shows the agent's state, where it runs (native or in a container) and, unless that machine turned off **Share what my agents are working on**, its summary line.
 
@@ -184,9 +184,9 @@ A cloud row has no provider, seat or account, and it is display only: a broadcas
 
 `Presence` `who` reports the same agents' states.
 
-### Swarm summary lines
+### Fleet summary lines
 
-The [Swarm](/subagent-watcher/) shows agents running in this computer's other AgentMux instances (other channels) and on LAN peers, each with its status. By default it also shows each agent's one-line summary of what it is working on. Your signed-in devices see the same lines, over the cloud and on the local network.
+[Fleet](/fleet/) shows agents running in this computer's other AgentMux instances (other channels) and on LAN peers, each with its status. By default it also shows each agent's one-line summary of what it is working on. Your signed-in devices see the same lines, over the cloud and on the local network.
 
 The summaries go out through the same route as your agents' names, so anyone on your network who has the `lan_key` can read them. To share status only, turn off **Settings ▸ Paired devices ▸ Share what my agents are working on** (`swarm:sharesummaries`).
 

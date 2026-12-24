@@ -7,7 +7,7 @@ description: "The People section: the people you have paired with, what you shar
 AgentMux is **alpha software** and under heavy active development. Many features described in these docs may be incomplete, unstable, or not yet implemented. Expect breaking changes between releases. We welcome bug reports and feedback on [GitHub Issues](https://github.com/agentmuxai/agentmux/issues) or [Discord](https://agentmux.ai/discord).
 :::
 
-The **People** pane lists the other people you work with, and what you have chosen to share with each of them. The [Swarm](/subagent-watcher/) is your agents; People is your humans.
+The **People** pane lists the other people you work with, and what you have chosen to share with each of them. [Fleet](/fleet/) is your agents; People is your humans.
 
 Everything you share is **read-only**: the person can look, and cannot change anything.
 

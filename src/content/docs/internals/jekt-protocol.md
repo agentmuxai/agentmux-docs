@@ -55,7 +55,7 @@ Everything a recipient relies on is computed by the receiving instance. Nothing 
 | Slack, Discord, Telegram and WhatsApp bridges | AgentMux | Sender named after the bridge, delivered locally, no signature. |
 | Widgets (`agents.send`) | widgets with the `agents:send` permission | Sender `widget:<id>`, at most 8 KB. |
 
-A **Swarm broadcast** typed by the user is not a jekt: it arrives as `[BROADCAST:FROM=user VIA=swarm …]` and is treated as the user's own words. An **`[AgentMux]` system note** is not a jekt either. Coordination-channel posts (`Message` `post`/`read`) are read on request and never delivered as jekts.
+A **Fleet broadcast** typed by the user is not a jekt: it arrives as `[BROADCAST:FROM=user VIA=swarm …]` and is treated as the user's own words. An **`[AgentMux]` system note** is not a jekt either. Coordination-channel posts (`Message` `post`/`read`) are read on request and never delivered as jekts.
 
 ## Delivery
 

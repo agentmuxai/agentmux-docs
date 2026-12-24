@@ -9,11 +9,11 @@ AgentMux is **alpha software** and under heavy active development. Many features
 
 An AgentMux window has three parts: the **top bar**, the **panes** of the current tab, and the **status bar** along the bottom.
 
-![An AgentMux window: the top bar, three panes (Agent, CPU and Swarm), and the status bar](../../assets/screenshots/chrome/chrome-window.png)
+![An AgentMux window: the top bar, three panes (Agent, CPU and Fleet), and the status bar](../../assets/screenshots/chrome/chrome-window.png)
 
 ## Top bar
 
-![The top bar: the AgentMux logo menu, a window tab, the widget bar (Agent, Swarm, Mind, Connectors, Files, Browser, Settings, Help and more) and the window buttons](../../assets/screenshots/chrome/chrome-top-bar.png)
+![The top bar: the AgentMux logo menu, a window tab, the widget bar (Agent, Fleet, Mind, Connectors, Files, Browser, Settings, Help and more) and the window buttons](../../assets/screenshots/chrome/chrome-top-bar.png)
 
 From left to right:
 
@@ -70,7 +70,7 @@ See [Pane Management](/pane-types/#pane-management) for splitting, pane tabs, mo
 
 ### Finding a pane
 
-Clicking an agent (in the [Swarm](/subagent-watcher/), say) shows its pane, in whichever window holds it. When the pane is in a [workspace](/workspaces/) that no window has open, AgentMux opens a window on that workspace and shows the pane there. If it can't open one, a notice says the pane is in a workspace no window has open.
+Clicking an agent (in [Fleet](/fleet/), say) shows its pane, in whichever window holds it. When the pane is in a [workspace](/workspaces/) that no window has open, AgentMux opens a window on that workspace and shows the pane there. If it can't open one, a notice says the pane is in a workspace no window has open.
 
 The status bar's **Waiting on you** list does the same for the agents it names: **Go** reveals an agent's open pane, even when it moved to another window, and **Open** on a parked agent or one with no pane opens it. If the agent's pane is gone, AgentMux opens the agent in a new pane instead.
 
@@ -128,7 +128,7 @@ From left to right:
 | ↑ ↓ | Network upload and download | — |
 | **R** **W** | Disk reads and writes | — |
 | **GFX** | Whether the window is drawn by the GPU (`HW`), in software (`SW`), or without WebGL. It turns red while this window's page is busy | The graphics panel |
-| **Waiting on you** | One small button for each count above zero: a robot with the agents running (an agent counts as running when it has a process, with or without a pane), then, in the warning colour, the agents that ask you something, the Browser panes that need you, the Vault requests that wait on you, and the Kanban tasks that need you. A narrow bar shows one bell with the total instead. A bell-slash with a count shows asks that ended in the last 2 minutes | The list of what waits on you, one section each for **Asks**, **Browser**, **Vault** and **Tasks**, with who asks, what, how long it has waited and a button (**Go**, **Open** or **Answer**). With nothing waiting, it opens the [Swarm](/subagent-watcher/) |
+| **Waiting on you** | One small button for each count above zero: a robot with the agents running (an agent counts as running when it has a process, with or without a pane), then, in the warning colour, the agents that ask you something, the Browser panes that need you, the Vault requests that wait on you, and the Kanban tasks that need you. A narrow bar shows one bell with the total instead. A bell-slash with a count shows asks that ended in the last 2 minutes | The list of what waits on you, one section each for **Asks**, **Browser**, **Vault** and **Tasks**, with who asks, what, how long it has waited and a button (**Go**, **Open** or **Answer**). With nothing waiting, it opens [Fleet](/fleet/) |
 | **History** (clock icon) | How much agent history is kept on this computer. It sits just left of the token count | Where the history is kept |
 | ↑ ↓ (right) | Tokens your agents have sent and received this session in this window; other windows count their own | Token usage by service |
 | **Offline** or **Connection issues** | Shown only when a service AgentMux needs can't be reached. **Offline** (red): MuxBus or a model provider's API can't be reached at all. **Connection issues** (amber): some requests to one have kept failing for more than 30 seconds. Hover it for each service and since when. It clears when the service answers | — |
@@ -159,7 +159,7 @@ AgentMux watches MuxBus and the model API of each provider your agents use:
 
 Codex and Gemini join once one of their turns has reported. If an agent's CLI is pointed at a proxy or gateway, that address is watched as a service of its own, named with its host.
 
-On Windows, a change of network (a Wi-Fi switch, a VPN) is checked at once. Messages you type to an agent while its model API is out are held and sent when it answers; the agent's row in the [Swarm](/subagent-watcher/) says how many are held.
+On Windows, a change of network (a Wi-Fi switch, a VPN) is checked at once. Messages you type to an agent while its model API is out are held and sent when it answers; the agent's row in [Fleet](/fleet/) says how many are held.
 
 ### The token pill
 
@@ -180,7 +180,7 @@ A purpose is failing when its refused and failed requests together outnumber the
 
 The counts start again when AgentMux's server restarts.
 
-These requests write the line under each agent in the [Swarm](/subagent-watcher/) and in the pane tab's tooltip, so this is where you see whether that line is working.
+These requests write the line under each agent in [Fleet](/fleet/) and in the pane tab's tooltip, so this is where you see whether that line is working.
 
 ### Backend
 

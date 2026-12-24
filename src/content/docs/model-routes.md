@@ -172,7 +172,7 @@ The balance is the whole account's, so it is shown beside the figure of each har
 
 Each of these happens once per agent per UTC day. An agent whose cap is **none** has no 50% note, and the route's cap still applies.
 
-**The chip.** An agent on a route shows what it used today on its card in the [Swarm](/pane-types/#swarm): **$4.20 of $50 today** (**$4.20 today** with no cap). It warns from 80% and turns to an error at the cap; hover for the explanation.
+**The chip.** An agent on a route shows what it used today on its card in [Fleet](/pane-types/#fleet): **$4.20 of $50 today** (**$4.20 today** with no cap). It warns from 80% and turns to an error at the cap; hover for the explanation.
 
 An agent with no figure for today shows no chip. `Agents list` carries the same figures for a tool call.
 
@@ -203,7 +203,7 @@ It has only **Dismiss**. The stop also ends at the next UTC midnight, without an
 AgentMux counts what agents use; it doesn't know your balance with the provider. When OpenRouter refuses a request because the key has no credit left (HTTP 402), the route is out of credits for every agent on it, not only the one that hit it:
 
 - Every agent with an open pane on the route shows **Route out of credits**, and its messages wait.
-  - Hovering its chip on the Swarm card says it is stopped because the route has no credits left, not by a cap.
+  - Hovering its chip on the Fleet card says it is stopped because the route has no credits left, not by a cap.
 - Each of those agents' leaders on this computer gets one note naming them, and you get one notification that the route is out of credits.
   - The notification reads **OpenRouter is out of credits, so 3 agents can't work. Add credits to the route's key in the provider's account; they start again by themselves.**
   - Nothing more is said about the route until it works again.

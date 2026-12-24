@@ -7,11 +7,11 @@ description: "The Atlas pane: every agent on every machine as a map, with who re
 AgentMux is **alpha software** and under heavy active development. Many features described in these docs may be incomplete, unstable, or not yet implemented. Expect breaking changes between releases. We welcome bug reports and feedback on [GitHub Issues](https://github.com/agentmuxai/agentmux/issues) or [Discord](https://agentmux.ai/discord).
 :::
 
-The **Atlas** draws the agents the [Swarm](/subagent-watcher/) lists as a map. Each agent is a node that says which computer it runs on, and a line runs from an agent to each agent that reports to it.
+The **Atlas** draws the agents [Fleet](/fleet/) lists as a map. Each agent is a node that says which computer it runs on, and a line runs from an agent to each agent that reports to it.
 
 While agents work, lines show the messages and tasks passing between them. Each node lists the Kanban tasks of its agent.
 
-It reads the same agents as the Swarm, so the two always agree.
+It reads the same agents as Fleet, so the two always agree.
 
 ## Where to find it
 
@@ -26,7 +26,7 @@ Shift-click the button to open another.
 
 An agent is a node with a coloured dot for its state, its name and the name of the computer it runs on. Under them is its [seat](/first-agent/#seats), or the state in words when it has none. Hover a node for the agent's summary line and its computer.
 
-A node's icon is the agent's harness, with a small badge for the maker of the model that is answering, the same pair the agent pane's header and the Swarm rows show. A model switch or a move to another harness shows on the map without a reload. A node of another machine shows only its harness, and a stopped agent shows its harness with that harness's usual maker. When the map is zoomed out so far that the badge would be a dot, the badge is left off and the harness mark stays.
+A node's icon is the agent's harness, with a small badge for the maker of the model that is answering, the same pair the agent pane's header and the Fleet rows show. A model switch or a move to another harness shows on the map without a reload. A node of another machine shows only its harness, and a stopped agent shows its harness with that harness's usual maker. When the map is zoomed out so far that the badge would be a dot, the badge is left off and the harness mark stays.
 
 The states are:
 
@@ -46,7 +46,7 @@ When the map holds more than one computer, each node also wears a ring in its co
 - How the machine was found:
   - **this machine**
   - **LAN** (a [LAN peer](/lan-discovery/))
-  - **cloud**, one of your account's other machines that is not on this network; see [the cloud tier](/subagent-watcher/#agents-on-other-instances)
+  - **cloud**, one of your account's other machines that is not on this network; see [the cloud tier](/fleet/#agents-on-other-instances)
 - Its platform.
 - **stale** when its last report is old.
 - **container runtime not running** when that is so.
@@ -78,7 +78,7 @@ The **Layout** control above the map has two choices, kept with the pane:
 | **By machine** | The agents of each computer stand together. Within a computer, an agent with reports stands above them, and agents with no lead and no reports stand in a grid below. |
 | **By seat** | Every agent in one picture, under the agent it reports to, across machines. Further leads place nothing: an agent stands under only the agent it reports to. |
 
-The **Swarm's filter** sits at the left of the same bar and narrows the agents drawn the way it narrows the Swarm.
+The **Fleet's filter** sits at the left of the same bar and narrows the agents drawn the way it narrows Fleet.
 
 The wheel zooms the map about the pointer, a drag on the background pans it, and the zoom buttons and **Fit all** do the rest. **Refit** lays the map out again for the shape the pane has now, and fits the view to it. Ctrl or Cmd with the wheel zooms the whole pane, not the map.
 
@@ -118,22 +118,22 @@ Click an agent to open its card at the edge of the map; **Esc** or the close but
 
 ## Selecting agents
 
-The Atlas has the Swarm's own **Broadcast**, **Stop** and **Mode** controls, acting on the agents you select on the map.
+The Atlas has Fleet's own **Broadcast**, **Stop** and **Mode** controls, acting on the agents you select on the map.
 
 - **Drag a box** around agents with Shift held. The nodes the box touches show a check as you drag.
 - Or turn on **Select** (the button next to the zoom controls). A plain drag then draws the box, and Shift with a drag pans the map.
 - **Click** a node with Shift, Ctrl or Cmd held, or with **Select** on, to add or remove one agent.
 
-The bar under the map shows once something is selected, or **Select** is on: **Select all** / **Select none**, **Stop {N}**, **Mode** and the **Broadcast** box. They work as in the Swarm's [selection controls](/subagent-watcher/#selection-controls), with the same confirmation and the same result list naming each agent.
+The bar under the map shows once something is selected, or **Select** is on: **Select all** / **Select none**, **Stop {N}**, **Mode** and the **Broadcast** box. They work as in Fleet's [selection controls](/fleet/#selection-controls), with the same confirmation and the same result list naming each agent.
 
-The selection is the Swarm's own, so it carries over to the Swarm. Stopped agents and agents of a machine that has gone stale cannot be selected.
+The selection is Fleet's own, so it carries over to Fleet. Stopped agents and agents of a machine that has gone stale cannot be selected.
 
 A cloud machine's agents are display only: a broadcast or stop that includes one says it could not reach it.
 
-See [Broadcast](/subagent-watcher/#broadcast) and [Supervisor](/subagent-watcher/#supervisor) for what each does. Supervisor modes apply to the selected agents of this AgentMux only.
+See [Broadcast](/fleet/#broadcast) and [Supervisor](/fleet/#supervisor) for what each does. Supervisor modes apply to the selected agents of this AgentMux only.
 
 ## See also
 
-- [Swarm](/subagent-watcher/): the list the map is drawn from
+- [Fleet](/fleet/): the list the map is drawn from
 - [Kanban](/kanban/): the tasks whose hand-overs the dotted lines show
 - [LAN discovery](/lan-discovery/): how other machines show up

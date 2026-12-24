@@ -250,7 +250,7 @@ Messages are limited to 10,000 bytes after sanitization (longer ones are truncat
 
 - The [Atlas](/atlas/) draws each message as a line from its sender to its receiver while it happens. It is coloured by what became of the message (delivered, held or queued, refused), from ids and times only, never the text.
 - The [Audit](/audit/) pane shows a feed of the last 50 audit events (deliveries, actions and registrations).
-- The [Swarm](/subagent-watcher/#registration-badge) flags an agent that another instance also claims.
+- [Fleet](/fleet/#registration-badge) flags an agent that another instance also claims.
 
 The same data is available at `GET /agentmux/reactive/agents` and `GET /agentmux/reactive/audit`, which need the instance auth key. The audit log keeps the last 100 events in memory only, with message lengths and hashes but not message text.
 

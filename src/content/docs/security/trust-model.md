@@ -51,7 +51,7 @@ A few things need more than the auth key:
   - adopting or releasing an agent's earlier memory folders;
   - answering a question AgentMux asks you, or a tool permission in a pane;
   - typing into an agent's input box;
-  - sending a Swarm broadcast;
+  - sending a Fleet broadcast;
   - accepting the terms.
 - UI automation of a pane (`UI` `screenshot`, `click` and `query`, and the `Browser` tool) requires that pane's agent signing key.
 - `Agents` `search_history` searches only the history of the agent whose identity token the request carries (see the next section).
