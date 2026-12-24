@@ -721,16 +721,15 @@ Shell integrations prepend nothing to `$PATH` based on its value.
 
 ---
 
-### ZDOTDIR / AGENTMUX_ZDOTDIR (zsh only)
+### ZDOTDIR / AGENTMUX_USER_ZDOTDIR (zsh only)
 
 | Attribute | Value |
 |-----------|-------|
 | **Who sets it** | `shellintegration.rs` at zsh spawn |
-| **ZDOTDIR** | `~/.agentmux/shell/<instance-hash>/zsh` (one folder per instance) — causes zsh to load AgentMux's `.zshrc` instead of `~/.zshrc` |
-| **AGENTMUX_ZDOTDIR** | Same path — preserved so the integration `.zshrc` can source the real `~/.zshrc` |
+| **ZDOTDIR** | `~/.agentmux/shell/<instance-hash>/zsh` (one folder per instance): zsh reads AgentMux's `.zshenv` and `.zshrc` from there first |
+| **AGENTMUX_USER_ZDOTDIR** | Your own `ZDOTDIR`, set only if you have one |
 
-The AgentMux zsh `.zshrc` sources `~/.zshrc` explicitly (`zsh.sh`) to
-preserve user configuration.
+AgentMux's `.zshenv` (`zshenv.zsh`) reads your `.zshenv`, and its `.zshrc` (`zsh.sh`) reads your `.zprofile` and `.zshrc`, from your own zsh folder or your home. `ZDOTDIR` is then yours again, and shell history stays in your own `.zsh_history`.
 
 ---
 
@@ -835,7 +834,7 @@ Use `AGENTMUX_CONFIG_DIR` in new code.
 | `TERM_PROGRAM` | Terminal | shell controller | Yes |
 | `AGENTMUX` | Shell integration | shell controller | Yes |
 | `ZDOTDIR` | Shell integration (zsh) | shell controller | Yes |
-| `AGENTMUX_ZDOTDIR` | Shell integration (zsh) | shell controller | Yes |
+| `AGENTMUX_USER_ZDOTDIR` | Shell integration (zsh) | shell controller | Yes |
 | `AGENTMUX_DATA_HOME` | Alias | srv | No |
 | `AGENTMUX_CONFIG_HOME` | Alias | srv | No |
 
