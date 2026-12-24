@@ -206,6 +206,10 @@ starlight-file-tree *,
   border: 1px solid var(--am-edge);
   border-inline-start: 2px solid var(--sl-color-asides-border);
 }
+/* Inline code in a box sits on the page's own surface: on Starlight's tint of the box's colour a code link was 4.09:1. */
+.sl-markdown-content .starlight-aside code:not(:where(pre *)) {
+  background-color: var(--am-bg);
+}
 .card:is(.card, :nth-child(n)) {
   --sl-card-border: var(--am-edge);
   --sl-card-bg: var(--am-raised);
@@ -216,11 +220,9 @@ a.src-ref code,
 code a.src-ref {
   text-decoration: none;
   border-bottom: 1px dashed currentColor;
-  opacity: 0.9;
 }
 a.src-ref:hover code,
 code a.src-ref:hover {
-  opacity: 1;
   border-bottom-style: solid;
 }
 
