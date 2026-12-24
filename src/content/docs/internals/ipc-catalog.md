@@ -239,7 +239,7 @@ This catalog is generated from the `match cmd` of `route_command` and from `is_s
 |---------|------------|------|------|------|
 | `set_provider_auth` | `commands::providers::set_provider_auth` | async | yes |  |
 | `run_cli_login` | `commands::cli_login::run_cli_login` | async | yes |  |
-| `cancel_cli_login` | `commands::cli_login::cancel_cli_login` | inline | — |  |
+| `cancel_cli_login` | `commands::cli_login::cancel_cli_login` | inline | yes |  |
 | `get_cli_login_status` | `commands::cli_login::get_cli_login_status` | inline | — |  |
 | `ensure_settings_file` | `commands::platform::ensure_settings_file` | inline | — |  |
 | `open_in_editor` | `commands::platform::open_in_editor` | inline | yes |  |
@@ -302,7 +302,7 @@ This catalog is generated from the `match cmd` of `route_command` and from `is_s
 | `browser_pane_set_badge` | `browser_pane::size_badge::handle` | inline | yes |  |
 | `browser_pane_focus` | `state.browser_panes.focus` | inline | yes |  |
 | `browser_popup_show`, `browser_popup_close`, `browser_popup_take_back` | `ui_tasks::post_show_popup` | async | yes | Show, Close and Take back on an opener's popup-windows strip (SPEC_BROWSER_PANE_NATIVE_POPUPS_AGENT_DRIVEN_2026_10_08.md §7). Only a live popup window's label does anything. Take back is relayed to srv as the host, like the attention answer: ownership lives there. |
-| `browser_pane_auth_submit` | `browser_pane::auth::take` | inline | yes |  |
+| `browser_pane_auth_submit` | `credential_broker::submit_from_box` | inline | yes | Renderer collected credentials from the modal: continue the parked CEF AuthCallback. Phase α of SPEC_BROWSER_PANE_HTTP_BASIC_AUTH_2026_05_18.md. |
 | `browser_pane_auth_cancel` | `browser_pane::auth::take` | inline | yes |  |
 | `browser_pane_auth_save` | `credential_broker::save_from_ipc` | async | yes |  |
 | `credential_remembered` | `credential_broker::remembered_from_ipc` | async | yes |  |
