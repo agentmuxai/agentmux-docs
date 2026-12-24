@@ -8,9 +8,8 @@ name: Pin bump
 # doc-reference and catalog checks. So the deploy never moves it. This pushes a branch with the pin, a changeset and
 # the generated pages brought up to date, and lists the references the new code no longer has.
 #
-# It opens no pull request. muxreview reviews a pull request by who opened it, and it does not review one opened with
-# this run's token, so such a pull request could never merge. Whoever does the release opens it ("open the pin PR" in
-# the release checklist), and the run's last step says from which branch.
+# It opens no pull request. Whoever does the release opens it ("open the pin PR" in the release checklist), and the
+# run's last step says from which branch.
 #
 # It runs when a release asks (a `repository_dispatch` of type `release`, sent by the release's own run in
 # agentmuxai/agentmux, the same one that starts deploy.yml, carrying the version) and by hand (no version: the latest

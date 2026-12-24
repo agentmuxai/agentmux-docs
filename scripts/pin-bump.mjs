@@ -8,7 +8,7 @@
 // line-link, doc-reference and catalog checks. So the pin is never moved by the deploy: it moves in a pull request.
 //
 // This pushes the branch `pin-X.Y.Z` (the pin, a changeset and the generated pages brought up to date) and opens no
-// pull request: muxreview reviews a pull request by who opened it, so whoever does the release opens it.
+// pull request: whoever does the release opens it.
 //
 //   node scripts/pin-bump.mjs decide --version X.Y.Z     read; prints `key=value` lines (action, version, old, new, older, pushed, reason)
 //   node scripts/pin-bump.mjs push                       write; needs VER, OLD, NEW, BASE (the commit the pages were generated on) and GH_TOKEN
