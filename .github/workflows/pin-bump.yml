@@ -1,21 +1,23 @@
 name: Pin bump
 
-# Opens the pull request that moves the `src/agentmux` pin to the AgentMux release that was just published, so the API
-# reference and the pages' source links follow each release.
+# Pushes the branch that moves the `src/agentmux` pin to the AgentMux release that was just published, so the API
+# reference and the pages' source links can follow each release.
 #
 # The pin is the code the pages were written against (plugins/source-links.mjs): source links, quoted line numbers,
 # checked facts and the generated API pages all read it, and pr-check.yml gates a pin move with the line-link,
-# doc-reference and catalog checks. So the deploy never moves it. This opens an ordinary pull request that changes
-# nothing but the pin and a changeset (scripts/pin-bump.mjs), and its checks say what the new code drifted from the
-# pages: green merges itself once it is reviewed; red is the drift pass for that release (CLAUDE.md, "Weekly drift pass").
+# doc-reference and catalog checks. So the deploy never moves it. This pushes a branch with the pin, a changeset and
+# the generated pages brought up to date, and lists the references the new code no longer has.
+#
+# It opens no pull request. muxreview reviews a pull request by who opened it, and it does not review one opened with
+# this run's token, so such a pull request could never merge. Whoever does the release opens it ("open the pin PR" in
+# the release checklist), and the run's last step says from which branch.
 #
 # It runs when a release asks (a `repository_dispatch` of type `release`, sent by the release's own run in
 # agentmuxai/agentmux, the same one that starts deploy.yml, carrying the version) and by hand (no version: the latest
-# release). The pin only moves forward, and one pull request is opened per release (branch `pin-X.Y.Z`).
+# release). The pin only moves forward, and one branch is pushed per release (`pin-X.Y.Z`).
 #
-# The pull request is opened with a short-lived token for this repository alone from the actions broker, not with the
-# Actions token: a pull request opened with the Actions token starts no checks, and the Actions setting that lets a
-# workflow create pull requests also lets it approve them, so that setting stays off. The broker hands the token out
+# The branch is pushed with a short-lived token for this repository alone from the actions broker, so this workflow's
+# Actions token needs no write permission. The broker hands the token out
 # only to this file on main (a copy of it on a branch or in a pull request is refused). The token is asked for only
 # after everything that reads outside input has run, and after that only API calls use it.
 #
@@ -77,7 +79,37 @@ jobs:
           set -euo pipefail
           echo "No pull request: $REASON" | tee -a "$GITHUB_STEP_SUMMARY"
 
-      - name: Ask the actions broker for a short-lived token that can open a pull request here
+      - name: The released code, for the generated pages
+        if: steps.decide.outputs.action == 'bump'
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          repository: agentmuxai/agentmux
+          ref: ${{ steps.decide.outputs.new }}
+          path: src/agentmux
+          persist-credentials: false
+
+      # The same ref as pr-check.yml's (a test keeps them equal), so this generates what that checks.
+      - name: The docs reference checker (agentmux scripts)
+        if: steps.decide.outputs.action == 'bump'
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          repository: agentmuxai/agentmux
+          ref: 9329cca4f9f7fce36e0a0a848140e4817b296051
+          path: .ci-agentmux-scripts
+          sparse-checkout: scripts
+          persist-credentials: false
+
+      # A generator or check that fails does not stop the branch: the pull request's own checks show what is left.
+      - name: Bring the generated pages up to date and list stale references
+        if: steps.decide.outputs.action == 'bump'
+        run: |
+          set -uo pipefail
+          node .ci-agentmux-scripts/scripts/gen-ipc-catalog.mjs --code src/agentmux --page src/content/docs/internals/ipc-catalog.md --write || echo "::warning::the host command catalog was not regenerated"
+          node scripts/gen-muxapi-tools.mjs || echo "::warning::the MCP tool reference was not regenerated"
+          node .ci-agentmux-scripts/scripts/check-doc-references.mjs --docs src/content/docs --code src/agentmux --facts --any-symbol --allow scripts/doc-references.allow --deny scripts/doc-references.deny > "$RUNNER_TEMP/stale.txt" 2>&1 || true
+          cat "$RUNNER_TEMP/stale.txt"
+
+      - name: Ask the actions broker for a short-lived token that can push a branch here
         if: steps.decide.outputs.action == 'bump'
         id: grant
         uses: agentmuxai/agentmux/.github/actions/actions-broker@9b285145337e95325eea10a01b724ebdae2b9882
@@ -99,9 +131,9 @@ jobs:
           echo "::add-mask::$token"
           echo "token=$token" >> "$GITHUB_OUTPUT"
 
-      - name: Open the pull request
+      - name: Push the branch
         if: steps.decide.outputs.action == 'bump'
-        id: open
+        id: push
         env:
           GH_TOKEN: ${{ steps.token.outputs.token }}
           VER: ${{ steps.decide.outputs.version }}
@@ -109,15 +141,14 @@ jobs:
           NEW: ${{ steps.decide.outputs.new }}
         run: |
           set -euo pipefail
-          node scripts/pin-bump.mjs open | tee -a "$GITHUB_OUTPUT"
+          BASE="$(git rev-parse HEAD)" node scripts/pin-bump.mjs push | tee -a "$GITHUB_OUTPUT"
 
-      # GitHub merges it once it has the review and the checks every pull request here needs, and no sooner: this
-      # approves nothing and skips nothing. A red pull request stays open for the drift pass.
-      - name: Ask the pull request to merge itself
-        if: steps.open.outputs.pr != ''
+      - name: Next step
+        if: steps.push.outputs.branch != '' || steps.decide.outputs.pushed == 'true'
         env:
-          GH_TOKEN: ${{ steps.token.outputs.token }}
-          PR: ${{ steps.open.outputs.pr }}
+          VER: ${{ steps.decide.outputs.version }}
+          OLDER: ${{ steps.decide.outputs.older }}
         run: |
           set -euo pipefail
-          gh pr merge "$PR" --repo "$GITHUB_REPOSITORY" --auto --squash
+          STALE_FILE="$RUNNER_TEMP/stale.txt" node scripts/pin-bump.mjs next-step | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "::notice title=Open the pin PR::Branch pin-$VER is pushed. Next: open the pull request from it (release checklist, \"open the pin PR\").${OLDER:+ Older pin branches are still there: open pin-$VER instead of them.}"
