@@ -30,37 +30,178 @@ html {
   line-gap-override: 0%;
 }
 
-/* AgentMux docs theme — synced with agentmux.ai landing page design tokens */
+/* AgentMux docs theme: the app's own look (agentmux frontend/app/themes/omarchy/). Flat surfaces, square corners, 1px edges, no
+   shadows; the app's typeface, JetBrains Mono NL, for the menu, headings and code. Body text stays proportional: long pages in
+   monospace are tiring to read. The palettes are the app's tokens, named beside each value: Anduril Bluechip, its default, for
+   dark, and Flexoki Light for light (the app has no default light theme). To take another of its themes, change only the two
+   palette blocks. */
+
+/* JetBrains Mono NL (SIL Open Font License; public/fonts/JETBRAINS-MONO-OFL.txt), the app's files cut down to Latin, arrows, box
+   drawing and the symbols these pages use. font-display is block and both files are preloaded, as for the wordmark, so text doesn't
+   change width after it shows. */
+@font-face {
+  font-family: "JetBrains Mono NL";
+  font-style: normal;
+  font-weight: 400;
+  font-display: block;
+  src: url(/fonts/jetbrains-mono-nl-regular.woff2) format("woff2");
+}
+@font-face {
+  font-family: "JetBrains Mono NL";
+  font-style: normal;
+  font-weight: 700;
+  font-display: block;
+  src: url(/fonts/jetbrains-mono-nl-bold.woff2) format("woff2");
+}
 
 /* Two-tone "AgentMux" wordmark — matches landing page Nav.tsx */
 .sl-site-title-agent { color: var(--sl-color-accent-high); }
 
-/* Fonts (shared across modes) */
+/* Shared by both themes */
 :root {
   --sl-font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-  --sl-font-mono: "SF Mono", "Fira Code", "Fira Mono", Menlo, Consolas, "DejaVu Sans Mono", monospace;
+  --sl-font-mono: "JetBrains Mono NL", "SF Mono", Menlo, Consolas, "DejaVu Sans Mono", monospace;
+  --sl-shadow-sm: none;
+  --sl-shadow-md: none;
+  --sl-shadow-lg: none;
+  /* What Starlight derives from its grey scale, set from the app's surfaces instead. */
+  --sl-color-text: var(--am-text);
+  --sl-color-text-accent: var(--sl-color-accent-high);
+  --sl-color-text-invert: var(--am-on-accent);
+  --sl-color-bg: var(--am-bg);
+  --sl-color-bg-nav: var(--am-bg);
+  --sl-color-bg-sidebar: var(--am-bg);
+  --sl-color-bg-inline-code: var(--am-raised);
+  --sl-color-bg-accent: var(--sl-color-accent-high);
+  --sl-color-hairline: var(--am-hairline);
+  --sl-color-hairline-light: var(--am-hairline);
+  --sl-color-hairline-shade: var(--am-edge);
+  /* A note, tip, caution or danger box: one raised surface for all, told apart by its edge, icon and title. */
+  --sl-color-blue-low: var(--am-raised);
+  --sl-color-purple-low: var(--am-raised);
+  --sl-color-green-low: var(--am-raised);
+  --sl-color-orange-low: var(--am-raised);
+  --sl-color-red-low: var(--am-raised);
+  /* Monospace headings are wide: one step down from Starlight's sizes. */
+  --sl-text-h1: 1.75rem;
+  --sl-text-h2: 1.375rem;
+  --sl-text-h3: 1.1875rem;
+  --sl-text-h4: 1.0625rem;
+  --sl-text-h5: 1rem;
 }
 
-/* Dark mode — gray scale runs light (gray-1) → dark (gray-6) */
+/* Dark: Anduril Bluechip. In Starlight's scale gray-1 is the lightest here (text) and gray-6 the darkest (surface). */
 :root,
-:root[data-theme='dark'] {
-  --sl-color-accent-low: #1e1b4b;
-  --sl-color-accent: #6366f1;
-  --sl-color-accent-high: #818cf8;
-  --sl-color-white: #ffffff;
-  --sl-color-gray-1: #e2e8f0;
-  --sl-color-gray-2: #94a3b8;
-  /* gray-3 is Starlight's MUTED-TEXT token (right-sidebar "On this page" TOC,
-     footer links, tabs, file-tree, link-card, search-result icon — 11 of its
-     12 uses are `color`/`fill`). It must stay legible on the near-black bg.
-     The old #1e293b gave only 1.35:1 contrast (text ≈ background). #7c8aa0 is
-     5.6:1 — readable, still muted below the gray-2 body text. Surfaces/borders
-     use gray-4/5/6 (kept near-black), so the deep-dark theme is unchanged. */
-  --sl-color-gray-3: #7c8aa0;
-  --sl-color-gray-4: #111118;
-  --sl-color-gray-5: #0d0b1c;
-  --sl-color-gray-6: #0a0a0f;
-  --sl-color-black: #050508;
+:root[data-theme='dark'],
+::backdrop {
+  --am-bg: #0a0b0c;                  /* --main-bg-color */
+  --am-raised: #1a1c1e;              /* --modal-bg-color */
+  --am-selected: #292b2c;            /* --menu-bg-color */
+  --am-hairline: #292b2c;            /* --menu-bg-color */
+  --am-edge: #4d4f52;                /* --border-color */
+  --am-text: #efeeea;                /* --main-text-color */
+  --am-link: #3fa9d6;                /* --link-color */
+  --am-on-accent: #000000;           /* --accent-text-color */
+  --sl-color-accent-low: #12254d;    /* --highlight-bg-color */
+  --sl-color-accent: #3d7bff;        /* --accent-color */
+  --sl-color-accent-high: #578fff;   /* --accent-fg-color */
+  --sl-color-white: #efeeea;         /* --main-text-color */
+  --sl-color-gray-1: #efeeea;        /* --main-text-color */
+  --sl-color-gray-2: #aaaaa7;        /* --secondary-text-color */
+  --sl-color-gray-3: #a3a4a6;        /* --grey-text-color: muted text ("On this page", footer) */
+  --sl-color-gray-4: #4d4f52;        /* --border-color */
+  --sl-color-gray-5: #4d4f52;        /* --border-color */
+  --sl-color-gray-6: #1a1c1e;        /* --modal-bg-color */
+  --sl-color-black: #0a0b0c;         /* --main-bg-color */
+  --sl-color-blue: #3d7bff;          /* --accent-edge */
+  --sl-color-blue-high: #578fff;     /* --accent-fg-color */
+  --sl-color-purple: #8fa67a;        /* --success-edge */
+  --sl-color-purple-high: #8fa67a;   /* --success-text-color */
+  --sl-color-green: #8fa67a;         /* --success-edge */
+  --sl-color-green-high: #8fa67a;    /* --success-text-color */
+  --sl-color-orange: #ba9f80;        /* --warning-edge */
+  --sl-color-orange-high: #ba9f80;   /* --warning-text-color */
+  --sl-color-red: #d8414f;           /* --error-edge */
+  --sl-color-red-high: #f55c66;      /* --error-text-color */
+}
+
+/* The menu, headings, tabs, buttons and labels are the app's typeface; paragraphs, lists and tables are not. */
+#starlight__sidebar,
+.right-sidebar,
+mobile-starlight-toc,
+header.header site-search,
+header.header starlight-theme-select,
+.pagination-links,
+.sl-link-button,
+.sl-badge,
+.card .title,
+.starlight-aside__title,
+starlight-tabs [role='tab'],
+.content-panel h1,
+.hero h1,
+.sl-markdown-content :is(h1, h2, h3, h4, h5, h6),
+kbd {
+  font-family: var(--sl-font-mono);
+}
+
+/* Square corners, everywhere a component rounds one. */
+#starlight__sidebar a,
+site-search :is(button, kbd, dialog),
+#starlight__search *,
+.pagination-links a,
+.sl-link-button,
+.sl-badge,
+.sl-link-card,
+.card .icon,
+mobile-starlight-toc .toggle,
+starlight-menu-button button,
+starlight-file-tree *,
+.medium-zoom-image--opened {
+  border-radius: 0 !important;
+}
+
+/* The menu: groups in the main text colour, pages in the quieter one, regular weight like the app's menus. The page being read has
+   the app's selected-tab treatment: a lifted surface with a line in the accent colour. */
+#starlight__sidebar .large {
+  font-size: var(--sl-text-sm);
+  font-weight: 700;
+}
+#starlight__sidebar ul ul .large {
+  font-weight: 400;
+}
+#starlight__sidebar a {
+  font-size: var(--sl-text-xs);
+}
+#starlight__sidebar a.large {
+  font-size: var(--sl-text-sm);
+}
+#starlight__sidebar :is(a, summary):hover {
+  background-color: var(--am-raised);
+}
+#starlight__sidebar [aria-current='page'],
+#starlight__sidebar [aria-current='page']:is(:hover, :focus) {
+  font-weight: 400;
+  color: var(--sl-color-white);
+  background-color: var(--am-selected);
+  box-shadow: inset 2px 0 0 0 var(--sl-color-accent);
+}
+
+/* Links in text. A box's own links keep the box's colour. */
+.sl-markdown-content a:not(:where(.starlight-aside *, .sl-link-button, .sl-link-card *)) {
+  color: var(--am-link);
+}
+.sl-markdown-content a:not(:where(.starlight-aside *, .sl-link-button, .sl-link-card *)):hover {
+  color: var(--sl-color-white);
+}
+
+/* Boxes and cards: a flat surface with a 1px edge. The coloured edge of a box says which kind it is. */
+.starlight-aside {
+  border: 1px solid var(--am-edge);
+  border-inline-start: 2px solid var(--sl-color-asides-border);
+}
+.card:is(.card, :nth-child(n)) {
+  --sl-card-border: var(--am-edge);
+  --sl-card-bg: var(--am-raised);
 }
 
 /* Source reference links — inline code that links to GitHub */
@@ -118,27 +259,39 @@ a.src-line {
   z-index: 9001 !important;
   max-width: none !important;
   max-height: none !important;
-  border-radius: 4px;
-  box-shadow: 0 12px 60px rgba(0,0,0,0.5);
 }
 
-/* Light mode — gray scale is INVERTED: gray-1 = dark text, gray-6 = light bg */
+/* Light: Flexoki Light. Starlight's scale is inverted here: gray-1 is dark (text), gray-7 is the lightest. */
 :root[data-theme='light'],
 [data-theme='light'] ::backdrop {
-  --sl-color-accent-low: #eef2ff;
-  /* White text sits on the accent (buttons, the current sidebar item): #4f46e5 is 6.29:1;
-     #6366f1 was 4.47:1, under WCAG's 4.5:1. */
-  --sl-color-accent: #4f46e5;
-  --sl-color-accent-high: #3730a3;
-  --sl-color-white: #181926;
-  --sl-color-gray-1: #1e293b;
-  --sl-color-gray-2: #475569;
-  /* Muted text (the "On this page" list and others): #56667b is at least 4.76:1 on every light
-     surface. #64748b was 4.34:1 on the #f1f5f9 panel, under WCAG's 4.5:1. */
-  --sl-color-gray-3: #56667b;
-  --sl-color-gray-4: #94a3b8;
-  --sl-color-gray-5: #cbd5e1;
-  --sl-color-gray-6: #f8fafc;
-  --sl-color-gray-7: #ffffff;
-  --sl-color-black: #ffffff;
+  --am-bg: #fffcf0;                  /* --main-bg-color */
+  --am-raised: #f2f0e5;              /* Flexoki's own second background, between the two */
+  --am-selected: #e6e4d9;            /* --modal-bg-color */
+  --am-hairline: #d7d5cb;            /* --menu-bg-color */
+  --am-edge: #b7b5ac;                /* --border-color */
+  --am-text: #100f0f;                /* --main-text-color */
+  --am-link: #03635c;                /* --link-color */
+  --am-on-accent: #ffffff;           /* --accent-text-color */
+  --sl-color-accent-low: #e6e4d9;    /* --modal-bg-color */
+  --sl-color-accent: #205ea6;        /* --accent-color */
+  --sl-color-accent-high: #1958a0;   /* --accent-fg-color */
+  --sl-color-white: #100f0f;         /* --main-text-color */
+  --sl-color-gray-1: #100f0f;        /* --main-text-color */
+  --sl-color-gray-2: #504e4b;        /* --secondary-text-color */
+  --sl-color-gray-3: #52504c;        /* --grey-text-color: muted text ("On this page", footer) */
+  --sl-color-gray-4: #b7b5ac;        /* --border-color */
+  --sl-color-gray-5: #b7b5ac;        /* --border-color */
+  --sl-color-gray-6: #e6e4d9;        /* --modal-bg-color */
+  --sl-color-gray-7: #fffcf0;        /* --main-bg-color */
+  --sl-color-black: #fffcf0;         /* --main-bg-color */
+  --sl-color-blue: #205ea6;          /* --accent-color */
+  --sl-color-blue-high: #1958a0;     /* --accent-fg-color */
+  --sl-color-purple: #515f03;        /* --success-text-color */
+  --sl-color-purple-high: #515f03;   /* --success-text-color */
+  --sl-color-green: #515f03;         /* --success-text-color */
+  --sl-color-green-high: #515f03;    /* --success-text-color */
+  --sl-color-orange: #705502;        /* --warning-text-color */
+  --sl-color-orange-high: #705502;   /* --warning-text-color */
+  --sl-color-red: #a7231d;           /* --error-text-color */
+  --sl-color-red-high: #a7231d;      /* --error-text-color */
 }

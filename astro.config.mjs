@@ -59,7 +59,10 @@ export default defineConfig({
 				{ tag: 'meta', attrs: { name: 'color-scheme', content: 'dark light' } },
 				// The header wordmark's font (public/fonts), fetched with the page and not after the CSS names it.
 				{ tag: 'link', attrs: { rel: 'preload', href: '/fonts/archivo-latin-wdth-normal.woff2', as: 'font', type: 'font/woff2', crossorigin: '' } },
-				{ tag: 'style', content: ':root{background:#0a0a0f}@media(prefers-color-scheme:light){:root{background:#f1f5f9}}' },
+				// The menu, heading and code typeface, for the same reason.
+				{ tag: 'link', attrs: { rel: 'preload', href: '/fonts/jetbrains-mono-nl-regular.woff2', as: 'font', type: 'font/woff2', crossorigin: '' } },
+				{ tag: 'link', attrs: { rel: 'preload', href: '/fonts/jetbrains-mono-nl-bold.woff2', as: 'font', type: 'font/woff2', crossorigin: '' } },
+				{ tag: 'style', content: ':root{background:#0a0b0c}@media(prefers-color-scheme:light){:root{background:#fffcf0}}' },
 				{ tag: 'link', attrs: { rel: 'icon', href: '/favicon.ico?v=3', sizes: '32x32' } },
 				{ tag: 'link', attrs: { rel: 'icon', href: '/favicon.svg?v=3', type: 'image/svg+xml' } },
 				{ tag: 'link', attrs: { rel: 'icon', href: '/favicon-32.png?v=3', type: 'image/png', sizes: '32x32' } },
@@ -72,6 +75,15 @@ export default defineConfig({
 				{ tag: 'link', attrs: { rel: 'expect', href: '#sl-content-end', blocking: 'render' } },
 			],
 			customCss: ['./src/styles/custom.css'],
+			// Code blocks: square and flat, like the rest (src/styles/custom.css).
+			expressiveCode: {
+				styleOverrides: {
+					borderRadius: '0',
+					borderColor: 'var(--am-edge)',
+					codeBackground: 'var(--am-raised)',
+					frames: { frameBoxShadowCssValue: 'none' },
+				},
+			},
 			social: [
 				{ icon: 'github', label: 'GitHub', href: 'https://github.com/agentmuxai/agentmux' },
 				{ icon: 'discord', label: 'Discord', href: 'https://agentmux.ai/discord' },
