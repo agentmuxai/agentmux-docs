@@ -154,7 +154,7 @@ site-search :is(button, kbd, dialog),
 .sl-link-card,
 .card .icon,
 mobile-starlight-toc .toggle,
-starlight-menu-button button,
+button[popovertarget='starlight__sidebar'],
 starlight-file-tree *,
 .medium-zoom-image--opened {
   border-radius: 0 !important;
@@ -184,6 +184,13 @@ starlight-file-tree *,
   color: var(--sl-color-white);
   background-color: var(--am-selected);
   box-shadow: inset 2px 0 0 0 var(--sl-color-accent);
+}
+
+/* The phone's menu button: a flat square with an edge, in both themes. */
+:root[data-theme] button[popovertarget='starlight__sidebar'] {
+  border: 1px solid var(--am-edge);
+  background-color: var(--am-raised);
+  color: var(--sl-color-white);
 }
 
 /* Links in text. A box's own links keep the box's colour. */
