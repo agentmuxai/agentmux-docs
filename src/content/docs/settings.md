@@ -331,7 +331,7 @@ Turn the switch on to skip the card for every agent; the pane still shows a one-
 
 ### Supervisor
 
-The [Swarm](/subagent-watcher/) Supervisor's switch and its settings. **Supervisor** turns it on; each agent still needs its own mode, **Steady** or **Drive**, set from its row in the Swarm.
+The [Fleet](/fleet/) Supervisor's switch and its settings. **Supervisor** turns it on; each agent still needs its own mode, **Steady** or **Drive**, set from its row in Fleet.
 
 Under **Limits** are the continuations in a row and the time cap for each mode, plus how many turns in a row without a tool stop it. It also sets the wait before a continuation and the **Fleet budget** of continuations per hour. Under **Notices** are the four notifications. See [Supervisor Settings](#supervisor-settings) for the keys.
 
@@ -535,7 +535,7 @@ Browser profiles, the standing powers you give agents on sites and **Pause all a
 | `agent:transcriptdeltas` | boolean | `true` | With `agent:transcriptframes` on, also store each streamed reply's text once instead of once per streaming line. |
 | `agent:floatbrowsers` | boolean | `false` | Open every browser an agent opens in a floating window of its own, when the agent does not say where it goes. Off: an agent's first browser opens in a pane below its own, and later ones are tabs of it. An agent that asks for `floating: false`, a split or a place keeps its choice. At most 4 floating panes per agent, then the next one opens docked. Settings ▸ Agents ▸ **Agent browsers float**. |
 | `agent:watermark` | string | `"subtle"` | The agent's name, large and faint in the agent's own colour, behind each agent pane's conversation: `"off"`, `"subtle"` (5 percent) or `"strong"` (10 percent). Settings ▸ Appearance ▸ **Agent watermark**. |
-| `agents:quietminutes` | number | `15` | Minutes an agent that owes work (it holds a claimed task, or is a worker that has not reported to its leader) may do nothing between turns before it is nudged once and, `agents:quietescalateminutes` later, the agents that watch it (its lead, the filer of its task) are told. `0` turns the quiet watch off. A quiet agent shows "quiet 22 min" on its Swarm row and on its claimed Kanban card. |
+| `agents:quietminutes` | number | `15` | Minutes an agent that owes work (it holds a claimed task, or is a worker that has not reported to its leader) may do nothing between turns before it is nudged once and, `agents:quietescalateminutes` later, the agents that watch it (its lead, the filer of its task) are told. `0` turns the quiet watch off. A quiet agent shows "quiet 22 min" on its Fleet row and on its claimed Kanban card. |
 | `agents:quietrunningminutes` | number | `30` | Minutes a turn that is still running may write nothing before the agents that watch it are told. It is longer than the time between turns because a long build can write nothing for a while and be healthy. |
 | `agents:quietescalateminutes` | number | `5` | Minutes after a quiet agent was nudged (or, for a running turn, after its quiet time) before the agents that watch it are told. |
 | `agent:overlapnotes` | boolean | `true` | When an agent edits a file that another agent on this computer has uncommitted, or edited in the last two hours (same repository and path, in any clone), AgentMux sends the editing agent a short `[AgentMux]` note naming the other agent, so it can message them first. At most one note per other agent and file every two hours, and three per agent every ten minutes. |
@@ -623,7 +623,7 @@ For the `Desktop` tool, which lets an agent look at and control native desktop a
 
 ## Supervisor Settings
 
-For the [Swarm](/subagent-watcher/) Supervisor, which continues an agent's work in **Steady** or **Drive** mode. They are Settings ▸ **Supervisor**.
+For the [Fleet](/fleet/) Supervisor, which continues an agent's work in **Steady** or **Drive** mode. They are Settings ▸ **Supervisor**.
 
 | Setting | Type | Default | Description |
 |---------|------|---------|-------------|
@@ -702,7 +702,7 @@ See [What a paired device can see](/lan-discovery/#what-a-paired-device-can-see)
 | `viewer:shareterminals` | boolean | `false` | Paired devices can watch this computer's terminals, read-only. Off by default, since terminal scrollback often holds secrets. The shell of an agent hidden from paired devices stays hidden. Turning it off closes feeds already open. |
 | `cloud:publishpresence` | boolean | `true` | While you're signed in to MuxBus Cloud, tell the cloud this computer is online, so your signed-in devices can list it from anywhere. `false` stops it, and tells the cloud this computer went offline. Dev builds, headless installs and isolated homes never publish. |
 | `cloud:gateway` | string | `"production"` | Which AgentMux Cloud gateway this computer signs in to and gets messages from: `"production"` (the default, also when empty or unset), `"staging"`, or an `https` host address of your own (no port, path, user name, password or IP address) that serves the AgentMux Cloud settings document. Each gateway keeps its own sign-in, and switching back finds the old one. Applies the next time AgentMux starts; the status bar names any gateway other than production. `AGENTMUX_MUXBUS_REST_URL` wins over this setting when set. |
-| `swarm:sharesummaries` | boolean | `true` | Other AgentMux instances on this computer and on your local network show each of your agents' summary lines in their Swarm. `false` shares status only. |
+| `swarm:sharesummaries` | boolean | `true` | Other AgentMux instances on this computer and on your local network show each of your agents' summary lines in their Fleet. `false` shares status only. |
 | `tower:sharewithpaired` | boolean | `false` | Paired devices see this computer's processes in their [Tower](/tower/#other-machines): names only, never a command line, and without the processes of an agent hidden from paired devices. Off by default. Also in the Tower pane's settings menu as **Share this computer's processes with paired devices**. |
 | `statusbar:showmuxbuscloud` | boolean | `true` | Show MuxBus Cloud in the status bar: the dot after the host name and the sign-in block in the host menu. `false` hides both. LAN discovery isn't affected. |
 

@@ -179,9 +179,9 @@ The frontend handlers are in `frontend/app/store/global.ts` (`setLanInstancesAto
 
 It sits behind the normal full-key `auth_middleware`, like every other route except the health check, the WhatsApp webhook and the `lan_key` routes. The network pill in the status bar reads the same list.
 
-## The Swarm's cloud tier
+## The Fleet's cloud tier
 
-The Swarm and the Atlas also list your account's other machines that are not on this network. Their agents come from the presence records MuxBus Cloud holds for the account, not from this peer list.
+Fleet and the Atlas also list your account's other machines that are not on this network. Their agents come from the presence records MuxBus Cloud holds for the account, not from this peer list.
 
 The peer list decides what is left out. A record is dropped when:
 

@@ -282,19 +282,19 @@ The first window opens a starter layout of three panes:
 
 - **Agent** (left): the agent picker, where you create or relaunch agents. See [First agent setup](/first-agent/).
 - **Sysinfo** (top right): live system metrics.
-- **Swarm** (bottom right): a live tree of your agent panes, with their subagents, todos and running tools.
+- **Fleet** (bottom right): a live tree of your agent panes, with their subagents, todos and running tools.
 
 New windows start with the same layout (`crates/srv-core/src/backend/wcore/mod.rs`, `default_three_pane_tree`), and so do new tabs (`frontend/app/tab/tab-presets.ts`, `DEFAULT_TAB_PRESET`).
 
 Your windows make up **Default Workspace**, which AgentMux saves as you work and reopens at the next launch. See [Workspaces](/workspaces/).
 
-The **widget bar** at the top right opens panes. By default it pins **Agent**, **Swarm**, **Mind**, **Connectors**, **Files**, **Browser**, **Settings** and **Help**, in that order (`crates/srv-core/src/config/widgets.json`).
+The **widget bar** at the top right opens panes. By default it pins **Agent**, **Fleet**, **Mind**, **Connectors**, **Files**, **Browser**, **Settings** and **Help**, in that order (`crates/srv-core/src/config/widgets.json`).
 
 The rest are under **more**: Kanban, Terminal, Editor, Messengers, Sysinfo, Drone, Vault, Toolchain, Tower, Audit and Atlas.
 
 Right-click a widget to pin it to the bar or unpin it. As the title bar gets narrower, the bar first drops its labels and then moves widgets that no longer fit under **more**.
 
-![The top bar: the AgentMux logo menu, a window tab, the widget bar (Agent, Swarm, Mind, Connectors, Files, Browser, Settings, Help and more) and the window buttons](../../assets/screenshots/chrome/chrome-top-bar.png)
+![The top bar: the AgentMux logo menu, a window tab, the widget bar (Agent, Fleet, Mind, Connectors, Files, Browser, Settings, Help and more) and the window buttons](../../assets/screenshots/chrome/chrome-top-bar.png)
 
 The **AgentMux logo menu** has these items (`frontend/app/window/logo-menu-state.ts`):
 

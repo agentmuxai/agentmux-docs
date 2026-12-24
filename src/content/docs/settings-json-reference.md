@@ -200,7 +200,7 @@ The families `app:*`, `term:*`, `window:*`, `widget:*`, `blockheader:*`, `teleme
 | `notify:os:agentcrashed` | boolean | `true` | — | All | Notify when an agent stops unexpectedly (auth expired, usage limit, crash). User stops are never notified. |
 | `notify:os:messageneedsreview` | boolean | `true` | — | All | Notify when an agent receives a message that needs your review before it acts (ESCALATE=required). The notification never contains the message. |
 | `notify:os:cloudsignedout` | boolean | `true` | — | All | Notify once when this AgentMux is signed out of MuxBus and agents stop getting messages from other computers and GitHub. |
-| `notify:os:accountunavailable` | boolean | `true` | — | All | Notify once per account when its agents hit a weekly usage limit or need you to sign in again. A session limit shows only in the Kanban and Swarm strip. The notification never names the account. |
+| `notify:os:accountunavailable` | boolean | `true` | — | All | Notify once per account when its agents hit a weekly usage limit or need you to sign in again. A session limit shows only in the Kanban and Fleet strip. The notification never names the account. |
 | `notify:os:jobfailed` | boolean | `true` | — | All | Notify once when a job starts failing (one notification per incident, not per run). Further failures of the same job add to its Kanban task instead. |
 | `notify:os:vaultexpiring` | boolean | `true` | — | All | Notify when a Vault entry's expiry date is 14 days away, 3 days away and on the day, once each. The notification names the entry by its label, never its value. |
 | `notify:pause:until` | integer | `0` | — | All | Epoch milliseconds until which OS notifications are paused (set from the tray's Pause notifications menu). 0 = not paused. |
@@ -349,11 +349,11 @@ The families `app:*`, `term:*`, `window:*`, `widget:*`, `blockheader:*`, `teleme
 | `model:bedrock_region` | string | `"us-east-1"` | — | All | The AWS region the Bedrock model route sends its requests to, such as us-east-1 or eu-west-1. A value that is not a region's name is ignored and the default applies. It must be a region that serves the models the route lists. |
 | `model:bedrock_profile` | string | `"global"` | `"global"`, `"us"` | All | The cross-region inference profile the Bedrock model route asks for: global (any commercial region, no premium) or us (US regions only, about 10 percent more per token, for people who need their requests to stay in the US). Anything else is read as global. |
 
-## Swarm supervisor
+## Fleet supervisor
 
 | Key | Type | Default | Allowed values | Platform | Description |
 |---|---|---|---|---|---|
-| `supervisor:enabled` | boolean | `false` | — | All | The Swarm Supervisor's master switch. While off, nothing is judged or continued, a pane can't be set to Steady or Drive, and a mode set earlier is not read. |
+| `supervisor:enabled` | boolean | `false` | — | All | The Fleet Supervisor's master switch. While off, nothing is judged or continued, a pane can't be set to Steady or Drive, and a mode set earlier is not read. |
 | `supervisor:steady:continuations` | integer | `5` | 1 to 100 | All | Steady: how many continuations in a row the Supervisor sends before it stops and hands the agent back to you. Takes effect at the next decision. |
 | `supervisor:steady:minutes` | integer | `0` | 0 to 1440 | All | Steady: stop after this many minutes from a run's first continuation. 0 is no time cap. |
 | `supervisor:drive:continuations` | integer | `15` | 1 to 100 | All | Drive: how many continuations in a row the Supervisor sends before it stops and hands the agent back to you. Takes effect at the next decision. |
@@ -462,7 +462,7 @@ The families `app:*`, `term:*`, `window:*`, `widget:*`, `blockheader:*`, `teleme
 | `away:allow` | boolean | `false` | — | All | Allow AgentMux Away: let a browser you pair, signed in to the same AgentMux Cloud account as this computer, see this computer's agents. Default false (absent means off): while it is off, this computer makes no pairing code and no paired browser is let in. Only the person at this computer changes it. |
 | `cloud:publishpresence` | boolean | `true` | — | All | Publish this computer to my devices: while signed in to MuxBus Cloud, tell the cloud this computer is online so your signed-in devices can list it from anywhere. Default true; set false to stop, which also tells the cloud this computer went offline. Dev builds, headless installs, isolated homes and test harnesses never publish, whatever this says. |
 | `cloud:gateway` | string | `"production"` | — | All | Which AgentMux Cloud gateway this install talks to: production (AgentMux's own, the default), staging, or the https address of a gateway someone runs (a bare host name, no port or path), which has to serve /.well-known/agentmux-cloud.json. A sign-in belongs to one gateway: switching signs this install out of the old one and in to the new one's, never sends one gateway's tokens to another, and switching back finds the old sign-in. The environment variable AGENTMUX_MUXBUS_REST_URL (tests, a local relay) wins over this. Read when AgentMux starts: a change applies the next time it starts. |
-| `swarm:sharesummaries` | boolean | `true` | — | All | Share what my agents are working on: other AgentMux instances on this computer and on the local network show each agent's summary line in their Swarm, from GET /agentmux/reactive/agent-names (readable with the LAN key). Default true (absent means on); set false to share status only. |
+| `swarm:sharesummaries` | boolean | `true` | — | All | Share what my agents are working on: other AgentMux instances on this computer and on the local network show each agent's summary line in their Fleet, from GET /agentmux/reactive/agent-names (readable with the LAN key). Default true (absent means on); set false to share status only. |
 | `tower:sharewithpaired` | boolean | `false` | — | All | Let paired devices see this computer's processes in their Tower. |
 | `audit:sharewithpaired` | boolean | `false` | — | All | Let paired computers on your network read this computer's Audit in theirs: which agents did what, never message text. |
 
@@ -506,7 +506,7 @@ The families `app:*`, `term:*`, `window:*`, `widget:*`, `blockheader:*`, `teleme
 | `files:pinnedplaces` | list of objects | `[]` | — | All | The folders pinned in the Files sidebar, in the order they were pinned: a path, and the SSH connection it is on when it is not on this computer. Kept by AgentMux. |
 | `files:recentplaces` | list of objects | `[]` | — | All | The folders most recently opened in Files, newest first, in the same form as files:pinnedplaces. Kept by AgentMux. |
 | `memoryeditor:split` | object | `{}` | — | All | Where you dragged the divider in each memory editor surface, as a fraction of its width, by surface name. Kept by AgentMux. |
-| `swarm:retiredrows` | list of arrays | `[]` | — | All | The finished rows you dismissed in the Swarm view, each a row key and the time of its last event, so they stay dismissed. Kept by AgentMux. |
+| `swarm:retiredrows` | list of arrays | `[]` | — | All | The finished rows you dismissed in the Fleet view, each a row key and the time of its last event, so they stay dismissed. Kept by AgentMux. |
 | `toolchain:widgetports` | object | `{}` | — | All | The port you chose for each widget in the Toolchain view, by widget id. Kept by AgentMux. |
 
 <!-- end generated -->

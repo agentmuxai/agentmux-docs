@@ -15,11 +15,11 @@ Start and resume agents. **My Agents** lists yours; **New Agent** offers the har
 
 ![The Agent widget when it first opens](../../assets/screenshots/widgets/widget-agent-small.png)
 
-## Swarm
+## Fleet
 
-A live tree of your agents with their subagents, todos and background commands, with a **Filter** and a **Broadcast** input at the top. Empty until an agent is running. See [Swarm](/subagent-watcher/).
+A live tree of your agents with their subagents, todos and background commands, with a **Filter** and a **Broadcast** input at the top. Empty until an agent is running. See [Fleet](/fleet/).
 
-![The Swarm widget when it first opens](../../assets/screenshots/widgets/widget-swarm-small.png)
+![The Fleet widget when it first opens](../../assets/screenshots/widgets/widget-swarm-small.png)
 
 ## Files
 
@@ -75,7 +75,7 @@ A read-only task manager: what AgentMux costs in memory, what each agent and pan
 
 ## Atlas
 
-The agents the Swarm lists, drawn as a map, each ringed with the machine it runs on, and who reports to whom. See [Atlas](/atlas/).
+The agents Fleet lists, drawn as a map, each ringed with the machine it runs on, and who reports to whom. See [Atlas](/atlas/).
 
 ## Messengers
 

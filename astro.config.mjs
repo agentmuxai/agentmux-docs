@@ -20,6 +20,7 @@ export default defineConfig({
 		],
 	},
 	redirects: {
+		'/subagent-watcher/': '/fleet/',
 		'/architecture-overview': '/internals/architecture',
 		'/reducer-stack': '/internals/reducer-stack',
 		'/wrr': '/internals/wrr',
@@ -96,7 +97,7 @@ export default defineConfig({
 					collapsed: true,
 					items: [
 						'agent-pane-messages',
-						'subagent-watcher',
+						'fleet',
 						'how-agents-work-together',
 						'container-agents',
 						'instruction-sets',
