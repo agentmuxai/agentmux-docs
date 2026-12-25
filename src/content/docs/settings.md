@@ -333,7 +333,7 @@ Turn the switch on to skip the card for every agent; the pane still shows a one-
 
 The [Fleet](/fleet/) Supervisor's switch and its settings. **Supervisor** turns it on; each agent still needs its own mode, **Steady** or **Drive**, set from its row in Fleet.
 
-Under **Limits** are the continuations in a row and the time cap for each mode, plus how many turns in a row without a tool stop it. It also sets the wait before a continuation and the **Fleet budget** of continuations per hour. Under **Notices** are the four notifications. See [Supervisor Settings](#supervisor-settings) for the keys.
+Under **Limits** are the continuations in a row and the time cap for each mode, plus how many turns in a row without a tool stop it. It also sets the quiet time before judging, the wait before a continuation, and the **Fleet budget**: judge calls and continuations per hour, and daily caps on judge calls. Under **Notices** are the four notifications. See [Supervisor Settings](#supervisor-settings) for the keys.
 
 ### Kanban
 
