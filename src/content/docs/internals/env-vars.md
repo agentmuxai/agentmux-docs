@@ -203,7 +203,7 @@ The launcher's own log is in `~/.agentmux/logs/`.
 | **Who reads it** | CEF host for Chromium profile / cache directory |
 | **Example** | `C:\Users\<name>\.agentmux\channels\stable\versions\<version>\cef-cache` |
 
-Regenerable; can be deleted without data loss.
+Not only a cache: it holds what browser panes are signed in with (cookies, local storage, IndexedDB and saved logins) for your Personal profile and every named and agent profile. Deleting it loses those sign-ins and that site data. On the next start, AgentMux copies in the browser profiles of an older version whose folder is still there, as they were when that version last ran; with no such folder, every site starts signed out.
 
 ---
 

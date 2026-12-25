@@ -814,20 +814,20 @@ AgentMux clears Rust build caches inside agent working folders (`~/.agentmux/age
 | `dreams:maxtokens` | integer | `120000` | The most tokens one Dreams pass reads. Notes that do not fit are left out of the pass, and its entry in the Mind pane says which |
 | `dreams:groups` | list of objects | `[]` | Which agents the automatic Dreams cover, by groups of include and exclude clauses (agent ids, provider, model, seat, runtime, host, privacy level, or all). A group can also list the `proposers` and `checkers` its agents' passes use, a `mode` and an `order`. Empty: every agent. **Dream now** can dream any agent, with its group's runners. See [Choosing the models for a group](/memory/#choosing-the-models-for-a-group) |
 | `dreams:never` | list of strings | `[]` | Agents, by id, that never dream on their own, whatever the groups say |
-| `history:compactmigrate` | boolean | `false` | Rewrite each agent's saved conversation into its compact form in the background. See [History](/history/#maintenance-switches) |
+| `history:compactmigrate` | boolean | `true` | Rewrite each agent's saved conversation into its compact form in the background. Set it to `false` to leave the conversations as they are. See [History](/history/#maintenance-switches) |
 | `history:compactmigratedryrun` | boolean | `false` | Run that rewrite as a check only: nothing is written, counts are logged |
 | `history:sessionfilereport` | boolean | `false` | Write a table of the Claude session files no segment log names, with why each can or cannot be removed. Removes nothing |
-| `history:sessionfilesweep` | boolean | `false` | Remove the files of an agent's ended Claude sessions once the history AgentMux keeps is proved to hold what they hold |
+| `history:sessionfilesweep` | boolean | `true` | Remove the files of an agent's ended Claude sessions once the history AgentMux keeps is proved to hold what they hold. Set it to `false` to keep the files. See [History](/history/#maintenance-switches) |
 
 ## Old Version Settings
 
 Every upgrade starts the new version on a copy of the old version's data, and the updater unpacks a new portable beside the running one. So old versions pile up on a machine that upgrades often.
 
-AgentMux lists what is left behind once a day (the plan is also at `GET /agentmux/old-versions`). It only removes anything on a computer that turns `oldversions:clean` on.
+AgentMux looks once a day and removes what is no longer needed. To keep everything, set `oldversions:clean` to `false`: what would be removed is then only listed, in the log and at `GET /agentmux/old-versions`. Dev, headless and test instances never remove anything.
 
 | Setting | Type | Default | Description |
 |---------|------|---------|-------------|
-| `oldversions:clean` | boolean | `false` | Remove the old version folders (`channels/<channel>/versions/<version>/`) of the running channel in the daily pass. Off: the pass only logs what it would remove |
+| `oldversions:clean` | boolean | `true` | Remove the old version folders (`channels/<channel>/versions/<version>/`) of the running channel in the daily pass. `false`: the pass only logs what it would remove |
 | `oldversions:keep_previous` | number | `1` | How many of the newest older versions to keep as the way back; never fewer than one |
 | `oldversions:idle_hours` | number | `24` | A folder written to within this many hours counts as in use |
 | `oldversions:portables` | boolean | `false` | Also remove the unpacked portable folders (`agentmux-<version>-x64-portable`) the updater made for this channel |
@@ -839,6 +839,7 @@ A folder goes only when all of these hold:
 - it is named by no running process (its command line, working folder, program path or environment)
 - nothing was written to it within `oldversions:idle_hours`
 - the machine's processes could be read at all: a scan that fails keeps everything
+- the running version has a record of where its data came from. A folder's databases go only when that record shows their data is in the running version
 
 The running version and anything in use are always kept. Nothing follows a symlink, and a folder whose name isn't a plain `x.y.z` is left alone.
 
