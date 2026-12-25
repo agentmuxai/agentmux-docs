@@ -417,7 +417,7 @@ The families `app:*`, `term:*`, `window:*`, `widget:*`, `blockheader:*`, `teleme
 | `buildcache:stale_days` | number | `3` | 0 or more | All | A clone nobody has built in for this many days loses its whole target folder, when a task finishes or the disk is low. 0 turns this off. |
 | `buildcache:warn_free_gb` | number | `20` | 0 or more | All | Warns when a disk has less than this many gigabytes free. |
 | `buildcache:warn_free_pct` | number | `10` | 0 to 100 | All | Warns when a disk has less than this percentage free. |
-| `oldversions:clean` | boolean | `false` | — | All | Removes the version folders an upgrade leaves behind, once a day. Off: it only writes what it would remove to the log. A hosted workspace removes by default. |
+| `oldversions:clean` | boolean | `true` | — | All | Removes the version folders an upgrade leaves behind, once a day. Set it to false to keep them: what would be removed is then only written to the log. |
 | `oldversions:keep_previous` | integer | `1` | 1 or more | All | How many of the newest older versions are kept as the way back. A smaller value is read as 1. |
 | `oldversions:idle_hours` | number | `24` | 0 or more | All | A version folder written to within this many hours counts as in use and is kept. |
 | `oldversions:portables` | boolean | `false` | — | All | Also removes the portable folders the updater unpacked for this channel, once they are older than the running version. |

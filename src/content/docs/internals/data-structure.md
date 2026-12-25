@@ -310,7 +310,7 @@ The launcher then starts srv again. Every later start of that version finds noth
 
 Separately, on a version's first start the host copies browser sign-ins (cookies, local storage, IndexedDB, saved logins and `Local State`) from the previous version's `cef-cache`, unless that version is still running.
 
-Everything else under `data/` starts empty: attachments, event logs, update downloads. Dev builds and `task package` builds have no older version to copy from. AgentMux lists the old version folders once a day and removes them only on a computer that turns `oldversions:clean` on; see [Old Version Settings](/settings/#old-version-settings).
+Everything else under `data/` starts empty: attachments, event logs, update downloads. Dev builds and `task package` builds have no older version to copy from. AgentMux looks at the old version folders once a day and removes those no longer needed, unless `oldversions:clean` is `false`; see [Old Version Settings](/settings/#old-version-settings).
 
 **Without the launcher** (a headless srv, `task dev:standalone`), srv does the same work itself during startup. It also takes a snapshot of the per-version databases first when `objects.db`'s schema version is older than the build's, except after a copy-forward, since the older version's folder already holds that data.
 
