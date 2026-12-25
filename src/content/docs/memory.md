@@ -206,6 +206,10 @@ In the top row:
 - In **Passes**, **Dream now** queues a dream: choose an agent under **Agent to dream** and press the button.
   - "Queued. It starts within a minute." appears when Dreams are on, and "Queued. It waits until Dreams are turned on." when they are off.
   - An agent has one dream queued or running at a time.
+- **Global Memory** is on the same list. Its pass tidies the entries every agent reads at startup, and it always waits for you to apply it, whatever **How a dream is applied** says.
+  - It rewrites or removes entries; it never adds or merges them. A rewrite keeps the entry's title and any words in quotation marks.
+  - It leaves alone AgentMux's own entries, the defaults AgentMux writes at start, entries with separate instructions per provider, and entries whose name marks them as security rules or as text for outside assistants.
+  - The nightly pass queues one when an entry changed since the last pass read it, unless an earlier one is still waiting for you.
 - **Groups** shows the dream groups in the order that ranks them: which agents each picks, which of them dream under it and which dream elsewhere or never, and the runners it tries, each with its privacy level. It is read-only; you write groups in settings.json, as below.
 - **Which agents dream on their own.** The nightly pass and the pass after a compaction dream every agent unless you say otherwise. Two settings narrow that; a dream you queue yourself with **Dream now** ignores both.
   - `dreams:groups` is a list of groups. A group has an `id` (unique), a `name` and a `selector` with an `include` list (required) and an optional `exclude` list of clauses, and a clause names agent `ids`, a `provider`, a `model` (a leading `!` means not), a `seat` word, a `runtime` (`native` or `container`), a `host`, a `privacy` level (`private`, `trusted` or `limited`), or `all`. An agent that no group includes is not dreamed on its own; unset or empty, every agent is.
