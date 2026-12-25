@@ -40,7 +40,7 @@ What the code guarantees:
 
 - It comes from both computers' keys and a fresh value from each, so a computer sitting between the two would show a different code to each person, and the pairing fails instead of succeeding.
 - It works once and lives two minutes. Three wrong codes end the pairing. After two failed pairings with one address, that address is refused for ten minutes.
-- A failed pairing is never silent: the panel says "A pairing with *host* did not match."
+- A failed pairing is never silent: the panel says "A pairing with *host* did not match." When the other computer can't be reached at all, it says that instead, and points at that computer's firewall and port.
 - The code is never sent over the network or stored.
 
 What it does not do: it shows that the two computers hold the keys they presented, not who is sitting at the other one. Pair only a computer you expect.

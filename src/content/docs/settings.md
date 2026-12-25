@@ -333,7 +333,7 @@ Turn the switch on to skip the card for every agent; the pane still shows a one-
 
 The [Fleet](/fleet/) Supervisor's switch and its settings. **Supervisor** turns it on; each agent still needs its own mode, **Steady** or **Drive**, set from its row in Fleet.
 
-Under **Limits** are the continuations in a row and the time cap for each mode, plus how many turns in a row without a tool stop it. It also sets the wait before a continuation and the **Fleet budget** of continuations per hour. Under **Notices** are the four notifications. See [Supervisor Settings](#supervisor-settings) for the keys.
+Under **Limits** are the continuations in a row and the time cap for each mode, plus how many turns in a row without a tool stop it. It also sets the quiet time before judging, the wait before a continuation, and the **Fleet budget**: judge calls and continuations per hour, and daily caps on judge calls. Under **Notices** are the four notifications. See [Supervisor Settings](#supervisor-settings) for the keys.
 
 ### Kanban
 
@@ -633,8 +633,12 @@ For the [Fleet](/fleet/) Supervisor, which continues an agent's work in **Steady
 | `supervisor:drive:continuations` | integer | `15` | Drive: how many continuations in a row it sends before it hands the agent back to you (1 to 100). |
 | `supervisor:drive:minutes` | integer | `120` | Drive: stop after this many minutes from a run's first continuation. `0`: no time cap. |
 | `supervisor:noprogress` | integer | `2` | Stop after this many continued turns in a row that used no tool, in either mode (1 to 10). |
-| `supervisor:cooldown` | integer | `30` | Seconds it waits between a turn's end and its continuation (0 to 600). |
-| `supervisor:hourly` | integer | `30` | The most continuations it sends across all panes in a rolling hour. `0`: no cap. |
+| `supervisor:quiet` | integer | `10` | Minutes an agent has been quiet after a turn before it is judged (0 to 1440). `0`: judged at the turn's end. |
+| `supervisor:cooldown` | integer | `30` | The least seconds between a turn's end and its judgement, doubled after each continuation in a row, when the quiet time is shorter (0 to 600). |
+| `supervisor:judge:othervendors` | boolean | `false` | Let Claude judge agents on other providers. The judge reads the end of the agent's conversation. |
+| `supervisor:hourly` | integer | `60` | The most judge calls and continuations across all panes in a rolling hour (a continued turn takes two). `0`: no cap. |
+| `supervisor:daily` | integer | `2000` | The most judge calls across all agents in a day (UTC). `0`: no cap. |
+| `supervisor:daily:agent` | integer | `200` | The most judge calls about one agent in a day (UTC). `0`: no cap. |
 | `supervisor:notify:needsyou` | boolean | `true` | Send an OS notice when it stops because the agent needs you. |
 | `supervisor:notify:limit` | boolean | `true` | Send an OS notice when it stops at a limit. |
 | `supervisor:notify:failed` | boolean | `true` | Send an OS notice when it couldn't continue. |
@@ -722,7 +726,7 @@ See [What a paired device can see](/lan-discovery/#what-a-paired-device-can-see)
 | `notify:sounds:waiting:volume` | number | `0.25` | Volume of the waiting tone, 0 to 1, under the master volume |
 | `notify:waiting:browser` | boolean | `true` | Include browser hand-offs and approvals in the waiting tone, the tab flash and the notification |
 | `notify:waiting:toast` | boolean | `true` | Show a toast that names the agent waiting on you, with a link to it. Independent of the waiting tone. |
-| `notify:sound:agent.shutdown.pending` | boolean | `true` | A falling chime when something other than you asks to shut an agent down and you have 30 seconds (15 when the agent is quitting itself) to keep it running, and when an agent's request for a sensitive operation, such as installing a widget or an upgrade, starts its countdown |
+| `notify:sound:agent.shutdown.pending` | boolean | `true` | A falling chime when something other than you asks to shut an agent down and you have 10 seconds to keep it running, and when an agent's request for a sensitive operation, such as installing a widget or an upgrade, starts its countdown |
 | `notify:tooltones:enabled` | boolean | `true` | A quiet tone for every agent tool call |
 | `notify:tooltones:volume` | number | `0.25` | Volume of tool-call tones, 0 to 1, under the master volume |
 | `notify:tooltones:scope` | string | `"all"` | Which panes play tool-call tones: `"all"`, or `"focused"` (only the focused pane in the focused window) |

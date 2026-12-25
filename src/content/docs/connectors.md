@@ -166,7 +166,7 @@ The one case where two accounts share an email is an address in two organisation
 
 Right-click an account card for **Copy account ID**, **Fail over to this account** and **Delete account…**.
 
-- **Delete account…** asks in a panel under the account's row, with **Delete account** and **Cancel**.
+- **Delete account…** asks in a panel under the account's row, with **Delete account** and **Cancel**. The question names the agents that use the account, those that get it from their template included; for a Google account, the agents that lose Gmail, Calendar or Drive.
 - **Fail over to this account** is ticked by default: clear it to keep agents from being moved onto that account when they hit a usage limit.
   - See [Identity & Accounts → When an agent hits its usage limit](/identity/#when-an-agent-hits-its-usage-limit).
   - The item is offered for accounts of the providers that run agents.

@@ -65,7 +65,7 @@ A tile has four buttons:
 | Button | What it does |
 |---|---|
 | **Run now** | Runs the trigger once, at once, as a run of its own. Off while the trigger is paused |
-| **Pause** / **Resume** | Stops or restarts the trigger. It takes effect at once, without **Save** |
+| **Pause** / **Resume** | Stops or restarts the trigger. It takes effect at once, without **Save**. **Resume** asks first when the drone changes things outside AgentMux |
 | **Edit** | Opens the trigger in the editor under the tiles |
 | **Delete** | Removes the trigger from the drone when you save it |
 
@@ -284,6 +284,8 @@ One row per run, newest first:
 | **Result** | How it ended |
 | **Cost** | What the run cost. A dash means no run reported a cost: the provider's own figure is the only source, and not every provider reports one |
 
+A step that was running when AgentMux stopped waits for your answer in the run's row: run the step again, skip it, or cancel the run. **Run again** asks first, because the step may have done part of its work. What a run's steps read is kept for 30 days after it ends; the run's row and its steps stay.
+
 **Older runs** pages back, fifty at a time. A run that didn't happen shows **Skipped**, **Missed** or **Lost**, with the reason. The reasons include:
 
 - "AgentMux was off"
@@ -329,7 +331,7 @@ A block's output is read by later blocks as `{{<block id>.<field>}}`. The pane's
 |---|---|---|
 | **Variables** | Writes named values, read as `{{var.<name>}}`. Each entry has a name and a value, and a saved graph can give an entry a `reducer` (see [Variables and state](#variables-and-state)) | `vars`, what the block wrote |
 | **Agent** | Runs one agent with a task and waits for its reply. **Instruction set** picks an instruction set (blank is a plain agent), **Instance** names an agent to continue (blank is a one-shot run), **Task** is the prompt, and **Reply fields** declares fields the reply must carry (see below). A saved graph can set `max_turns` and `allow_commands` (see [Agent tools](#agent-tools)) | `response`, `tokens`, `cost_usd`, `status`, and `output` when **Reply fields** is set |
-| **Message** | Sends a message to an agent: **To** (an agent's id) and **Message**. It goes the way an ordinary message does: to an agent here or in another instance, over the LAN or the relay, and held when the agent is out of quota or not running. A held message is not a failed run. `reply` set to `ok` lets the agent answer; the default is no answer | `delivered`, `held`, `to`, `id` |
+| **Message** | Sends a message to an agent: **To** (an agent's id) and **Message**. It goes the way an ordinary message does: to an agent here or in another instance, over the LAN or the relay, and held when the agent is out of quota or not running. A held message is not a failed run: its step reads **held**. `reply` set to `ok` lets the agent answer; the default is no answer | `delivered`, `held`, `to`, `id` |
 | **Task** | Files a Kanban task: **Title**, **Text**, **For** (an agent's id; empty is the backlog), **Board** (a board's name or slug; empty is the default board) and **Key**. A second run with the same key adds a line to the open task instead of filing another; the key is kept per block and per target. With **Note on task** set to the number of a task this drone filed, and **Note** filled in, the block adds that line to the task instead of filing one; a task filed by anyone else is refused | `filed`, `task`, `work_id`, or `updated`, `task`, `work_id` for a note |
 | **Notify** | Asks AgentMux to tell you with an OS notification: **Title** and **Text**. The text is cut to 300 characters. Your notification settings still apply, so it can be held back (notifications off or paused, quiet hours, a limit) | `requested`: the notification was requested, not that you saw it |
 | **App query** | Reads AgentMux's own state without starting an agent (see [App queries](#app-queries)) | By query |

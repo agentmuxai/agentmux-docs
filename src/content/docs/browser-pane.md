@@ -204,6 +204,8 @@ A login saved for the exact site that names no realm yet answers the first promp
 
 The panel then reads "Use saved sign-in for the browser's sign-in box?", says whose box it is (the realm and the site, not part of the page), and offers **Allow once** and **Deny**, never **Always**. If the site accepts the sign-in, AgentMux writes the realm onto the login, and later prompts ask as above.
 
+A login also answers the sign-in box of a site it lists under **Also used on** (exact `https` origins, no wildcards), when no login is saved for that site itself. You are asked each time, and the question names the site the login was saved for; a yes you gave for that site doesn't count here. A login that names a realm answers only for that realm, no realm is written onto a login this way, and a proxy's prompt is never answered this way. If the site refuses the password, only that site is marked, and the login still works on its own site.
+
 When nothing answers a prompt, the agent that drives the pane is told why:
 
 - no login is saved for the site;
@@ -238,7 +240,13 @@ The user name is shown masked, to its first two characters. The bar has **Undo**
   - If the same user signs in again at once with another password, the first was probably wrong: AgentMux puts back what it saved and keeps the new one.
 - If the save fails, the bar asks as a question instead ("Save the sign-in for … to the Vault?" with **Save**, **Never for this site** and **Not now**), and AgentMux keeps the user name and password in memory, and nowhere else, until you answer.
 
-The offer is for a sign-in, not a sign-up: a form with two or three password fields, or one marked as a new password, is skipped. Only your own click or key press counts as sending the form: a page that submits one by script is ignored.
+A sign-up isn't saved this way. Only your own click or key press counts as sending the form: a page that submits one by script is ignored.
+
+A password change counts too. When you change a password on a site, the Vault's saved sign-in gets the new one once the site has taken it, and keeps the old one for 7 days.
+
+- If AgentMux can't tell whether the site took it, the saved password stays as it was and the bar says so ("Couldn't tell whether … took the new password").
+- A change form with no user name asks before updating the site's saved sign-in. With several sign-ins saved for the site, none of them changes.
+- When an agent typed the new password itself, you are asked first: "*agent* changed your password on *site*. Save the new one?"
 
 A site that asks for the user name first and the password on the next step is saved as one sign-in. A site gets at most one offer every 15 seconds, and the offer names the exact site the form belongs to, which the page cannot change. An Incognito tab never offers to save.
 

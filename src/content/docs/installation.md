@@ -362,6 +362,8 @@ You can also click the version in the status bar to open the instance panel and 
 
 Either way the file is checked against the release's signed manifest (see [Update model](/security/update-model/#signed-releases)). **Upgrade & restart** waits for your agents to finish their turns, installs it and starts AgentMux again. Your tabs come back and your agents resume. See [Window → Maintenance and updating](/window/#maintenance-and-updating) for the buttons and what each one does.
 
+**Going back to 0.60.96 after updating to 0.60.97 isn't supported:** the Kanban and the Vault don't open there until you install 0.60.97 again. Your data is kept.
+
 On a Windows installer install, **Upgrade & restart** hands the update to a hidden installer script that waits for AgentMux to exit, verifies and runs the installer, checks the new files and launcher, and starts AgentMux again only when the install is complete. The script shows no dialog and waits for no click. While it runs, an "Updating to v*x.y.z*" window stands in for AgentMux. If the install fails or is incomplete, that window says "Could not update to v*x.y.z*" for a few seconds, and the script starts the version you had when its files are still in place.
 
 The next start of AgentMux then shows the failure as a notice, **AgentMux did not update**, in the update chip's panel and in the [version panel](#the-version-panel), with the reason:

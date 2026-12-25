@@ -146,7 +146,7 @@ Agents use the `Tasks` MCP tool. Its actions:
 | `hold`, `unhold` | Puts a waiting task on hold, so no one takes it, or takes it off hold, with an optional reason. Any agent can do either, on any waiting task, including one you put on hold; the task's history names who did it. An agent working on a task can put it back on hold to wait on something outside its control, without using up an attempt |
 | `heartbeat`, `list`, `get` | Extend the lease (not needed while the agent's session is alive); read the queue, where each line says who a task is for and who holds it; read one task whole by its number or ref (`work#12`): what it was filed with, who it is for and who holds it, its links, note, question, checklist, what it starts after, its last history lines and one line of its [token tally](#tokens) |
 | `tokens` | One task's token tally in detail: where it went by stage, cause, agent and model, and the signs of waste (rework and review rounds, repeated reads, compactions, the largest tool answers). The counts are AgentMux's; an agent never counts or reports its own |
-| `accept`, `send_back` | Decide a task in Review. Any agent may, not only you; the history records the agent that did it and says so when it was the agent's own work. You can reopen an acceptance for a week |
+| `accept`, `send_back` | Decide a task in Review. Any agent may, not only you; the history records the agent that did it and says so when it was the agent's own work. Any task accepted in the last week can be reopened |
 | `boards`, `board_create`, `board_edit`, `board_archive`, `board_unarchive`, `board_default`, `board_delete`, `board_cancel_delete` | Read and manage the [boards](#boards). `enqueue`, `list` and `claim` take a `board` (a name or slug), and `move` with `board` moves a task to that board |
 | `edit`, `move`, `start`, `answer`, `cancel`, `reopen`, `retry`, `take_back`, `reassign` | The Kanban's other moves, made by an agent: change a task, put it on another agent's backlog or on hold, start it on a running agent, answer a question, cancel it, send an accepted task back to Review, try a failed one again, take a task back from its holder, or give it to someone else. Each is recorded as the agent, never as you, and a message one sends arrives as the agent's. A field an action doesn't take is refused by name: `edit` refuses `target_agent`, because who a task is for changes with `move` |
 
@@ -192,13 +192,13 @@ The drawer's buttons depend on the column:
 
 - **Backlog** and **Spec'd:** pick an agent and **Start** (the prompt goes to that agent as your message; one written by an agent is quoted with its author named), **Hold** or **Release hold**, **Give to anyone**.
 - **Needs you:** type **Your answer** and **Answer**.
-- **Review:** **Accept** (**Accept spec** on a spec), or **Send back** with what to fix. A task an agent accepted shows **Reopen**, which puts it back in Review.
+- **Review:** **Accept** (**Accept spec** on a spec), or **Send back** with what to fix. A task accepted in the last week shows **Reopen**, which puts it back in Review, where it stays until someone accepts it again.
 - **Failed:** **Try again**.
 - **A task an agent holds** (In progress, or waiting on your answer): **Take it back** returns it to the backlog and tells its agent to stop.
   - Pick an agent under **Give it to…** and choose **Give** to hand it to that agent, or to **Anyone**.
   - If its holder is out of quota or signed out, the drawer says "*name* can't work right now. Take the task back to let someone else do it."
   - A task open to anyone is also let go on its own when both of these hold: its holder has been out of quota or signed out for 30 minutes, and the limit lifts more than an hour from then (or at an unknown time).
-- **Open** the agent that holds it (the button names it), and **Cancel task** from any column but Merged and Released. Cancelling a spec also cancels the builds waiting on it, or puts them on hold if you clear the box.
+- **Open** the agent that holds it (the button names it), and **Cancel task** from any column but Merged and Released. Cancelling a spec or research task also cancels everything that waits on it, further down the chain too, or puts it on hold if you clear the box. The confirm names each of those tasks.
 
 ### Dragging cards
 
@@ -218,11 +218,22 @@ The toolbar above the board has:
 
 Once an agent has a [seat](/first-agent/#seats), the toolbar also has a **Reports to** filter, and hovering over a card's owner shows the owner's seat.
 
-**New task** takes a title, an optional prompt, the tasks it starts after (`#12`), who it is for, **Spec first** and **On hold**.
+**New task** takes a title, an optional prompt, the tasks it starts after (`#12`), who it is for, **Done means** (one point per line, up to 5), **Spec first** and **On hold**.
 
 **Spec first** is on by default: it files a spec, and a build that starts after the spec is done. Untick it for a small fix that needs no spec.
 
 An untracked card has **Track**, which turns the agent's current work into a task it holds.
+
+## Done means
+
+A task can say what finished means, in up to 5 points of up to 200 characters each. Write them in **New task**, or an agent sets them with `done_when` on `Tasks` `enqueue` or `edit`. A task with no points works as usual.
+
+- **A sentence** is a point the holder answers at hand-in, with a line or a link showing it was met.
+- **Pull request merged** and **Checks pass** (`{"check": "merged"}`, `{"check": "checks"}`) are read by AgentMux from the task's pull requests, so both need a linked one.
+
+A hand-in that leaves a sentence point unanswered, or says it isn't met, is refused and names the points. When only a merge or the checks are still to come, the task waits in **Review**, its card says **waiting: merge** or **waiting: checks**, and it doesn't count as needing you. It closes by itself once they are true, unless it also waits for your OK.
+
+The card shows **done 2/3**, and the drawer lists the points under **Done means**, with what the holder said for each. Failing checks send the task back to its holder, and so does sending it back with a point named. After the third round on the same points the task is put on hold and the holder's lead is told. Accepting a task with a point not met asks first (**Accept with points not met?**); an agent has to give a reason.
 
 ## Tokens
 
@@ -267,7 +278,7 @@ When an agent opens a pull request while it holds exactly one task, AgentMux rec
 
 A card keeps every pull request linked to it, in every repository, each with its state.
 
-A task in Review whose pull request merges is accepted, with "PR #12 merged" in its history, when **Close a task when its PR merges** is on. A task whose claims run out after one of its pull requests merged, or while it has a linked pull request or its holder has reported progress, is put on hold with the reason on its card, not failed, and can be claimed again once the hold is lifted.
+A task in Review whose pull request merges is accepted, with "PR #12 merged" in its history, when **Close a task when its PR merges** is on. A task with [points](#done-means) closes this way only once every sentence point is answered, and a reopened task isn't closed by a merge. A task whose claims run out after one of its pull requests merged, or while it has a linked pull request or its holder has reported progress, is put on hold with the reason on its card, not failed, and can be claimed again once the hold is lifted.
 
 A task with a pull request or a branch has **Open the PR** in its drawer. A card with several pull requests shows a chip such as **2 of 3 merged** (or **3 PRs**, with **· follow-up open** when a later one is open); hover it for each pull request's state.
 

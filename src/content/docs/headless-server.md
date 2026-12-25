@@ -67,7 +67,7 @@ See [Run as a Windows service](#run-as-a-windows-service) for what the service i
 
 **Uninstall** with `agentmux uninstall`: it removes the login service or task, the program folder and its links (on Windows, the PATH entry too).
 
-It does not remove a [Windows service](#run-as-a-windows-service) and refuses while one is installed: run `agentmux service uninstall` first. Your data folders stay unless you add `--remove-data` (it asks first, or take `--yes`); the shared folder your desktop app uses is never touched.
+It does not remove a [Windows service](#run-as-a-windows-service) and refuses while one is installed: run `agentmux service uninstall` first. Your data folders stay unless you add `--remove-data`, which also deletes the agents' folders kept in them (it asks first, or take `--yes`); the shared folder your desktop app uses is never touched.
 
 ## Commands
 

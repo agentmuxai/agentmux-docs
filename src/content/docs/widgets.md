@@ -22,7 +22,7 @@ Installing a widget copies it in; it doesn't run yet. AgentMux first shows you w
 
 ![Settings → Widgets: the Notes widget waiting for approval, with its prompt: who made it (not signed), and what it can do](../../assets/screenshots/memory/settings-widget-approval.png)
 
-It runs once you approve it, and only the version you approved. If any of its files change later (an update, an edit), it stops running and asks you again, showing the new version.
+It runs once you approve it, and only the version you approved. When you update it from the catalog, the approved version keeps running until you approve the new one. If any of its files change later (an update, an edit), it stops running and asks you again, showing the new version.
 
 You approve a widget you install yourself, in AgentMux's own window.
 
@@ -57,6 +57,10 @@ Most widgets are **sandboxed**. A sandboxed widget is a web page running in an i
 | `links:open` | Open web pages in a browser pane next to it |
 | `panes` | Open other kinds of panes |
 | `agents:read` | See your agents' names and whether they're working |
+| `agents:details` | See what your agents are doing and what they cost: seats and leads, status lines, tasks, today's spend and plan use. For agents on your other computers, only their names, states and seats, and which computer they are on. |
+| `agents:accounts` | See the names you gave the accounts your agents run on, never an email |
+| `waiting:read` | See what is waiting for you: its kind, which agent, and since when, and take you there when you click. Never what is asked, and it can't answer for you. |
+| `drones:read` | See your drones: their names, which agents they use, when they run, how the last run went and what they cost. Never what a drone tells its agent. |
 | `tasks:read` | See the Kanban's tasks: their titles, who is on them and where they stand |
 | `agents:send` | **Send messages to your agents.** An agent acts on what it's told, so only allow this for a widget you trust |
 

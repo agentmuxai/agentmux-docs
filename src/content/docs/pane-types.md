@@ -224,6 +224,8 @@ Languages currently get syntax highlighting via lazy-loaded extensions: TypeScri
 
 `Ctrl+S` / `Cmd+S` saves the current file. Unsaved changes mark the pane title with `*`.
 
+If an open file is deleted or moved on disk, the Editor says so, keeps its text, and writes the file again when you save. Until then it counts as unsaved, so closing its tab or quitting asks first.
+
 When **no file is open** (scratch buffer mode), `Ctrl+S` opens an inline **Save As** path entry at the bottom of the editor. Type an absolute path and press Enter to write the buffer to disk. An untitled document can also be saved by naming its tab (see [Renaming a file from its tab](#renaming-a-file-from-its-tab)).
 
 ### File tree
@@ -584,6 +586,8 @@ The composer has a **send-now** mode for messages you want delivered the moment 
 Type your message and use the send-now action to queue it. It holds at the tool-call boundary and fires the instant the tool returns.
 
 Press `↑` in an empty message box to take the last queued message back, whether it is still held in the pane or waiting for the agent's running turn to end. A message that has reached the agent can't be taken back.
+
+Closing the pane or window, or reloading it, doesn't lose a queued message: it is sent to the running agent or put back in the message box.
 
 ### AskUserQuestion
 

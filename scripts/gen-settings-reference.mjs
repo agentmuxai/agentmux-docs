@@ -43,6 +43,8 @@ const REWORDED = {
     "pane:colors": "Color per widget type, keyed by view (\"term\", \"agent\", \"browser\", ...): a palette color name (\"azure\", \"amber\", ...) replaces that widget's built-in color, null gives it none; a number 0-360 is read as the palette color nearest that hue. A pane's own Color pick and an agent's color still win. Remove a key to return to the built-in color.",
     "launcher:recent": "The widget keys opened last, newest first (at most 12): the Shortcuts pane shows these tiles first. Kept by the app; empty until a widget is opened.",
     "supervisor:enabled": "The Fleet Supervisor's master switch. While off, nothing is judged or continued, a pane can't be set to Steady or Drive, and a mode set earlier is not read.",
+    "agent:toolrowlineheight": "The line height of the tool-call rows in an agent pane, as a multiple of the row's text size: 1 is the tightest, 2 the roomiest. It follows the pane font and the zoom. A change applies to open panes.",
+    "agy:vertex:confirmed_project": "The Google Cloud project IDs the person confirmed for local billing guardrails: a list, or a single ID.",
 };
 
 /** The released app calls the Swarm pane Fleet; a description or group name in the pinned source may not yet. */

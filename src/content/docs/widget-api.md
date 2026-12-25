@@ -67,6 +67,10 @@ Each pane is a view named `ext:<id>/<name>`, for example `ext:acme.pr-dashboard/
 | `links:open` | Open `http`/`https` links in a browser pane next to the widget (`am.ui.openUrl`) |
 | `panes` | Open views other than its own |
 | `agents:read` | List the user's agents and whether they're working |
+| `agents:details` | Read what each agent is doing: seat, status line, tasks, today's spend and plan use (below) |
+| `agents:accounts` | With `agents:details`, read the names the user gave the accounts, never an email |
+| `waiting:read` | List what is waiting for the user, never what is asked |
+| `drones:read` | List the user's drones and how their last runs went |
 | `agents:send` | Send messages to the user's agents |
 | `tasks:read` | List the Kanban's tasks (below) |
 
@@ -175,6 +179,7 @@ The widget's page itself can't make network requests: `fetch` and the like are b
 | Method | Permission | |
 |---|---|---|
 | `am.agents.list()` | `agents:read` | The agents running on this computer: `{ id, name, state }`, `state` being `working`, `idle` or `stopped` |
+| `am.agents.details()` | `agents:details` | Every agent, running or not: `id`, `name`, `kind` (`agent` or `assistant`), `computer`, `state`, `seat`, `line` (its status line), `tasks`, `spend` and `plan`. `plan.accountName` needs `agents:accounts` too. A fact nobody has is `null`, not zero; an agent on another of the user's computers has only its name, state, seat and `computer`. Never its messages, prompts, folder or account email |
 | `am.agents.send(agent, text)` | `agents:send` | Delivers `text` to that agent, marked as sent by the widget (`widget:<id>`) and unverified, so the agent treats it like any message whose sender it can't check. At most 8 KB, 10 messages a minute. Resolves to the message id |
 
 ### Tasks
@@ -182,6 +187,14 @@ The widget's page itself can't make network requests: `fetch` and the like are b
 | Method | Permission | |
 |---|---|---|
 | `am.tasks.list()` | `tasks:read` | The [Kanban](/kanban/)'s unfinished tasks and those finished in the last 7 days: each one's `num` (`#12`), `title`, `ref` (`#12` on the default board, `work#12` on another), `board` (the board's slug), `state` (`open`, `held`, `claimed`, `blocked`, `review`, `done`, `failed` or `cancelled`), `agent` (the one on it, else the one it waits for; empty for anyone), `repo`, `pr`, `checklist` (`{ done, total }`), `createdAt` and `updatedAt`. Never a task's prompt, the user's words or its result |
+
+### Waiting and drones
+
+| Method | Permission | |
+|---|---|---|
+| `am.waiting.list()` | `waiting:read` | What is waiting for the user, oldest first: each one's `id`, `kind` (`ask`, `browser`, `vault`, `sign_in`, `quota`, `messages` or `tasks`), `agent`, `since` and `count`. Never what is asked |
+| `am.waiting.open(id)` | `waiting:read` | Takes the user to where it is answered. Call it from a click, or it rejects with `unavailable` |
+| `am.drones.list()` | `drones:read` | `{ drones, allPaused, allPausedSince }`: each drone or schedule's name, source, what a run does, agent, trigger, state, next and last run, cost and caps. Never what it tells its agent, nor what a run answered |
 
 ## Events
 
@@ -196,6 +209,7 @@ The widget's page itself can't make network requests: `fetch` and the like are b
 | `action` | `{ id, source }`: `header` or `menu` | The user clicked one of its header actions or menu items |
 | `command` | `{ id, source }`: `palette` or `status` | The user ran one of its commands from the palette, or clicked a status item that runs one |
 | `storage` | `{ keys }` | The widget's storage changed, from any of its panes in any window |
+| `waiting` | `{}` | What is waiting for the user changed (needs `waiting:read`): read `am.waiting.list()` again |
 | `dispose` | `{}` | The pane is closing or the widget reloading; the connection closes a second later |
 
 A hidden pane keeps running, so pause timers and polling while it's dormant:

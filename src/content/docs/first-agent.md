@@ -401,11 +401,11 @@ With [`agents:always_available`](/settings/#agent-settings) turned off, closing 
 
 An agent can also end itself, through AgentMux's `Stop` tool (action `self`). It's meant for when you ask it to quit.
 
-If your own message started the current turn and the agent quotes it, the agent shuts down without delay. Otherwise the pane shows a banner saying who asked to shut the agent down, and why, with a countdown ("Closing in 15 s") and a **Keep running** button. A chime plays when the banner appears and again with 5 seconds left.
+If your own message started the current turn and the agent quotes it, the agent shuts down without delay. Otherwise the pane shows a banner saying who asked to shut the agent down, and why, with a countdown ("Closing in 10 s") and a **Keep running** button. A chime plays when the banner appears and again with 5 seconds left.
 
-When another agent stops this agent with `Stop` `agents` (or `Agents` `stop`), the banner counts down from 30 seconds instead. Click **Keep running** to cancel the shutdown (`crates/srv/src/sagas/pending_shutdown.rs`). **Close now** (**Stop now** when the agent is being stopped, not closed) skips the rest of the countdown.
+When another agent stops this agent with `Stop` `agents` (or `Agents` `stop`), the banner counts down the same 10 seconds. Click **Keep running** to cancel the shutdown (`crates/srv/src/sagas/pending_shutdown.rs`). **Close now** (**Stop now** when the agent is being stopped, not closed) skips the rest of the countdown.
 
-When one `Stop` `agents` call names several agents, they share one 30-second window. Each banner then reads "*Name* asked to close *Agent* and 4 others". **Keep running** on one agent's banner keeps only that agent while the others still close; **Close now** closes all of them.
+When one `Stop` `agents` call names several agents, they share one 10-second window. Each banner then reads "*Name* asked to close *Agent* and 4 others". **Keep running** on one agent's banner keeps only that agent while the others still close; **Close now** closes all of them.
 
 ### Running a shell command
 
@@ -424,7 +424,7 @@ A message with files attached is sent to the agent, not run (`crates/srv-core/sr
 
 ### When the agent asks you a question
 
-Some agents can stop and ask you a question. The panel ("The agent is asking") appears above the message box, with **Cancel**, **Accept Recommended** and **Submit answer**. If you don't answer, it picks the recommended answers after 30 seconds (the `agent:askquestiontimeoutms` setting).
+Some agents can stop and ask you a question. The panel ("The agent is asking") appears above the message box, with **Cancel**, **Accept Recommended** and **Submit answer**. If you don't answer, it picks the recommended answers after 30 seconds (the `agent:askquestiontimeoutms` setting). In a pane too small to show the question, the card shows the question first, and the recommended answer waits up to five minutes while you're there and haven't been able to read it.
 
 Hovering over the panel or pressing a key in it pauses the countdown for 15 seconds, after which it starts again from the full timeout. For Claude Code, if the agent produces no output within 4 seconds of your answer, AgentMux re-sends the answer as a follow-up message.
 
@@ -522,7 +522,7 @@ AgentMux writes skills into the agent's working directory as Claude Code slash c
 
 ## Seats
 
-An agent's **seat** says where it sits in your team: what kind of agent it is, whom it reports to and what it owns. It has four parts:
+An agent's **seat** says where it sits in your team: what kind of agent it is, whom it reports to and what it owns. It has five parts:
 
 | Part | What it is |
 |---|---|
@@ -531,6 +531,7 @@ An agent's **seat** says where it sits in your team: what kind of agent it is, w
 | **Reports to** | The agent's **lead**: another agent on this computer, or the operator (you). An agent can't be its own lead, and following the leads up must end at you. |
 | **Also reports to** | Optional, up to 4 more agents the agent works for (**Add**, **Remove**, **Choose an agent**). A further lead assigns and unblocks its work; only the agent it reports to holds the powers below. |
 | **Area** | Optional, one line of up to 120 characters: what the agent owns, such as "user docs, changelog". |
+| **Steward of this computer** | Optional, a duty on top of the role: the agent looks after this computer's disk space, updates and agents, and gets the computer's notes. One agent on a computer holds it, shown as a second tag, **Steward**. |
 
 Seats are mostly labels: the Kanban doesn't refuse a task outside an agent's area. Three things follow from a seat. The **Super agent** seat decides which agent reviews sensitive operations. A **Leader**, the **Foreman** and the **Super agent** can change other agents' seats and retire agents. And the agent an agent **Reports to** holds a lead's powers over it: it can change its seat, retire or export it, read its history, change its scheduled jobs and mute it. A further lead (**Also reports to**) holds none of these.
 

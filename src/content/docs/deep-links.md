@@ -24,7 +24,9 @@ agentmux://view[/place][?key=value&…][#anchor]
 - **In an agent's reply.** A place link opens that place when you click it.
   - Its words stay as the agent wrote them.
   - When they aren't the place's own name, the real place shows beside them in muted text, so the words can't say one place while the link opens another.
+  - A place the agent names by its label, such as **Connectors > Assistants**, is a link too.
   - See [Links](/agent-pane-messages/#links).
+- **Link icons.** In conversations, Chat and the Kanban, a link shows a small icon for what it opens: an agent, GitHub, a task, a file, a place in AgentMux or a web page.
 - **In AgentMux's own text.** A notice, a button or a row that names a place links to it, and opens the pane already in the window instead of a second one.
 - **From an agent.** An agent opens a place with the `Pane` tool's `open` and a `link`, or with a `view`, `place`, `params` and `anchor` that write the same link.
   - It opens only in the agent's own tab.

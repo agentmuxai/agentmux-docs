@@ -59,7 +59,7 @@ To remove a closed window without reopening it, right-click its row and choose *
 
 ### When an agent is working
 
-By default, closing a window doesn't stop its agents, so it doesn't ask. It asks first only when the close would stop an agent that is mid-turn: closing the last window, or any close with `agents:always_available` turned off.
+By default, closing a window doesn't stop its agents, so it doesn't ask. It asks first only when the close would stop an agent that is mid-turn: closing the last window when that quits AgentMux, or any close with `agents:always_available` turned off.
 
 The question is "Korp is working. Close this window?", "This stops 1 agent. The window stays in Default Workspace, and you can reopen it from the version panel."
 
