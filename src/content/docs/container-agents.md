@@ -307,7 +307,7 @@ When it isn't signed in, its pane says so. To sign it in:
 
 The message you sent is kept, and is sent once you're signed in.
 
-One sign-in serves every container agent on the same Claude account on that computer, including ones you make later, and it stays when you upgrade AgentMux. If you already had container agents, sign each of their Claude accounts in once after upgrading.
+One sign-in serves every container agent on the same Claude account on that computer, including ones you make later, and it stays when you upgrade AgentMux. Each Claude account your container agents use needs this once.
 
 An agent whose account uses an API key, or that is on a [model route](/model-routes/), needs no Claude sign-in.
 
