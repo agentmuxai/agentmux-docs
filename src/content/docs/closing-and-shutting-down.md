@@ -38,9 +38,13 @@ Closing a **window** also keeps the window's place in the workspace. It is liste
 
 Closing doesn't ask about working agents while they keep running. These closes still stop agents, and still ask first when one is mid-turn:
 
-- **The last open window.** Closing it quits AgentMux; the window opens again at the next launch.
+- **The last open window,** when that quits AgentMux. The window opens again at the next launch.
 - **Switching workspace.**
 - **Any close, with `agents:always_available` turned off.** Closing then ends the agents in it.
+
+A floating pane doesn't count as an open window: when closing the last window quits AgentMux, the floating panes close with it. If one has unsaved files in an Editor, AgentMux asks about them first.
+
+With **Keep running after all windows are closed** on (Settings → [Notifications & Tray](/settings/#notifications--tray), `app:runinbackground`), closing the last window doesn't quit. AgentMux stays in the tray (the menu bar on macOS), the window's agents keep running, and the next window you open brings the window back.
 
 On Windows and Linux the question is the same however a window's close arrives:
 
@@ -100,4 +104,6 @@ Quitting AgentMux winds the agents down with it, but doesn't shut them down: the
 
 The tray's **Quit AgentMux** asks first when an agent is mid-turn, in a dialog of its own: "Korp and Loap are working. Quit AgentMux?", "This stops 5 agents. Your windows open again at the next launch.", with **Keep running** (the default) and **Quit**. With no agent mid-turn it quits at once.
 
-Turning off **Warn before closing a window with working agents** in [Settings → Window & Panes](/settings/#window--panes) (`window:confirmcloseworking`) turns this question off too. On macOS, quitting from the app menu or with Cmd+Q doesn't ask.
+Turning off **Warn before closing a window with working agents** in [Settings → Window & Panes](/settings/#window--panes) (`window:confirmcloseworking`) turns this question off too. On macOS, quitting from the app menu or with Cmd+Q doesn't ask about working agents.
+
+Quitting from the tray, or with Cmd+Q on macOS, asks first when an Editor file has unsaved changes. Quitting from the macOS Dock menu, logging out and restarting the computer don't ask yet.

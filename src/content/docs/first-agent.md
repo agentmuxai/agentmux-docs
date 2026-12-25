@@ -522,7 +522,7 @@ AgentMux writes skills into the agent's working directory as Claude Code slash c
 
 ## Seats
 
-An agent's **seat** says where it sits in your team: what kind of agent it is, whom it reports to and what it owns. It has four parts:
+An agent's **seat** says where it sits in your team: what kind of agent it is, whom it reports to and what it owns. It has five parts:
 
 | Part | What it is |
 |---|---|
@@ -531,6 +531,7 @@ An agent's **seat** says where it sits in your team: what kind of agent it is, w
 | **Reports to** | The agent's **lead**: another agent on this computer, or the operator (you). An agent can't be its own lead, and following the leads up must end at you. |
 | **Also reports to** | Optional, up to 4 more agents the agent works for (**Add**, **Remove**, **Choose an agent**). A further lead assigns and unblocks its work; only the agent it reports to holds the powers below. |
 | **Area** | Optional, one line of up to 120 characters: what the agent owns, such as "user docs, changelog". |
+| **Steward of this computer** | Optional, a duty on top of the role: the agent looks after this computer's disk space, updates and agents, and gets the computer's notes. One agent on a computer holds it, shown as a second tag, **Steward**. |
 
 Seats are mostly labels: the Kanban doesn't refuse a task outside an agent's area. Three things follow from a seat. The **Super agent** seat decides which agent reviews sensitive operations. A **Leader**, the **Foreman** and the **Super agent** can change other agents' seats and retire agents. And the agent an agent **Reports to** holds a lead's powers over it: it can change its seat, retire or export it, read its history, change its scheduled jobs and mute it. A further lead (**Also reports to**) holds none of these.
 

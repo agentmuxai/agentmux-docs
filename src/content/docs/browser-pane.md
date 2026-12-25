@@ -240,7 +240,13 @@ The user name is shown masked, to its first two characters. The bar has **Undo**
   - If the same user signs in again at once with another password, the first was probably wrong: AgentMux puts back what it saved and keeps the new one.
 - If the save fails, the bar asks as a question instead ("Save the sign-in for … to the Vault?" with **Save**, **Never for this site** and **Not now**), and AgentMux keeps the user name and password in memory, and nowhere else, until you answer.
 
-The offer is for a sign-in, not a sign-up: a form with two or three password fields, or one marked as a new password, is skipped. Only your own click or key press counts as sending the form: a page that submits one by script is ignored.
+A sign-up isn't saved this way. Only your own click or key press counts as sending the form: a page that submits one by script is ignored.
+
+A password change counts too. When you change a password on a site, the Vault's saved sign-in gets the new one once the site has taken it, and keeps the old one for 7 days.
+
+- If AgentMux can't tell whether the site took it, the saved password stays as it was and the bar says so ("Couldn't tell whether … took the new password").
+- A change form with no user name asks before updating the site's saved sign-in. With several sign-ins saved for the site, none of them changes.
+- When an agent typed the new password itself, you are asked first: "*agent* changed your password on *site*. Save the new one?"
 
 A site that asks for the user name first and the password on the next step is saved as one sign-in. A site gets at most one offer every 15 seconds, and the offer names the exact site the form belongs to, which the page cannot change. An Incognito tab never offers to save.
 

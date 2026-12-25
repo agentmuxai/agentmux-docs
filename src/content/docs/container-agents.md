@@ -301,11 +301,14 @@ A Claude container agent signs in to Claude itself, inside its container. Your c
 
 When it isn't signed in, its pane says so. To sign it in:
 
-1. Click **Shell** in the agent's pane. The shell runs inside the container.
-2. Run `claude auth login`.
-3. Finish the sign-in in your browser.
+1. Click the pane's sign-in button, or type `/login`. The agent's **Shell** drawer opens and AgentMux types `claude auth login` there. The shell runs inside the container.
+2. Finish the sign-in: your browser opens for it, and the Shell drawer shows anything it asks for.
 
-The message you sent is kept, and is sent once you're signed in.
+If the drawer isn't at an empty prompt, nothing is typed: finish the sign-in already running there, or run `claude auth login` yourself. A Docker error there means the agent's container isn't running: send the agent a message to start it, then try again.
+
+The message you sent is kept, and is sent once you're signed in. If it comes back to the message box instead, press **Enter** to send it.
+
+A container agent that has no Claude account yet shows the pane's usual sign-in first, which gives it the account. Then sign its container in as above.
 
 One sign-in serves every container agent on the same Claude account on that computer, including ones you make later, and it stays when you upgrade AgentMux. Each Claude account your container agents use needs this once.
 
