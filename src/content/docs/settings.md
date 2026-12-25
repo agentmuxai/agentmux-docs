@@ -827,11 +827,11 @@ AgentMux clears Rust build caches inside agent working folders (`~/.agentmux/age
 
 Every upgrade starts the new version on a copy of the old version's data, and the updater unpacks a new portable beside the running one. So old versions pile up on a machine that upgrades often.
 
-AgentMux lists what is left behind once a day (the plan is also at `GET /agentmux/old-versions`). It only removes anything on a computer that turns `oldversions:clean` on.
+AgentMux looks once a day and removes what is no longer needed. To keep everything, set `oldversions:clean` to `false`: what would be removed is then only listed, in the log and at `GET /agentmux/old-versions`. Dev, headless and test instances never remove anything.
 
 | Setting | Type | Default | Description |
 |---------|------|---------|-------------|
-| `oldversions:clean` | boolean | `false` | Remove the old version folders (`channels/<channel>/versions/<version>/`) of the running channel in the daily pass. Off: the pass only logs what it would remove |
+| `oldversions:clean` | boolean | `true` | Remove the old version folders (`channels/<channel>/versions/<version>/`) of the running channel in the daily pass. `false`: the pass only logs what it would remove |
 | `oldversions:keep_previous` | number | `1` | How many of the newest older versions to keep as the way back; never fewer than one |
 | `oldversions:idle_hours` | number | `24` | A folder written to within this many hours counts as in use |
 | `oldversions:portables` | boolean | `false` | Also remove the unpacked portable folders (`agentmux-<version>-x64-portable`) the updater made for this channel |
@@ -843,6 +843,7 @@ A folder goes only when all of these hold:
 - it is named by no running process (its command line, working folder, program path or environment)
 - nothing was written to it within `oldversions:idle_hours`
 - the machine's processes could be read at all: a scan that fails keeps everything
+- the running version has a record of where its data came from. A folder's databases go only when that record shows their data is in the running version
 
 The running version and anything in use are always kept. Nothing follows a symlink, and a folder whose name isn't a plain `x.y.z` is left alone.
 
