@@ -2,4 +2,4 @@
 type: patch
 ---
 
-docs(memory): describe Dreams groups, runner selection rules, and the Muse adapter
+docs(memory): describe the runners of a Dreams group: modes, caps, harness runners and why a runner is skipped

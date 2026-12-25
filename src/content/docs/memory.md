@@ -224,20 +224,26 @@ Besides its `id`, `name` and `selector`, a group takes:
 - `proposers`: the runners that propose changes, in the order they are tried.
 - `checkers`: the runners that check those changes.
 - `mode`: `autonomous`, `review` or `wait`. Left out, `dreams:mode` applies.
-- `order`: `fixed` (default) or `quota`. `fixed` keeps the listed order. `quota` ranks runners by available quota: soonest credit expiry, soonest window reset, pay-per-use, then unknown.
+- `order`: `fixed` (default) or `quota`. Runners are tried in the order listed either way: `quota` is accepted and has no effect.
 
 A **runner** is one model and its credential:
 
 - `id`: your name for it, in lower-case letters, digits, `-` or `_` (40 at most). No two runners of a group share one.
 - `kind`: `route` or `harness`.
 - `route` (route runner): `openrouter` or `bedrock`, one of the [model routes](/model-routes/).
-- `harness` (harness runner): `muse` or `claude`.
-- `model`: a model that route serves or that harness supports.
+- `harness` (harness runner): `claude` or `muse`. Only `claude` is called: see [Harness runners](#harness-runners).
+- `model`: for a route runner, a model that route serves; for a harness runner, the model its CLI is given.
 - `credential`:
-  - For a route runner: `{ "kind": "vault" }`. Use `label` to name a Vault `api-key` entry, or omit it for the route's own key.
-  - For a harness runner: `{ "kind": "own" }` for the agent's own login, or `{ "kind": "account", "id": "<id>" }` for a signed-in account. A harness runner runs on a login, not a Vault key.
-- `caps` (optional): `pass_usd`, `agent_day_usd`, `night_usd` and `max_input_tokens`.
-- `spend_down`: `true` allows credit or window allowance to be spent past the reserve.
+  - For a route runner: `{ "kind": "vault" }`, required. It uses the route's own key, or the Vault `api-key` entry you name with `label`. The call is billed to that key, not to the agent's plan.
+  - For a harness runner: `{ "kind": "own" }` (the default) for the agent's own login, or `{ "kind": "account", "id": "<id>" }` for a signed-in account. A harness runner runs on a login, not a Vault key.
+- `caps` (optional):
+  - `agent_day_usd`: the most the runner may cost for one agent in 24 hours.
+  - `night_usd`: the most it may cost for all agents together in 24 hours.
+  - `max_input_tokens`: a larger prompt is not sent to this runner.
+  - `pass_usd`: accepted, but not checked.
+- `spend_down`: accepted and has no effect.
+
+The two dollar caps are counted by the runner's `id` and checked before a call, so the call that crosses a cap still runs.
 
 A checker is always a route runner.
 
@@ -262,14 +268,13 @@ A checker is always a route runner.
 
 One runner that is wrong (an unknown route or harness, a model the route does not serve, a missing or mismatched credential) makes AgentMux ignore the whole `dreams:groups` value.
 
-#### The Muse harness adapter
+#### Harness runners
 
-Muse Code can serve as a proposer using a signed-in Muse login. It runs headless (`muse exec --json --preset empty`) in a temporary scratch workspace with the prompt passed as a file.
+A harness runner runs a CLI once, on a login, to propose changes. A pass is only text: a call that makes a tool call fails.
 
-- **What it can do**: It reads the agent's memory notes and proposes updates in JSON format. Token counts across all model calls are recorded and billed against plan quota rather than dollars.
-- **What it cannot do**: It cannot execute tools. Shell, write, web and user-input tools are disabled. Any tool call or non-model task proposal fails the run.
-- **Safety check**: Only `--preset empty` withholds tools in Muse CLI. No flag alone withholds them, and file tools are not confined to the workspace.
-- **Runner test**: A Muse runner requires a passing runner test from the last 14 days before it can take a pass. Without a fresh test, it is refused with `not_tested`.
+- A `claude` runner with the `own` credential runs on the dreamed agent's own account.
+- A `claude` runner with an `account` credential is skipped.
+- A `muse` runner is skipped as `not_tested`: it needs a passing runner test first, and no test result is kept yet.
 
 #### Which passes use them
 
@@ -279,28 +284,22 @@ Muse Code can serve as a proposer using a signed-in Muse login. It runs headless
 
 #### How a pass picks a runner
 
-Proposers are evaluated in the group's `order` (`fixed` or `quota`). At most three callable runners are tried until one answers. If all runners are exhausted, the pass waits 1 hour, then 3 hours, then until the next night.
-
-Checkers are evaluated the same way. The first checker from a **different maker** than the proposer checks the pass.
+Proposers are tried in the order listed, at most three of them, until one answers. Checkers are then tried the same way. The first one from a **different maker** than the proposer checks the pass.
 
 A rule can keep a runner out:
 
 | Reason | When |
 | --- | --- |
-| `privacy_refused` | The runner's privacy level is below the agent's (or below `private` for global or history passes). A DeepSeek model is also refused unless the agent runs on DeepSeek |
-| `account_never_failover` | The account is marked `never_failover` and is not the agent's own account |
-| `trust_review_only` | Autonomous mode is set, but the checker has not passed the verification lab |
-| `not_tested` | A harness runner without a hard tool switch (like Muse) lacks a passing runner test from the last 14 days, or its test failed in autonomous mode |
-| `not_signed_in` | The account behind the runner is signed out |
-| `quota` | The runner is limited until a future time, its window is over the reserve without `spend_down`, or its credit has expired |
-| `cap_reached` | A pass, daily or nightly spending cap of the runner is reached |
-| `input_cap` | The prompt exceeds the runner's `max_input_tokens` |
-| `same_maker` | A checker whose maker matches the proposer's maker |
-| `maker_unknown` | A checker whose maker is unknown, or the proposer's maker is not known |
+| `privacy_refused` | The runner's privacy level is below the agent's, or below `private` for a pass that also reads saved conversations. A DeepSeek model is also refused unless the agent runs on DeepSeek, and always for a pass that reads saved conversations |
+| `not_tested` | A `muse` runner (see [Harness runners](#harness-runners)) |
+| `cap_reached` | The runner's `agent_day_usd` or `night_usd` is reached |
+| `input_cap` | The prompt is larger than the runner's `max_input_tokens` |
+| `same_maker`, `maker_unknown` | A checker whose maker is the proposer's, or is not known |
+| `trust_review_only` | A checker that may not approve changes that apply on their own |
 
 By default `bedrock` is `private`, the Claude and Codex harnesses are `trusted`, and `openrouter` is `limited`. So an `openrouter` runner is refused for a Claude or Codex agent unless you raise [`model:privacy:openrouter`](/settings-json-reference/).
 
-If no proposer can be called, the pass is **Held** and its row says why. If no checker can be called, nothing applies on its own.
+If no proposer can be called, or none answers, the pass is **Held**, its row says why, and a later trigger queues another. If no checker can be called, nothing applies on its own.
 
 #### When a group's pass applies on its own
 
