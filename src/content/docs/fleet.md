@@ -487,6 +487,7 @@ The section sets:
 
 - the continuations and minutes for Steady and Drive;
 - the number of continued turns in a row without a tool;
+- the quiet time before judging;
 - the wait before continuing;
 - the fleet budget (0 for no cap);
 - four switches for the notifications: when it needs you, when it hits a limit, when it couldn't continue and when it finds the work done.
@@ -502,9 +503,9 @@ The Supervisor never:
 
 ### Watching and stopping it
 
-- **The chip** shows the mode and what the Supervisor is doing: **judging**, **waiting** (for background work, or for the wait before a continuation), the count so far such as **3/15**, and, while the agent is idle, **paused** or **done**.
+- **The chip** shows the mode and what the Supervisor is doing: **judging**, **waiting** (for background work, or for something outside the agent, such as checks or a reply), the count so far such as **3/15**, and, while the agent is idle, **paused** or **done**.
   - A paused chip is highlighted.
-  - Hover it for the mode, what the mode does and the last reason.
+  - Hover it for the mode, what the mode does, the last reason and, when another look is due, its time.
 - **The row's line** reads **Needs you:** and the reason while a paused agent is idle, and the row ranks like one with a pending question. When the agent starts a turn again, the pause is over.
 - **The Supervisor group**, first under an expanded row, lists the last 10 decisions, newest first: the time, what it did (**continued**, **paused**, **done**, **waiting**, **no verdict**, **set**, **stopped by you**) and the reason.
   - They are kept in the pane's metadata (`supervisor:state`), so they survive a restart of AgentMux's server.
