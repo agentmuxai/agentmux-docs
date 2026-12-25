@@ -386,7 +386,7 @@ Closing a pane is in Stop, with the other actions that end work.
 | `x` | `number` | open with floating, and move, place, float: the window's left edge in CSS pixels from the work area's left; give y too; wins over spot |
 | `y` | `number` | open with floating, and move, place, float: the window's top edge in CSS pixels from the work area's top; give x too |
 | `collapse_tree` | `boolean` | open editor: the file-tree sidebar starts collapsed by default for a file; false opens it expanded; only for a newly made pane, an existing Editor pane keeps its own tree |
-| `viewer` | `"text"` \| `"large"` \| `"image"` \| `"media"` \| `"pdf"` \| `"hex"` \| `"info"` | open editor: show the file in this viewer instead of the one the editor picks (for example hex for the bytes of any file, text to read a binary file as text, large for a text file over 10 MB) |
+| `viewer` | `"text"` \| `"large"` \| `"table"` \| `"image"` \| `"media"` \| `"pdf"` \| `"hex"` \| `"info"` | open editor: show the file in this viewer instead of the one the editor picks (for example hex for the bytes of any file, text to read a binary file as text, large for a text file over 10 MB) |
 | `line` | `integer` | open editor (text viewer): put the cursor on this line and scroll to it |
 | `offset` | `integer` | open editor (hex viewer): the byte offset to open at, in decimal |
 | `page` | `integer` | open editor (pdf viewer): the page to open at |
@@ -822,7 +822,7 @@ The model routes (`routes`, and `route`, `model` and `spend_cap_usd` below) and 
 
 Other agents: who is reachable, what they are doing, and opening them; and past conversations, your own or another agent's on this machine when you are its seat lead or hold the super seat, and your own context (how full it is, and compacting it); and the environment variables an agent launches with. Every call takes an action.
 
-`list`: every agent reachable from here across host, LAN and cloud, as JSON: host.addressable (reachable right now by local delivery), host.agents (this host's directory, each with an addressable flag, its block_id and its seat: {role (foreman, leader, worker, specialist, platform_tester, analyst or super), qualifier, lead: {id, name}, also_leads: [{id, name}] when it has some, area}, set by the operator or by an agent (set_seat), null when it has none; lead null means it reports to the operator, and a spawned worker without a seat shows role worker, qualifier spawned and its leader as lead; and its availability: {state, would (deliver or hold: what a routine message does now), reason and retry_when when it can't work, resets_at_ms for a limit, usage (how much of each usage window of the agent's account is used, by window: used_percent, resets_at_ms, age_ms; absent when none is known), pane (shown, not_in_window (its workspace is open in no window), parked or none), wanted (running, stopped or unset), api (online, degraded, offline, unchecked or not_tracked)}, so you know before sending that a message will be held; and its runtime: {state (stopped, starting, idle, working, waiting_on_user, limited, signed_out or error), desired (running or stopped), block_id, and blocked: why a start would be refused now, for a stopped agent that is wanted running or has a message waiting, kept for an agent with no pane too}, and spend: {spent_usd, cap_usd, stopped} for an agent on a model route (what it has used through the route today, its daily cap, and whether the cap is used: the gateway then refuses its requests), null for any other: every created agent is listed, running or not), lan (LAN peers and their agents, with each agent's seat in agent_seats by lower-cased name), and wan.local_agents_subscribed (THIS host's own agents subscribed to the cloud relay — not remote agents you can reach: the relay has no directory, so a cloud-only target appears nowhere here).
+`list`: every agent reachable from here across host, LAN and cloud, as JSON: host.addressable (reachable right now by local delivery), host.agents (this host's directory, each with an addressable flag, its block_id and its seat: {role (foreman, leader, worker, specialist, platform_tester, analyst or super), qualifier, lead: {id, name}, also_leads: [{id, name}] when it has some, area, steward: true when it holds its computer's steward duty}, set by the operator or by an agent (set_seat), null when it has none; lead null means it reports to the operator, and a spawned worker without a seat shows role worker, qualifier spawned and its leader as lead; and its availability: {state, would (deliver or hold: what a routine message does now), reason and retry_when when it can't work, resets_at_ms for a limit, usage (how much of each usage window of the agent's account is used, by window: used_percent, resets_at_ms, age_ms; absent when none is known), pane (shown, not_in_window (its workspace is open in no window), parked or none), wanted (running, stopped or unset), api (online, degraded, offline, unchecked or not_tracked)}, so you know before sending that a message will be held; and its runtime: {state (stopped, starting, idle, working, waiting_on_user, limited, signed_out or error), desired (running or stopped), block_id, and blocked: why a start would be refused now, for a stopped agent that is wanted running or has a message waiting, kept for an agent with no pane too}, and spend: {spent_usd, cap_usd, stopped} for an agent on a model route (what it has used through the route today, its daily cap, and whether the cap is used: the gateway then refuses its requests), null for any other: every created agent is listed, running or not), lan (LAN peers and their agents, with each agent's seat in agent_seats by lower-cased name), and wan.local_agents_subscribed (THIS host's own agents subscribed to the cloud relay — not remote agents you can reach: the relay has no directory, so a cloud-only target appears nowhere here).
 
 A block_id is what Message broadcast and Stop agents take as targets; names are case-insensitive. list can narrow, page and add live facts, all optional: state (stopped, starting, idle, working, waiting_on_user, limited, signed_out or error), model (part of the model id or its short name, case-insensitive; a leading ! means not this one, and keeps the agents whose model is not known), provider, runtime (native or container), account (part of its stable id or label), seat (part of its role, lead or area), limit and offset (a page: the answer's host.page says total, returned and whether it was cut), and fields (a comma list of groups, or all) or detail (basic, facts or full) for a facts object per agent.
 
@@ -1004,9 +1004,9 @@ Also refused: names starting AGENTMUX_, names AgentMux sets or that decide where
 
 Returns {agent, changed: {added, changed, removed}, lines, audit_id, note}; the change is recorded under your name and applies at that agent's next launch, not to a session already running.
 
-`set_seat`: set or clear the seats of agents on this machine in one call, seats: [{agent (id or slug), seat: {role, qualifier, lead (id or slug; absent means the operator), also_leads (up to 4 further leads, each an id, slug or Name@host: absent keeps them, [] clears them), area} or null to clear}], checked together, written all or none and recorded under your name; returns {changed, audit_ids}.
+`set_seat`: set or clear the seats of agents on this machine in one call, seats: [{agent (id or slug), seat: {role, qualifier, lead (id or slug; absent means the operator), also_leads (up to 4 further leads, each an id, slug or Name@host: absent keeps them, [] clears them), area, steward} or null to clear}], checked together, written all or none and recorded under your name; returns {changed, audit_ids}.
 
-You may set your own seat (but not give yourself the leader or foreman role); another agent's seat only if you are its lead (its primary lead: a further lead assigns and unblocks its work but does not change its seat), a leader, the foreman or the super agent; the super seat moves only from its holder.
+You may set your own seat (but not give yourself the leader or foreman role); another agent's seat only if you are its lead (its primary lead: a further lead assigns and unblocks its work but does not change its seat), a leader, the foreman or the super agent; the super seat moves only from its holder. steward: true gives the steward duty (the computer's disk space, updates and agents), false takes it, absent keeps it; one agent of a computer holds it, so give it to another only in a call that also takes it from the holder.
 
 A refusal says whom to ask.
 
@@ -1466,9 +1466,11 @@ Operations too sweeping for one agent's say-so go to the super agent, and the pe
 
 `request`: ask for an operation (op) with its facts and a reason. Each fact is shown to the person as given, so give them exactly.
 
-Operations and their facts: quit_agentmux (none); disk_cleanup (none: clears idle build folders on this computer; App disk with host asks it of another); upgrade (version); widget_install (widget, publisher, permissions); desktop_control_grant (agent, scope); vault_use and vault_always_allow (entry, kind); job_template_install and job_template_approve (template, publisher); tower_pair (device); a pin that decides who may speak for an agent's name is asked with Agents ask_pin_change, not here. resume_agent_browsing (none): lift the person's "Pause all agent browsing" (turning it on is open to anyone).
+Operations and their facts: disk_cleanup (none: clears idle build folders on this computer; App disk with host asks it of another); upgrade (version); resume_agent_browsing (none): lift the person's "Pause all agent browsing" (turning it on is open to anyone).
 
-The super agent is asked; if it approves, the person sees a banner naming you and it, with a countdown (30 s; 2 min for quit_agentmux and upgrade) and a Veto button, and it happens when the countdown ends unless the person vetoes.
+Not here: a pin that decides who may speak for an agent's name is asked with Agents ask_pin_change, a widget with Widget install, control of a desktop app with Desktop request.
+
+The super agent is asked; if it approves, the person sees a banner naming you and it, with a countdown (30 s; 2 min for upgrade) and a Veto button, and it happens when the countdown ends unless the person vetoes.
 
 Asking for what is already asked for joins that request.
 
@@ -1582,7 +1584,7 @@ With handback: true, for a task that is outside your area (a bare claim can hand
 
 `accept`, `send_back`: any agent may decide a task in Review: accept it (done) or send it back to its holder. Pass id (the task's number). accept takes an optional note; send_back needs reason, which goes to the holder.
 
-The history records you as the one who decided, and says so when the task was your own work; the operator can reopen an acceptance for a week. edit (title, payload, kind, priority, repo, review, after), move (target_agent for who it is for, hold, rank), start (target_agent: start a waiting task on that running agent now), answer (text: answers a task waiting on a question), cancel (text), reopen (a task an agent accepted, back to Review), retry (a failed task), take_back (take a task back from its holder; confirm: true when it has a branch or PR) and reassign (target_agent, empty for anyone) are the Kanban's other moves; each takes id, and each is recorded as you, never as the operator.
+The history records you as the one who decided, and says so when the task was your own work; the operator can reopen an acceptance for a week. edit (title, payload, kind, priority, repo, review, after), move (target_agent for who it is for, hold, rank), start (target_agent: start a waiting task on that running agent now), answer (text: answers a task waiting on a question), cancel (text), reopen (an accepted task, back to Review), retry (a failed task), take_back (take a task back from its holder; confirm: true when it has a branch or PR) and reassign (target_agent, empty for anyone) are the Kanban's other moves; each takes id, and each is recorded as you, never as the operator.
 
 A field a move does not take is refused by name, never ignored (who a task is for changes with move, not edit). A message one of these sends to another agent arrives as yours.
 
@@ -1598,7 +1600,9 @@ Pass board (a board's name or slug) to enqueue, list and claim: enqueue without 
 
 Dependencies (after) stay inside one board. boards lists the boards you see. board_create (name; slug; agents: the agents that see it, empty for all), board_edit (board, then name, slug, readable, agents; stages, stages_reset and stages_rev set the board's Kanban stages), board_archive and board_unarchive (board; an archived board is read-only), board_default (board), board_delete (board; only an archived board, and one with tasks waits 15 seconds with a veto for the operator) and board_cancel_delete (board) manage them. move with board moves a task to that board, where it gets a new number and the original closes pointing to it; a claimed task, or one with dependencies, does not move (drop_deps: true removes the dependencies).
 
-A claimed task's payload is a prompt: everything in it is still subject to its own confirmation rules.
+Done means: done_when (enqueue, edit) says what finished means for the task, at most 5 points of at most 200 characters: a sentence, which the holder shows was met, or {"check": "merged"} or {"check": "checks"}, which AgentMux reads from the task's pull request. claim and get number them.
+
+Hand in with done, [{point, evidence}] for each sentence point; a hand-in with one unmet is refused and changes nothing. A claimed task's payload is a prompt: everything in it is still subject to its own confirmation rules.
 
 | Parameter | Type | Description |
 |---|---|---|
@@ -1618,6 +1622,8 @@ A claimed task's payload is a prompt: everything in it is still subject to its o
 | `max_attempts` | `integer` | enqueue: claims an item gets before it is parked as failed (default 3) |
 | `not_before` | `integer` | enqueue: a Unix ms time before which it can't be claimed |
 | `lease_ms` | `integer` | claim, heartbeat: lease length in ms (default 120000) |
+| `done_when` | `array of value` | enqueue, edit: what done means: each a sentence, or {"check": "merged"} or {"check": "checks"}; edit replaces them, [] clears them |
+| `done` | `array of object` | complete, submit: how each sentence point of done_when was met, by its number: one line or a link |
 | `files` | `array of string` | update, submit: absolute paths of screenshots (PNG, JPEG, GIF, WebP, SVG; 25 MiB each) or recordings (MP4, MOV, WebM; 100 MiB each) to attach: at most 10 per call, 30 and 300 MiB per task. They are copied, so your own files can go; the operator sees them on the card |
 | `captions` | `array of string` | update, submit: a short caption for each of files, in the same order (e.g. "after: narrow width") |
 | `ui_change` | `boolean` | enqueue, update, submit: the task changes the UI, so handing it in for the operator's review needs media |
@@ -1832,6 +1838,8 @@ An agent with no seat yet has no lead, so seating it is a leader's or the super 
 A gate that needs a person's word counts a passed mark only with quote_of: the number after TS= of a message the person typed to you; AgentMux copies the words from its own record, you never give them, and a mark without a quote is kept as not attested and not counted.
 
 A quote older than the gate's window (24 hours) is not counted. A mark of a gate that resets on a new head is undone when the task's pull request gets a new head, and sending a task back undoes its marks. Every mark is recorded as you.
+
+Gate done-N is the task's N-th "done means" point: mark it failed, with a note, to send the task back.
 
 `gate_clear`: put a gate back to waiting for a task (task, gate).
 
@@ -2542,7 +2550,7 @@ The verdicts come only from the Authentication-Results Google's own server added
 
 `create_draft`: write a mail into the person's Gmail Drafts (to, cc, bcc as lists of plain addresses, subject, body as plain text; thread_id makes it a reply in that thread, with its threading headers and, if you give no subject, "Re: " the original's); it returns draft_id.
 
-`update_draft`: replace a draft you made (draft_id, and the whole mail again).
+`update_draft`: replace a draft you made (draft_id, and the whole mail again); if it was saved since you wrote it, nothing is written: the answer shows it and gives a draft_version to send back once your mail holds those changes.
 
 There is no way to send except send_draft (draft_id): it shows the person the draft exactly as it will go and waits for them to approve it (up to five minutes), so call it only when they want the mail sent; it fails if they say no, don't answer, or the draft changes after they approve.
 
@@ -2568,6 +2576,7 @@ Every call is logged on the account (the action and thread or draft ids, not the
 | `subject` | `string` | create_draft, update_draft: the subject, one line |
 | `body` | `string` | create_draft, update_draft: the text of the mail |
 | `draft_id` | `string` | update_draft, send_draft: a draft id from create_draft |
+| `draft_version` | `string` | update_draft: the draft_version a refusal gave, once your mail holds the changes it showed |
 | `add_label_ids` | `array of string` | label_thread: label ids to put on the thread |
 | `remove_label_ids` | `array of string` | label_thread: label ids to take off the thread |
 | `max_results` | `integer` | search_threads: threads per page (default 10, at most 25) |
