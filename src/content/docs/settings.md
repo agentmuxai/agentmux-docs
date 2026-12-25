@@ -726,7 +726,7 @@ See [What a paired device can see](/lan-discovery/#what-a-paired-device-can-see)
 | `notify:sounds:waiting:volume` | number | `0.25` | Volume of the waiting tone, 0 to 1, under the master volume |
 | `notify:waiting:browser` | boolean | `true` | Include browser hand-offs and approvals in the waiting tone, the tab flash and the notification |
 | `notify:waiting:toast` | boolean | `true` | Show a toast that names the agent waiting on you, with a link to it. Independent of the waiting tone. |
-| `notify:sound:agent.shutdown.pending` | boolean | `true` | A falling chime when something other than you asks to shut an agent down and you have 30 seconds (15 when the agent is quitting itself) to keep it running, and when an agent's request for a sensitive operation, such as installing a widget or an upgrade, starts its countdown |
+| `notify:sound:agent.shutdown.pending` | boolean | `true` | A falling chime when something other than you asks to shut an agent down and you have 10 seconds to keep it running, and when an agent's request for a sensitive operation, such as installing a widget or an upgrade, starts its countdown |
 | `notify:tooltones:enabled` | boolean | `true` | A quiet tone for every agent tool call |
 | `notify:tooltones:volume` | number | `0.25` | Volume of tool-call tones, 0 to 1, under the master volume |
 | `notify:tooltones:scope` | string | `"all"` | Which panes play tool-call tones: `"all"`, or `"focused"` (only the focused pane in the focused window) |

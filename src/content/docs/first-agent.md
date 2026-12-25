@@ -401,11 +401,11 @@ With [`agents:always_available`](/settings/#agent-settings) turned off, closing 
 
 An agent can also end itself, through AgentMux's `Stop` tool (action `self`). It's meant for when you ask it to quit.
 
-If your own message started the current turn and the agent quotes it, the agent shuts down without delay. Otherwise the pane shows a banner saying who asked to shut the agent down, and why, with a countdown ("Closing in 15 s") and a **Keep running** button. A chime plays when the banner appears and again with 5 seconds left.
+If your own message started the current turn and the agent quotes it, the agent shuts down without delay. Otherwise the pane shows a banner saying who asked to shut the agent down, and why, with a countdown ("Closing in 10 s") and a **Keep running** button. A chime plays when the banner appears and again with 5 seconds left.
 
-When another agent stops this agent with `Stop` `agents` (or `Agents` `stop`), the banner counts down from 30 seconds instead. Click **Keep running** to cancel the shutdown (`crates/srv/src/sagas/pending_shutdown.rs`). **Close now** (**Stop now** when the agent is being stopped, not closed) skips the rest of the countdown.
+When another agent stops this agent with `Stop` `agents` (or `Agents` `stop`), the banner counts down the same 10 seconds. Click **Keep running** to cancel the shutdown (`crates/srv/src/sagas/pending_shutdown.rs`). **Close now** (**Stop now** when the agent is being stopped, not closed) skips the rest of the countdown.
 
-When one `Stop` `agents` call names several agents, they share one 30-second window. Each banner then reads "*Name* asked to close *Agent* and 4 others". **Keep running** on one agent's banner keeps only that agent while the others still close; **Close now** closes all of them.
+When one `Stop` `agents` call names several agents, they share one 10-second window. Each banner then reads "*Name* asked to close *Agent* and 4 others". **Keep running** on one agent's banner keeps only that agent while the others still close; **Close now** closes all of them.
 
 ### Running a shell command
 

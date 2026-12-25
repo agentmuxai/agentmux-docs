@@ -358,7 +358,7 @@ To message the selected agents, use the [Broadcast](#broadcast) box.
 
 With 5 or more agents selected you can tick **Staged rollout** to stop them in batches (**Batch size**, default 3) and abort if a batch's failure rate exceeds a percentage (default 50).
 
-Stopping ends each agent's CLI process; the pane stays open. Because you are the one stopping them, the agents stop right away, without the 30-second override window an agent-initiated stop gets (see below). The selection is cleared afterwards.
+Stopping ends each agent's CLI process; the pane stays open. Because you are the one stopping them, the agents stop right away, without the 10-second override window an agent-initiated stop gets (see below). The selection is cleared afterwards.
 
 If an agent belongs to another AgentMux instance on the same machine (for example, a different channel), the stop is forwarded to that instance. Agents on LAN peers can't be stopped from here yet. Every stop is recorded in the [Audit](/audit/) feed.
 
@@ -373,7 +373,7 @@ Agents can do the same through MuxAPI (`crates/mcp/src/tool_schemas.rs`; backend
   - Each message is signed and delivered exactly like `Message` `send`, so it reaches agents on this machine by block ID and agents on LAN peers or the cloud relay by name.
   - Large broadcasts go out in chunks of 10, about a second apart.
 - **`Stop` `agents`** stops agent panes by block ID, on this instance or another instance on the same machine.
-  - Each target running on this instance first gets its user's 30-second override window, all in parallel, so the call takes at least 30 seconds. A target the user chooses to keep running is reported as kept and failed.
+  - Each target running on this instance first gets its user's 10-second override window, all in parallel. The call answers at once and lists those targets as pending, with when they close; if the user keeps one, the agent that asked gets an `[AgentMux]` note.
   - The optional staged rollout applies only to the other targets (`crates/srv/src/sagas/pending_shutdown.rs`).
 
 See [MuxAPI](/internals/muxapi/) for the full tool reference.

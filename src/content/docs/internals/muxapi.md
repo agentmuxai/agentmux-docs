@@ -2655,7 +2655,7 @@ What the curated MCP tool surface allows today: open panes, browser panes and wi
 
 The broader MuxAPI RPC surface (agent lifecycle, sessions, identity, memory, drones) is driven by the frontend and internal tooling over the authenticated WebSocket transport.
 
-What it does not expose: access to other agents' file systems, or raw `dispatch_service` destructive commands. An agent can stop another agent (`Stop` `agents`, or `Agents` `stop`) or close a pane that holds no agent (`Stop` `pane`), but that waits 30 seconds for the user to keep it running.
+What it does not expose: access to other agents' file systems, or raw `dispatch_service` destructive commands. An agent can stop another agent (`Stop` `agents`, or `Agents` `stop`) or close a pane that holds no agent (`Stop` `pane`), but the user first has 10 seconds to keep it running.
 
 On another machine it can do what it can do on its own, once that machine has proven it and trusts its install: see [Acting on another machine](#acting-on-another-machine). A finer-grained per-agent permission model (allow-lists, scoped capabilities) is on the roadmap.
 

@@ -69,7 +69,7 @@ You can shut an agent down from:
 - **My Agents:** click the agent's tile; its panel has **Shut down**. It is there for every running agent, with a pane or without one.
 - **The agent pane's right-click menu:** **Shut down**.
 
-Other ways to end an agent keep their places: **Stop** in [Fleet](/fleet/#selection-controls) selection controls and the `Stop` tool, which asks you for 30 seconds when another agent uses it.
+Other ways to end an agent keep their places: **Stop** in [Fleet](/fleet/#selection-controls) selection controls and the `Stop` tool, which gives you 10 seconds to keep an agent when another agent uses it.
 
 When an agent closes a browser pane (`Stop` `pane`, or `Browser` `close`) you have 10 seconds to keep it. Only the tab it names closes: the pane's other tabs stay, and the pane closes with it only when that was its last tab.
 
@@ -77,12 +77,12 @@ When an agent closes a browser pane (`Stop` `pane`, or `Browser` `close`) you ha
 
 You get a countdown, in two places:
 
-- **In the agent's pane,** a banner such as "Korp asked to close Camper. Closing in 12 s." with **Keep running**, which cancels it, and **Close now**, which skips the rest of the wait.
-- **In a notification from AgentMux,** such as "Closing Camper in 30 s", with the same two buttons. On Windows it also has a progress bar.
+- **In the agent's pane,** a banner such as "Korp asked to close Camper. Closing in 8 s." with **Keep running**, which cancels it, and **Close now**, which skips the rest of the wait.
+- **In a notification from AgentMux,** such as "Closing Camper in 10 s", with the same two buttons. On Windows it also has a progress bar.
 
-If you do nothing, it goes ahead when the time is up. The wait is 30 seconds when another agent stops or closes yours, and 15 seconds when an agent quits itself during a turn you didn't start.
+If you do nothing, it goes ahead when the time is up. The wait is 10 seconds, whether another agent stops or closes yours or an agent quits itself during a turn you didn't start.
 
-When one `Stop` call names several agents, they share one window and one notification ("Closing 5 agents: A, B, C and 2 more in 30 s"). Its **Keep running** and **Close now** apply to all of them. **Keep running** on one agent's own banner keeps only that agent; the others still close. That banner reads "Korp asked to close Camper and 4 others".
+When one `Stop` call names several agents, they share one window and one notification ("Closing 5 agents: A, B, C and 2 more in 10 s"). Its **Keep running** and **Close now** apply to all of them. **Keep running** on one agent's own banner keeps only that agent; the others still close. That banner reads "Korp asked to close Camper and 4 others".
 
 ### When it asks first
 
