@@ -114,6 +114,11 @@ Without it, the route's models in the **Model** popup are greyed with **key miss
   A worker spawned without one inherits its leader's route. AgentMux asks you first. The prompt says where the agent's traffic goes and that it is billed to your key, not to a plan, for every turn until it is stopped.
 
 - **Back to your plan:** pick a model under **Your plan** in the popup.
+- **Forks** stay on their source's route. A fork or spawn whose route can't be used is refused before anything is made.
+
+### When a saved model can't be used
+
+An agent whose saved model is no longer offered, or whose saved route can't be read, doesn't start. Its pane says **This agent's saved model can't be used**. Pick a model for it again: messages sent to it meanwhile are held, and are delivered once you have.
 
 ### How often a model can change
 
@@ -144,7 +149,7 @@ An agent on a model route, or on an Anthropic API-key account, has two caps, cou
 | **Per agent** | $50 a day (change the default for every agent with `model:agent_spend_cap_usd` in settings.json; an agent's own cap wins) | what that agent uses through its route |
 | **Per route** | $500 a day | what every agent on the route uses together (the OpenRouter route, the Bedrock route, and the Anthropic API-key route) |
 
-The figure is the provider's own charge for each response when it carries one, otherwise the model's price from the table above.
+The figure is the provider's own charge for each response when it carries one, otherwise the model's price from the table above. A Claude model on an Anthropic API key is counted at its published price; a model AgentMux has no price for counts toward a cap at the highest rate. An answer that was interrupted, or whose cost wasn't reported, counts toward the daily cap as an estimate.
 
 An agent on a login (a plan) has plan limits and no cap.
 
@@ -152,7 +157,7 @@ An agent on a login (a plan) has plan limits and no cap.
 
 An agent on the DeepSeek Harness calls DeepSeek itself with its own key, so no gateway counts its calls.
 
-AgentMux reads what it used today from the harness's own session logs (the numbers only, never the conversation) once a minute. It prices the tokens at DeepSeek's published rates, counting the peak and off-peak hours, and a model it doesn't know at the dearer rate.
+AgentMux reads what it used today from the harness's own session logs (the numbers only, never the conversation) once a minute. It prices the tokens at DeepSeek's published rates, counting the peak and off-peak hours, and a model it doesn't know at the dearer rate. A harness agent in a container is counted and capped the same way.
 
 The agent has the same per-agent cap and the same 50%, 80% and 100% steps as an agent on a route, and shows the same chip. At 100% the turn in flight is interrupted and the card says so, but nothing can refuse the harness's next request: send it nothing until you raise the cap or the UTC day ends.
 

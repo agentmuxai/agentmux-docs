@@ -284,6 +284,8 @@ A pane may have at most 8 popup windows and 8 popup panes open at once (`crates/
 
 A sign-in popup is always a real popup window, even when it is on another site. It must be a popup, go to a known sign-in provider such as Google, GitHub, Microsoft, Apple, Okta or Auth0, and its URL must look like an OAuth authorization request. The popup shares the pane's cookies and session, so the page's sign-in completes normally, and closing the popup closes only the popup.
 
+A sign-in popup opens at the size its page asked for, in the middle of the screen the AgentMux window is on. With no size asked for it opens tall and narrow, and a very small request is enlarged so the form fits.
+
 A page on a known sign-in provider that your click opens as a tab (a link with `target="_blank"`, or `window.open(url)` with no features) also opens as a popup window with its opener. A sign-in step often talks back to the page that opened it. It needs your click or key press, and the pane must be under its popup limit.
 
 A popup window is listed in a strip under the toolbar ("Popup window: *address*") with **Show** and **Close**.
@@ -296,7 +298,7 @@ A link you click yourself there opens a pane of your own, with no site limit and
 
 ## Load failures
 
-If a page hasn't loaded after 20 seconds, the pane stops waiting and shows an error page in the style of Chrome's "This site can't be reached", with a **Retry** button. Redirects don't reset the 20-second limit. Other load failures (DNS, TLS, blocked requests) use the same error page.
+If a page hasn't loaded after 20 seconds, the pane stops waiting and shows an error page in the style of Chrome's "This site can't be reached", with a **Retry** button. Redirects don't reset the 20-second limit. A form you send has no limit: its server may take long over work it does only once, and a **Retry** would no longer carry the form. Other load failures (DNS, TLS, blocked requests) use the same error page.
 
 The pane never retries on its own. The address bar keeps showing the address that failed, and that is the address the pane saves, so a restored pane tries the same page again.
 
@@ -327,7 +329,7 @@ Right-clicking inside a page shows AgentMux's menu instead of Chromium's (`front
 3. **Copy Link Address** and **Save link as…**, over a link; **Save image as…**, over an image. Both start a download of that address in the pane, which asks where to save it like any other
 4. **Print**
 5. **View Page Source** and **Inspect Element**, only with **Dev mode** on (**Settings ▸ Advanced**; on by default in a development build, off in the installed app)
-6. The standard pane items: **Copy**, **Split Right**, **Split Down**, **Minimize to Header** (when the tab has other panes), **Pin to window tab**, **Close Pane**, and, with Dev mode on, a second **Inspect Element**
+6. The standard pane items: **Copy**, **Split** (left, right, up or down), **Minimize to Header** (when the tab has other panes), **Pin to window tab**, **Close Pane**, and, with Dev mode on, a second **Inspect Element**
 
 With Dev mode on, the first **Inspect Element** opens Chromium DevTools for the page at the element you clicked. The second, from the standard pane items, inspects AgentMux's own interface instead. **View Page Source** shows the source in the same pane, as a normal history entry.
 
@@ -369,7 +371,7 @@ Where AgentMux's browser engine can discard a page in place, a pane that wakes a
 
 A hidden pane stays awake while:
 
-- it plays or captures media, or has something typed into it;
+- it plays or captures media, has something typed into it, or has a download running;
 - its page asks before leaving (the "Leave site?" question);
 - its page's title or icon changed in the last 30 minutes, as a chat or an inbox does;
 - it shows a local development server, has a popup window open, or is waiting for you;

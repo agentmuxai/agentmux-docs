@@ -52,7 +52,7 @@ The same list is in the app: press F1, or open the Help pane. A terminal keeps e
 | New agent pane | ⇧⌘A | Ctrl+Shift+A |
 | Split right | ⌘D | Ctrl+Shift+D |
 | Split below | ⇧⌘D | Ctrl+Alt+Shift+D |
-| Split in a direction | ⌃⇧S then ↓ (below) or → (right) | Ctrl+Shift+S then ↓ (below) or → (right) |
+| Split in a direction | ⌃⇧S then ← (left), ↑ (above), ↓ (below) or → (right) | Ctrl+Shift+S then ← (left), ↑ (above), ↓ (below) or → (right) |
 | Close pane | ⌘W | Ctrl+Shift+W |
 | Maximize pane | ⌘M | Ctrl+Shift+M |
 | Focus pane by direction | ⌃⇧↑/↓/←/→ | Ctrl+Shift+↑/↓/←/→ |

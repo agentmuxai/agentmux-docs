@@ -24,7 +24,7 @@ Click the AgentMux logo at the start of the tab bar (at the far right of the tit
 | **Command Palette** | `Ctrl+Shift+P` / `⇧⌘P` | Opens the command palette (see below). |
 | **DevTools** | — | Toggles Chromium DevTools. It appears only while [Dev mode](/settings/#app-settings) is on (`app:devmode`; **Toggle Dev Mode** in the command palette switches it). |
 | **Online Docs** | — | Opens this documentation site (docs.agentmux.ai) in your default browser. |
-| **Exit** | — | Closes the current window. Other windows stay open, and this one stays in the workspace as a closed window you can reopen from the status bar's instance panel. Closing the last window quits AgentMux. Its agents keep running; it asks first only when closing would stop a working agent (the last window, or `agents:always_available` turned off). See [Closing a window keeps it](/workspaces/#closing-a-window-keeps-it). |
+| **Exit** | — | Reads **Close Window** when **Keep running after all windows are closed** is on. Closes the current window. Other windows stay open, and this one stays in the workspace as a closed window you can reopen from the status bar's instance panel. Closing the last window quits AgentMux. Its agents keep running; it asks first only when closing would stop a working agent (the last window, or `agents:always_available` turned off). See [Closing a window keeps it](/workspaces/#closing-a-window-keeps-it). |
 
 **New Window** appears only where AgentMux can open several windows, and **Opacity** only where windows can be see-through (`frontend/app/window/logo-menu.tsx`).
 
@@ -66,7 +66,7 @@ Registered commands are grouped by category:
 | Category | Commands |
 |----------|----------|
 | **Open** | Open Terminal, Open Agent, Open System Info, Open Tower (Task Manager), Open Kanban, Open Vault, Open Audit, Open Runs, Open Help, Open Atlas, Open Fleet, Open Files, Open Remotes, Open Toolchain, Open Editor, Open Browser, Open Drone, and one entry for each other widget in the bar, such as Discord or Slack. Open Tower, Kanban, Vault, Audit, Help, Fleet, Atlas, Toolchain and Drone bring back the pane that is already open (with it in another tab of the window, they open a new one here); Open Runs opens the Drone pane on its Runs section; New Tower, New Kanban, New Help and New Fleet always open another. Press `Shift` with an entry to open a new pane. |
-| **Split** | Split Right, Split Down |
+| **Split** | Split Left, Split Right, Split Up, Split Down |
 | **Window** | New Window, Close Window, Minimize Window, Toggle Maximize, Reload Window, Reload Window (Free Memory), Sign Out of This Browser and Sign Out of Every Browser (only in a browser signed in to a [headless server](/headless-server/)), Hibernate Hidden Browser Panes, Wake Sleeping Browser Panes, Restart Backend, Open Settings File, Open Widgets File, Open Settings File in System Editor |
 | **Workspace** | New Workspace…, Open Workspace…, Rename Workspace…, Delete Workspace… |
 | **Tab** | New Tab, Close Tab, Next Tab, Previous Tab |

@@ -99,6 +99,7 @@ The **General** agent starts unchecked. If all the groups are unchecked, there i
 - Each made agent opens in a tab of its own with a stopped pane. The pane says "This agent is stopped until you start it." Give it a **Start** when you want it to run.
 - An existing folder is used as the workspace; a new folder is created under the agents folder's `moved-in/` folder. A private group's agent is not made.
 - If one agent fails (a duplicate name, a folder that is gone, a private group), that failure is listed beside the others and the remaining agents are still made. Press the button again to retry what is left.
+- Anything this step could not do (a tab, a board card) is shown in the pane.
 
 Creating the agents also arranges the ready environment:
 
@@ -140,24 +141,27 @@ Move in can watch the stores for new sessions for a transition period. It is off
 - Each store has its own checkbox, so you can keep importing some tools and not others.
 - While it is on, the pane shows the date it runs until and the days left, and the last check's result and any error.
 - A check runs every 5 minutes. When no source file changed since the last clean check, nothing is re-read. When a source changed, only sessions not already in the record are imported. A failed session is retried on the next check.
+- A new session goes to the agent made for its project only when it comes from a folder that is wholly that agent's.
 - It reads the stores and folders you consented to on the dry run, read-only. It never changes, renames or deletes a file in another tool.
 
 ## Undo
 
+An import that made no agent can be undone too: **Undo this import** takes the imported sessions, and the Vault requests the import opened, out of AgentMux.
+
 After agents are made, **Undo this move-in** appears under **Your agents**. It is one click, with a confirmation and two choices for the agents:
 
 - **Undo and remove the agents** (the default): removes the agents and their panes too.
-- **Undo but keep the agents**: stops the agents and keeps them, with their imported history.
+- **Undo but keep the agents**: stops the agents and keeps them, with their imported sessions.
 
 Tick **Keep the move-in record as a report** to keep the plan folder after undo.
 
 Undo takes back exactly what the move-in made:
 
 - Reverts the memory passes it ran, newest pass first. A pass still waiting for review is rejected, and a queued pass is held.
-- Stops or removes the agents it made.
+- Stops or removes the agents it made. For a removed agent it takes back what AgentMux wrote into its folder (instructions, settings and MCP files), never lines of yours, and keeps skill files you changed.
 - Removes the folders it created, when they are empty. A folder that already had files or was yours is left.
 - Closes the tabs it opened and removes the seeded board and its cards.
-- Removes the imported session files, unless another move-in's record still references the same file.
+- When the agents are removed, removes the imported session files, unless another move-in's record still references the same file.
 - Marks its Vault requests undone, and clears the withheld values. Entries you saved stay.
 - Turns off **Keep importing** if it watched this plan.
 

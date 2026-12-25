@@ -872,9 +872,9 @@ A pane that holds two Editors has **Merge document tabs** at the end of it (see 
 |--------|-------|-----------------|
 | Split Right | `⌘D` | `Ctrl+Shift+D` |
 | Split Below | `⇧⌘D` | `Ctrl+Alt+Shift+D` |
-| Split in a direction | `Ctrl+Shift+S`, then ↓ (below) or → (right) | Same |
+| Split in a direction | `Ctrl+Shift+S`, then ← (left), ↑ (above), ↓ (below) or → (right) | Same |
 
-A pane's right-click menu has the same splits, and the command palette has **Split Right** and **Split Down**.
+A pane's right-click menu has the same splits as one **Split** row of four buttons, and the command palette has **Split Left**, **Split Right**, **Split Up** and **Split Down**. A split to the left or up puts the new pane before the one you split.
 
 **Every split opens a Shortcuts pane** beside the pane it came from, for you to choose what the new pane should be. It does not copy the pane you split.
 
@@ -900,7 +900,7 @@ A Shortcuts pane is a grid of tiles, one for every pane type and every installed
 Right-click a pane's header for its menu:
 
 - **Paste** (in a pane that takes typed input; says so in a notification when the clipboard has no readable text)
-- **Split Right** and **Split Down**
+- **Split**: one row of four buttons for left, right, up and down. Each shows which half the new pane takes; hover for its name and shortcut
 - **Minimize to Header** (when the tab has more than one pane)
 - **Pin to window tab** (see [Window](/window/)); a pinned pane also shows a small pin mark in its header
 - **Close Pane**
