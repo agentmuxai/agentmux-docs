@@ -6,7 +6,7 @@ title: "Installation"
 AgentMux is **alpha software** and under heavy active development. Many features described in these docs may be incomplete, unstable, or not yet implemented. Expect breaking changes between releases. We welcome bug reports and feedback on [GitHub Issues](https://github.com/agentmuxai/agentmux/issues) or [Discord](https://agentmux.ai/discord).
 :::
 
-AgentMux runs on Windows (x64), macOS (Apple Silicon only) and Linux (x86_64 only). There is no Intel Mac build. The desktop app has no Linux ARM build: on Linux ARM, install [AgentMux Headless](/headless-server/#install-on-macos-and-linux) and use it in a browser.
+AgentMux runs on Windows (x64), macOS 13 or newer (Apple Silicon only) and Linux (x86_64 only). There is no Intel Mac build. The desktop app has no Linux ARM build: on Linux ARM, install [AgentMux Headless](/headless-server/#install-on-macos-and-linux) and use it in a browser.
 
 Every release is published on [GitHub Releases](https://github.com/agentmuxai/agentmux/releases), which is the source of truth for downloads.
 
@@ -88,7 +88,7 @@ Whether AgentMux is in the WinGet catalogue yet, and the command for each way to
 
 ## macOS (Apple Silicon)
 
-Download `AgentMux_<version>_arm64.dmg`. It requires an Apple Silicon Mac (M1 or later).
+Download `AgentMux_<version>_arm64.dmg`. It requires an Apple Silicon Mac (M1 or later) with macOS 13 or newer.
 
 1. Open the `.dmg`.
 2. Drag **AgentMux** onto the **Applications** folder.

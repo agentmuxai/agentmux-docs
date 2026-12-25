@@ -526,13 +526,13 @@ An agent's **seat** says where it sits in your team: what kind of agent it is, w
 
 | Part | What it is |
 |---|---|
-| **Role** | **Leader**, **Worker**, **Specialist**, **Platform tester**, **Analyst** or **Super agent**. Required. Only one agent can be the **Super agent**: the one that reviews sensitive operations, such as an agent's request to upgrade AgentMux, to install a widget it built or to control a desktop app. Giving the role to another agent moves it, and the first goes back to the role it had. |
+| **Role** | **Foreman**, **Leader**, **Worker**, **Specialist**, **Tester**, **Analyst** or **Super agent**. Required. The **Foreman** is the agent you work with: it takes what you ask for and hands it to the leaders. Only one agent can be the **Foreman**. Only one agent can be the **Super agent**: the one that reviews sensitive operations, such as an agent's request to upgrade AgentMux, to install a widget it built or to control a desktop app. Giving the role to another agent moves it, and the first goes back to the role it had. The foreman and the super agent are never the same agent. |
 | **Qualifier** | Optional, up to 40 characters, shown after the role: "Leader · product". |
 | **Reports to** | The agent's **lead**: another agent on this computer, or the operator (you). An agent can't be its own lead, and following the leads up must end at you. |
 | **Also reports to** | Optional, up to 4 more agents the agent works for (**Add**, **Remove**, **Choose an agent**). A further lead assigns and unblocks its work; only the agent it reports to holds the powers below. |
 | **Area** | Optional, one line of up to 120 characters: what the agent owns, such as "user docs, changelog". |
 
-Seats are mostly labels: the Kanban doesn't refuse a task outside an agent's area. Two things follow from a seat. The **Super agent** seat decides which agent reviews sensitive operations. And the agent an agent **Reports to** holds a lead's powers over it: it can change its seat, retire or export it, read its history, change its scheduled jobs and mute it. A further lead (**Also reports to**) holds none of these.
+Seats are mostly labels: the Kanban doesn't refuse a task outside an agent's area. Three things follow from a seat. The **Super agent** seat decides which agent reviews sensitive operations. A **Leader**, the **Foreman** and the **Super agent** can change other agents' seats and retire agents. And the agent an agent **Reports to** holds a lead's powers over it: it can change its seat, retire or export it, read its history, change its scheduled jobs and mute it. A further lead (**Also reports to**) holds none of these.
 
 Setting or changing a seat never renames an agent and never moves its memory or keys. AgentMux doesn't add the seat to the agent's startup instructions either; agents read seats with the `Agents` tool (see [Where seats show](#where-seats-show)).
 
@@ -559,7 +559,7 @@ To seat several agents at once, click **Import roster…** at the bottom of the 
 }
 ```
 
-`role` is one of `leader`, `worker`, `specialist`, `platform_tester` and `analyst`. A `lead` of `null` or `"operator"` means you. A list of objects, each naming its agent in an `agent` field, works too.
+`role` is one of `foreman`, `leader`, `worker`, `specialist`, `platform_tester` and `analyst`. A `lead` of `null` or `"operator"` means you. A list of objects, each naming its agent in an `agent` field, works too.
 
 Click **Preview**. Each agent, and each lead, is matched by uid or by exact name.
 
@@ -585,8 +585,8 @@ Click **Preview**. Each agent, and each lead, is matched by uid or by exact name
   - A seat's lead can be given as `Name@host` for an agent on another computer on your LAN (`Reviewer@laptop`): the name has to be in the LAN list, and `Agents` `list` and Fleet show it that way.
   - A lead on another computer set this way is kept when you edit the seat's other fields in the UI.
   - Further leads are given the same way, in the seat's `also_leads`.
-  - Who may change a seat: an agent changes its own, but can't give itself the **Leader** role. Another agent's seat changes only by the agent it reports to, by a **Leader** or by the **Super agent**; a further lead can't. The **Super agent** seat moves only from its holder, or by you. A refusal says why and whom to ask, and the whole call is refused.
-  - An agent on another computer on your LAN that sets a seat here counts as a **Leader** or the **Super agent** only when its own computer lists it with that role to the LAN.
+  - Who may change a seat: an agent changes its own, but can't make itself a **Leader** or the **Foreman** (the foreman may make itself a leader). Another agent's seat changes only by the agent it reports to, by a **Leader**, by the **Foreman** or by the **Super agent**; a further lead can't. The **Super agent** seat moves only from its holder, or by you. A refusal says why and whom to ask, and the whole call is refused.
+  - An agent on another computer on your LAN that sets a seat here counts as a **Leader**, the **Foreman** or the **Super agent** only when its own computer lists it with that role to the LAN.
 - **MuxAPI**: in the `Agents` tool's `list`, each entry in `host.agents` has a `seat`: `{role, qualifier, lead: {id, name}, area}`, or `null` when it has none.
   - A `lead` of `null` means the agent reports to you.
   - Agents on LAN peers have theirs in the `lan` entry's `agent_seats`.

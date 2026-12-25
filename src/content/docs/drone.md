@@ -344,7 +344,7 @@ A block's output is read by later blocks as `{{<block id>.<field>}}`. The pane's
 | **Join** | Brings branches that split back together (see [Branches and Join](#branches-and-join)) | `arrived`, `outputs`, `failed`, `errors`, `pruned` |
 | **For each** | Runs one block once per item of a list (see [For each](#for-each)) | `results`, `errors`, `count`, `capped` |
 | **Drone** | Calls another drone as a step (see [Calling another drone](#calling-another-drone)) | `value`, `run_id`, `version`, `cost_usd` |
-| **Run** | Runs a fixed command in a container (see [Run](#run)) | `exit_code`, `stdout`, `stderr`, `duration_ms`, `truncated` |
+| **Run** | Runs a fixed command in a container, or on this computer once you let it (see [Run](#run)) | `exit_code`, `stdout`, `stderr`, `duration_ms`, `truncated` |
 
 **Reply fields** is a JSON object of `field: type`, up to 12 fields. A type is one of:
 
@@ -672,6 +672,16 @@ A **Run** block runs `command`, a list (the program, then its arguments, no shel
 - `timeout_seconds` is at most 3,600 and 300 when left out.
 
 `stdout` and `stderr` are cut at 64 KB and are outside text. A non-zero exit fails the block unless it is listed. If containers aren't available, the block fails and says why.
+
+#### A command on this computer
+
+With `where` set to `host`, a Run block runs on this computer instead of in a container, with your account's permissions. An agent can make such a step; a container agent can't make or start one.
+
+- `command` is required: the program by its full path, then its arguments, with no `{{...}}` reference anywhere. `cwd` is required: a folder by its full path. `ok_exit_codes` and `timeout_seconds` work as above, and `env`, `secrets`, `mounts`, `pin` and `image` are refused.
+- When the drone is fired with the `Drone` tool, you are shown the whole command and its folder, with a countdown in which you can stop it. What you let run is the graph, the command, the folder, the program and the files its arguments name: if one of them changes, you are asked again.
+- What the program reads by itself (a project file, an imported module, a git hook, a file named inside an argument) is not checked.
+- The step doesn't run in a drone that another drone called, or if a container agent can write its folder or a file it names. A drone with such a step can't also be started by an outside event or another computer.
+- The program gets a small set of environment variables, not AgentMux's own.
 
 ## Running a drone
 

@@ -173,11 +173,11 @@ Shown in [Mind → Agent memory](/memory/#personal), which the pane's right-clic
 
 ### seat to subagent
 
-<a id="seat"></a>**seat** — Where an agent sits in your team: its role (Leader, Worker, Specialist, Platform tester, Analyst or Super agent, with an optional qualifier such as "product"), its [lead](#lead) and its [area](#area).
+<a id="seat"></a>**seat** — Where an agent sits in your team: its role (Foreman, Leader, Worker, Specialist, Tester, Analyst or Super agent, with an optional qualifier such as "product"), its [lead](#lead) and its [area](#area).
 
 You set one from **Seat…** in a My Agents tile's panel or the agent pane's right-click menu, or by importing a roster. An agent can also set seats with `Agents` `set_seat`, and reads them with `Agents` `list`. Shown in My Agents, the pane tab tooltip, [Fleet](#fleet) and the [Kanban](#kanban).
 
-A label on an unchanged identity: it never renames an agent, and only the Super agent role has an effect, which is to review sensitive operations. See [Seats](/first-agent/#seats).
+A label on an unchanged identity: it never renames an agent. The Super agent role reviews sensitive operations, and the Foreman, Leader and Super agent roles can change other agents' seats and retire agents. See [Seats](/first-agent/#seats).
 
 <a id="section"></a>**section** — One of the tabs along the top of a pane that has several views of its own: Fleet, Connectors, Mind, Settings, the Vault and Audit. The selected one is kept in the pane's settings under `<view>:section`. So a [widget-bar](/pane-types/) entry, a palette command or a widget can open a pane on a section, and any section can be pinned to the widget bar. See [Sections](/widgets/#sections).
 
