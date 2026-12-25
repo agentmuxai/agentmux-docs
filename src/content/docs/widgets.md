@@ -22,7 +22,7 @@ Installing a widget copies it in; it doesn't run yet. AgentMux first shows you w
 
 ![Settings → Widgets: the Notes widget waiting for approval, with its prompt: who made it (not signed), and what it can do](../../assets/screenshots/memory/settings-widget-approval.png)
 
-It runs once you approve it, and only the version you approved. If any of its files change later (an update, an edit), it stops running and asks you again, showing the new version.
+It runs once you approve it, and only the version you approved. When you update it from the catalog, the approved version keeps running until you approve the new one. If any of its files change later (an update, an edit), it stops running and asks you again, showing the new version.
 
 You approve a widget you install yourself, in AgentMux's own window.
 

@@ -65,7 +65,7 @@ A tile has four buttons:
 | Button | What it does |
 |---|---|
 | **Run now** | Runs the trigger once, at once, as a run of its own. Off while the trigger is paused |
-| **Pause** / **Resume** | Stops or restarts the trigger. It takes effect at once, without **Save** |
+| **Pause** / **Resume** | Stops or restarts the trigger. It takes effect at once, without **Save**. **Resume** asks first when the drone changes things outside AgentMux |
 | **Edit** | Opens the trigger in the editor under the tiles |
 | **Delete** | Removes the trigger from the drone when you save it |
 
@@ -283,6 +283,8 @@ One row per run, newest first:
 | **Took** | How long it ran, so far when it is still going |
 | **Result** | How it ended |
 | **Cost** | What the run cost. A dash means no run reported a cost: the provider's own figure is the only source, and not every provider reports one |
+
+A step that was running when AgentMux stopped waits for your answer in the run's row: run the step again, skip it, or cancel the run. **Run again** asks first, because the step may have done part of its work. What a run's steps read is kept for 30 days after it ends; the run's row and its steps stay.
 
 **Older runs** pages back, fifty at a time. A run that didn't happen shows **Skipped**, **Missed** or **Lost**, with the reason. The reasons include:
 

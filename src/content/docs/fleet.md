@@ -382,7 +382,7 @@ See [MuxAPI](/internals/muxapi/) for the full tool reference.
 
 The **Supervisor** keeps an agent working until it is done or needs you. Agents often end a turn with "shall I continue?", or stop short of work they had planned, and then sit idle until you notice.
 
-With the Supervisor on, each time the agent ends a turn AgentMux reads the end of its conversation and asks a small model whether it should go on (see [Who judges](#who-judges)). It then either sends the agent a message to continue or stops and tells you why.
+With the Supervisor on, once an agent has stayed quiet for a while after a turn (10 minutes by default), AgentMux reads the end of its conversation and asks a small model whether it should go on (see [Who judges](#who-judges)). It then either sends the agent a message to continue or stops and tells you why.
 
 You turn it on in Settings, and set each agent's mode and watch it in Fleet (`frontend/app/view/swarm/`); the decisions are made by AgentMux's server.
 
@@ -417,7 +417,7 @@ When a supervised agent ends a turn, the Supervisor checks these in order:
 2. **The turn ended in a question tool** (`AskUserQuestion`, or `ExitPlanMode`'s plan approval): it pauses for you without asking the model, with "It asked you a question."
 3. **Your last message has no answer yet:** nothing is judged.
 4. **The agent has background commands still running:** it waits. Those commands wake the agent when they finish, and that turn is judged instead.
-5. **Otherwise** the judge reads the end of the conversation and answers **continue**, **done**, **needs you** or **blocked**, with a one-sentence reason.
+5. **Otherwise**, once the agent has stayed quiet, the judge reads the end of the conversation and answers **continue**, **done**, **needs you** or **blocked**, with a one-sentence reason.
 
 AgentMux's own hidden turns are never judged. A turn started by another agent's message, a service or a schedule is judged like any other.
 
@@ -432,9 +432,7 @@ The judge follows the mode:
 - **In both modes**, a risky, irreversible or outward-facing next step pauses for you, even when the agent proposes it: deleting data, force-pushing, deploying, spending money, publishing, or messaging people outside the team.
   - When the judge is unsure whether to continue, it pauses.
 
-After a verdict of **continue**, the Supervisor waits before it sends the continuation: 30 seconds by default (`supervisor:cooldown`). A turn that starts in that time (your message, a jekt, a job) or a Stop cancels it.
-
-While it waits, the chip shows **waiting** and its reason reads "Continuing after a 30 s wait: …". If AgentMux restarts during the wait, the reason reads "Not continued: AgentMux restarted." and nothing is sent.
+How long it waits before looking is **Quiet before judging** (`supervisor:quiet`: 10 minutes by default; 0 judges at the end of each turn). A new turn cancels the look, and writing to the agent puts it off. The least wait after a continuation (`supervisor:cooldown`: 30 seconds, doubled after each continuation in a row, up to 10 minutes) applies when the quiet time is shorter. Until then the Supervisor says when it looks again.
 
 The judge has 90 seconds per verdict. A call that fails or times out is tried once more, while the turn is still the latest and the agent still idle.
 
@@ -445,8 +443,10 @@ If there is still no usable answer, nothing is sent and you get the ordinary "fi
 The judge reads the end of the agent's conversation, so that text goes to whoever runs the judge. With `supervisor:judge` at `auto`, the default:
 
 1. A Claude agent is judged by Haiku on its own sign-in, when that account can run. One pointed at its own model server is judged through that server.
-2. Any other agent, and a Claude agent whose account is signed out or out of quota, is judged on the account of another signed-in Claude agent on this computer.
-3. With no such account, the route model named in `supervisor:judge:route` and `supervisor:judge:model` judges, or else the model server named in `supervisor:judge:local`.
+2. A Claude agent whose account is signed out or out of quota is judged on the account of another signed-in Claude agent on this computer. An agent on another provider is judged this way only if you turn on **Let Claude judge agents on other providers** in the Supervisor settings (`supervisor:judge:othervendors`, off by default).
+3. Otherwise the route model named in `supervisor:judge:route` and `supervisor:judge:model` judges, or else the model server named in `supervisor:judge:local`.
+
+With `auto`, an agent on your own model server is judged only by a local model. The agent's Supervisor chip names who judged.
 
 `claude`, `route` and `local` use only that one. Choose `local` to keep conversations on your own model server, on this computer or your network. With no judge available, nothing is judged and the pane says so.
 
@@ -479,7 +479,7 @@ In Steady the instruction is "Continue the task you were already doing. Ask the 
 
 Reaching a limit pauses the agent for you, with the reason. For example: "5 continuations in a row; over to you." A message you send, typed in the pane or broadcast from Fleet, starts a new run and resets the counts. So does changing the mode. A message from another agent doesn't.
 
-The Supervisor also keeps a **fleet budget**: at most 30 continuations an hour across all agents (`supervisor:hourly`). At the cap the agent pauses with "Fleet budget reached: N continuations in the last hour (the cap is 30). It can continue again in about M min."
+The Supervisor also keeps a **fleet budget**: at most 60 judge calls and continuations an hour across all agents (`supervisor:hourly`; a continued turn takes two), and at most 2,000 judge calls a day, 200 for one agent (`supervisor:daily`, `supervisor:daily:agent`). At a cap the agent pauses, with the reason.
 
 The table shows the defaults. Change them in the **Supervisor** section of the Settings pane, or with the `supervisor:*` keys in [Supervisor Settings](/settings/#supervisor-settings).
 
@@ -509,7 +509,7 @@ The Supervisor never:
 - **The Supervisor group**, first under an expanded row, lists the last 10 decisions, newest first: the time, what it did (**continued**, **paused**, **done**, **waiting**, **no verdict**, **set**, **stopped by you**) and the reason.
   - They are kept in the pane's metadata (`supervisor:state`), so they survive a restart of AgentMux's server.
   - The group is hidden while the mode is Off.
-- **Notifications:** when it pauses, you get a notification that the agent needs you, "Supervisor paused:" and the reason.
+- **Notifications:** when it pauses, you get a notification that the agent needs you, "Supervisor paused:" and the reason, once for each question. When an agent waits on you, its lead is told too.
   - When the judge finds the work done, or can't judge, you get the usual "finished" notification.
   - A continuation, and a turn you stopped, send none.
   - A supervised agent never gets the generic "finished" notification on top of these.

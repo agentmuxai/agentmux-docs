@@ -61,7 +61,7 @@ An agent with no pane still stops itself after 60 minutes idle (`agents:idle_sto
 
 ## Shut down ends an agent
 
-**Shut down** stops the agent's process, releases the work items it had claimed, stops the shells it started and closes its tab. The conversation is kept, and the agent stays in **My Agents**: a message or **Start** brings it back where it left off. A restart of AgentMux doesn't bring a shut-down agent back.
+**Shut down** stops the agent's process, releases the work items it had claimed, stops the shells it started and closes its tab. The conversation is kept, and the agent stays in **My Agents**: a message or **Start** brings it back where it left off. A restart of AgentMux doesn't bring a shut-down agent back. What you typed into its message box and hadn't sent is kept there.
 
 You can shut an agent down from:
 

@@ -67,7 +67,7 @@ A Muse Code agent starts on the folder of the login it is linked to, so a new lo
    - Beside an account that is out of quota, it says "out of quota until …" or "needs you to sign in again".
 2. Choose an account. A signed-out agent's menu also has **Log in**, which runs the browser sign-in; to sign in through a terminal, use **Sign in with terminal** on the agent's panel or failure row. A Claude, Codex, Grok or Antigravity agent's menu has **Sign in with another account…**, which signs a new account in and then moves the agent to it; Muse Code's menu does not offer it.
 
-If the agent is idle, it moves at once: its pane restarts on the new account and resumes the session. If a turn is running, the switch waits for the turn to end, and the chip shows `current → new` meanwhile. While a turn is running, **Sign in again** in a signed-out agent's menu is disabled and marked "when this turn ends", so signing in does not restart the agent mid-turn; it is available once the turn ends.
+If the agent is idle, it moves at once: its pane restarts on the new account and resumes the session. A Codex, Copilot, Grok or Gemini agent starts a new session on the new account instead, and changing back resumes the earlier one. If a turn is running, the switch waits for the turn to end, and the chip shows `current → new` meanwhile. While a turn is running, **Sign in again** in a signed-out agent's menu is disabled and marked "when this turn ends", so signing in does not restart the agent mid-turn; it is available once the turn ends.
 
 Choosing the account the agent is already on cancels a queued switch. A notice says what happened ("Switching to *name* after this turn").
 
@@ -104,7 +104,7 @@ When a window of an account passes 75%, and again at 90%, the leaders of its age
 
 ## When an agent hits its usage limit
 
-When an agent's turn fails on its usage limit, AgentMux moves it, once its turn is over, to another signed-in account of the same provider that has quota. It tells the agent and its lead in one note. Switching an agent's account yourself always works.
+When an agent's turn fails on its usage limit, AgentMux moves it, once its turn is over, to another signed-in account of the same provider that has quota. It tells the agent and its lead in one note, and the agent carries on with what the limit cut off. Switching an agent's account yourself always works.
 
 It never picks:
 

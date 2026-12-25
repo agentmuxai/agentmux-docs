@@ -198,7 +198,7 @@ The drawer's buttons depend on the column:
   - Pick an agent under **Give it to…** and choose **Give** to hand it to that agent, or to **Anyone**.
   - If its holder is out of quota or signed out, the drawer says "*name* can't work right now. Take the task back to let someone else do it."
   - A task open to anyone is also let go on its own when both of these hold: its holder has been out of quota or signed out for 30 minutes, and the limit lifts more than an hour from then (or at an unknown time).
-- **Open** the agent that holds it (the button names it), and **Cancel task** from any column but Merged and Released. Cancelling a spec also cancels the builds waiting on it, or puts them on hold if you clear the box.
+- **Open** the agent that holds it (the button names it), and **Cancel task** from any column but Merged and Released. Cancelling a spec or research task also cancels everything that waits on it, further down the chain too, or puts it on hold if you clear the box. The confirm names each of those tasks.
 
 ### Dragging cards
 

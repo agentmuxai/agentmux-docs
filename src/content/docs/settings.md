@@ -633,8 +633,12 @@ For the [Fleet](/fleet/) Supervisor, which continues an agent's work in **Steady
 | `supervisor:drive:continuations` | integer | `15` | Drive: how many continuations in a row it sends before it hands the agent back to you (1 to 100). |
 | `supervisor:drive:minutes` | integer | `120` | Drive: stop after this many minutes from a run's first continuation. `0`: no time cap. |
 | `supervisor:noprogress` | integer | `2` | Stop after this many continued turns in a row that used no tool, in either mode (1 to 10). |
-| `supervisor:cooldown` | integer | `30` | Seconds it waits between a turn's end and its continuation (0 to 600). |
-| `supervisor:hourly` | integer | `30` | The most continuations it sends across all panes in a rolling hour. `0`: no cap. |
+| `supervisor:quiet` | integer | `10` | Minutes an agent has been quiet after a turn before it is judged (0 to 1440). `0`: judged at the turn's end. |
+| `supervisor:cooldown` | integer | `30` | The least seconds between a turn's end and its judgement, doubled after each continuation in a row, when the quiet time is shorter (0 to 600). |
+| `supervisor:judge:othervendors` | boolean | `false` | Let Claude judge agents on other providers. The judge reads the end of the agent's conversation. |
+| `supervisor:hourly` | integer | `60` | The most judge calls and continuations across all panes in a rolling hour (a continued turn takes two). `0`: no cap. |
+| `supervisor:daily` | integer | `2000` | The most judge calls across all agents in a day (UTC). `0`: no cap. |
+| `supervisor:daily:agent` | integer | `200` | The most judge calls about one agent in a day (UTC). `0`: no cap. |
 | `supervisor:notify:needsyou` | boolean | `true` | Send an OS notice when it stops because the agent needs you. |
 | `supervisor:notify:limit` | boolean | `true` | Send an OS notice when it stops at a limit. |
 | `supervisor:notify:failed` | boolean | `true` | Send an OS notice when it couldn't continue. |

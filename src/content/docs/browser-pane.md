@@ -204,6 +204,8 @@ A login saved for the exact site that names no realm yet answers the first promp
 
 The panel then reads "Use saved sign-in for the browser's sign-in box?", says whose box it is (the realm and the site, not part of the page), and offers **Allow once** and **Deny**, never **Always**. If the site accepts the sign-in, AgentMux writes the realm onto the login, and later prompts ask as above.
 
+A login also answers the sign-in box of a site it lists under **Also used on** (exact `https` origins, no wildcards), when no login is saved for that site itself. You are asked each time, and the question names the site the login was saved for; a yes you gave for that site doesn't count here. A login that names a realm answers only for that realm, no realm is written onto a login this way, and a proxy's prompt is never answered this way. If the site refuses the password, only that site is marked, and the login still works on its own site.
+
 When nothing answers a prompt, the agent that drives the pane is told why:
 
 - no login is saved for the site;
