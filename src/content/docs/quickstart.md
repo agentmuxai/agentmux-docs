@@ -41,15 +41,15 @@ Your windows, with their tabs and panes, are your **Default Workspace**. AgentMu
 
 ### Pick a harness
 
-In the Agent pane, under **New Agent**, click a harness card, for example **Claude**. Each card is a harness, the CLI that runs the agent.
+In the Agent pane, under **New Agent**, click a harness tile, for example **Claude**. Each tile is a harness, the CLI that runs the agent.
 
-A **Free** tag means the harness has a way to use it at no cost, and a **Local** tag that it can use a model on your computer. Hover a tag for the details. Use the **Free**, **Local** and **Installed** chips above the cards to narrow the list.
+A **Free** tag means the harness has a way to use it at no cost, and a **Local** tag that it can use a model on your computer. Hover a tag for the details. Use the **Free**, **Local** and **Installed** chips above the tiles to narrow the list.
 
-A panel opens under the card with the steps below; it shows only the ones that apply.
+A panel opens under the tile with the steps below; it shows only the ones that apply.
 
 ### Follow the steps
 
-1. **Install the CLI.** If the harness's CLI isn't installed yet, its card shows **Click to install**, and the panel starts with the install. Click **Install now**.
+1. **Install the CLI.** If the harness's CLI isn't installed yet, its tile shows **Click to install**, and the panel starts with the install. Click **Install now**.
    - It needs an internet connection, and Node.js and npm (Claude Code also needs Git).
    - If they're missing, the panel lists them first with an install option; click **Check again** once they're installed.
 2. **Fill in the new agent's fields.** Give it a **Name**, for example Reviewer.
@@ -73,7 +73,7 @@ You'll see the agent's reply stream in, each tool call as it runs, and diffs of 
 
 ![A finished turn: the test run, the agent's summary, and the turn's time, tokens and cost](../../assets/screenshots/agent/agent-conversation.png)
 
-To start without paying, open the card of GitHub Copilot CLI, Grok Build or OpenCode: a **Use *name* for free** guide links its sign-up page and lists the next steps (see [Using a provider with a free sign-in](/first-agent/#using-a-provider-with-a-free-sign-in)).
+To start without paying, open the tile of GitHub Copilot CLI, Grok Build or OpenCode: a **Use *name* for free** guide links its sign-up page and lists the next steps (see [Using a provider with a free sign-in](/first-agent/#using-a-provider-with-a-free-sign-in)).
 
 See [First agent setup](/first-agent/) for the details of every step.
 

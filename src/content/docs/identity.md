@@ -138,7 +138,7 @@ When you finish, the account is added on that machine. The other machine must tr
 
 ## At launch
 
-The new-agent panel under a harness card in the agent picker has no account field. A new agent takes its provider's first account from [Connectors → Accounts](/connectors/#accounts).
+The new-agent panel under a harness tile in the agent picker has no account field. A new agent takes its provider's first account from [Connectors → Accounts](/connectors/#accounts).
 
 If the provider needs an account and none is bound, the pane shows **No account linked** when the agent starts. It has **Sign in** and **Use an existing account…** buttons (see [First Agent Setup → Sign in](/first-agent/#sign-in)).
 

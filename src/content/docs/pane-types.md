@@ -754,7 +754,7 @@ The model requests AgentMux makes on its own (session titles, names, prompt sugg
 
 ## Drone
 
-The Drone pane has two sections. **Drones** comes first and opens by default: it holds the cards and the builder, which builds and runs automations as a graph of blocks: variables, agents, API requests, conditions and loops, waits and joins, tasks and messages, with a **When to run** card for what starts the drone. **Runs** lists every run, with its trigger, history, caps and failures. Open the pane from the widget bar or with **Open Drone** or **Open Runs**. On a drone's graph, **▶ Run** runs it by hand; it runs unattended from a [trigger](/drone/#when-to-run). The blocks, their fields, the limits and the shipped templates are on the [Drone](/drone/) page.
+The Drone pane has two sections. **Drones** comes first and opens by default: it holds the tiles and the builder, which builds and runs automations as a graph of blocks: variables, agents, API requests, conditions and loops, waits and joins, tasks and messages, with a **When to run** card for what starts the drone. **Runs** lists every run, with its trigger, history, caps and failures. Open the pane from the widget bar or with **Open Drone** or **Open Runs**. On a drone's graph, **▶ Run** runs it by hand; it runs unattended from a [trigger](/drone/#when-to-run). The blocks, their fields, the limits and the shipped templates are on the [Drone](/drone/) page.
 
 ![The Drone widget when it first opens](../../assets/screenshots/widgets/widget-drone-small.png)
 

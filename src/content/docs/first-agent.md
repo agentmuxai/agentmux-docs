@@ -14,7 +14,7 @@ AgentMux is a software factory, and a **harness** is one of its machines: the pr
 
 AgentMux knows ten providers: Claude Code, Codex CLI, Antigravity CLI, Pi, GitHub Copilot CLI, OpenCode, Grok Build, DeepSeek Harness, Muse Code and Hermes Agent. They're defined in `frontend/app/view/agent/providers/catalog.ts` (`PROVIDERS`) and `crates/srv-core/src/backend/providers.rs`. The agent picker has a template for each.
 
-Gemini CLI is no longer offered for a new agent: Antigravity CLI replaces it. An agent already on Gemini CLI keeps working, and its card offers to move it to Antigravity CLI (a fresh session).
+Gemini CLI is no longer offered for a new agent: Antigravity CLI replaces it. An agent already on Gemini CLI keeps working, and its tile offers to move it to Antigravity CLI (a fresh session).
 
 Every harness runs in the agent pane: AgentMux reads the CLI's structured output and shows the conversation, tool calls and edits itself. AgentMux drives Muse Code over its own protocol, MSP.
 
@@ -22,7 +22,7 @@ Every harness runs in the agent pane: AgentMux reads the CLI's structured output
 |---|---|---|---|
 | **Claude Code** | `claude --input-format stream-json --output-format stream-json …`, one long-running process. Container agents run `claude -p …` once per turn instead. | npm `@anthropic-ai/claude-code` | OAuth |
 | **Codex CLI** | `codex exec --json --dangerously-bypass-approvals-and-sandbox -`, once per turn | npm `@openai/codex` | OAuth |
-| **Antigravity CLI** | `agy acp --disable-telemetry` (ACP) | Google's own installer, run from the card at your click: AgentMux does not bundle it | Your Google account (the sign-in panel runs `agy acp --login`; paste the code it shows), or Google Cloud credentials found on this computer |
+| **Antigravity CLI** | `agy acp --disable-telemetry` (ACP) | Google's own installer, run from the tile at your click: AgentMux does not bundle it | Your Google account (the sign-in panel runs `agy acp --login`; paste the code it shows), or Google Cloud credentials found on this computer |
 | **GitHub Copilot CLI** | `copilot --acp` (ACP) | npm `@github/copilot` | OAuth |
 | **Pi** | `pi-acp` (ACP), an adapter that runs the `pi` CLI installed beside it | npm `pi-acp` and `@earendil-works/pi-coding-agent` | The CLI's own sign-in: ChatGPT (Codex) from the sign-in panel, an API key there for Claude or OpenRouter, any other provider with `/login` in the Pi window |
 | **OpenCode** | `opencode acp` (ACP) | npm `opencode-ai` | The CLI's own sign-in (`opencode auth login`). It runs signed out on OpenCode's free models. |
@@ -39,9 +39,9 @@ See [Auth flows](/auth/) for each provider's login command and credential locati
 
 ## How each harness is billed
 
-A card's caption starts with how its harness is paid for, by how it signs in, then says what the harness is:
+A tile's caption starts with how its harness is paid for, by how it signs in, then says what the harness is:
 
-| Harness | Signs in with | The card says |
+| Harness | Signs in with | The tile says |
 |---|---|---|
 | Claude Code, Codex CLI, GitHub Copilot CLI | The lab's own account | The plan: "Your Claude plan", "Your ChatGPT plan" or "Your Copilot plan" |
 | Grok Build, Muse Code | An xAI or Meta account | How it signs in ("xAI sign-in", "Meta sign-in"), nothing about a plan: AgentMux has not confirmed what the account's plan covers |
@@ -49,7 +49,7 @@ A card's caption starts with how its harness is paid for, by how it signs in, th
 
 A lab's flat-rate plan usually applies only through the lab's own harness. A different harness signed in to the same plan can be billed per token, as extra usage, instead of from the flat allowance. So a harness signed in to a subscription is not free even when no key is involved.
 
-AgentMux does not check this for you: each vendor's terms decide, and they change. Pi, OpenCode and DeepSeek Harness make no billing claim on their cards.
+AgentMux does not check this for you: each vendor's terms decide, and they change. Pi, OpenCode and DeepSeek Harness make no billing claim on their tiles.
 
 [Model routes](/model-routes/) always bill per token, and AgentMux counts what they spend.
 
@@ -73,13 +73,13 @@ To run your own copy of a CLI instead, switch on **Use my own installed harness*
 
 This isolates the tools, not what an agent can do: a Native agent still runs on your computer, with your files, your `HOME` and your `PATH`.
 
-When a harness's CLI isn't installed, its card shows **Click to install**, and the panel that opens under the card starts with the install.
+When a harness's CLI isn't installed, its tile shows **Click to install**, and the panel that opens under the tile starts with the install.
 
 For an npm-based CLI it shows plain steps (**Check requirements**, **Download packages**, **Set up files**, **Run setup scripts**, **Check &lt;harness&gt; is installed**). The raw npm output sits under **Details**, which opens by itself if the install fails.
 
 Click **Install now**; the agent's fields follow when it finishes. If it fails, click **Retry**. The install needs an internet connection.
 
-Closing the panel doesn't stop it: the card shows **Installing…**, and a notification says when it has finished. **Cancel install** stops it.
+Closing the panel doesn't stop it: the tile shows **Installing…**, and a notification says when it has finished. **Cancel install** stops it.
 
 The Toolchain pane lists each agent CLI with its version, where it runs from and its status. Use **Install** (or **Update to** the version AgentMux was tested with, when yours is behind) to put AgentMux's copy in place.
 
@@ -95,7 +95,7 @@ The npm-based CLIs need **Node.js** and **npm**. Some need a recent Node.js:
 
 Claude Code also needs **Git**.
 
-If one of these is missing when you pick a harness, AgentMux lists it with an install link, and for Git, Node.js, npm and Python a one-click install. The one-click install uses winget on Windows or Homebrew on macOS (if you have them), or your distribution's package manager on Linux. On Linux it runs through `sudo`, so it needs administrator rights; on Windows an installer may ask for administrator approval. They show as the first step of the panel under the card; click **Check again** once the tool is installed.
+If one of these is missing when you pick a harness, AgentMux lists it with an install link, and for Git, Node.js, npm and Python a one-click install. The one-click install uses winget on Windows or Homebrew on macOS (if you have them), or your distribution's package manager on Linux. On Linux it runs through `sudo`, so it needs administrator rights; on Windows an installer may ask for administrator approval. They show as the first step of the panel under the tile; click **Check again** once the tool is installed.
 
 A tool installed with one click may show "installed, restart AgentMux to use it" until you restart AgentMux. If the tool is installed somewhere AgentMux can't see on `PATH`, **Continue anyway** moves on.
 
@@ -105,7 +105,7 @@ The Toolchain pane (the widget bar's **more** → **Toolchain**, or **Open Toolc
 
 Muse Code runs the commands it writes inside a sandbox of its own, and on two systems that sandbox needs something from you first:
 
-- **Windows:** a one-time setup that asks for administrator approval (one Windows prompt). It adds local sandbox accounts and network rules to the computer, once per computer; Muse Code has no command to undo it. Until it has run, Muse Code's shell can't run any command, so AgentMux holds the new-agent panel's **Create** button until it is done: the panel explains the step, and its **Set up Muse's sandbox** button runs it in a terminal beside the panel. Create opens by itself when the setup ends. If you decline the Windows prompt or the setup fails, the terminal says why; choose **Check again**, then the button, to try again. If you made a Muse Code agent before this step was required, a notice under **To review** in the notifications bell says the setup is still to do and opens Connectors, where the Muse Code row has the same button. While it is still to do, the Muse Code card in the agent picker and its row in the Toolchain pane say **Setup needed**, and an existing local Muse Code agent shows a one-line block above its composer with the same **Set up Muse's sandbox** button (with **Check again** while it runs). A Muse Code agent on another computer, watched in a remote pane, shows no block here: the setup belongs to that computer. The Toolchain pane's **Refresh** rechecks the setup. To run it by hand with AgentMux's copy of Muse Code: `%USERPROFILE%\.agentmux\shared\cli\muse\<version>\bin\muse.exe sandbox windows setup`; `muse.exe sandbox windows check` shows whether it has run.
+- **Windows:** a one-time setup that asks for administrator approval (one Windows prompt). It adds local sandbox accounts and network rules to the computer, once per computer; Muse Code has no command to undo it. Until it has run, Muse Code's shell can't run any command, so AgentMux holds the new-agent panel's **Create** button until it is done: the panel explains the step, and its **Set up Muse's sandbox** button runs it in a terminal beside the panel. Create opens by itself when the setup ends. If you decline the Windows prompt or the setup fails, the terminal says why; choose **Check again**, then the button, to try again. If you made a Muse Code agent before this step was required, a notice under **To review** in the notifications bell says the setup is still to do and opens Connectors, where the Muse Code row has the same button. While it is still to do, the Muse Code tile in the agent picker and its row in the Toolchain pane say **Setup needed**, and an existing local Muse Code agent shows a one-line block above its composer with the same **Set up Muse's sandbox** button (with **Check again** while it runs). A Muse Code agent on another computer, watched in a remote pane, shows no block here: the setup belongs to that computer. The Toolchain pane's **Refresh** rechecks the setup. To run it by hand with AgentMux's copy of Muse Code: `%USERPROFILE%\.agentmux\shared\cli\muse\<version>\bin\muse.exe sandbox windows setup`; `muse.exe sandbox windows check` shows whether it has run.
 - **Linux:** Bubblewrap (`bwrap`) must be installed, and your kernel must let programs create user namespaces. Most distributions package it as `bubblewrap`. Installing a package, or changing the user-namespace setting, needs administrator rights (`sudo`); most current distributions already have both, so you may have nothing to do.
 - **macOS:** no extra step and no administrator rights. Muse Code uses the sandbox that macOS has built in.
 
@@ -115,23 +115,23 @@ Open an Agent pane. The starter layout already has one; you can also click **Age
 
 - A filter bar and sort control.
 - **My Agents**: agents you've already created. Click a tile to open a panel under it, and choose **Open** to relaunch the agent and continue its conversation. See [My Agents](#my-agents) for what each tile shows and what its panel does.
-- **New Agent**: one card per harness, each a template. The harnesses you already have an agent on come first, the one you use most first, then those whose CLI is installed, then the rest. Each group is A to Z by the name on the card. Some cards carry **Free** and **Local** tags, and chips above the cards filter them (see below).
+- **New Agent**: one tile per harness, each a template. The harnesses you already have an agent on come first, the one you use most first, then those whose CLI is installed, then the rest. Each group is A to Z by the name on the tile. Some tiles carry **Free** and **Local** tags, and chips above the tiles filter them (see below).
 
-![The agent picker with no agents yet: the New Agent cards, each with its Free and Local tags, and the Free, Local and Installed chips above them](../../assets/screenshots/agent/agent-picker.png)
+![The agent picker with no agents yet: the New Agent tiles, each with its Free and Local tags, and the Free, Local and Installed chips above them](../../assets/screenshots/agent/agent-picker.png)
 
 ### Agents Omarchy installed
 
-On a Linux computer with Omarchy installed, the picker also shows a group, **On this computer (Omarchy)**, with Omarchy's version when it is known. It lists the agents Omarchy installed that AgentMux can run. A card there runs the copy already on this computer; the cards under **New Agent** run AgentMux's own copy, and you can use either.
+On a Linux computer with Omarchy installed, the picker also shows a group, **On this computer (Omarchy)**, with Omarchy's version when it is known. It lists the agents Omarchy installed that AgentMux can run. A tile there runs the copy already on this computer; the tiles under **New Agent** run AgentMux's own copy, and you can use either.
 
 - Omarchy's default agent comes first, tagged **Omarchy default**. If the default isn't one AgentMux can run, the group says so; if you haven't chosen one, it shows the command to choose it, `omarchy default agent <name>`.
-- Each card says **Signed in** (with the plan, when Omarchy's record has one) or **Sign-in needed**. That comes from Omarchy's own record; AgentMux reads no credential for it.
-- A card whose command isn't on `PATH` says AgentMux can't run this computer's copy yet.
+- Each tile says **Signed in** (with the plan, when Omarchy's record has one) or **Sign-in needed**. That comes from Omarchy's own record; AgentMux reads no credential for it.
+- A tile whose command isn't on `PATH` says AgentMux can't run this computer's copy yet.
 
-For Claude Code, Codex CLI and Grok Build, an agent made from an Omarchy card starts through Omarchy's own account command and uses the sign-in you already have, with no config folder of AgentMux's. Switch accounts in Omarchy's agents panel, and sign in on this computer first when the card says **Sign-in needed**. The other harnesses keep their own sign-in in AgentMux, so you sign in once more when you create one.
+For Claude Code, Codex CLI and Grok Build, an agent made from an Omarchy tile starts through Omarchy's own account command and uses the sign-in you already have, with no config folder of AgentMux's. Switch accounts in Omarchy's agents panel, and sign in on this computer first when the tile says **Sign-in needed**. The other harnesses keep their own sign-in in AgentMux, so you sign in once more when you create one.
 
 ### Free and Local tags
 
-A **Free** tag on a card means the harness has a way to use it at no cost: GitHub Copilot CLI, OpenCode and Grok Build.
+A **Free** tag on a tile means the harness has a way to use it at no cost: GitHub Copilot CLI, OpenCode and Grok Build.
 
 A **Local** tag means the CLI's own documentation describes using a model that runs on this computer, through Ollama or LM Studio for example. Hover a tag for its tooltip:
 
@@ -140,13 +140,13 @@ A **Local** tag means the CLI's own documentation describes using a model that r
 
 The tags repeat what the vendors' pages say on the day it was read, and free offers change fast. A claim not checked for 30 days says "checked *N* days ago, may have changed". After 90 days the Free tag turns grey and says "Not re-checked since *date*".
 
-The chips **Free**, **Local** and **Installed** above the cards narrow the grid to the cards that have that tag, or whose CLI is installed. Select more than one to keep only the cards that pass all of them.
+The chips **Free**, **Local** and **Installed** above the tiles narrow the grid to the tiles that have that tag, or whose CLI is installed. Select more than one to keep only the tiles that pass all of them.
 
-A chip's count is how many cards you would see with it selected, and a line says "*N* of *M* shown" when a filter is on. The filters aren't remembered between visits, and they wait while a card's panel is open. **Clear filters** appears when none match.
+A chip's count is how many tiles you would see with it selected, and a line says "*N* of *M* shown" when a filter is on. The filters aren't remembered between visits, and they wait while a tile's panel is open. **Clear filters** appears when none match.
 
 ### Using a provider with a free sign-in
 
-For GitHub Copilot CLI and OpenCode, the panel under the card ends with a guide, **Use *name* for free**, just above **Cancel** and **Create and start**, when you have no account for that provider. The guide gives:
+For GitHub Copilot CLI and OpenCode, the panel under the tile ends with a guide, **Use *name* for free**, just above **Cancel** and **Create and start**, when you have no account for that provider. The guide gives:
 
 - what is free and its limits
 - **Open the sign-up page** (which opens in your browser, not in a pane)
@@ -165,11 +165,11 @@ It also has **See plans**, the steps to follow and when it was checked. The step
 
 Grok Build has no sign-in check AgentMux can run, so the guide stays until you have an account for it.
 
-### The card's panel
+### The New Agent tile's panel
 
-Clicking a card opens a panel under it, pushing the cards below it down; click the card again, or press `Esc`, to close it.
+Clicking a tile opens a panel under it, pushing the tiles below it down; click the tile again, or press `Esc`, to close it.
 
-The panel shows only the steps that apply: the prerequisites and the install above, then the new agent's fields. It makes a new, independent agent and leaves the template unchanged, and what you type is kept if you open another card and come back.
+The panel shows only the steps that apply: the prerequisites and the install above, then the new agent's fields. It makes a new, independent agent and leaves the template unchanged, and what you type is kept if you open another tile and come back.
 
 ![The New Claude Code agent panel: Name, Runtime, Model and Model Vendor / Custom Endpoint fields, above Cancel and Create and start](../../assets/screenshots/agent/agent-new-form.png)
 
@@ -384,7 +384,7 @@ The pane header shows the agent as a tab, with its name and its provider's logo.
 
 Type `/shutdown` (also `/quit` or `/exit`) in the message box to shut the agent down gracefully. AgentMux releases the agent's work claims, stops the shells it started and closes its tab.
 
-The conversation is kept: pick the agent in **My Agents** to resume it. A relaunched agent continues its most recent conversation, and the conversation belongs to the agent, not to the pane that hosts it. For a fresh one, use **Start a new session** on the agent's card, which archives the current one.
+The conversation is kept: pick the agent in **My Agents** to resume it. A relaunched agent continues its most recent conversation, and the conversation belongs to the agent, not to the pane that hosts it. For a fresh one, use **Start a new session** on the agent's tile, which archives the current one.
 
 Closing an agent pane, with its close button or a shortcut, does **not** end its agent (see [Agents keep running without a pane](#agents-keep-running-without-a-pane)).
 

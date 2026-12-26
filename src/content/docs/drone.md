@@ -19,27 +19,27 @@ The pane has two sections at the top: **Drones** first and by default, then **Ru
 
 ## Drones
 
-The **Drones** section holds the cards and the builder. Choose **Drones** at the top of the Drone pane.
+The **Drones** section holds the tiles and the builder. Choose **Drones** at the top of the Drone pane.
 
-### The cards
+### The tiles
 
-The **Drones** section opens on cards, not on the canvas. A **Filter drones** box and a sort menu (**Recently used** or **Name**) sit at the top, and two groups of cards follow:
+The **Drones** section opens on tiles, not on the canvas. A **Filter drones** box and a sort menu (**Recently used** or **Name**) sit at the top, and two groups of tiles follow:
 
-- **My drones** lists each drone you or an agent saved. Click a card to open the drone on the canvas. With no drone yet, the group explains what a drone is. A card shows:
+- **My drones** lists each drone you or an agent saved. Click a tile to open the drone on the canvas. With no drone yet, the group explains what a drone is. A tile shows:
   - the drone's name,
   - its description (or "{n} steps"),
   - whether it is **On** (one of its triggers is on), **Off**, **Running** or **Needs you**,
   - when it last ran and how it ended ("Ran {time} · ok", "Running now", "Has not run yet"),
   - and "Made by {agent}" when an agent made it.
-- **Templates** lists the [templates](#drone-templates) AgentMux ships, then **Blank**. A template card shows:
+- **Templates** lists the [templates](#drone-templates) AgentMux ships, then **Blank**. A template tile shows:
   - what it does,
   - what starts it (**On a schedule**, **When something happens**, **When a request arrives**, **When a file changes**, **When a web address changes**, **When AgentMux does something** or **From a button**),
   - what it touches (**Tells an agent**, **Files a task**, **Changes something outside**, **Uses a Vault credential**, **Runs an agent**),
   - and its state: **Approved**, **Asks first**, **Changed since approved** or **Invalid**.
 
-  Click a template that is **Approved** to make your own copy of it at once: it opens on the canvas, switched off, and is listed under **My drones**. Click one that **Asks first** or has **Changed since approved** to read what it will do under the card and approve it; approving makes the drone and opens it the same way. Settings you have not given are left empty, to fill in on the canvas. **Blank** opens a new drone with one empty **Agent** block. The templates for developing AgentMux itself are folded under **For developing AgentMux ({count})**.
+  Click a template that is **Approved** to make your own copy of it at once: it opens on the canvas, switched off, and is listed under **My drones**. Click one that **Asks first** or has **Changed since approved** to read what it will do under the tile and approve it; approving makes the drone and opens it the same way. Settings you have not given are left empty, to fill in on the canvas. **Blank** opens a new drone with one empty **Agent** block. The templates for developing AgentMux itself are folded under **For developing AgentMux ({count})**.
 
-Above the cards a line says you can ask any of your agents to make a drone, and it appears here. A note under the templates says that a block that changes something outside AgentMux, or reads a credential from the Vault, is listed on its card. It asks for your OK the first time it runs.
+Above the tiles a line says you can ask any of your agents to make a drone, and it appears here. A note under the templates says that a block that changes something outside AgentMux, or reads a credential from the Vault, is listed on its tile. It asks for your OK the first time it runs.
 
 ### The open drone
 
@@ -47,7 +47,7 @@ An open drone shows a top bar, the **When to run** card, the layout controls and
 
 - **Untitled Drone**: the drone's name.
 - One chip per block type, all eighteen: **Variables**, **Agent**, **Message**, **Task**, **Notify**, **App query**, **Spawn**, **API**, **Run**, **Transform**, **Condition**, **Once**, **Join**, **For each**, **Wait**, **Drone**, **Approval** and **Response**. Drag a chip onto the canvas, or click it to add the block at the centre. In a thin pane the chips collapse to icons.
-- **Back to drones** returns to the cards. **New** starts a blank drone, **From a template…** opens [New from a template](#drone-templates), and **Save** saves the drone with its triggers.
+- **Back to drones** returns to the tiles. **New** starts a blank drone, **From a template…** opens [New from a template](#drone-templates), and **Save** saves the drone with its triggers.
 - **▶ Run** saves the drone and runs it by hand. It is off until the drone has exactly one **Response** block, and its tooltip says what is missing. A run by hand has no dollar cap.
 
 A run that waits for your answer shows an **Approval needed** card above the canvas.
@@ -714,7 +714,7 @@ Its graph is checked when it is read: at most 100 blocks and 300 edges, and no *
 
 To use one, do any of these:
 
-- Click its card in the Drone pane's **Templates** group.
+- Click its tile in the Drone pane's **Templates** group.
 - Choose **From a template…** on the canvas's top bar.
 
 The **New from a template** panel lists each template with its state: **Approved**, **Needs approval**, **Changed since approved** or **Invalid**.
