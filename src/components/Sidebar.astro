@@ -1,0 +1,135 @@
+---
+/*
+  Starlight's own menu with another memory. Starlight's SidebarPersister reopens on every page exactly the groups that
+  were open on the last one, so the new page's own group could be closed. Here:
+
+  - What a reader opens or closes themselves stays so on every page and after a refresh, in every tab (localStorage).
+    A group is remembered by its path of labels, so a change of the menu loses only what was renamed or moved.
+  - The groups holding the page being read are open on arriving at it, without that being remembered. Closed there, they
+    stay closed when that same page is refreshed (sessionStorage), and open again on the next arrival.
+  - The menu's scroll position is kept (sessionStorage), and the current page's link is brought into view when it is
+    outside it. Only the menu scrolls, never the page.
+
+  Nothing moves after the first paint: each group is set as it is parsed, through the <sl-sidebar-restore> element that
+  Starlight puts in every group, and the scroll position right after the list. On a phone the menu is a popover with no
+  layout until it is opened, so its scroll position is set in the frame that opens it. With storage blocked, or a stored
+  value that makes no sense, only the current groups are open. scripts/check-menu-memory.mjs checks all of this.
+*/
+import MobileMenuFooter from 'virtual:starlight/components/MobileMenuFooter';
+import SidebarSublist from '@astrojs/starlight/components/SidebarSublist.astro';
+
+const { sidebar } = Astro.locals.starlightRoute;
+
+/** The keys of the groups holding the current page, outermost first: the same path of labels the script makes. */
+function currentGroups(entries: typeof sidebar, path: string[] = []): string[] | undefined {
+	for (const entry of entries) {
+		if (entry.type === 'link') {
+			if (entry.isCurrent) return path.map((_, i) => path.slice(0, i + 1).join(' > '));
+			continue;
+		}
+		const found = currentGroups(entry.entries, [...path, entry.label]);
+		if (found) return found;
+	}
+}
+const current = JSON.stringify(currentGroups(sidebar) ?? []);
+---
+
+{/* `aria-hidden` on the scripts: Safari with VoiceOver can read them out (webkit.org/b/283645). */}
+<script is:inline aria-hidden="true" data-current={current}>
+  (() => {
+    const pane = document.getElementById('starlight__sidebar');
+    if (!pane) return;
+    const current = JSON.parse(document.currentScript.dataset.current);
+    const read = (store, key) => {
+      try {
+        const value = JSON.parse(window[store].getItem(key));
+        return value && typeof value === 'object' && !Array.isArray(value) ? value : {};
+      } catch { return {}; }
+    };
+    const write = (store, key, value) => {
+      try { window[store].setItem(key, JSON.stringify(value)); } catch {}
+    };
+
+    const keyOf = (group) => {
+      const path = [];
+      for (let g = group; g; g = g.parentElement.closest('details')) {
+        const summary = g.querySelector('summary');
+        path.unshift((summary.querySelector('.large') ?? summary).textContent.trim());
+      }
+      return path.join(' > ');
+    };
+
+    let toggled = read('localStorage', 'menu-groups');
+    let closedHere = read('sessionStorage', 'menu-closed-here');
+    const arrive = () => {
+      closedHere = { page: location.pathname, groups: [] };
+      write('sessionStorage', 'menu-closed-here', closedHere);
+    };
+    if (closedHere.page !== location.pathname || !Array.isArray(closedHere.groups)) arrive();
+
+    const restore = (group) => {
+      const key = keyOf(group);
+      if (current.includes(key)) group.open = !closedHere.groups.includes(key);
+      else if (typeof toggled[key] === 'boolean') group.open = toggled[key];
+    };
+    if (!customElements.get('sl-sidebar-restore')) {
+      customElements.define('sl-sidebar-restore', class extends HTMLElement {
+        connectedCallback() {
+          const group = this.closest('details');
+          if (group) restore(group);
+        }
+      });
+    }
+
+    // A click on a group's label, by mouse, touch or keyboard: only a reader makes one. The group changes after it.
+    pane.addEventListener('click', (event) => {
+      const group = event.target.closest('summary')?.parentElement;
+      if (!group || event.defaultPrevented) return;
+      const key = keyOf(group), open = !group.open;
+      toggled = { ...read('localStorage', 'menu-groups'), [key]: open };
+      write('localStorage', 'menu-groups', toggled);
+      if (!current.includes(key)) return;
+      closedHere.groups = closedHere.groups.filter((k) => k !== key).concat(open ? [] : key);
+      write('sessionStorage', 'menu-closed-here', closedHere);
+    });
+
+    // A page the browser kept whole is shown as it was left: what was toggled since is applied on coming back to it.
+    addEventListener('pageshow', (event) => {
+      if (!event.persisted) return;
+      toggled = read('localStorage', 'menu-groups');
+      arrive();
+      pane.querySelectorAll('details').forEach(restore);
+    });
+
+    const shown = () => pane.getClientRects().length > 0;
+    let placed = false;
+    const place = () => {
+      if (!shown()) return;
+      const { top } = read('sessionStorage', 'menu-scroll');
+      if (typeof top === 'number') pane.scrollTop = top;
+      if (placed) return;
+      placed = true;
+      const link = pane.querySelector('[aria-current="page"]');
+      if (!link?.getClientRects().length) return;
+      const p = pane.getBoundingClientRect(), l = link.getBoundingClientRect();
+      if (l.top < p.top || l.bottom > p.bottom) pane.scrollTop += l.top - p.top - p.height / 2;
+    };
+    const save = () => shown() && write('sessionStorage', 'menu-scroll', { top: pane.scrollTop });
+    addEventListener('pagehide', save);
+    pane.addEventListener('beforetoggle', (event) => {
+      if (event.newState === 'open') requestAnimationFrame(place);
+      else save();
+    });
+    pane.addEventListener('menu-parsed', place, { once: true });
+  })();
+</script>
+
+<SidebarSublist sublist={sidebar} />
+
+<script is:inline aria-hidden="true">
+  document.getElementById('starlight__sidebar')?.dispatchEvent(new Event('menu-parsed'));
+</script>
+
+<div class="md:sl-hidden">
+  <MobileMenuFooter />
+</div>

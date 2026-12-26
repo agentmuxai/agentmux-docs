@@ -51,14 +51,15 @@ What AgentMux doesn't change:
 | Call | Destination | What is sent | When |
 |---|---|---|---|
 | AgentMux update check and download | `github.com` (the releases page and API, then the release file and its signed manifest) | An ordinary HTTPS request for the latest release | A minute after start and about every six hours, with the download in the background; switch off with `update:auto` and `update:autodownload`. See [Update model](/security/update-model/) |
-| Claude model list | `https://api.anthropic.com/v1/models` | A Claude login token | At each launch and whenever a model menu opens, with the login of any signed-in Claude account (in `~/.agentmux/shared/providers/claude/` or an account's own folder; at most four are tried) or `CLAUDE_CODE_OAUTH_TOKEN` (`crates/srv-core/src/backend/model_catalog.rs`) |
 | DeepSeek account balance | `https://api.deepseek.com/user/balance` | The DeepSeek API key from the Vault entry labelled **DeepSeek API key**, in one request header | About every five minutes, only while an agent runs on the DeepSeek Harness and the Vault holds that entry (`crates/srv-core/src/backend/dsh_balance.rs`) |
 | Background model calls | Anthropic, through the Claude agent's own CLI | Excerpts of that agent's conversation | See [Background model calls](#background-model-calls) |
+| Supervisor verdicts | Anthropic, on the judging Claude account (or that agent's own model server), or the route model or local model server that [`supervisor:judge`](/fleet/#who-judges) uses | The end of the supervised agent's conversation and, when it holds Kanban tasks, their titles, the start of their briefs and the state of their pull requests | Only for agents the Supervisor is on for, when a turn ends or looks stuck. **Off by default** (`supervisor:enabled`); once on, a worker holding a task is put in Steady unless `supervisor:autoworkers` is off |
 | Link favicons | `https://www.google.com/s2/favicons?domain=<host>` | The hostname of each result | Whenever an agent's web-search or web-fetch results are shown |
 | Markdown images | The image's own server | An ordinary image request | Whenever rendered Markdown contains an image URL |
 | Browser pane Home page | `https://agentmux.ai` | An ordinary page load | When a browser pane opens without a URL |
 | Browser address bar | Your default search engine (Google) | Each edit of what you type, before you press Enter, to get suggestions; on Enter, text that isn't a URL is searched | Suggestions are on by default, as in Chrome. Turn them off with **Settings ▸ Browser ▸ Search suggestions while typing** (`browser:searchsuggestions`); then only the search on Enter is sent. Incognito tabs never ask for suggestions. See [Suggestions as you type](/browser-pane/#suggestions-as-you-type) |
 | MuxBus Cloud | `wss://muxbus-ws.agentmux.ai`, `https://muxbus.agentmux.ai` | Your local agent names (to subscribe), relayed message bodies and sender names, keep-alives. Agent leases, renewed every 20 seconds per registered agent, with this machine's hostname, channel and AgentMux version. Each agent's WAN public key, certified by this install and labelled with the install's id and hostname, for the account's key directory; and, on messages whose signature is carried, that signature and the ids it covers | **Only after you sign in**; from then on, at every launch until you sign out |
+| This computer's entry in your device list | `https://muxbus.agentmux.ai` | Hostname, platform, channel and AgentMux version, how many channels are running, and for each agent its name, whether it is native or in a container, its state and its one-line summary of what it is working on | **Only while signed in to MuxBus Cloud**: at start, on changes and about once a minute. On by default: `cloud:publishpresence` turns the entry off, and `swarm:sharesummaries` leaves the summaries out. A headless server does the same; dev builds and isolated homes don't ([Publish this computer to my devices](/lan-discovery/#publish-this-computer-to-my-devices)) |
 | LAN discovery | Your local network | See [Network exposure](/security/network-exposure/#mdns-and-the-udp-probe-what-they-reveal) | **Only with LAN discovery on** (off by default) |
 | Remote operations and fleet Global Memory | Other AgentMux machines on your local network that this one has proven | Signed requests from your agents (start or stop an agent, accounts, tasks, logs) and the Global Memory entries whose reach is `fleet`: name, instructions and context files | **Only with LAN discovery on.** Set `network:remote_ops` to `false` to turn off both (see [Remote operations](/lan-discovery/#remote-operations)) |
 
@@ -101,7 +102,10 @@ MCP servers are programs your agents run. What they connect to is up to them. Ag
 | LAN discovery | Off | LAN listeners, mDNS, UDP discovery, messages to and from LAN peers, remote operations |
 | `network:remote_ops` | On (needs LAN discovery) | Whether this machine carries out typed requests from agents on other machines, and takes part in the fleet Global Memory sync |
 | MuxBus Cloud sign-in | Signed out | All MuxBus traffic |
+| `cloud:publishpresence` | On (needs a MuxBus Cloud sign-in) | This computer's entry in your device list |
+| `swarm:sharesummaries` | On | Each agent's one-line summary of its work, shown to your signed-in devices and, with LAN discovery on, to your network |
 | `agent:continuity` (per agent pane) | On for Claude agents with a definition | Continuity-summary model calls |
+| `supervisor:enabled` | Off | Supervisor verdicts, which send an agent's conversation to a judge |
 | Voice engine | Groq (inactive without a key) | Where audio is sent |
 | Messaging bridges | Off | Discord, Telegram, Slack, WhatsApp |
 | Crash reporting | Not applicable: it doesn't exist | — |
@@ -109,7 +113,7 @@ MCP servers are programs your agents run. What they connect to is up to them. Ag
 
 ## Offline and air-gapped use
 
-**The AgentMux app itself works offline:** terminals, editors, layout, stored conversations, and local agent-to-agent messaging. Calls that need the network degrade: the Claude model list falls back to a built-in one, favicons don't load, MuxBus is unavailable.
+**The AgentMux app itself works offline:** terminals, editors, layout, stored conversations, and local agent-to-agent messaging. Calls that need the network degrade: favicons don't load, MuxBus is unavailable.
 
 **Agents need a model endpoint.** Without network access to a provider, an agent can't work. What AgentMux itself supports:
 
@@ -136,7 +140,6 @@ Remove or pre-install the default MCP servers, which are otherwise downloaded on
 
 **Source-of-truth references**:
 - `crates/srv/src/server/service/client.rs` — `TelemetryUpdate` accepted and ignored
-- `crates/srv-core/src/backend/model_catalog.rs`, `crates/srv/src/server/providers_handlers.rs` — model-list call
 - `crates/srv/src/server/app_api/session.rs`, `crates/srv-core/src/backend/continuity_state.rs` — background model calls
 - `crates/srv-core/src/muxbus/cloud_subscriber.rs`, `crates/srv-core/src/muxbus/relay.rs`, `crates/srv-core/src/muxbus/pkce.rs`, `crates/srv-core/src/muxbus/wan_lease.rs`, `crates/srv-core/src/muxbus/wan_publish.rs` — MuxBus Cloud
 - `crates/srv-core/src/identity/key_validator.rs`, `crates/srv-core/src/identity/oauth_client.rs` — validation and OAuth

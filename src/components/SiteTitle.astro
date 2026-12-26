@@ -14,16 +14,20 @@ const href = locale ? `/${locale}/` : '/';
 
 <style>
   /* The same wordmark as the landing page header (agentmux.ai): Archivo, heavy and condensed, set as written (not upper case),
-     1.75rem, tracking -0.012em, 0.6rem between the mark and the text. The colours stay the theme's two: "Agent" in the accent, "Mux" in white (dark text on the light theme). */
+     1.75rem, weight 700 like the landing header (one step under the face's 900), tracking -0.012em, 0.6rem between the mark and the text. The colours stay the theme's two: "Agent" in the accent, "Mux" in white (dark text on the light theme). */
   .agentmux-wordmark {
     font-family: "Archivo Variable", "Archivo Fallback", system-ui, sans-serif;
     font-size: 1.75rem;
-    font-weight: 900;
+    font-weight: 700;
     font-stretch: 62%;
     letter-spacing: -0.012em;
     line-height: 1;
     gap: 0.6rem;
     color: var(--sl-color-white);
     text-decoration: none;
+  }
+  /* Level with the mark: the face sits its capitals high in the line box, so the text is set down until the middle of the capitals is the middle of the mark (measured at 4x: the capitals sat 2.6 css px above the mark's middle). */
+  .agentmux-wordmark .sl-site-title-text {
+    transform: translateY(0.093em);
   }
 </style>

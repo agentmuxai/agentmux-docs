@@ -22,7 +22,7 @@ Installing a widget copies it in; it doesn't run yet. AgentMux first shows you w
 
 ![Settings → Widgets: the Notes widget waiting for approval, with its prompt: who made it (not signed), and what it can do](../../assets/screenshots/memory/settings-widget-approval.png)
 
-It runs once you approve it, and only the version you approved. If any of its files change later (an update, an edit), it stops running and asks you again, showing the new version.
+It runs once you approve it, and only the version you approved. When you update it from the catalog, the approved version keeps running until you approve the new one. If any of its files change later (an update, an edit), it stops running and asks you again, showing the new version.
 
 You approve a widget you install yourself, in AgentMux's own window.
 
@@ -57,6 +57,10 @@ Most widgets are **sandboxed**. A sandboxed widget is a web page running in an i
 | `links:open` | Open web pages in a browser pane next to it |
 | `panes` | Open other kinds of panes |
 | `agents:read` | See your agents' names and whether they're working |
+| `agents:details` | See what your agents are doing and what they cost: seats and leads, status lines, tasks, today's spend and plan use. For agents on your other computers, only their names, states and seats, and which computer they are on. |
+| `agents:accounts` | See the names you gave the accounts your agents run on, never an email |
+| `waiting:read` | See what is waiting for you: its kind, which agent, and since when, and take you there when you click. Never what is asked, and it can't answer for you. |
+| `drones:read` | See your drones: their names, which agents they use, when they run, how the last run went and what they cost. Never what a drone tells its agent. |
 | `tasks:read` | See the Kanban's tasks: their titles, who is on them and where they stand |
 | `agents:send` | **Send messages to your agents.** An agent acts on what it's told, so only allow this for a widget you trust |
 
@@ -131,7 +135,7 @@ An entry in `widgets.json` that should appear only inside its group's flyout (no
 
 ### Sections
 
-Some panes have a row of sections: Connectors, Mind, Settings, Audit and the Vault. Each pane declares its sections on its manifest (`frontend/app/store/pane-sections.ts`; the Swarm's in `frontend/app/view/swarm/swarm-section.ts`). The section a pane shows is kept with the pane, under `<view>:section` (`vault:section`, for example).
+Some panes have a row of sections: Connectors, Mind, Settings, Audit and the Vault. Each pane declares its sections on its manifest (`frontend/app/store/pane-sections.ts`; Fleet's in `frontend/app/view/swarm/swarm-section.ts`). The section a pane shows is kept with the pane, under `<view>:section` (`vault:section`, for example).
 
 A `widgets.json` entry can open its pane on a section with `"section"` next to `blockdef`. Your `widgets.json` is next to `settings.json`; an entry with a new key adds one to **more** (pin it from there), and one with a built-in key replaces that one.
 
@@ -150,7 +154,7 @@ This entry adds **Cards**, which opens the Vault on its Cards and banks section:
 
 AgentMux turns `section` into the pane's section key (`"vault:section": "cards"`), and you can also write that key in `blockdef.meta` yourself.
 
-Clicking an entry for a management pane (Vault, Audit, Connectors, Mind, Settings, Swarm and the others listed under [Opening a widget again](/pane-types/#opening-a-widget-again)) brings back the pane you already have, on the entry's section, instead of opening a second one. Shift-click opens another.
+Clicking an entry for a management pane (Vault, Audit, Connectors, Mind, Settings, Fleet and the others listed under [Opening a widget again](/pane-types/#opening-a-widget-again)) brings back the pane you already have, on the entry's section, instead of opening a second one. Shift-click opens another.
 
 An entry says so with `"singleton": true`. Without it, or with `false`, it opens a new pane each time. Your own entry for one of these views keeps the behaviour of the view when it leaves `singleton` out.
 
@@ -167,7 +171,7 @@ On a section that is pinned, the menu offers **Unpin “Cards and banks” from 
 
 | Pane | View | Section key | Sections (default first) |
 |---|---|---|---|
-| Swarm | `swarm` | `swarm:section` | `supervisor` (default), `broadcast`. The Swarm shows no row of sections: either id opens the Swarm |
+| Fleet | `swarm` | `swarm:section` | `supervisor` (default), `broadcast`. Fleet shows no row of sections: either id opens Fleet |
 | The Vault | `vault` | `vault:section` | `personal` (default), `cards`, `api-keys`, `logins`, `notes`, `kept`, `activity` |
 | Connectors | `connectors` | `connectors:section` | `accounts` (default), `mcp`, `remotes` |
 | Audit | `audit` | `audit:section` | `events` (default), `conversations`, `typed`, `storage` |

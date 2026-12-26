@@ -23,7 +23,7 @@ Per-pane is what users hit by default (zoom in/out adjusts the focused pane). Ch
 Four files own the input plumbing:
 
 - [`frontend/app/store/zoom.ts`](https://github.com/agentmuxai/agentmux/blob/main/frontend/app/store/zoom.ts) — the store. Exports `zoomIn`, `zoomOut`, `zoomReset`, `zoomBlockIn`, `zoomBlockOut`, `chromeZoomIn/Out/Reset`, plus the `zoomIndicatorVisibleAtom` / `zoomIndicatorTextAtom` signals the indicator overlay reads. One file serves every platform.
-- [`frontend/app/store/keymodel.ts`](https://github.com/agentmuxai/agentmux/blob/main/frontend/app/store/keymodel.ts) — `Ctrl+/-/0` and `Cmd+/-/0` bindings call `zoomIn() / zoomOut() / zoomReset()`. Those resolve the focused block via `getFocusedBlockId()` and route to `zoomBlockIn/Out` for that block.
+- [`frontend/app/store/keymodel.ts`](https://github.com/agentmuxai/agentmux/blob/main/frontend/app/store/keymodel.ts) — `Ctrl+/-/0` and `Cmd+/-/0` bindings call `zoomIn() / zoomOut() / zoomReset()`. Those live in `zoom.ts` and zoom the focused pane, or the part of it that last had the keyboard.
 - [`frontend/app/app.tsx`](https://github.com/agentmuxai/agentmux/blob/main/frontend/app/app.tsx) — the `Ctrl+Wheel` listener at window scope. If the cursor is over chrome, routes to `chromeZoomIn/Out`; otherwise probes `target.closest("[data-blockid]")` and routes to `zoomBlockIn/Out`, passing the pointer.
   - A second listener takes `Ctrl+Shift+Wheel`. Over chrome it is the same chrome step.
   - Elsewhere it steps every zoomable pane in the window together (`zoomAllPanesIn/Out`), each from its own level, with one "All panes: …" indicator.
@@ -131,8 +131,8 @@ Zoom persists in **two layers**. The frontend only ever touches the first; the s
 `term:zoom` is a block meta key, scoped to one block. It's the value every view reads and applies live. The full lifecycle:
 
 1. User hits `Ctrl++`.
-2. `keymodel.ts` calls `zoomIn()` → `getFocusedBlockId()` → `zoomBlockIn(blockId, KEYBOARD_STEP)`.
-3. `zoomBlockIn` reads current zoom from meta, computes `stepZoom` (with skip-to-next-pixel-size logic for font-bound terminals), and calls `setBlockZoom(blockId, factor)`.
+2. `keymodel.ts` calls `zoomIn()`. `zoom.ts` picks the focused pane with `getFocusedBlockId()` and steps it by `KEYBOARD_STEP`.
+3. `stepZoom` works out the next level from the current one (with skip-to-next-pixel-size logic for font-bound terminals) and calls `setBlockZoom`.
 4. `setBlockZoom` clamps to `[0.5, 2.0]`, rounds to 0.01, and fires `SetMeta` RPC writing `term:zoom: factor` (or `null` if back at 1.0, to keep the persisted block clean).
 5. The backend persists the meta change and broadcasts a block-update event.
 6. The block atom in the renderer re-fires; every component that reads `block()?.meta?.["term:zoom"]` recomputes.

@@ -56,6 +56,10 @@ The view registration (`view: "identity"`, the pane tab `identityPaneTab`) exist
 
 A new agent takes its provider's first account, and signing in from the agent pane (**Log in**) saves the login as an account and links it. See [At launch](#at-launch). After that, an agent's account is changed from its composer strip, whether or not an account is linked yet.
 
+On Codex, Grok Build, Muse Code and Antigravity CLI, a sign-in is the computer's login for that provider, so signing in to an account also links every agent of that provider that has no account yet to it, and the sign-in reaches them. An agent already linked to another account of the provider keeps it, and an API key account is never linked this way. Claude agents are left out: an agent with no account runs on the computer's own Claude login.
+
+A Muse Code agent starts on the folder of the login it is linked to, so a new login or an account switch reaches a running Muse Code agent at its next message, without a stop and start.
+
 ### From the composer strip
 
 1. Click the login email in the strip (**Account** or **Not logged in** when there is none).
@@ -63,7 +67,7 @@ A new agent takes its provider's first account, and signing in from the agent pa
    - Beside an account that is out of quota, it says "out of quota until …" or "needs you to sign in again".
 2. Choose an account. A signed-out agent's menu also has **Log in**, which runs the browser sign-in; to sign in through a terminal, use **Sign in with terminal** on the agent's panel or failure row. A Claude, Codex, Grok or Antigravity agent's menu has **Sign in with another account…**, which signs a new account in and then moves the agent to it; Muse Code's menu does not offer it.
 
-If the agent is idle, it moves at once: its pane restarts on the new account and resumes the session. If a turn is running, the switch waits for the turn to end, and the chip shows `current → new` meanwhile. While a turn is running, **Sign in again** in a signed-out agent's menu is disabled and marked "when this turn ends", so signing in does not restart the agent mid-turn; it is available once the turn ends.
+If the agent is idle, it moves at once: its pane restarts on the new account and resumes the session. A Codex, Copilot, Grok or Gemini agent starts a new session on the new account instead, and changing back resumes the earlier one. If a turn is running, the switch waits for the turn to end, and the chip shows `current → new` meanwhile. While a turn is running, **Sign in again** in a signed-out agent's menu is disabled and marked "when this turn ends", so signing in does not restart the agent mid-turn; it is available once the turn ends.
 
 Choosing the account the agent is already on cancels a queued switch. A notice says what happened ("Switching to *name* after this turn").
 
@@ -86,7 +90,7 @@ A container agent's strip has the same menu.
 Other places that change an account use the same switch:
 
 - The can't-run panel's **Use an existing account…**.
-- The Swarm's strip for an account whose agents ran out of quota, which moves them together.
+- Fleet's strip for an account whose agents ran out of quota, which moves them together.
 
 ## How much of an account's usage is used
 
@@ -100,7 +104,7 @@ When a window of an account passes 75%, and again at 90%, the leaders of its age
 
 ## When an agent hits its usage limit
 
-When an agent's turn fails on its usage limit, AgentMux moves it, once its turn is over, to another signed-in account of the same provider that has quota. It tells the agent and its lead in one note. Switching an agent's account yourself always works.
+When an agent's turn fails on its usage limit, AgentMux moves it, once its turn is over, to another signed-in account of the same provider that has quota. It tells the agent and its lead in one note, and the agent carries on with what the limit cut off. Switching an agent's account yourself always works.
 
 It never picks:
 
@@ -112,13 +116,15 @@ It never picks:
 
 If no account qualifies, the agent stays on its account, the pane shows the usage-limit row, and a message sent to it is held and delivered once the limit resets. Set `agent:accountfailover` to `false` in [settings](/settings/#agent-settings) to turn automatic moves off for every account.
 
+A Muse Code turn that fails because the plan's quota is used up ("Subscription quota exhausted. Your usage window resets at …") is a usage limit with the reset time Muse gave, not a rate limit to retry.
+
 ## When a login expires
 
 When a login's sign-in has expired or been refused, AgentMux moves its agents by itself, once their turn is over. It looks first for another valid login of the same account. Then it looks for another signed-in account of the same provider that can run and that you haven't cleared **Fail over to this account** on.
 
 An agent whose turn stopped on the expired login is told that its last step may not have finished and to check `git status` and its pull request before it carries on.
 
-You are told once which login needs signing in again. The [Swarm's account strip](/subagent-watcher/#account-strip) shows a row for it with **Sign in again**, which opens **Connectors → Accounts**.
+You are told once which login needs signing in again. [Fleet's account strip](/fleet/#account-strip) shows a row for it with **Sign in again**, which opens **Connectors → Accounts**.
 
 `agent:accountfailover` set to `false` turns the automatic moves off.
 
@@ -170,7 +176,7 @@ Per `SPEC_IDENTITY_STORE_SPLIT_2026_08_17.md`, **the two tables live in differen
 ## See also
 
 - [Instruction sets](/instruction-sets/) — the other half of agent composition (instructions + context files)
-- [First Agent Setup](/first-agent/) — provider login flows
+- [First agent setup](/first-agent/) — provider login flows
 - [Auth flows](/auth/) — per-provider auth-dir isolation, and how each channel keeps its own sign-ins
 - [Connectors](/connectors/#accounts) — the Accounts section, where you add, edit and delete accounts
-- [Pane Types](/pane-types/) — where Identity surfaces in the UI
+- [Pane types](/pane-types/) — where Identity surfaces in the UI

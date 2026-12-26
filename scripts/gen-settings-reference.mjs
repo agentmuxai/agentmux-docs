@@ -25,7 +25,7 @@ const END = "<!-- end generated -->";
 /** The order the groups appear in (the order of the generated settings.json); a section not listed fails. */
 export const SECTION_ORDER = [
     "Terminal", "Drag and drop", "Animations", "Window", "Panes and tabs", "Keyboard", "Shell environment", "App",
-    "Telemetry", "Connections", "Notifications", "Voice input", "Attachments", "Agents", "Swarm supervisor",
+    "Telemetry", "Connections", "Notifications", "Voice input", "Attachments", "Agents", "Swarm supervisor", "Fleet supervisor",
     "Kanban", "Browser panes", "Jobs", "Disk cleanup", "Desktop control", "Files pane", "Editor", "Network", "Cloud and sharing", "Messaging", "Remembered choices",
 ];
 const PLATFORM = { windows: "Windows", macos: "macOS", linux: "Linux" };
@@ -34,6 +34,7 @@ const isFamily = (key) => /[*@<]/.test(key);
 /** Descriptions that are worded for the file's comment in a way the docs cannot use as they are: they tell the story of an
  *  earlier behaviour, or name code. The words here are the current behaviour only. */
 const REWORDED = {
+    "attachments:retentiondays": "How long a file you attached but never sent is kept: 7 days, or this many days if fewer. A file you sent is not removed by age.",
     "attachments:enabled": "Paste or drop files (images and any other kind) into the agent composer as attachments, shown as tiles above the text. When false, pasted and dropped files are copied into the working folder.",
     "agent:turnscopedtail": "Agent panes keep only the turn in flight (plus anything still running) always mounted; older messages are virtualized. When false, the last 50 messages stay mounted. Takes effect when a pane is next opened.",
     "agents:always_available": "Closing an agent's pane does not stop the agent: it keeps running and can still be messaged, until the idle and cap limits stop it. Off by false, \"false\", \"off\", \"no\", \"0\" or 0.",
@@ -41,13 +42,18 @@ const REWORDED = {
     "window:theme": "UI color theme: one of the 24 Omarchy palettes, shown in the order Omarchy lists them. The first, omarchy-anduril-bluechip, is the default, and any other value shows as the default. The look (flat, monospace, sharp corners) is Omarchy's in every palette.",
     "pane:colors": "Color per widget type, keyed by view (\"term\", \"agent\", \"browser\", ...): a palette color name (\"azure\", \"amber\", ...) replaces that widget's built-in color, null gives it none; a number 0-360 is read as the palette color nearest that hue. A pane's own Color pick and an agent's color still win. Remove a key to return to the built-in color.",
     "launcher:recent": "The widget keys opened last, newest first (at most 12): the Shortcuts pane shows these tiles first. Kept by the app; empty until a widget is opened.",
-    "supervisor:enabled": "The Swarm Supervisor's master switch. While off, nothing is judged or continued, a pane can't be set to Steady or Drive, and a mode set earlier is not read.",
+    "supervisor:enabled": "The Fleet Supervisor's master switch. While off, nothing is judged or continued, a pane can't be set to Steady or Drive, and a mode set earlier is not read.",
+    "agent:toolrowlineheight": "The line height of the tool-call rows in an agent pane, as a multiple of the row's text size: 1 is the tightest, 2 the roomiest. It follows the pane font and the zoom. A change applies to open panes.",
+    "agy:vertex:confirmed_project": "The Google Cloud project IDs the person confirmed for local billing guardrails: a list, or a single ID.",
 };
+
+/** The released app calls the Swarm pane Fleet; a description or group name in the pinned source may not yet. */
+const paneName = (text) => text.replace(/\bSwarm\b/g, "Fleet");
 
 /** A description is written for the comment in settings.json; the pointers to specs are for the code's readers, not the docs'. */
 export function forReaders(text, key) {
     if (REWORDED[key]) return REWORDED[key];
-    return String(text)
+    return paneName(String(text))
         .replace(/[;,]?\s*[Ss]ee docs\/specs\/.*$/s, "")
         .replace(/\s*\((?:see )?(?:docs\/specs\/|SPEC_)[^)]*\)/g, "")
         .replace(/\s*Default (?:true|false)\.(?=\s|$)/g, "")
@@ -125,7 +131,7 @@ export function tables(schema, baselineText) {
     for (const section of SECTION_ORDER) {
         const rows = by.get(section);
         if (!rows) continue;
-        out.push(`## ${section}`, "", "| Key | Type | Default | Allowed values | Platform | Description |", "|---|---|---|---|---|---|");
+        out.push(`## ${paneName(section)}`, "", "| Key | Type | Default | Allowed values | Platform | Description |", "|---|---|---|---|---|---|");
         for (const [key, def] of rows) {
             const platform = (def["x-platform"] ?? []).map((p) => PLATFORM[p] ?? p).join(", ") || "All";
             const left = def["x-nodefault"] && def["x-secret"] !== true && !REWORDED[key] ? ` When left out: ${def["x-nodefault"]}.` : "";

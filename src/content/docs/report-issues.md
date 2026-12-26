@@ -1,5 +1,5 @@
 ---
-title: "Report Issues"
+title: Report issues
 ---
 
 :::caution[Alpha Software]
@@ -57,9 +57,15 @@ On Linux and macOS the `~/.agentmux` folder is readable only by your user accoun
 
 ### If the window hangs on Windows
 
-If the AgentMux window stops responding on Windows, the launcher saves a small diagnostic dump of it to `%LOCALAPPDATA%\CrashDumps\agentmux-host-hang\<instance>\`, keeping the newest 5 per instance. A window counts as unresponsive when its UI thread misses two liveness checks in a row, so after one to two minutes.
+If the AgentMux window stops responding on Windows, the launcher saves a small diagnostic dump of it to `%LOCALAPPDATA%\CrashDumps\agentmux-host-hang\<instance>\`, keeping the newest 3 per instance; writing a new one also deletes any older than 7 days. A window counts as unresponsive when its UI thread misses two liveness checks in a row, so after one to two minutes.
 
-It holds thread and handle information, not the window's full memory, and nothing is killed. If you had to end a hung AgentMux, look there and attach the newest `.dmp` file (`crates/launcher/src/host_hang_dump.rs`).
+It holds thread and handle information, not the window's full memory, and nothing is killed (`crates/launcher/src/host_hang_dump.rs`).
+
+:::caution[Don't post a dump]
+A dump holds thread stacks, which can hold passwords, keys or other text that was in use when it was written. Don't attach a `.dmp` file, from this folder or any other, to a GitHub issue or to Discord. If you had to end a hung AgentMux, say in your report that you have a dump.
+
+If what you found is a security problem, [report it privately](https://github.com/agentmuxai/agentmux/security/advisories/new) instead of opening an issue.
+:::
 
 ### Copy error details
 

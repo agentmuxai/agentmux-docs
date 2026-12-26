@@ -25,7 +25,7 @@ An agent is a container agent when you pick **Container (runs in Docker)** in th
   - For Podman, `systemctl --user enable --now podman.socket` starts its Docker-compatible socket.
 - **Six harnesses have a container build:** Claude Code, Pi, OpenCode, Grok Build, Hermes Agent and DeepSeek Harness.
   - Codex CLI, GitHub Copilot CLI, Gemini CLI, Antigravity CLI and Muse Code run only as Native agents. Their option reads "Container (runs in Docker) — not available for *name*", the panel says "*name* can only run as a Native agent.", and changing the harness in the panel moves **Runtime** back to **Native (runs on this computer)**.
-  - Every other way of making one answers the same, whatever the harness: `Agents` `create`, `Agents` `spawn` and the New Agent command refuse a container agent of those harnesses with "*name* can only run as a Native agent.", and a turn for such an agent is refused in its pane with the same line.
+  - Every other way of making one answers the same, whatever the harness: `Agents` `create`, `Agents` `spawn` and the New Agent command refuse a container agent of those harnesses with "*name* can only run as a Native agent.", and a turn for such an agent is refused in its pane with the same line. Opening or starting an agent already set to run in a container that way is refused too, with "*harness* runs on this computer, not in a container. Set this agent's runtime to Native to run it."
   - Claude Code's CLI is installed in the container on its first turn. The other five run from one shared, read-only copy of their CLI per computer, which AgentMux installs the first time one is needed; every container of that harness mounts it. A harness keeps its own files in a folder of the agent's own volume.
 - **The new-agent form preselects the container runtime** when the harness has a container build, Docker is running and the harness's image can be downloaded, and nothing in your last choice says otherwise. Grok Build and DeepSeek Harness are the exception: they start as Native agents unless you choose **Container (runs in Docker)**, because their usual sign-in isn't carried into a container (see [Harnesses in a container](#harnesses-in-a-container)).
   - With no earlier choice of yours it follows `agents:defaultruntime`, as `Agents` `spawn` and `create` do: anything but `native` preselects a container.
@@ -116,11 +116,15 @@ A failed start says **Couldn't start the container** with the reason. A download
 
 A new container agent sends its starter prompt by itself once you sign in.
 
+If Docker isn't running when you open a new container agent, the pane says so once and the agent starts when Docker is back. A message you send meanwhile returns to the message box.
+
 ### The image follows AgentMux
 
 A container keeps the image it was made from, so after you upgrade AgentMux it can run an older one. When it does, and the agent is idle, AgentMux removes the container and starts the next one from the current image, and the pane says "Updated the container to the <version> image".
 
 Your workspace and Personal Memory are kept. Tools you installed inside the container are installed again.
+
+AgentMux also rebuilds a container whose setup has changed, and the pane says so. The same things are kept, and anything installed inside the old container is gone.
 
 If a turn is running, or you want it now, the pane shows "This container uses the <version> image" with an **Update container** button. The button refuses while a turn is running and says so. It does nothing for an agent pinned to a version or running its own image, and says so.
 
@@ -287,15 +291,28 @@ When at least one grant is open to an agent, AgentMux also copies the host's own
 
 ## Accounts and sign-in
 
+A container agent's Runtime menu offers **Bypass** and **Plan** only, because nothing inside a container can answer a permission prompt.
+
 A container agent keeps its account menu, so you can switch its account like a Native agent's, and the account chip shows even before an account is linked.
 
 An agent that hits its usage limit moves to another signed-in account of its provider unless you cleared **Fail over to this account** on it; `agent:accountfailover` turns the moving off.
 
-Claude Code in a container signs in with the account bound to the agent. The container holds its own copy of that account's sign-in, never the account's file. AgentMux stages the copy when the container starts (on a Mac, from that account's entry in the Keychain, and only that one).
+A Claude container agent signs in to Claude itself, inside its container. Your computer's own Claude sign-in is never copied into a container.
 
-A token refresh made in one container reaches the account and the other containers' copies of it at once, and a copy the account has moved on from is replaced.
+When it isn't signed in, its pane says so. To sign it in:
 
-If the account has no sign-in to copy, the agent stops before the image download. A message tells you to sign in under Connectors → Accounts, or bind an account that uses an API key. An agent on a [model route](/model-routes/) is billed to the route's key and needs no Claude sign-in of its own, so it starts without one.
+1. Click the pane's sign-in button, or type `/login`. The agent's **Shell** drawer opens and AgentMux types `claude auth login` there. The shell runs inside the container.
+2. Finish the sign-in: your browser opens for it, and the Shell drawer shows anything it asks for.
+
+If the drawer isn't at an empty prompt, nothing is typed: finish the sign-in already running there, or run `claude auth login` yourself. A Docker error there means the agent's container isn't running: send the agent a message to start it, then try again.
+
+The message you sent is kept, and is sent once you're signed in. If it comes back to the message box instead, press **Enter** to send it.
+
+A container agent that has no Claude account yet shows the pane's usual sign-in first, which gives it the account. Then sign its container in as above.
+
+One sign-in serves every container agent on the same Claude account on that computer, including ones you make later, and it stays when you upgrade AgentMux. Each Claude account your container agents use needs this once.
+
+An agent whose account uses an API key, or that is on a [model route](/model-routes/), needs no Claude sign-in.
 
 ## What a container agent can do
 

@@ -112,7 +112,7 @@ Full reference: [`docs/MUXLOG.md`](https://github.com/agentmuxai/agentmux/blob/m
 
 `muxlog` is history — logs already written to disk. `muxspect` is its **live** sibling.
 
-It answers "what is this instance's agent pane doing **right now**": controller lifecycle, the OS process tree behind a block, and how stale that view is. It reads the same `ProcessBroker` computation the app's own Swarm pane uses, so it never invents a second, independent view of process/turn state.
+It answers "what is this instance's agent pane doing **right now**": controller lifecycle, the OS process tree behind a block, and how stale that view is. It reads the same `ProcessBroker` computation the app's own Fleet pane uses, so it never invents a second, independent view of process/turn state.
 
 ```bash
 node ~/.agentmux/shell/muxspect.mjs list
@@ -258,6 +258,28 @@ The page writes timing lines that start with `[perf]` to the host log, through t
 | `[perf] control click-to-paint` | A click on a pane's Minimize, Maximize or Close: the action, the pane kind, the time to paint, the input delay, the handler time and the worst frame |
 | `[perf] stall-record` | One record of the last 15 seconds of what the page was doing, written when a stall of 250 ms or more happens (at most once in 30 s): long frames with their slowest scripts, long tasks, key times and IPC call names and times |
 
+## Agents reading this AgentMux (Debug attach)
+
+An agent can attach, read-only, to the AgentMux you are using and read the same kind of numbers as the `[perf]` lines above while you work: frame and typing timings, how often hot code re-ran, IPC timings, page size, process load and the sizes of what the backend holds. It reads counts, durations and sizes, never text you typed, a title, a path or an address. Nothing is changed and nothing is driven. The agent does this with the `Debug` tool (see the [MuxAPI reference](/internals/muxapi/)).
+
+- **A chip in the status bar shows every attach.** It reads "*agent* is reading this instance (*n* min). Stop" and shows only while an agent is attached, in every window. Click it to end every attach at once. Only you can; an agent ends its own attach with `Debug` `detach`.
+- **An attach is bounded.** It lasts 30 minutes unless the agent asks for less, at most 60. It is not renewed: the agent attaches again, and the chip shows it again. At most two agents are attached at once.
+- **It also ends** when the agent detaches, when the agent's pane closes or the agent stops, and when you close or upgrade AgentMux.
+- **Profile is a short CPU profile of the agent's own window.** An agent gets it only if it asked for the `profile` level when it attached. One profile runs at a time. It lasts at most 30 seconds. It is refused while you are typing or while the machine is busy, and stops early, with what it sampled, if you start typing or the machine stays busy. If the page slows down while it runs, the profile stops with what it sampled and the attach ends.
+- **Each attach and how it ended is recorded**, and the srv log has a `[debug-attach]` line for each.
+
+### Turning it off
+
+Settings ▸ **Agents** ▸ **Debug attach** has **Let agents read this AgentMux's performance** (`debug:attach:enabled`, on by default). Turn it off and every attach is refused and the ones running end within a few seconds.
+
+To keep out only some agents, list their ids in `settings.json`:
+
+```json
+{ "debug:attach:blocked": ["agent-id", "another-agent-id"] }
+```
+
+A listed agent's attach is refused and its running attach ends. Other agents are not affected. Both keys are read each time, so a change takes effect without a restart.
+
 ## Inspecting elements and opening DevTools
 
 DevTools is still the right tool for DOM/CSS inspection and network activity — just not for frontend app logs (those are the host log, above).
@@ -311,6 +333,8 @@ grep -E "HiddenSinceOpen|HwndWithoutBrowser|WRR-DRIFT|wfr:gate|wfr:runner|pendin
 `HiddenSinceOpen` and `HwndWithoutBrowser` indicate the window's lifecycle state diverged from CEF's view. `WRR-DRIFT` lines show the specific reconciliation action taken.
 
 ## Sidecar crash dumps
+
+A dump can hold passwords, keys or other text that was in use when it was written. Don't attach one to a public issue or to Discord; [say that you have one](/report-issues/).
 
 The sidecar runs as a separate process auto-spawned by the launcher (which owns its lifecycle).
 
@@ -394,5 +418,5 @@ If three checks haven't revealed the cause, **stop investigating in isolation**.
 - [Multi-instance & dev mode](/multi-instance/) — log path resolution
 - [Reducer stack](/internals/reducer-stack/) — what the dispatch ring records
 - [Persistence](/internals/persistence/) — where durable state lives, including the cross-process session lease
-- [Report Issues](/report-issues/) — when to file a bug
+- [Report issues](/report-issues/) — when to file a bug
 - [`docs/MUXLOG.md`](https://github.com/agentmuxai/agentmux/blob/main/docs/MUXLOG.md) / [`docs/MUXSPECT.md`](https://github.com/agentmuxai/agentmux/blob/main/docs/MUXSPECT.md) — full tool references in the app repo

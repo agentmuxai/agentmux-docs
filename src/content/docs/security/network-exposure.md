@@ -172,7 +172,6 @@ The launcher, the CEF host and the server talk over local IPC (`crates/launcher/
 | Destination | When |
 |---|---|
 | Your agents' model providers | Made by the agent CLIs, not by AgentMux |
-| `api.anthropic.com/v1/models` | At each launch and when a model menu opens, when a Claude login token is found |
 | `api.deepseek.com/user/balance` | About every five minutes, only while an agent runs on the DeepSeek Harness and the Vault holds a **DeepSeek API key** entry |
 | `muxbus.agentmux.ai`, `muxbus-ws.agentmux.ai` | Only after you sign in to MuxBus Cloud |
 | `registry.npmjs.org` | Installing an agent CLI; checking CLI versions in the Toolchain pane |

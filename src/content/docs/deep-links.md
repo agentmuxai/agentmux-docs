@@ -24,7 +24,9 @@ agentmux://view[/place][?key=value&…][#anchor]
 - **In an agent's reply.** A place link opens that place when you click it.
   - Its words stay as the agent wrote them.
   - When they aren't the place's own name, the real place shows beside them in muted text, so the words can't say one place while the link opens another.
+  - A place the agent names by its label, such as **Connectors > Assistants**, is a link too.
   - See [Links](/agent-pane-messages/#links).
+- **Link icons.** In conversations, Chat and the Kanban, a link shows a small icon for what it opens: an agent, GitHub, a task, a file, a place in AgentMux or a web page.
 - **In AgentMux's own text.** A notice, a button or a row that names a place links to it, and opens the pane already in the window instead of a second one.
 - **From an agent.** An agent opens a place with the `Pane` tool's `open` and a `link`, or with a `view`, `place`, `params` and `anchor` that write the same link.
   - It opens only in the agent's own tab.
@@ -84,14 +86,14 @@ Agents: yes.
 | `agentmux://kanban/pulls` | The cards with open pull requests |
 | `agentmux://kanban/board/<board>/task/<task>` | A task on a board |
 
-## Swarm
+## Fleet
 
 Agents: yes.
 
 | Link | Opens |
 |---|---|
-| `agentmux://swarm` | Swarm |
-| `agentmux://swarm/<section>` | `supervisor` or `broadcast`: either opens the Swarm |
+| `agentmux://swarm` | Fleet |
+| `agentmux://swarm/<section>` | `supervisor` or `broadcast`: either opens Fleet |
 
 ## Audit
 
@@ -112,11 +114,10 @@ Agents: yes.
 | Link | Opens |
 |---|---|
 | `agentmux://atlas` | Atlas |
-| `agentmux://drone` | Drone, on its Jobs view |
-| `agentmux://drone/jobs` | Drone, on its Jobs view |
-| `agentmux://drone/drones` | Drone, on its Drones view (the cards) |
-| `agentmux://drone/job/<job>` | Drone's Jobs view, with one job open |
-| `agentmux://drone/graph/<drone>` | Drone's Drones view, with that drone on the canvas |
+| `agentmux://drone` | Drone, on its **Drones** section |
+| `agentmux://drone/<section>` | `drones` (the cards) or `runs` |
+| `agentmux://drone/run/<run>` | Drone's **Runs** section, with one run open |
+| `agentmux://drone/graph/<drone>` | Drone's **Drones** section, with that drone on the canvas |
 | `agentmux://toolchain` | Toolchain |
 | `agentmux://tower` | Tower |
 | `agentmux://help` | Help |
@@ -146,7 +147,5 @@ These are the same as a link above:
 | `agentmux://task/<n>` | `agentmux://kanban/task/<n>` |
 | `agentmux://reviews` | `agentmux://kanban/pulls` |
 | `agentmux://history` | `agentmux://audit/conversations` |
-| `agentmux://jobs` | `agentmux://drone/jobs` |
-| `agentmux://job/<job>` | `agentmux://drone/job/<job>` |
 
 `agentmux://task/<n>` and `agentmux://agent/<id>` (an agent's pane) are also read in a reply as a link to a task or an agent: see [Names, tasks, pull requests and files](/agent-pane-messages/#names-tasks-pull-requests-and-files).

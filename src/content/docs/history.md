@@ -69,16 +69,16 @@ If the shared history store is found damaged, AgentMux tells you once.
 
 The next time AgentMux starts with no other AgentMux running, it rebuilds the store from the rows that can still be read. It puts back the conversations of agents whose rows were lost from their saved copies. The damaged file is kept next to the new one and is never deleted.
 
-**Retention** on that view says what is kept: agent history is kept forever and AgentMux deletes none of it on its own. Claude Code keeps its own session files, and AgentMux sets that cleanup to 36,500 days unless your Claude config already sets another value. Conversations archived by **New conversation** and inactive panes' archived transcripts are never pruned. The record of messages between agents is written to disk and kept (see [Audit](/audit/#events)).
+**Retention** on that view says what is kept: agent history is kept forever and AgentMux deletes none of it on its own. Claude Code also keeps session files of its own. AgentMux sets Claude Code's cleanup of them to 36,500 days unless your Claude config already sets another value, and it removes the files of ended sessions itself (see [Maintenance switches](#maintenance-switches)). Conversations archived by **New conversation** and inactive panes' archived transcripts are never pruned. The record of messages between agents is written to disk and kept (see [Audit](/audit/#events)).
 
 ### Maintenance switches
 
-Four settings in `settings.json` (see [Settings](/settings/#history-and-memory-settings)) change how the stored history is kept. All four are off by default, and none of them runs unless you turn it on:
+Four settings in `settings.json` (see [Settings](/settings/#history-and-memory-settings)) change how the stored history is kept. Two are **on** unless you set them to `false` (`history:compactmigrate` and `history:sessionfilesweep`), and two are off unless you turn them on:
 
 - `history:compactmigrate` rewrites each agent's saved conversation into its compact form in the background, one file at a time. It removes the streaming fragments and keeps every other line byte for byte, and it never edits the old file in place.
 - `history:compactmigratedryrun` does the same as a check only: it reads every agent's saved conversation, plans and verifies the result, writes nothing and logs counts. It runs without `history:compactmigrate`.
 - `history:sessionfilereport` writes a table beside the history store that lists the Claude session files no segment log names, with each one's size and age and whether it can be removed, and why. It removes nothing and changes nothing.
-- `history:sessionfilesweep` removes the files of an agent's ended Claude sessions (the agent moved to another session, or its newest session went unused for `agent:rawsessionidledays`) once the history AgentMux keeps is proved to hold what they hold.
+- `history:sessionfilesweep` removes the files of an agent's ended Claude sessions (the agent moved to another session, its newest session went unused for `agent:rawsessionidledays`, or the agent was deleted) once the history AgentMux keeps is proved to hold what they hold. A newest session counts as unused after 7 days by default (30 at most). Claude can't resume a removed session: the agent starts a new one with a summary of the conversation from AgentMux's history. Set it to `false` to keep the files.
 
 ## Bringing your history in
 
@@ -89,4 +89,4 @@ The whole flow (the dry run, the import, the domain map, the proposed team, your
 ## See also
 
 - [Audit](/audit/): the pane these sections are in, and its **Events** section
-- [Swarm](/subagent-watcher/): what agents are doing now
+- [Fleet](/fleet/): what agents are doing now

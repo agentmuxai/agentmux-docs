@@ -10,7 +10,7 @@ AgentMux runs inside Chromium, and Chromium puts web pages in **renderer process
 **Not every pane has its own renderer. Every window does, and every browser pane does. Every other pane shares its window's renderer.**
 
 - A **window** (the main window, a second window, a torn-off floating pane) is one Chromium browser that loads the AgentMux frontend. It gets one renderer.
-  - **All of that window's tabs, and every pane in them except browser panes, run in that one renderer:** agents, terminals, editors, files, Swarm, Tower, settings and widgets.
+  - **All of that window's tabs, and every pane in them except browser panes, run in that one renderer:** agents, terminals, editors, files, Fleet, Tower, settings and widgets.
 - A **[browser pane](/browser-pane/)** is a separate Chromium browser that the host creates and lays over the window. Its web page runs in **its own renderer**, and sometimes in more than one (see [Browser panes](#browser-panes)).
   - The window's renderer only holds the pane's frame: the bar with the address and buttons, and an empty placeholder the page is positioned over.
 - A **floating pane** is a window of its own, with its own renderer running its own copy of the frontend. Tearing a pane off rebuilds it in the new window from the backend's state; docking it back does the reverse.
@@ -42,7 +42,7 @@ The agent CLIs (Claude Code, Codex and the others) are not renderers and not Chr
   - With `window:keepinactivetabslaidout` (the default) it stays laid out but invisible, so switching back to it has nothing to catch up on.
   - Its layout, its stores and its terminals' buffers stay in memory.
   - See [`workspace.tsx`](https://github.com/agentmuxai/agentmux/blob/main/frontend/app/workspace/workspace.tsx).
-- **Inside a pane, the pane tabs you aren't looking at** stay mounted if their type is kept alive (agent, terminal, browser, editor, files) and are unmounted otherwise (for example Help, system info and Swarm).
+- **Inside a pane, the pane tabs you aren't looking at** stay mounted if their type is kept alive (agent, terminal, browser, editor, files) and are unmounted otherwise (for example Help, system info and Fleet).
   - Kept-alive types keep their scroll position and drafts when you come back.
 - **A hidden agent pane stops drawing new output** but keeps receiving and storing its stream, so the memory it holds keeps growing with what the agent does. Switching back is instant because nothing has to be fetched.
   - With `window:drawtabonhover` (the default), the agent panes of a window tab whose transcript changed since you last saw it are drawn while the pointer rests on the tab's pill, one pane at a time.

@@ -9,7 +9,7 @@ AgentMux is **alpha software** and under heavy active development. Many features
 
 Several agents can work on one project at the same time. They share two things: the **Kanban**, which holds the work, and **messages**, which carry the words between them. This page shows how the two fit together: how a task reaches an agent, how a feature is split into a spec and a build, who reports to whom, how a message is delivered and checked, and what stops two agents from talking in circles.
 
-Every step below is something an agent does with the `Tasks`, `Message`, `Agents`, `Schedule` and `Supervisor` tools, which each agent pane has. You can do the same things yourself from the [Kanban](/kanban/) and the [Swarm](/subagent-watcher/).
+Every step below is something an agent does with the `Tasks`, `Message`, `Agents`, `Schedule` and `Supervisor` tools, which each agent pane has. You can do the same things yourself from the [Kanban](/kanban/) and [Fleet](/fleet/).
 
 ## The Kanban is the dispatch layer
 
@@ -51,7 +51,7 @@ A task can start **after** other tasks. Nobody takes it until they are done, and
 
 ### Scheduled work
 
-`Schedule` `create` injects a prompt into an agent on a cron schedule, usually another agent's, and the job survives pane restarts. Every job has caps on by default: a spending cap per run, per job and per account each day, and 24 messages a day to other agents. See [Jobs](/drone/#jobs).
+`Schedule` `create` injects a prompt into an agent on a cron schedule, usually another agent's, and the job survives pane restarts. Every job has caps on by default: a spending cap per run, per job and per account each day, and 24 messages a day to other agents. See [Runs](/drone/#runs).
 
 ## Leaders and seats
 
@@ -65,7 +65,7 @@ The working pattern is short:
 
 Seats are labels. AgentMux does not refuse a task because it is outside an agent's area; the pattern above is how the work gets to the right agent.
 
-The [Supervisor](/subagent-watcher/#supervisor) is the other way to keep an agent going: it judges an agent's finished turns and, in **Steady** or **Drive** mode, continues the agent when it stops short. A leader can set the mode for the agents it leads with `Supervisor` `set_mode`.
+The [Supervisor](/fleet/#supervisor) is the other way to keep an agent going: it judges an agent's finished turns and, in **Steady** or **Drive** mode, continues the agent when it stops short. A leader can set the mode for the agents it leads with `Supervisor` `set_mode`.
 
 ## Messages
 
@@ -170,5 +170,5 @@ If Builder goes quiet in step 5, the quiet watch nudges it after 15 minutes and 
 - [First agent](/first-agent/#seats): seats, spawned workers and My Agents
 - [Interagent communication](/internals/interagent-comms/): the `Agents` and `Message` tools in full
 - [Jekt in AgentMux](/internals/jekt-protocol/) and [Jekt v2](/jekt-v2/): trust, receipts and refusal codes
-- [Swarm](/subagent-watcher/): what each agent is doing now, and the Supervisor
-- [Jobs](/drone/#jobs): scheduled work and its caps
+- [Fleet](/fleet/): what each agent is doing now, and the Supervisor
+- [Runs](/drone/#runs): scheduled work, its history and its caps

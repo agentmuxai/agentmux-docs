@@ -17,7 +17,7 @@ AgentMux offers two routes, **OpenRouter** and **Bedrock**. Which harnesses a ro
 | Grok Build | yes | yes |
 | OpenCode | yes | yes |
 | Pi | yes | yes |
-| Hermes Agent | yes | no |
+| Hermes Agent | yes | yes, on **Amazon Ergo** and **DeepSeek V3.2** |
 | Codex CLI (a Native agent) | yes | no |
 
 Other harnesses run only on their own sign-in or key. A Codex agent that runs in a container can't use a route; run it as a Native agent, or take it off the route.
@@ -70,6 +70,8 @@ When OpenRouter returns a rate limit on a free model, AgentMux gives the agent o
 | **Amazon Ergo** | 1M | no |
 | **DeepSeek V3.2** | 164K | no |
 
+Hermes Agent talks Chat Completions, so on Bedrock it is offered only the two models that answer on that wire, **Amazon Ergo** (what it gets when it names none) and **DeepSeek V3.2**. The other harnesses can use every model in the list.
+
 The Bedrock route sends the agent's requests to AWS Bedrock in the region you choose. **Settings ▸ Advanced ▸ Agent panes** has two settings for it:
 
 - **Bedrock region** (`model:bedrock_region`, `us-east-1` unless you change it; it must be a region that serves the models above).
@@ -97,7 +99,7 @@ Without it, the route's models in the **Model** popup are greyed with **key miss
 
 ## Put an agent on a route
 
-- **In the agent's pane:** open the **Model** popup in the composer strip and pick a model under the route's name (see [Pane Types](/pane-types/#composer-strip)). The agent keeps its conversation and restarts after its turn. Grok Build is the exception: moving onto or off a route starts a new session.
+- **In the agent's pane:** open the **Model** popup in the composer strip and pick a model under the route's name (see [Pane types](/pane-types/#composer-strip)). The agent keeps its conversation and restarts after its turn. Grok Build is the exception: moving onto or off a route starts a new session.
 
   Your pick is your approval: that agent now spends your OpenRouter key. A **Back to *model*** row returns it to where it was.
 
@@ -112,6 +114,11 @@ Without it, the route's models in the **Model** popup are greyed with **key miss
   A worker spawned without one inherits its leader's route. AgentMux asks you first. The prompt says where the agent's traffic goes and that it is billed to your key, not to a plan, for every turn until it is stopped.
 
 - **Back to your plan:** pick a model under **Your plan** in the popup.
+- **Forks** stay on their source's route. A fork or spawn whose route can't be used is refused before anything is made.
+
+### When a saved model can't be used
+
+An agent whose saved model is no longer offered, or whose saved route can't be read, doesn't start. Its pane says **This agent's saved model can't be used**. Pick a model for it again: messages sent to it meanwhile are held, and are delivered once you have.
 
 ### How often a model can change
 
@@ -142,7 +149,7 @@ An agent on a model route, or on an Anthropic API-key account, has two caps, cou
 | **Per agent** | $50 a day (change the default for every agent with `model:agent_spend_cap_usd` in settings.json; an agent's own cap wins) | what that agent uses through its route |
 | **Per route** | $500 a day | what every agent on the route uses together (the OpenRouter route, the Bedrock route, and the Anthropic API-key route) |
 
-The figure is the provider's own charge for each response when it carries one, otherwise the model's price from the table above.
+The figure is the provider's own charge for each response when it carries one, otherwise the model's price from the table above. A Claude model on an Anthropic API key is counted at its published price; a model AgentMux has no price for counts toward a cap at the highest rate. An answer that was interrupted, or whose cost wasn't reported, counts toward the daily cap as an estimate.
 
 An agent on a login (a plan) has plan limits and no cap.
 
@@ -150,7 +157,7 @@ An agent on a login (a plan) has plan limits and no cap.
 
 An agent on the DeepSeek Harness calls DeepSeek itself with its own key, so no gateway counts its calls.
 
-AgentMux reads what it used today from the harness's own session logs (the numbers only, never the conversation) once a minute. It prices the tokens at DeepSeek's published rates, counting the peak and off-peak hours, and a model it doesn't know at the dearer rate.
+AgentMux reads what it used today from the harness's own session logs (the numbers only, never the conversation) once a minute. It prices the tokens at DeepSeek's published rates, counting the peak and off-peak hours, and a model it doesn't know at the dearer rate. A harness agent in a container is counted and capped the same way.
 
 The agent has the same per-agent cap and the same 50%, 80% and 100% steps as an agent on a route, and shows the same chip. At 100% the turn in flight is interrupted and the card says so, but nothing can refuse the harness's next request: send it nothing until you raise the cap or the UTC day ends.
 
@@ -170,7 +177,7 @@ The balance is the whole account's, so it is shown beside the figure of each har
 
 Each of these happens once per agent per UTC day. An agent whose cap is **none** has no 50% note, and the route's cap still applies.
 
-**The chip.** An agent on a route shows what it used today on its card in the [Swarm](/pane-types/#swarm): **$4.20 of $50 today** (**$4.20 today** with no cap). It warns from 80% and turns to an error at the cap; hover for the explanation.
+**The chip.** An agent on a route shows what it used today on its card in [Fleet](/pane-types/#fleet): **$4.20 of $50 today** (**$4.20 today** with no cap). It warns from 80% and turns to an error at the cap; hover for the explanation.
 
 An agent with no figure for today shows no chip. `Agents list` carries the same figures for a tool call.
 
@@ -201,7 +208,7 @@ It has only **Dismiss**. The stop also ends at the next UTC midnight, without an
 AgentMux counts what agents use; it doesn't know your balance with the provider. When OpenRouter refuses a request because the key has no credit left (HTTP 402), the route is out of credits for every agent on it, not only the one that hit it:
 
 - Every agent with an open pane on the route shows **Route out of credits**, and its messages wait.
-  - Hovering its chip on the Swarm card says it is stopped because the route has no credits left, not by a cap.
+  - Hovering its chip on the Fleet card says it is stopped because the route has no credits left, not by a cap.
 - Each of those agents' leaders on this computer gets one note naming them, and you get one notification that the route is out of credits.
   - The notification reads **OpenRouter is out of credits, so 3 agents can't work. Add credits to the route's key in the provider's account; they start again by themselves.**
   - Nothing more is said about the route until it works again.
@@ -212,6 +219,6 @@ An agent on its own provider key, with no route, is told the same way for itself
 ## See also
 
 - [The Vault](/vault/): where the route's key lives, and its activity
-- [Pane Types](/pane-types/#composer-strip): the **Model** popup in the agent pane
+- [Pane types](/pane-types/#composer-strip): the **Model** popup in the agent pane
 - [The `Agents` tool](/internals/muxapi/#agents): `routes`, `spawn`, `create`, `update` with `route`, `model` and `spend_cap_usd`
 - `crates/srv-core/src/backend/model_gateway/cap.rs`: the caps, and `frontend/app/view/agent/spend-stopped.ts`: the card and the chip

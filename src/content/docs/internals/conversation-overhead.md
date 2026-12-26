@@ -1,5 +1,5 @@
 ---
-title: Conversation overhead & provider mechanics
+title: Conversation overhead
 description: What AgentMux injects into every agent session, what the underlying provider CLI injects, and how prompt caching affects the real token cost per turn.
 ---
 

@@ -1,5 +1,5 @@
 ---
-title: "First Agent Setup"
+title: First agent setup
 ---
 
 :::caution[Alpha Software]
@@ -24,7 +24,7 @@ Every harness runs in the agent pane: AgentMux reads the CLI's structured output
 | **Codex CLI** | `codex exec --json --dangerously-bypass-approvals-and-sandbox -`, once per turn | npm `@openai/codex` | OAuth |
 | **Antigravity CLI** | `agy acp --disable-telemetry` (ACP) | Google's own installer, run from the card at your click: AgentMux does not bundle it | Your Google account (the sign-in panel runs `agy acp --login`; paste the code it shows), or Google Cloud credentials found on this computer |
 | **GitHub Copilot CLI** | `copilot --acp` (ACP) | npm `@github/copilot` | OAuth |
-| **Pi** | `pi-acp` (ACP), an adapter that runs the `pi` CLI installed beside it | npm `pi-acp` and `@earendil-works/pi-coding-agent` | The CLI's own sign-in: Claude, ChatGPT (Codex) or GitHub Copilot from the sign-in panel, any other provider with `/login` in the Pi window |
+| **Pi** | `pi-acp` (ACP), an adapter that runs the `pi` CLI installed beside it | npm `pi-acp` and `@earendil-works/pi-coding-agent` | The CLI's own sign-in: ChatGPT (Codex) from the sign-in panel, an API key there for Claude or OpenRouter, any other provider with `/login` in the Pi window |
 | **OpenCode** | `opencode acp` (ACP) | npm `opencode-ai` | The CLI's own sign-in (`opencode auth login`). It runs signed out on OpenCode's free models. |
 | **Grok Build** | `grok agent stdio` (ACP) | xAI's release of `grok` | The CLI's own sign-in (`grok login --device-auth`, a Grok or X account), or `XAI_API_KEY` |
 | **DeepSeek Harness** | `dsh --profile acp` (ACP) | npm `@deepseek-ai/dsh` (a prerelease) | A DeepSeek API key: the Vault's **DeepSeek API key** entry, the harness's web UI (`dsh web`) or `DEEPSEEK_API_KEY` |
@@ -119,6 +119,16 @@ Open an Agent pane. The starter layout already has one; you can also click **Age
 
 ![The agent picker with no agents yet: the New Agent cards, each with its Free and Local tags, and the Free, Local and Installed chips above them](../../assets/screenshots/agent/agent-picker.png)
 
+### Agents Omarchy installed
+
+On a Linux computer with Omarchy installed, the picker also shows a group, **On this computer (Omarchy)**, with Omarchy's version when it is known. It lists the agents Omarchy installed that AgentMux can run. A card there runs the copy already on this computer; the cards under **New Agent** run AgentMux's own copy, and you can use either.
+
+- Omarchy's default agent comes first, tagged **Omarchy default**. If the default isn't one AgentMux can run, the group says so; if you haven't chosen one, it shows the command to choose it, `omarchy default agent <name>`.
+- Each card says **Signed in** (with the plan, when Omarchy's record has one) or **Sign-in needed**. That comes from Omarchy's own record; AgentMux reads no credential for it.
+- A card whose command isn't on `PATH` says AgentMux can't run this computer's copy yet.
+
+For Claude Code, Codex CLI and Grok Build, an agent made from an Omarchy card starts through Omarchy's own account command and uses the sign-in you already have, with no config folder of AgentMux's. Switch accounts in Omarchy's agents panel, and sign in on this computer first when the card says **Sign-in needed**. The other harnesses keep their own sign-in in AgentMux, so you sign in once more when you create one.
+
 ### Free and Local tags
 
 A **Free** tag on a card means the harness has a way to use it at no cost: GitHub Copilot CLI, OpenCode and Grok Build.
@@ -161,6 +171,8 @@ Clicking a card opens a panel under it, pushing the cards below it down; click t
 
 The panel shows only the steps that apply: the prerequisites and the install above, then the new agent's fields. It makes a new, independent agent and leaves the template unchanged, and what you type is kept if you open another card and come back.
 
+![The New Claude Code agent panel: Name, Runtime, Model and Model Vendor / Custom Endpoint fields, above Cancel and Create and start](../../assets/screenshots/agent/agent-new-form.png)
+
 #### Fields, top to bottom:
 
 1. **Name**: required, and empty to start with. Name it for its job, like Reviewer or Docs writer.
@@ -182,9 +194,7 @@ There's no account field. The agent takes the provider's first account from [Con
 
 Click **Create and start** (or press `Enter`). The agent is created and launched in the pane.
 
-The model lists are built into AgentMux. For Claude Code, AgentMux also asks Anthropic's models API for the current models at startup and again whenever a model menu opens, so a new version shows without a restart.
-
-It needs a Claude login for that: it tries this channel's folder (`~/.agentmux/shared/providers/claude/` on `stable`) and each Claude account's own folder (the most recent login first, at most four), and the `CLAUDE_CODE_OAUTH_TOKEN` environment variable. Any signed-in account's login will do. Without one, the built-in list stays.
+The model lists are built into AgentMux.
 
 An ACP harness's list is what the harness reports itself, read again whenever the form is for it.
 
@@ -193,7 +203,7 @@ An ACP harness's list is what the harness reports itself, read again whenever th
 **My Agents** lists every agent you have created, whether or not it is open, as one tile each. Each tile shows:
 
 - The agent's name, with its provider's logo.
-- Its **runtime state** as a chip: **stopped**, **starting**, **idle**, **working** (red, as in the [Swarm](/subagent-watcher/)), **waiting on you**, **limited**, **signed out** or **error**. Hover over a **limited** or **signed out** chip for why ("Out of usage until it resets", "Signed out: sign in to continue").
+- Its **runtime state** as a chip: **stopped**, **starting**, **idle**, **working** (red, as in [Fleet](/fleet/)), **waiting on you**, **limited**, **signed out** or **error**. Hover over a **limited** or **signed out** chip for why ("Out of usage until it resets", "Signed out: sign in to continue").
 - A dot when the agent is shown in a pane; hover over it to see where.
 - A **no pane** tag, a dashed border and no dot when the agent is running but no pane shows it (see [Agents keep running without a pane](#agents-keep-running-without-a-pane)).
 - A **NATIVE** or **CONTAINER** tag, and a role badge if the agent has a [seat](#seats).
@@ -206,9 +216,11 @@ An ACP harness's list is what the harness reports itself, read again whenever th
 - If the agent is already open in another pane, the panel says where ("*Name* is already open in another pane.") and offers **Switch to existing** and **Fork…**.
   - When the agent is idle it also offers **Open here**, which moves the agent into this pane with its session kept and closes the pane that had it.
 - If it is running with no pane, the panel says "*Name* is running with no pane." and offers **Open it**, which attaches this pane to the running agent, and **Fork…**.
+- **Switch to existing** shows the agent's pane, in whichever tab or window it is, and puts the cursor in its message box. If it can't, the panel says why: "It is not open in another pane any more." or "Couldn't switch to its pane: *reason*." (for example "its window could not be brought to the front"). The same report appears when you open an agent whose pane was parked in another window and that window can't come to the front.
+- If the agent is signed out, the panel says "*Name* is signed out and needs you to sign in again." and offers **Login** in place of **Switch to existing** or **Open it**. **Login** opens the agent so its pane shows the sign-in panel. When that pane is in another window, **Login** brings the window to the front first.
 - **Fork…** suggests a name for the copy ("Name for new session:"); click **Start** to open a fork of the conversation as a new agent.
 
-When you open an agent from **My Agents**, the Swarm's **Open** or the agent picker, it starts with a short update of at most three lines:
+When you open an agent from **My Agents**, Fleet's **Open** or the agent picker, it starts with a short update of at most three lines:
 
 - what it did since your last message to it
 - what is in flight
@@ -231,7 +243,7 @@ The **status bar** shows a robot icon with how many agents are running, and icon
 - Vault requests
 - Kanban tasks
 
-An agent counts as running in every state except stopped and error, so one that is out of quota or signed out still counts. Each icon is hidden while its count is zero. While anything waits, a click opens **Waiting on you**; with nothing waiting it opens the [Swarm](/subagent-watcher/). See [The window](/window/).
+An agent counts as running in every state except stopped and error, so one that is out of quota or signed out still counts. Each icon is hidden while its count is zero. While anything waits, a click opens **Waiting on you**; with nothing waiting it opens [Fleet](/fleet/). See [The window](/window/).
 
 ### The tile panel
 
@@ -271,6 +283,8 @@ It can also set `GOOGLE_CLOUD_PROJECT`, `GOOGLE_CLOUD_LOCATION` and `CLOUD_ML_RE
 
 An agent archive (an `.abf` file that the `Agents` tool's `export` writes) brings an agent into My Agents from another computer. An agent runs `Agents` `import` with the file, and AgentMux reads it without trusting it: every part is checked against the archive's manifest first.
 
+The agent is listed in My Agents before its first start. Its own instructions travel with it (up to 256 KiB each). Skills and picked instruction sets the file does not hold are named on the importing computer, and the export's warnings are shown to whoever decides.
+
 The agent arrives **stopped**: nothing starts it until someone does, and its Personal Memory has an `arrival-note.md` that says where it came from. Like creating an agent, the import asks you first.
 
 The archive is signed by the computer that wrote it, but the key that proves the signature is inside the archive. So a signature that checks out only says the file was signed by the key it names. AgentMux words where the archive is from by what this computer already knows:
@@ -290,7 +304,7 @@ The archive is signed by the computer that wrote it, but the key that proves the
 
 An agent's leader moves it to another computer on your network with `Agents` `move` (the computer is named as `Agents list` shows it). With `dry_run: true`, nothing is stopped or sent: the answer says what the destination would receive, including how many conversations and how much history the source holds and whether all of it fits in the archive. History is carried in 64 MiB parts, newest first; the archive holds up to 8 GiB, and its history reserve and the agent's memory files count against that, so near the ceiling the newest part is carried and the rest stays on the source computer.
 
-A real move stops the agent here, marks it handed over, and registers it stopped at the destination with its conversation history, Personal Memory and seat. Start it there; its working folder is the destination's default for its name, so its memory is written there. The agent keeps its id and name. If a move stops partway, `resume` continues it, `move_status` says where it stands, and `bring_back` returns it to this computer.
+A real move stops the agent here, marks it handed over, and registers it stopped at the destination with its conversation history, Personal Memory and seat. Start it there; its working folder is the destination's default for its name, so its memory is written there. The agent keeps its id and name. A move runs as its own task, so it carries on if the pane or the caller that started it goes away. If a move stops partway, `resume` continues it, `move_status` says where it stands, and `bring_back` returns it to this computer.
 
 ## Sign in
 
@@ -321,7 +335,7 @@ How each harness's **Sign in** works:
 | GitHub Copilot CLI | The device-code sign-in: the card shows the link and a code. Once GitHub has authorized the device, the sign-in is done |
 | Grok Build | The device-code sign-in, with the code on the page's address; the pane finishes it by itself |
 | Muse Code | A Meta sign-in: the card shows the link, which carries its code, and AgentMux opens the page |
-| Pi | A choice of **Claude**, **ChatGPT (Codex)** or **GitHub Copilot**, each signed in through the card with its link and code. Any other provider is the Pi window's `/login`, under **Other providers, in the Pi window** in the **Log in** menu, or under **Sign in with terminal** |
+| Pi | A choice of **Claude**, **ChatGPT (Codex)** or **OpenRouter**. ChatGPT is signed in through the card with its link, or takes an API key. Claude and OpenRouter take an API key: a Claude model in Pi goes by an Anthropic API key or a cloud provider such as Amazon Bedrock, not a Claude subscription. Any other provider is the Pi window's `/login`, under **Other providers, in the Pi window** in the **Log in** menu, or under **Sign in with terminal** |
 | Hermes Agent | The Nous Portal sign-in in your browser, through the card. A provider key or another provider is set in the setup wizard, under **Sign in with terminal**. A new Hermes agent with no model provider shows the sign-in panel instead of an error |
 | Antigravity CLI | Your Google account. `agy` runs its sign-in in a **Sign in** pane and prints a link and a code to paste back |
 | OpenCode, DeepSeek Harness | In a **Sign in** pane. A DeepSeek agent with no key asks for it in a card: **Add it** opens the **DeepSeek API key** entry in the [Vault](/vault/) |
@@ -378,7 +392,7 @@ Closing an agent pane, with its close button or a shortcut, does **not** end its
 
 - `/shutdown` in its message box
 - **Shut down** in its tile panel in **My Agents** (which also reaches an agent with no pane) or in the right-click menu of its pane
-- **Stop** in the [Swarm](/subagent-watcher/#selection-controls) selection controls
+- **Stop** in [Fleet](/fleet/#selection-controls) selection controls
 - the `Stop` tool
 
 See [Closing and shutting down](/closing-and-shutting-down/).
@@ -387,11 +401,11 @@ With [`agents:always_available`](/settings/#agent-settings) turned off, closing 
 
 An agent can also end itself, through AgentMux's `Stop` tool (action `self`). It's meant for when you ask it to quit.
 
-If your own message started the current turn and the agent quotes it, the agent shuts down without delay. Otherwise the pane shows a banner saying who asked to shut the agent down, and why, with a countdown ("Closing in 15 s") and a **Keep running** button. A chime plays when the banner appears and again with 5 seconds left.
+If your own message started the current turn and the agent quotes it, the agent shuts down without delay. Otherwise the pane shows a banner saying who asked to shut the agent down, and why, with a countdown ("Closing in 10 s") and a **Keep running** button. A chime plays when the banner appears and again with 5 seconds left.
 
-When another agent stops this agent with `Stop` `agents` (or `Agents` `stop`), the banner counts down from 30 seconds instead. Click **Keep running** to cancel the shutdown (`crates/srv/src/sagas/pending_shutdown.rs`). **Close now** (**Stop now** when the agent is being stopped, not closed) skips the rest of the countdown.
+When another agent stops this agent with `Stop` `agents` (or `Agents` `stop`), the banner counts down the same 10 seconds. Click **Keep running** to cancel the shutdown (`crates/srv/src/sagas/pending_shutdown.rs`). **Close now** (**Stop now** when the agent is being stopped, not closed) skips the rest of the countdown.
 
-When one `Stop` `agents` call names several agents, they share one 30-second window. Each banner then reads "*Name* asked to close *Agent* and 4 others". **Keep running** on one agent's banner keeps only that agent while the others still close; **Close now** closes all of them.
+When one `Stop` `agents` call names several agents, they share one 10-second window. Each banner then reads "*Name* asked to close *Agent* and 4 others". **Keep running** on one agent's banner keeps only that agent while the others still close; **Close now** closes all of them.
 
 ### Running a shell command
 
@@ -410,7 +424,7 @@ A message with files attached is sent to the agent, not run (`crates/srv-core/sr
 
 ### When the agent asks you a question
 
-Some agents can stop and ask you a question. The panel ("The agent is asking") appears above the message box, with **Cancel**, **Accept Recommended** and **Submit answer**. If you don't answer, it picks the recommended answers after 30 seconds (the `agent:askquestiontimeoutms` setting).
+Some agents can stop and ask you a question. The panel ("The agent is asking") appears above the message box, with **Cancel**, **Accept Recommended** and **Submit answer**. If you don't answer, it picks the recommended answers after 30 seconds (the `agent:askquestiontimeoutms` setting). In a pane too small to show the question, the card shows the question first, and the recommended answer waits up to five minutes while you're there and haven't been able to read it.
 
 Hovering over the panel or pressing a key in it pauses the countdown for 15 seconds, after which it starts again from the full timeout. For Claude Code, if the agent produces no output within 4 seconds of your answer, AgentMux re-sends the answer as a follow-up message.
 
@@ -437,7 +451,7 @@ Open it again from **My Agents** and you see the conversation, whether the agent
   - Change the limit with `agents:max_running` (`0` for no limit).
   - On Windows a start is also refused, or the longest-idle agent stopped, when memory commitment is over 85% of the limit (`agents:commit_limit_pct`, `0` to turn the check off).
 - **A stopped agent shows a banner** above its message box, "This agent is stopped. Its conversation is kept; Start runs it again from where it left off.", with a **Start** button.
-- **Swarm lists every agent**, not only the ones with a pane: agents that aren't running appear under **Stopped agents**, each with **Start** (runs it with no pane) and **Open** (starts it in a pane). See [Swarm](/subagent-watcher/#stopped-agents).
+- **Fleet lists every agent**, not only the ones with a pane: agents that aren't running appear under **Stopped agents**, each with **Start** (runs it with no pane) and **Open** (starts it in a pane). See [Fleet](/fleet/#stopped-agents).
 
 ### When AgentMux restarts
 
@@ -472,7 +486,7 @@ When a login's sign-in expires or is refused, AgentMux does not leave its agents
 
 An agent whose turn stopped on the expired login is told that its last step may not have finished and to check `git status` and its pull request before it carries on.
 
-You get one notification that a login needs signing in again, and the [Swarm](/subagent-watcher/) shows a row for that login with **Sign in again**, which opens **Connectors → Accounts**.
+You get one notification that a login needs signing in again, and [Fleet](/fleet/) shows a row for that login with **Sign in again**, which opens **Connectors → Accounts**.
 
 <a id="host-and-container-agents"></a>
 ## Native and container agents
@@ -508,18 +522,20 @@ AgentMux writes skills into the agent's working directory as Claude Code slash c
 
 ## Seats
 
-An agent's **seat** says where it sits in your team: what kind of agent it is, whom it reports to and what it owns. It has four parts:
+An agent's **seat** says where it sits in your team: what kind of agent it is, whom it reports to and what it owns. It has five parts:
 
 | Part | What it is |
 |---|---|
-| **Role** | **Leader**, **Worker**, **Specialist**, **Platform tester**, **Analyst** or **Super agent**. Required. Only one agent can be the **Super agent**: the one that reviews sensitive operations, such as an agent's request to upgrade AgentMux, to install a widget it built or to control a desktop app. Giving the role to another agent moves it, and the first goes back to the role it had. |
+| **Role** | **Foreman**, **Leader**, **Worker**, **Specialist**, **Tester**, **Analyst** or **Super agent**. Required. The **Foreman** is the agent you work with: it takes what you ask for and hands it to the leaders. Only one agent can be the **Foreman**. Only one agent can be the **Super agent**: the one that reviews sensitive operations, such as an agent's request to upgrade AgentMux, to install a widget it built or to control a desktop app. Giving the role to another agent moves it, and the first goes back to the role it had. The foreman and the super agent are never the same agent. |
 | **Qualifier** | Optional, up to 40 characters, shown after the role: "Leader · product". |
 | **Reports to** | The agent's **lead**: another agent on this computer, or the operator (you). An agent can't be its own lead, and following the leads up must end at you. |
+| **Also reports to** | Optional, up to 4 more agents the agent works for (**Add**, **Remove**, **Choose an agent**). A further lead assigns and unblocks its work; only the agent it reports to holds the powers below. |
 | **Area** | Optional, one line of up to 120 characters: what the agent owns, such as "user docs, changelog". |
+| **Steward of this computer** | Optional, a duty on top of the role: the agent looks after this computer's disk space, updates and agents, and gets the computer's notes. One agent on a computer holds it, shown as a second tag, **Steward**. |
 
-Seats are labels, with one exception: the **Super agent** seat decides which agent reviews sensitive operations.
+Seats are mostly labels: the Kanban doesn't refuse a task outside an agent's area. Three things follow from a seat. The **Super agent** seat decides which agent reviews sensitive operations. A **Leader**, the **Foreman** and the **Super agent** can change other agents' seats and retire agents. And the agent an agent **Reports to** holds a lead's powers over it: it can change its seat, retire or export it, read its history, change its scheduled jobs and mute it. A further lead (**Also reports to**) holds none of these.
 
-Setting or changing a seat never renames an agent and never moves its memory or keys. Nothing else is allowed or refused because of a seat: the Kanban doesn't refuse a task outside an agent's area, and a lead gets no say over its reports. AgentMux doesn't add the seat to the agent's startup instructions either; agents read seats with the `Agents` tool (see [Where seats show](#where-seats-show)).
+Setting or changing a seat never renames an agent and never moves its memory or keys. AgentMux doesn't add the seat to the agent's startup instructions either; agents read seats with the `Agents` tool (see [Where seats show](#where-seats-show)).
 
 ### Setting a seat
 
@@ -528,7 +544,7 @@ You set a seat from the UI (an agent can also set seats, with the `Agents` tool'
 - In the agent's pane: right-click the pane and choose **Seat…**.
 - In **My Agents**: the tile's panel → **Seat…**. It opens the same editor in the panel, so the agent doesn't have to be open.
 
-The editor says "*name*'s seat: its role, whom it reports to and what it owns. Only you set it; agents read it." Choose a **Role**, fill in **Qualifier**, **Reports to** and **Area** if you want them, and click **Save**. **Clear** removes the seat.
+The editor says "*name*'s seat: its role, whom it reports to and what it owns. Only you set it; agents read it." Choose a **Role**, fill in **Qualifier**, **Reports to**, **Also reports to** and **Area** if you want them, and click **Save**. **Clear** removes the seat.
 
 The seat is kept on the agent's definition, so every version of the channel shows the same one. An agent with no saved definition can't have a seat; the editor says so.
 
@@ -544,7 +560,7 @@ To seat several agents at once, click **Import roster…** at the bottom of the 
 }
 ```
 
-`role` is one of `leader`, `worker`, `specialist`, `platform_tester` and `analyst`. A `lead` of `null` or `"operator"` means you. A list of objects, each naming its agent in an `agent` field, works too.
+`role` is one of `foreman`, `leader`, `worker`, `specialist`, `platform_tester` and `analyst`. A `lead` of `null` or `"operator"` means you. A list of objects, each naming its agent in an `agent` field, works too.
 
 Click **Preview**. Each agent, and each lead, is matched by uid or by exact name.
 
@@ -556,18 +572,22 @@ Click **Preview**. Each agent, and each lead, is matched by uid or by exact name
 ### Where seats show
 
 - **My Agents**: a role badge next to the agent's name ("Worker" for the Docs writer above), and a line under its account: "reports to Planner · user docs, changelog".
-- **The pane header**: hovering over an agent's tab shows its seat in the tooltip: "Leader · product — reports to the operator — roadmap, specs".
-- **[Swarm](/subagent-watcher/)**: the role badge after each agent's name. Once an agent there has a seat, a **Group by** control appears above the list, with **None** and **Lead**.
+- **The pane header**: hovering over an agent's tab shows its seat in the tooltip: "Leader · product — reports to the operator — roadmap, specs". An agent with further leads has "also reports to" and their names after the first lead: "Leader · product — reports to the operator — also reports to Reviewer — roadmap, specs". The same line shows when you hover over the seat badge in Fleet and an owner on a Kanban card.
+- **[Atlas](/atlas/)**: a line of long dashes from each further lead to the agent it also leads.
+- **[Fleet](/fleet/)**: the role badge after each agent's name. Once an agent there has a seat, a **Group by** control appears above the list, with **None** and **Lead**.
   - With **Lead**, the agents that report to you are listed under **The operator**, each followed by its own reports, one step in.
   - Agents whose lead has no pane open are grouped under that lead's name, agents with no seat under **No seat**, and agents of other AgentMux instances that report no seat under **Other instances**.
   - A LAN computer's agents that report a seat are grouped by their lead like the rest, within their own machine and channel.
-  - Each Swarm pane remembers its choice (`frontend/app/view/swarm/swarm-seat-groups.ts`).
+  - Each Fleet pane remembers its choice (`frontend/app/view/swarm/swarm-seat-groups.ts`).
 - **[Kanban](/kanban/)**: hovering over a card's owner shows the owner's seat. Once an agent has a seat, the toolbar has a **Reports to** filter: anyone, the operator, or one lead.
   - It keeps the tasks whose owner (the agent holding the task, or else the one it waits for) reports to that lead.
   - The lead's own tasks aren't included (`frontend/app/view/kanban/kanban-seats.tsx`).
 - **Agents can set seats too.** The `Agents` tool's `set_seat` sets or clears the seats of agents on this computer in one call, checked together and written all or none, and recorded under the caller's name.
-  - A seat's lead can be given as `Name@host` for an agent on another computer on your LAN (`Reviewer@laptop`): the name has to be in the LAN list, and `Agents` `list` and the Swarm show it that way.
+  - A seat's lead can be given as `Name@host` for an agent on another computer on your LAN (`Reviewer@laptop`): the name has to be in the LAN list, and `Agents` `list` and Fleet show it that way.
   - A lead on another computer set this way is kept when you edit the seat's other fields in the UI.
+  - Further leads are given the same way, in the seat's `also_leads`.
+  - Who may change a seat: an agent changes its own, but can't make itself a **Leader** or the **Foreman** (the foreman may make itself a leader). Another agent's seat changes only by the agent it reports to, by a **Leader**, by the **Foreman** or by the **Super agent**; a further lead can't. The **Super agent** seat moves only from its holder, or by you. A refusal says why and whom to ask, and the whole call is refused.
+  - An agent on another computer on your LAN that sets a seat here counts as a **Leader**, the **Foreman** or the **Super agent** only when its own computer lists it with that role to the LAN.
 - **MuxAPI**: in the `Agents` tool's `list`, each entry in `host.agents` has a `seat`: `{role, qualifier, lead: {id, name}, area}`, or `null` when it has none.
   - A `lead` of `null` means the agent reports to you.
   - Agents on LAN peers have theirs in the `lan` entry's `agent_seats`.
@@ -589,11 +609,11 @@ Each computer keeps the seats of its own agents, so set an agent's seat on the c
 
 A lead is usually an agent on the same computer; an agent on another computer on your LAN can be a lead too, set as `Name@host` with `Agents` `set_seat`.
 
-Agents on other computers on your LAN show the seat that computer reports: [Swarm](/subagent-watcher/#agents-on-other-instances) shows their role badge and groups them by their lead. Agents you reach only through MuxBus Cloud show no seat.
+Agents on other computers on your LAN show the seat that computer reports: [Fleet](/fleet/#agents-on-other-instances) shows their role badge and groups them by their lead. Agents you reach only through MuxBus Cloud show no seat.
 
 ## Next Steps
 
 - [Auth flows](/auth/): sign-in and credential storage per provider
 - [Instruction sets](/instruction-sets/): the full instruction set reference
-- [Pane Types](/pane-types/): all pane types, including agent panes
+- [Pane types](/pane-types/): all pane types, including agent panes
 - [Configuration](/config/): global and per-agent settings

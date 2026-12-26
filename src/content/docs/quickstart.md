@@ -13,7 +13,7 @@ Get AgentMux running with your first agent in a few minutes.
 Download it from [GitHub Releases](https://github.com/agentmuxai/agentmux/releases) (or the buttons on [agentmux.ai](https://agentmux.ai)):
 
 - **Windows (x64):** the [Microsoft Store](https://apps.microsoft.com/detail/9p9qcxnncrk3), the `.exe` installer, or the portable `.7z`
-- **macOS:** the `.dmg`, Apple Silicon only
+- **macOS 13 or newer:** the `.dmg`, Apple Silicon only
 - **Linux (x86_64):** AppImage, `.deb`, `.rpm` or portable `.tar.xz`
 
 See [Installation](/installation/) for the steps on each platform.
@@ -22,15 +22,15 @@ See [Installation](/installation/) for the steps on each platform.
 
 AgentMux opens a starter layout of three panes:
 
-![AgentMux on first launch: the Agent picker on the left, CPU and Swarm on the right](../../assets/screenshots/chrome/chrome-window.png)
+![AgentMux on first launch: the Agent picker on the left, CPU and Fleet on the right](../../assets/screenshots/chrome/chrome-window.png)
 
 - **Agent** (left): the agent picker.
 - **Sysinfo** (top right): live system metrics. Right-click it to choose what it plots.
-- **Swarm** (bottom right): a live tree of your agent panes, with their subagents, todos and running tools.
+- **Fleet** (bottom right): a live tree of your agent panes, with their subagents, todos and running tools.
 
 Around the panes:
 
-- **Title bar**: tabs, the widget bar (pinned **Agent**, **Swarm**, **Mind**, **Connectors**, **Files**, **Browser**, **Settings** and **Help**, with the rest under **more**), and the AgentMux logo menu (the **AgentMux logo** at the start of the tab bar).
+- **Title bar**: tabs, the widget bar (pinned **Agent**, **Fleet**, **Mind**, **Connectors**, **Files**, **Browser**, **Settings** and **Help**, with the rest under **more**), and the AgentMux logo menu (the **AgentMux logo** at the start of the tab bar).
 - **Status bar** (bottom): backend status, CPU, GPU, memory, disk and network stats, token usage, and the AgentMux version. Click the version for instance details and the list of your windows.
 
 See [The window](/window/) for each part of the window and the panels the status bar opens.
@@ -75,7 +75,7 @@ You'll see the agent's reply stream in, each tool call as it runs, and diffs of 
 
 To start without paying, open the card of GitHub Copilot CLI, Grok Build or OpenCode: a **Use *name* for free** guide links its sign-up page and lists the next steps (see [Using a provider with a free sign-in](/first-agent/#using-a-provider-with-a-free-sign-in)).
 
-See [First Agent Setup](/first-agent/) for the details of every step.
+See [First agent setup](/first-agent/) for the details of every step.
 
 ## 4. Add more panes
 
@@ -104,8 +104,8 @@ An instruction set works with any agent, whatever harness it runs. Add it later 
 
 ## Next Steps
 
-- [First Agent Setup](/first-agent/): every provider and option in detail
+- [First agent setup](/first-agent/): every provider and option in detail
 - [Auth flows](/auth/): how sign-in works per provider
 - [Keybindings](/keybindings/): all keyboard shortcuts
-- [Pane Types](/pane-types/): all available pane types
+- [Pane types](/pane-types/): all available pane types
 - [Configuration](/config/): customize settings

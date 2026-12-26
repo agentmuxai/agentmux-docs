@@ -6,7 +6,7 @@ title: "Installation"
 AgentMux is **alpha software** and under heavy active development. Many features described in these docs may be incomplete, unstable, or not yet implemented. Expect breaking changes between releases. We welcome bug reports and feedback on [GitHub Issues](https://github.com/agentmuxai/agentmux/issues) or [Discord](https://agentmux.ai/discord).
 :::
 
-AgentMux runs on Windows (x64), macOS (Apple Silicon only) and Linux (x86_64 only). There is no Intel Mac build. The desktop app has no Linux ARM build: on Linux ARM, install [AgentMux Headless](/headless-server/#install-on-macos-and-linux) and use it in a browser.
+AgentMux runs on Windows (x64), macOS 13 or newer (Apple Silicon only) and Linux (x86_64 only). There is no Intel Mac build. The desktop app has no Linux ARM build: on Linux ARM, install [AgentMux Headless](/headless-server/#install-on-macos-and-linux) and use it in a browser.
 
 Every release is published on [GitHub Releases](https://github.com/agentmuxai/agentmux/releases), which is the source of truth for downloads.
 
@@ -61,6 +61,8 @@ Download `AgentMux-<version>-x64-setup.exe` and run it. It's an Inno Setup insta
 - By default it installs for the current user into `%LOCALAPPDATA%\Programs\AgentMux`, with no administrator prompt.
 - It also offers an install for all users, into Program Files, which needs administrator rights.
 - It adds a Start menu entry, and a desktop shortcut if you tick that box.
+- Each version's program files go in a folder of their own, `runtime\<version>` inside the install folder, so installing never replaces the files of a version that is still running, such as a staging build. The newest older version stays as the way back; the rest are removed, by setup when it finishes and by AgentMux once the new version has run for ten minutes.
+- If a program of the version being installed is still running from the install folder, setup names it, says to close it, and offers **Retry** and **Cancel**. **Cancel** stops setup with the install folder untouched. A silent setup waits 20 seconds for it to end, then stops the same way.
 
 The installer, and the programs in the portable build, are signed with AgentMux Corp's certificate, so Windows names AgentMux Corp as the publisher. If SmartScreen still shows "Windows protected your PC", choose **More info**, then **Run anyway**.
 
@@ -86,7 +88,7 @@ Whether AgentMux is in the WinGet catalogue yet, and the command for each way to
 
 ## macOS (Apple Silicon)
 
-Download `AgentMux_<version>_arm64.dmg`. It requires an Apple Silicon Mac (M1 or later).
+Download `AgentMux_<version>_arm64.dmg`. It requires an Apple Silicon Mac (M1 or later) with macOS 13 or newer.
 
 1. Open the `.dmg`.
 2. Drag **AgentMux** onto the **Applications** folder.
@@ -278,21 +280,21 @@ The dialog needs `zenity` or `kdialog`. Without either, AgentMux prints the expl
 
 The first window opens a starter layout of three panes:
 
-- **Agent** (left): the agent picker, where you create or relaunch agents. See [First Agent Setup](/first-agent/).
+- **Agent** (left): the agent picker, where you create or relaunch agents. See [First agent setup](/first-agent/).
 - **Sysinfo** (top right): live system metrics.
-- **Swarm** (bottom right): a live tree of your agent panes, with their subagents, todos and running tools.
+- **Fleet** (bottom right): a live tree of your agent panes, with their subagents, todos and running tools.
 
 New windows start with the same layout (`crates/srv-core/src/backend/wcore/mod.rs`, `default_three_pane_tree`), and so do new tabs (`frontend/app/tab/tab-presets.ts`, `DEFAULT_TAB_PRESET`).
 
 Your windows make up **Default Workspace**, which AgentMux saves as you work and reopens at the next launch. See [Workspaces](/workspaces/).
 
-The **widget bar** at the top right opens panes. By default it pins **Agent**, **Swarm**, **Mind**, **Connectors**, **Files**, **Browser**, **Settings** and **Help**, in that order (`crates/srv-core/src/config/widgets.json`).
+The **widget bar** at the top right opens panes. By default it pins **Agent**, **Fleet**, **Mind**, **Connectors**, **Files**, **Browser**, **Settings** and **Help**, in that order (`crates/srv-core/src/config/widgets.json`).
 
 The rest are under **more**: Kanban, Terminal, Editor, Messengers, Sysinfo, Drone, Vault, Toolchain, Tower, Audit and Atlas.
 
 Right-click a widget to pin it to the bar or unpin it. As the title bar gets narrower, the bar first drops its labels and then moves widgets that no longer fit under **more**.
 
-![The top bar: the AgentMux logo menu, a window tab, the widget bar (Agent, Swarm, Mind, Connectors, Files, Browser, Settings, Help and more) and the window buttons](../../assets/screenshots/chrome/chrome-top-bar.png)
+![The top bar: the AgentMux logo menu, a window tab, the widget bar (Agent, Fleet, Mind, Connectors, Files, Browser, Settings, Help and more) and the window buttons](../../assets/screenshots/chrome/chrome-top-bar.png)
 
 The **AgentMux logo menu** has these items (`frontend/app/window/logo-menu-state.ts`):
 
@@ -360,7 +362,16 @@ You can also click the version in the status bar to open the instance panel and 
 
 Either way the file is checked against the release's signed manifest (see [Update model](/security/update-model/#signed-releases)). **Upgrade & restart** waits for your agents to finish their turns, installs it and starts AgentMux again. Your tabs come back and your agents resume. See [Window → Maintenance and updating](/window/#maintenance-and-updating) for the buttons and what each one does.
 
-On a Windows installer install, **Upgrade & restart** hands the update to a hidden installer script that waits for AgentMux to exit, verifies and runs the installer, checks the new files and launcher, and starts AgentMux again only when the install is complete. A failed or incomplete install is reported with its setup log; the launcher first tries to start the previous version if its frontend files are still in place, and the dialog says whether that version was started or could not start. When the installed files are incomplete, nothing is started and the dialog says to run the installer again. If AgentMux is started with an incomplete install, it shows an **AgentMux — install incomplete** notice and does not open a window. See [Window → Maintenance and updating](/window/#maintenance-and-updating).
+**Going back to 0.60.96 after updating to 0.60.97 isn't supported:** the Kanban and the Vault don't open there until you install 0.60.97 again. Your data is kept.
+
+On a Windows installer install, **Upgrade & restart** hands the update to a hidden installer script that waits for AgentMux to exit, verifies and runs the installer, checks the new files and launcher, and starts AgentMux again only when the install is complete. The script shows no dialog and waits for no click. While it runs, an "Updating to v*x.y.z*" window stands in for AgentMux. If the install fails or is incomplete, that window says "Could not update to v*x.y.z*" for a few seconds, and the script starts the version you had when its files are still in place.
+
+The next start of AgentMux then shows the failure as a notice, **AgentMux did not update**, in the update chip's panel and in the [version panel](#the-version-panel), with the reason:
+
+- When your old version is running again, it reads "AgentMux could not update to v*x.y.z*. You are still on v*a.b.c*." with **Try again**, which is offered again a minute after the failed try and looks the release up afresh, and **Dismiss**. If another AgentMux was still running from the install folder, the reason says so: close it, then try again.
+- When nothing could be started, it reads "AgentMux was not updated to v*x.y.z*." with **Download the installer** and **Dismiss**.
+
+The notice stays until you dismiss it or an upgrade to that version, or a newer one, has worked. When the installed files are incomplete and nothing can start, AgentMux shows an **AgentMux — install incomplete** notice and does not open a window. See [Window → Maintenance and updating](/window/#maintenance-and-updating).
 
 ### The version panel
 
@@ -404,5 +415,5 @@ When AgentMux restarts its window after the window stopped unexpectedly, a notic
 ## Next Steps
 
 - [Quickstart](/quickstart/): your first agent in a few minutes
-- [First Agent Setup](/first-agent/): connect your first AI agent
+- [First agent setup](/first-agent/): connect your first AI agent
 - [Configuration](/config/): customize your settings

@@ -67,7 +67,7 @@ See [Run as a Windows service](#run-as-a-windows-service) for what the service i
 
 **Uninstall** with `agentmux uninstall`: it removes the login service or task, the program folder and its links (on Windows, the PATH entry too).
 
-It does not remove a [Windows service](#run-as-a-windows-service) and refuses while one is installed: run `agentmux service uninstall` first. Your data folders stay unless you add `--remove-data` (it asks first, or take `--yes`); the shared folder your desktop app uses is never touched.
+It does not remove a [Windows service](#run-as-a-windows-service) and refuses while one is installed: run `agentmux service uninstall` first. Your data folders stay unless you add `--remove-data`, which also deletes the agents' folders kept in them (it asks first, or take `--yes`); the shared folder your desktop app uses is never touched.
 
 ## Commands
 
@@ -123,7 +123,9 @@ See [Backing up and restoring the Vault key](/security/identity-credential-stora
 
 AgentMux Headless upgrades itself, from the terminal or from its page in the browser.
 
-It checks for a new release like the desktop app and downloads it, but it installs nothing until you say so. It checks a minute after start and then about every six hours, and the settings `update:auto`, `update:autodownload` and `AGENTMUX_NO_AUTO_UPDATE` apply the same way. The download is checked against the release's signed manifest first (see [Update model](/security/update-model/#signed-releases)).
+It checks for a new release like the desktop app and downloads it. It checks a minute after start and then about every six hours, and the settings `update:auto`, `update:autodownload` and `AGENTMUX_NO_AUTO_UPDATE` apply the same way. The download is checked against the release's signed manifest first (see [Update model](/security/update-model/#signed-releases)).
+
+A server installed with the install command (`headless-user` in the version panel) then installs the release by itself once it has been ready for 30 minutes. It is the same upgrade as `agentmux update`: it waits until every agent has finished its turn, and an upgrade that did not finish is not tried again by itself for that release (a newer release, or your own `agentmux update`, goes ahead). A server that runs as a [Windows service](#run-as-a-windows-service), in a container or from a package installs nothing until you say so. `update:autoapply` (on by default) turns the automatic install off, and so does turning `update:auto` off.
 
 ### From the terminal
 
@@ -136,7 +138,8 @@ agentmux update [--check] [--yes] [--now] [--version <x.y.z>] [--rollback]
   - An agent on an ACP harness such as the DeepSeek Harness cannot be asked to pause, so it has its turn cancelled after 2 minutes.
   - Ctrl-C while it waits for agents cancels the upgrade; the server keeps running.
   - `--now` does not wait for the agents' turns.
-  - `--yes` skips the question, for scripts; with no terminal and no `--yes` it refuses and changes nothing.
+  - `--yes` skips the question, for a script you start yourself; with no terminal and no `--yes` it refuses and changes nothing.
+  - On Linux a scheduled job (cron, a systemd timer) can't upgrade the server, with or without `--yes`: the server upgrades only for a run it can tie to you, such as one in your terminal or over ssh. You don't need a job for it: a server installed with the install command installs new releases by itself (see above).
 - `--version <x.y.z>` names the release to install. It must be the latest release and newer than the one running; to install another version, run the install command again.
 - With no server running, `agentmux update` upgrades the install and starts the server again.
 - Run it in your own terminal. A terminal inside an AgentMux agent does not upgrade the server: it asks for the upgrade (or, with `--rollback`, the rollback) instead, and says so.
@@ -151,6 +154,12 @@ When a newer release is ready, the status bar says so. Click the version to open
 An agent's request to upgrade is not a prompt of its own: it is the banner described in [Sensitive operations](/security/trust-model/#sensitive-operations), and the upgrade starts when its countdown ends unless you stop it. When your own message in a turn asked the agent to upgrade, it starts without the countdown.
 
 The page then covers itself with "Upgrading to *x.y.z*", says where the upgrade is (waiting for agents, stopping the server, starting the new version) and reloads by itself when the new version answers. You stay signed in.
+
+A page that did not start the upgrade, such as one left open in another tab, covers itself too once its connection to the server has been down for 5 seconds. It says "Reconnecting to AgentMux…" and "This page reconnects by itself when the server answers", and when the server answers as another version it reloads itself. It also says what it knows when the wait goes wrong:
+
+- "This page is no longer signed in", when the server answers but the page's sign-in did not survive, with **Reload** to sign in again.
+- "AgentMux has not answered", when nothing answers for two minutes, with **Reload**.
+- "AgentMux is now running *x.y.z*" and "This page is still the old version. Reload to get the new one.", when a reload came back as the old version.
 
 The page also says which system prompt may appear on that computer and why: on Windows, a UAC prompt, only when Headless runs there as a Windows service, and a firewall question about `agentmux-srv` that you accept so the new version can start; on macOS, a Local Network prompt, because macOS treats each update as a new program. Accept it so the new version can find your other computers.
 
@@ -372,7 +381,7 @@ Answer `y` only when the browser shows that same phrase; any other answer discar
 
 ### How long a browser stays signed in
 
-A signed-in browser stays signed in until it has had no request for 12 hours, and ends a week after you confirmed it whatever its use, when you sign in again with `agentmux open`.
+A signed-in browser stays signed in until it has had no request for 12 hours, and ends a week after you confirmed it whatever its use, when you sign in again with `agentmux open`. A page that stays open keeps its own sign-in in use through its open connection, so it does not run into the 12 hours while it is open; the week still applies.
 
 The server keeps its browsers' sign-ins across a restart in an owner-only file in its data folder, as digests only: no cookie or token is written. It ignores and clears the file when it cannot be trusted (another account can open it, it is damaged, its times do not add up, or it was made under another sign-in key you provided).
 

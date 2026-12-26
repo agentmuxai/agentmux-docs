@@ -67,6 +67,8 @@ Opened from the widget bar or the command palette. See [Connectors](/connectors/
 
 <a id="dreams"></a>**Dreams** — A tab of [Mind](#mind): one compact view with the switch and mode, the passes that tidy what agents remember, the history dream and memory metrics. See [Dreams](/memory/#dreams).
 
+<a id="fleet"></a><a id="swarm"></a>**Fleet** — The multi-agent overview pane. Lists every agent on this instance, with or without a pane, as a tree, with each agent's [subagents](#subagent), todos, shells, cron jobs and background commands, plus selection controls and a Broadcast box. See [Fleet](/fleet/).
+
 <a id="global-memory"></a>**Global Memory** — Entries composed into every agent's startup file (`CLAUDE.md`, `AGENTS.md`, `GEMINI.md`, …) at launch, as `# [Workspace] <name>` sections, after AgentMux's own Operator Config entries (`# [AgentMux System]`). Managed in [Mind → Workspace instructions](/memory/#global); agents use the `Memory` MCP tool with `scope: "global"`. Kept per channel.
 
 <a id="host"></a>**host** — The CEF process (`agentmux-cef`). (Not a [Native agent](#native-agent), which is an agent that runs on your computer.) One per [instance](#instance).
@@ -105,7 +107,9 @@ Sent with the `Message` MCP tool (action `send`). See [Jekt in AgentMux](/intern
 
 Must be an agent on the same computer, not the agent itself, and following the leads up must end at you.
 
-A spawned worker with no seat of its own has the agent that spawned it as its lead. Swarm can group agents by lead, and the Kanban filters tasks by it. See [Seats](/first-agent/#seats).
+An agent can also have up to four further leads (**Also reports to**): they assign and unblock its work, and only its lead holds a lead's other powers over it.
+
+A spawned worker with no seat of its own has the agent that spawned it as its lead. Fleet can group agents by lead, and the Kanban filters tasks by it. See [Seats](/first-agent/#seats).
 
 
 <a id="message"></a>**message** — The MCP tool agents use to talk to each other. Its `send` and `broadcast` actions deliver [jekts](#jekt); `post` and `read` use the per-repository coordination channel, which agents read when they choose and which is never pushed into a conversation.
@@ -145,7 +149,7 @@ An agent running with no pane has a **no pane** tag. See [My Agents](/first-agen
 
 <a id="pane"></a>**pane** — A UI slot in a [window tab](#window-tab)'s layout. A pane holds one or more [pane tabs](#pane-tab).
 
-Panes have types: terminal, agent, editor (which also shows images, audio and video), browser, swarm, system metrics and more (see [Pane Types](/pane-types/)).
+Panes have types: terminal, agent, editor (which also shows images, audio and video), browser, fleet, system metrics and more (see [Pane types](/pane-types/)).
 
 You arrange a tab's panes in a grid by splitting them. The `browser` type is a special case — see [browser pane](#browser-pane).
 
@@ -169,13 +173,13 @@ Shown in [Mind → Agent memory](/memory/#personal), which the pane's right-clic
 
 ### seat to subagent
 
-<a id="seat"></a>**seat** — Where an agent sits in your team: its role (Leader, Worker, Specialist, Platform tester, Analyst or Super agent, with an optional qualifier such as "product"), its [lead](#lead) and its [area](#area).
+<a id="seat"></a>**seat** — Where an agent sits in your team: its role (Foreman, Leader, Worker, Specialist, Tester, Analyst or Super agent, with an optional qualifier such as "product"), its [lead](#lead) and its [area](#area).
 
-You set one from **Seat…** in a My Agents tile's panel or the agent pane's right-click menu, or by importing a roster. An agent can also set seats with `Agents` `set_seat`, and reads them with `Agents` `list`. Shown in My Agents, the pane tab tooltip, [Swarm](#swarm) and the [Kanban](#kanban).
+You set one from **Seat…** in a My Agents tile's panel or the agent pane's right-click menu, or by importing a roster. An agent can also set seats with `Agents` `set_seat`, and reads them with `Agents` `list`. Shown in My Agents, the pane tab tooltip, [Fleet](#fleet) and the [Kanban](#kanban).
 
-A label on an unchanged identity: it never renames an agent, and only the Super agent role has an effect, which is to review sensitive operations. See [Seats](/first-agent/#seats).
+A label on an unchanged identity: it never renames an agent. The Super agent role reviews sensitive operations, and the Foreman, Leader and Super agent roles can change other agents' seats and retire agents. See [Seats](/first-agent/#seats).
 
-<a id="section"></a>**section** — One of the tabs along the top of a pane that has several views of its own: Swarm, Connectors, Mind, Settings, the Vault and Audit. The selected one is kept in the pane's settings under `<view>:section`. So a [widget-bar](/pane-types/) entry, a palette command or a widget can open a pane on a section, and any section can be pinned to the widget bar. See [Sections](/widgets/#sections).
+<a id="section"></a>**section** — One of the tabs along the top of a pane that has several views of its own: Fleet, Connectors, Mind, Settings, the Vault and Audit. The selected one is kept in the pane's settings under `<view>:section`. So a [widget-bar](/pane-types/) entry, a palette command or a widget can open a pane on a section, and any section can be pinned to the widget bar. See [Sections](/widgets/#sections).
 
 <a id="sidecar"></a>**sidecar** — The Rust app-domain server process (`agentmux-srv`). Owns workspaces, tabs, blocks, layouts, agents, identity. Persists to SQLite. Bound to 127.0.0.1 only. See [Architecture overview](/internals/architecture/).
 
@@ -185,11 +189,9 @@ A label on an unchanged identity: it never renames an agent, and only the Super 
 
 <a id="streaming-buffer"></a>**streaming buffer** — In the [agent pane](#agent-pane) virtualization model: the trailing ~50 message rows that are always mounted in normal flow and not recycled. Eliminates measurement lag during token streams. See [Agent pane virtualization](/internals/agent-pane-virtualization/).
 
-<a id="subagent"></a>**subagent** — An agent spawned by another agent. Claude Code's sub-agent feature is the canonical example. For Claude Code agents, the [Swarm](/subagent-watcher/) pane tracks these and expands each one's activity inline under its parent agent.
+<a id="subagent"></a>**subagent** — An agent spawned by another agent. Claude Code's sub-agent feature is the canonical example. For Claude Code agents, the [Fleet](/fleet/) pane tracks these and expands each one's activity inline under its parent agent.
 
-### swarm to window tab
-
-<a id="swarm"></a>**swarm** — The multi-agent overview pane. Lists every agent on this instance, with or without a pane, as a tree, with each agent's [subagents](#subagent), todos, shells, cron jobs and background commands, plus selection controls and a Broadcast box. See [Swarm](/subagent-watcher/).
+### Unix domain socket to window tab
 
 <a id="unix-domain-socket"></a>**Unix domain socket** — The IPC mechanism the launcher uses on Linux and macOS to communicate with the host.
 

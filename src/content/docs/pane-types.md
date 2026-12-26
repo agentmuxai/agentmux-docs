@@ -1,5 +1,5 @@
 ---
-title: "Pane Types"
+title: Pane types
 ---
 
 :::caution[Alpha Software]
@@ -12,7 +12,7 @@ A pane isn't locked to one type, though. It holds an ordered list of tabs, and a
 
 ## Available Pane Types
 
-By default the widget bar pins **Agent**, **Swarm**, **Mind**, **Connectors**, **Files**, **Browser**, **Settings** and **Help**, in that order. Atlas, Kanban, Terminal, Editor, Messengers, Sysinfo, Drone, Vault, Toolchain, Tower and Audit are under **more**. See [Sections](/widgets/#sections) to give any section a button.
+By default the widget bar pins **Agent**, **Fleet**, **Mind**, **Connectors**, **Files**, **Browser**, **Settings** and **Help**, in that order. Atlas, Kanban, Terminal, Editor, Messengers, Sysinfo, Drone, Vault, Toolchain, Tower and Audit are under **more**. See [Sections](/widgets/#sections) to give any section a button.
 
 These are the defaults for a widget bar you haven't customised. One you have keeps its pins, and **Reset widget bar** (below) brings back the defaults. Right-click a widget to pin or unpin it.
 
@@ -50,16 +50,17 @@ To see what each one looks like, see the [widget gallery](/widget-gallery/).
 | **Files** | folder-open | `files` | File browser with places, drives, remote hosts, previews and drag and drop — see [Files](#files) |
 | **Mind** | brain | `memory` | Skills, Workspace instructions, Agent memory, Dreams, Pollination and Conversation history — see [Mind](/memory/). |
 | **Editor** | file-code | `editor` | CodeMirror 6 editor with syntax highlighting + LSP diagnostics (TypeScript / JavaScript) + a file-tree explorer rooted at $HOME (with drives and mounts), and viewers for images, PDFs, audio and video — see [Editor](#editor) and [Media](#media) |
-| **Swarm** | people-group | `swarm` | Live tree of your agents, with or without a pane, with their subagents, todos and background commands, the agents of other instances and of your account's other machines, selection controls and a Broadcast box — see [Swarm](/subagent-watcher/) |
+| **Fleet** | people-group | `swarm` | Live tree of your agents, with or without a pane, with their subagents, todos and background commands, the agents of other instances and of your account's other machines, selection controls and a Broadcast box — see [Fleet](/fleet/) |
 | **Atlas** | map | `atlas` | Every agent on every machine as a map, with who reports to whom and the messages and tasks passing between them — see [Atlas](/atlas/) |
 | **Drone** | diagram-project | `drone` | Visual DAG-of-blocks automation engine (Agent / API / Condition / Variables / Response blocks) |
+| **Factory** | factory | `factory` | Your board's stages as one live graph, with the gates work passes through — see [Factory pane](/factory/) |
 | **Help** | circle-question | `help` | Built-in documentation |
 | **Audit** | list-check | `audit` | Four sections: Events (messages between agents, fleet and pane actions, agent registrations, and what agents did with your secrets), Conversations (every agent's kept conversation), Typed (what was typed to each agent) and Storage (where the history is stored) — see [Audit](/audit/) |
 | **Kanban** | table-columns | `kanban` | The tasks agents are working on, what waits for them and what needs you — see [Kanban](/kanban/) |
 | **People** | users | `people` | The people you work with: conversations with them and with your agents |
 | **Vault** | lock | `vault` | Your secrets, which agents use by name without seeing them — see [The Vault](/vault/) |
 | **Tower** | tower-observation | `tower` | Read-only task manager: the CPU and memory each agent and everything it started uses, and every process on the machine — see [Tower](/tower/) |
-| **Toolchain** | wrench | `toolchain` | The CLIs and system tools AgentMux uses, with their versions, where they're installed and how to install what's missing — see [First Agent Setup](/first-agent/#system-prerequisites) |
+| **Toolchain** | wrench | `toolchain` | The CLIs and system tools AgentMux uses, with their versions, where they're installed and how to install what's missing — see [First agent setup](/first-agent/#system-prerequisites) |
 | **Settings** | cog | `settings` | The settings UI — see [Settings reference](/settings/) |
 
 ### Not pane types
@@ -156,7 +157,7 @@ Characters appear locally the moment you type — before the PTY round-trip comp
 
 Password prompts and TUI apps (vim, less, htop) are safe: the predictor observes echo state and disarms automatically when it detects echo is off or a full-screen app takes over.
 
-To disable: set `term:predictiveecho = false` in your settings. See [Settings Reference](/settings/).
+To disable: set `term:predictiveecho = false` in your settings. See [Settings reference](/settings/).
 
 ### Dropping files
 
@@ -222,6 +223,8 @@ The editor pane is a [CodeMirror 6](https://codemirror.net/) workspace with a fi
 Languages currently get syntax highlighting via lazy-loaded extensions: TypeScript / JavaScript, Python, Rust, HTML, CSS, JSON, Markdown. Other extensions fall back to plain text.
 
 `Ctrl+S` / `Cmd+S` saves the current file. Unsaved changes mark the pane title with `*`.
+
+If an open file is deleted or moved on disk, the Editor says so, keeps its text, and writes the file again when you save. Until then it counts as unsaved, so closing its tab or quitting asks first.
 
 When **no file is open** (scratch buffer mode), `Ctrl+S` opens an inline **Save As** path entry at the bottom of the editor. Type an absolute path and press Enter to write the buffer to disk. An untitled document can also be saved by naming its tab (see [Renaming a file from its tab](#renaming-a-file-from-its-tab)).
 
@@ -520,7 +523,7 @@ This split eliminates measurement lag during token streams, which would otherwis
 
 See [internals/agent-pane-virtualization](/internals/agent-pane-virtualization/) for the architecture and the spec at `docs/specs/SPEC_AGENT_PANE_VIRTUALIZATION_REDESIGN.md` in the main repo.
 
-Runtime limits for agent panes are controlled by the `term:agentmaxruntimehours` and `term:agentidletimeoutmins` settings — see the [Settings Reference](/settings/#terminal-settings).
+Runtime limits for agent panes are controlled by the `term:agentmaxruntimehours` and `term:agentidletimeoutmins` settings — see the [Settings reference](/settings/#terminal-settings).
 
 ### Scrolling past a preview
 
@@ -564,7 +567,7 @@ A row shows a glyph for its kind while it runs (`$` for a command), then ✓ (do
 
 A finished row leaves the dock after a few seconds: 8 s when done, 3 s when stopped, 15 s when failed. A failed row can be dismissed sooner with **×**.
 
-A background command's row ends when the agent is told it finished, or when Claude Code reports that it ended, which is what clears rows for commands a subagent started. The same background commands also appear in the [Swarm](/subagent-watcher/#background) pane.
+A background command's row ends when the agent is told it finished, or when Claude Code reports that it ended, which is what clears rows for commands a subagent started. The same background commands also appear in the [Fleet](/fleet/#background) pane.
 
 ### Agent History
 
@@ -583,6 +586,8 @@ The composer has a **send-now** mode for messages you want delivered the moment 
 Type your message and use the send-now action to queue it. It holds at the tool-call boundary and fires the instant the tool returns.
 
 Press `↑` in an empty message box to take the last queued message back, whether it is still held in the pane or waiting for the agent's running turn to end. A message that has reached the agent can't be taken back.
+
+Closing the pane or window, or reloading it, doesn't lose a queued message: it is sent to the running agent or put back in the message box.
 
 ### AskUserQuestion
 
@@ -625,6 +630,8 @@ An ACP harness pane's popup is shorter. It has **Model**, the models the harness
 A pick moves the harness's open session to it right away and is kept on the pane, so it applies again each time the harness opens a new session. The agent remembers the model and the effort you picked, so a pane opened on it later and a quick fork start on them. If no session is open yet it waits and applies when one opens. If the harness refuses the pick, the pane shows its reason.
 
 The strip shows these controls only once the harness has reported its models, and the lists are read again whenever the popup opens.
+
+On Antigravity CLI, an agent on **Gemini 4 Neon** whose pool stays busy through three tries of a turn moves its running session to **Gemini 4 Carbon**, which has a pool of its own. The pane says so ("*model* stayed busy for 3 tries, so this agent moved to *model* and sends the turn again there. Its saved model is unchanged."), and the turn is sent again on the new model. Only the session moves: after a restart the agent is on its own model again.
 
 The strip shows the **context reading**, how much of the model's context window the conversation uses (for example `104k / 200k`; a Claude pane with history and no reading yet shows **session**). Its colour moves from calm to warning as the reading nears the point where the agent compacts.
 
@@ -672,7 +679,7 @@ What the agent receives:
   - The limits are up to 20 inline images per message (`attachments:claudeinlinemax`) and 50 MB of inline images per session (`attachments:claudesessioninlinemb`).
   - Beyond those limits, files are listed by path for the agent to open.
 
-Container agents can't take attachments yet: files dropped or pasted into their pane are copied into the agent's working folder instead, with an `@name` reference in the message box. Attachment files are kept for 30 days after they were last used, and files never sent are removed after 7 days (`attachments:retentiondays`).
+Container agents can't take attachments yet: files dropped or pasted into their pane are copied into the agent's working folder instead, with an `@name` reference in the message box. A file you sent stays with the conversation history and isn't removed by age. A file you attached but never sent is removed after 7 days, or sooner if `attachments:retentiondays` is lower than that.
 
 ### Side questions (`/btw`)
 
@@ -724,14 +731,14 @@ A quick-launch pane, which has no saved agent, has none of the saved-agent items
 | **Personal Memory** | **Personal memory** in the pane's right-click menu opens [Mind → Agent memory](/memory/#personal) on this agent. There you can browse its files, see history and diffs, revert, and add a **New file** or **Create MEMORY.md**. |
 | **Account** | The login email in the composer strip (see [Composer strip](#composer-strip)). Which agents use an account is in [Connectors → Accounts](/connectors/#accounts). |
 | **MCP servers** and **Skills** | Each server's page in [Connectors → MCP servers](/connectors/#mcp-servers) and each skill's page in [Mind → Skills](/memory/#skills) list the agents it is bound to, each with **Unbind**, and bind another with **Bind to agent**. |
-| **Message-delivery registration** | A badge on the agent's row in the [Swarm](/subagent-watcher/#registration-badge), only when something is wrong. |
+| **Message-delivery registration** | A badge on the agent's row in [Fleet](/fleet/#registration-badge), only when something is wrong. |
 | **Hiding an agent from paired devices** | **Settings ▸ Paired devices ▸ Hidden from devices**. See [Paired devices](/lan-discovery/#what-a-paired-device-can-see). |
 
 Instruction sets themselves are edited only in **Settings → Agents → Advanced → Instruction sets**. The `view: "identity"` registration exists so `pane.open` RPC and right-click menus can still reach that view, but nothing in the app opens it.
 
-## Swarm
+## Fleet
 
-The Swarm pane lists every agent on this AgentMux instance, with or without a pane, as a tree. Under each agent you see its todo list, subagents, workflow runs, shells, cron jobs, long-running commands and background commands. A subagent's own background commands appear under that subagent.
+The Fleet pane lists every agent on this AgentMux instance, with or without a pane, as a tree. Under each agent you see its todo list, subagents, workflow runs, shells, cron jobs, long-running commands and background commands. A subagent's own background commands appear under that subagent.
 
 Agents that are stopped are listed too, with **Start** and **Open**. Below them come the agents of other AgentMux instances on this machine and your network, then your account's other machines that are not on this network (the cloud tier, display only). Click an agent to focus its pane.
 
@@ -739,15 +746,15 @@ One list sits under a **Filter**, a **Broadcast** box and a row of selection con
 
 Subagent activity expands inline in the tree rather than in a pane of its own. The work agents are doing is on the [Kanban](/kanban/), a pane of its own, and the [Atlas](/atlas/) draws the same agents as a map.
 
-A row whose agent ended its turn with a [Browser](/browser-pane/) request still open (a click to allow, a hand-off) shows the **question** chip and "Waiting for you in a browser pane". It also counts in the status bar's list of what waits on you. See [Swarm](/subagent-watcher/).
+A row whose agent ended its turn with a [Browser](/browser-pane/) request still open (a click to allow, a hand-off) shows the **question** chip and "Waiting for you in a browser pane". It also counts in the status bar's list of what waits on you. See [Fleet](/fleet/).
 
 The model requests AgentMux makes on its own (session titles, names, prompt suggestions, narration), are in the token popover's **AgentMux internal** row (see [The token pill](/window/#the-token-pill)).
 
-![An agent mid-turn beside Swarm, which shows it working, with its message and current step](../../assets/screenshots/agent/swarm-agent-working.png)
+![An agent mid-turn beside Fleet, which shows it working, with its message and current step](../../assets/screenshots/agent/swarm-agent-working.png)
 
 ## Drone
 
-The Drone pane has two sections. **Jobs** comes first and opens by default: it lists everything that runs by itself (scheduled jobs, drone jobs and approved cloud jobs) with each job's trigger, history, caps and failures. **Drones** holds the cards and the builder, which builds and runs automations as a graph of blocks: variables, agents, API requests, conditions and loops, waits and joins, tasks and messages. Open the pane from the widget bar or with **Open Jobs** or **Open Drone**. On a drone's graph, **▶ Run** runs it by hand; it runs unattended from a [job](/drone/#jobs). The blocks, their fields, the limits and the shipped templates are on the [Drone](/drone/) page.
+The Drone pane has two sections. **Drones** comes first and opens by default: it holds the cards and the builder, which builds and runs automations as a graph of blocks: variables, agents, API requests, conditions and loops, waits and joins, tasks and messages, with a **When to run** card for what starts the drone. **Runs** lists every run, with its trigger, history, caps and failures. Open the pane from the widget bar or with **Open Drone** or **Open Runs**. On a drone's graph, **▶ Run** runs it by hand; it runs unattended from a [trigger](/drone/#when-to-run). The blocks, their fields, the limits and the shipped templates are on the [Drone](/drone/) page.
 
 ![The Drone widget when it first opens](../../assets/screenshots/widgets/widget-drone-small.png)
 
@@ -755,7 +762,7 @@ The Drone pane has two sections. **Jobs** comes first and opens by default: it l
 
 ![The Sysinfo widget showing CPU, memory and network](../../assets/screenshots/widgets/widget-sysinfo-small.png)
 
-Live system metrics for the machine AgentMux runs on, plotted over time. See [System Metrics](/system-metrics/) for the plots, how to open the pane and the settings that control it. It monitors only this machine, not remote connections.
+Live system metrics for the machine AgentMux runs on, plotted over time. See [System metrics](/system-metrics/) for the plots, how to open the pane and the settings that control it. It monitors only this machine, not remote connections.
 
 ## Voice input
 
@@ -798,7 +805,7 @@ The first time you click the mic, Chromium prompts for microphone permission. If
 
 ### Creating Panes
 
-- **Top bar widgets** — Click the icons on the right side of the top bar. A click on a management widget such as Swarm or Mind brings back the one you already have (see [Opening a widget again](#opening-a-widget-again))
+- **Top bar widgets** — Click the icons on the right side of the top bar. A click on a management widget such as Fleet or Mind brings back the one you already have (see [Opening a widget again](#opening-a-widget-again))
 - **A pane's +** — Adds a tab to that pane (see [Pane tabs](#pane-tabs))
 - **Split** — Split a pane from its right-click menu or with the keys below; the new pane is a [Shortcuts pane](#the-shortcuts-pane) where you choose what it becomes (see [Splitting](#splitting))
 - **Keyboard** — `⌘N` / `` Ctrl+Shift+` `` for a new pane, `⇧⌘A` / `Ctrl+Shift+A` for an agent pane
@@ -807,7 +814,7 @@ The first time you click the mic, Chromium prompts for microphone permission. If
 
 A widget is either a **singleton**, where one pane is the point, or a widget you can have many of:
 
-- **Brought back:** Atlas, Swarm, Mind, Connectors, Settings, Vault, Audit, Tower, Kanban, Help, Toolchain and Drone. Clicking one in the widget bar, in **more**, in a group's flyout or in the command palette shows the pane you already have. It:
+- **Brought back:** Atlas, Fleet, Mind, Connectors, Settings, Vault, Audit, Tower, Kanban, Help, Toolchain and Drone. Clicking one in the widget bar, in **more**, in a group's flyout or in the command palette shows the pane you already have. It:
   - restores the pane if it was minimized;
   - un-magnifies another pane that covered it;
   - brings it to the front of its pane's tabs;
@@ -869,15 +876,15 @@ A pane that holds two Editors has **Merge document tabs** at the end of it (see 
 |--------|-------|-----------------|
 | Split Right | `⌘D` | `Ctrl+Shift+D` |
 | Split Below | `⇧⌘D` | `Ctrl+Alt+Shift+D` |
-| Split in a direction | `Ctrl+Shift+S`, then ↓ (below) or → (right) | Same |
+| Split in a direction | `Ctrl+Shift+S`, then ← (left), ↑ (above), ↓ (below) or → (right) | Same |
 
-A pane's right-click menu has the same splits, and the command palette has **Split Right** and **Split Down**.
+A pane's right-click menu has the same splits as one **Split** row of four buttons, and the command palette has **Split Left**, **Split Right**, **Split Up** and **Split Down**. A split to the left or up puts the new pane before the one you split.
 
 **Every split opens a Shortcuts pane** beside the pane it came from, for you to choose what the new pane should be. It does not copy the pane you split.
 
 ### The Shortcuts pane
 
-A Shortcuts pane is a grid of tiles, one for every pane type and every installed widget you've approved: Agent, Terminal, Editor, Files, Browser, Swarm, Mind, Connectors and the rest, with their icons and labels. The ones you opened most recently come first (from anywhere: a tile here, the widget bar, the **+** menu, a shortcut); the rest keep the order of the widget bar. Widgets you hid in **Settings → Widgets** are left out.
+A Shortcuts pane is a grid of tiles, one for every pane type and every installed widget you've approved: Agent, Terminal, Editor, Files, Browser, Fleet, Mind, Connectors and the rest, with their icons and labels. The ones you opened most recently come first (from anywhere: a tile here, the widget bar, the **+** menu, a shortcut); the rest keep the order of the widget bar. Widgets you hid in **Settings → Widgets** are left out.
 
 - **The tiles fit the pane.** They shrink, and so do the gaps between them, until all of them fit with no scrolling, however small the pane is. A large pane leaves room around the grid instead of stretching it. The key hints (arrows, **Enter**, **Esc**) sit in a small row on the pane's bottom edge, on one line; in a pane too narrow or too short for them, they go and the tiles keep the room.
 - **Choose a tile** with a click, or with the arrow keys and **Enter**.
@@ -897,7 +904,7 @@ A Shortcuts pane is a grid of tiles, one for every pane type and every installed
 Right-click a pane's header for its menu:
 
 - **Paste** (in a pane that takes typed input; says so in a notification when the clipboard has no readable text)
-- **Split Right** and **Split Down**
+- **Split**: one row of four buttons for left, right, up and down. Each shows which half the new pane takes; hover for its name and shortcut
 - **Minimize to Header** (when the tab has more than one pane)
 - **Pin to window tab** (see [Window](/window/)); a pinned pane also shows a small pin mark in its header
 - **Close Pane**
@@ -998,7 +1005,7 @@ Drag files from your file manager over AgentMux and it shows where they can go (
 - The pane under the cursor is tinted and shows what the drop will do, for example "Drop 2 files to attach" or "Copy 2 files to &lt;folder&gt;".
 - A pane that takes files, but not these ones, shows why instead, for example "The editor opens text files".
 
-Four pane types take file drops. Other panes (browser, Swarm, Drone and so on) show a "no drop" cursor.
+Four pane types take file drops. Other panes (browser, Fleet, Drone and so on) show a "no drop" cursor.
 
 | Pane | What a drop does |
 |---|---|

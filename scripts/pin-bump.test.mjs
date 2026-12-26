@@ -2,9 +2,9 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import test from "node:test";
-import { branchFor, changeset, parseVersion, plan, prText } from "./pin-bump.mjs";
+import { GENERATED_PAGES, branchFor, changeset, nextStep, olderBranches, parseVersion, plan } from "./pin-bump.mjs";
 
 const OLD = "a".repeat(40);
 const NEW = "b".repeat(40);
@@ -26,10 +26,13 @@ test("the pin never moves backwards, sideways or twice", () => {
     assert.equal(plan({ ...base, compare: "diverged" }).action, "none");
     assert.equal(plan({ ...base, compare: "identical" }).action, "none");
     assert.equal(plan({ ...base, tagSha: OLD }).action, "none");
-    assert.match(plan({ ...base, branchExists: true }).reason, /already opened/);
+    assert.match(plan({ ...base, branchExists: true }).reason, /already pushed/);
+    assert.equal(plan({ ...base, branchExists: true }).pushed, true);
+    // A release that is already pinned has nothing left to open, although its branch is still there.
+    assert.equal(plan({ ...base, tagSha: OLD, branchExists: true }).pushed, undefined);
 });
 
-test("a release with no tag, or a pin that could not be read, opens nothing", () => {
+test("a release with no tag, or a pin that could not be read, pushes nothing", () => {
     assert.match(plan({ ...base, tagSha: null }).reason, /no tag/);
     assert.equal(plan({ ...base, oldPin: null }).action, "none");
     assert.equal(plan({ ...base, tagSha: "not-a-sha" }).action, "none");
@@ -43,12 +46,33 @@ test("the changeset has the name and the front matter changeset.yml wants", () =
     assert.ok(c.content.includes("0.60.68"));
 });
 
-test("the pull request says what is moved and what its checks mean", () => {
-    const t = prText("0.60.68", OLD, NEW);
-    assert.equal(t.title, "Pin the API reference to AgentMux 0.60.68");
-    assert.ok(t.body.includes("aaaaaaaaa") && t.body.includes("bbbbbbbbb"));
-    assert.ok(t.body.includes("line-links-reviewed"));
+test("only older pin branches are named, newest first", () => {
+    const refs = ["refs/heads/pin-0.60.9", "refs/heads/pin-0.60.67", "refs/heads/pin-0.60.68", "refs/heads/pin-0.61.0", "refs/heads/pin-bump-fix", "refs/heads/main"];
+    assert.deepEqual(olderBranches(refs, "0.60.68"), ["pin-0.60.67", "pin-0.60.9"]);
+});
+
+test("the run ends by naming the branch and the next step", () => {
+    const plain = nextStep({ version: "0.60.68" });
+    assert.ok(plain.includes("open the pin PR from `pin-0.60.68`"));
+    assert.ok(plain.includes("auto-merge"));
+    assert.ok(!plain.includes("Older pin branches") && !plain.includes("no longer has"));
+    const more = nextStep({ version: "0.60.68", older: ["pin-0.60.67"], stale: "ERROR: 1 reference(s)\n  src/content/docs/a.md:3: [missing-symbol] `x` is not in the code\n" });
+    assert.ok(more.includes("`pin-0.60.67`") && more.includes("Nothing was deleted"));
+    assert.ok(more.includes("src/content/docs/a.md:3"));
+    assert.ok(nextStep({ version: "0.60.68", older: ["pin-0.60.67", "pin-0.60.66", "pin-0.60.65", "pin-0.60.64", "pin-0.60.63"] }).includes("and 2 more"));
     assert.equal(branchFor("0.60.68"), "pin-0.60.68");
+});
+
+test("the workflow opens no pull request and generates with the ref the pull request check uses", () => {
+    const read = (f) => readFileSync(new URL(`../.github/workflows/${f}`, import.meta.url), "utf8");
+    const wf = read("pin-bump.yml");
+    assert.ok(!wf.includes("gh pr create") && !wf.includes("gh pr merge"));
+    assert.match(wf, /pin-bump\.mjs push/);
+    const ref = /repository: agentmuxai\/agentmux\s+ref: ([0-9a-f]{40})/;
+    assert.equal(ref.exec(wf)?.[1], ref.exec(read("pr-check.yml"))?.[1]);
+    for (const page of GENERATED_PAGES) assert.ok(existsSync(new URL(`../${page}`, import.meta.url)), page);
+    // The released code is read and the pages generated before the write token exists.
+    assert.ok(wf.indexOf("gen-muxapi-tools") < wf.indexOf("id: grant"));
 });
 
 test("the workflow asks only the pin entry, from main, and never pastes outside input into a script", () => {

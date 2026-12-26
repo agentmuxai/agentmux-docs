@@ -248,7 +248,7 @@ Browser state (cookies, local storage, IndexedDB, service workers, cached JS, De
 
 It's shared between instances of the same (channel, version) running simultaneously, and isolated from other versions on the same channel as well as other channels entirely. See [What's per-instance vs per-version vs per-channel](#whats-per-instance-vs-per-version-vs-per-channel).
 
-If you need to wipe browser state for a single version: delete that version's `cef-cache/` and the browser pane comes up fresh on the next launch. ([Data layout](/internals/data-layout/) has the exact path.)
+Deleting a version's `cef-cache/` loses its browser sign-ins and site data, for your Personal profile and every named and agent profile. It doesn't always give a clean start: if an older version's folder is still there, the next launch copies that version's browser profiles back in. ([Data layout](/internals/data-layout/) has the exact path.)
 
 ## Common pitfalls
 
@@ -263,7 +263,7 @@ Each (branch, clone) pair gets its own dev data dir at `~/.agentmux/dev/<branch>
 - **Settings** live at the channel level (`channels/<ch>/config/`, or `channels/settings.json` for stable) and **agent working folders** at `~/.agentmux/agents/<slug>/`, so both carry over from one version to the next automatically.
 - **Agent definitions, the agent instances registry, and provider auth** belong to the channel (for `stable`: `~/.agentmux/shared/agents/definitions/`, `shared/agents/registry/`, `shared/providers/<provider>/`), so they survive upgrades. A different channel, including a brand-new per-build `local-*` one, starts without them; copy them once with [`agentmux channel import`](/auth/#bringing-accounts-from-another-channel).
 - **Session history and block state (`objects.db`, `sagas.db`), CEF cache, host logs, and IPC artifacts** are version-scoped (`channels/<ch>/versions/<v>/...`) — a fresh release starts with its own runtime sub-dir.
-  - On first launch of a new version, AgentMux copies the newest older version's databases and browser sign-ins into the new sub-dir so your conversation history isn't lost (one-time copy; the prior version's dir stays intact so you can fall back).
+  - On first launch of a new version, AgentMux copies the newest older version's databases and browser sign-ins into the new sub-dir so your conversation history isn't lost (one-time copy). The newest older version's folder is kept so you can fall back; older ones are removed unless you set `oldversions:clean` to `false` (see [Old Version Settings](/settings/#old-version-settings)).
   - If both versions then run concurrently, their runtime state diverges from that point.
 - **Host and sidecar logs** are per version too; `muxlog srv` and `muxlog host` find them for whichever instance you ask about.
 
@@ -294,6 +294,6 @@ For the underlying pointer-file mechanics that make `muxlog` work, see [Data lay
 
 ## See also
 
-- [Pane Types](/pane-types/) — the user-visible pane catalog
+- [Pane types](/pane-types/) — the user-visible pane catalog
 - [Auth flows](/auth/) — provider credential storage model and auth flows per provider
 - [Data layout](/internals/data-layout/) — internals: SQLite stores, pointer files, log discovery

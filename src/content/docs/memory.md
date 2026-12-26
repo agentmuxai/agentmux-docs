@@ -107,7 +107,7 @@ A new entry is `fleet`, whether you add it in this pane or an agent writes it. T
 
 Open an entry in this pane and the switch **Where this memory goes** shows its reach and changes it:
 
-- **Every machine**: sent to every proven machine, newest write wins.
+- **Every host on the network**: sent to every proven host (computer), newest write wins.
 - **This machine only**: it stays here; a copy another machine sends is skipped.
 
 AgentMux's own system entries have no switch, because they never leave the machine.
@@ -186,7 +186,7 @@ AgentMux also writes each file through to the `db_agent_native_memory` mirror on
 - Below it is the one-line explainer: "Compact shortens what the agent is working with now. Dream tidies what it remembers. Prune clears old saved conversation to free space."
 - Below that are three collapsible groups: **Passes**, **History dream** and **Metrics**. Click a group's name to open or close it; a group loads when it first opens. Hover a group's name for its one-sentence tooltip; the longer explanations are there instead of on the page.
 
-A dream reads one agent's own memory notes once, asks a model to tidy them (merge duplicates, drop stale notes) and proposes the changes. It never changes a note by itself: you apply or reject what it proposes.
+A dream reads one agent's own memory notes once, asks a model to tidy them (merge duplicates, drop stale notes) and proposes the changes. Unless the mode below lets a checked change apply on its own, nothing changes until you apply it.
 
 ### Turning dreams on
 
@@ -206,12 +206,120 @@ In the top row:
 - In **Passes**, **Dream now** queues a dream: choose an agent under **Agent to dream** and press the button.
   - "Queued. It starts within a minute." appears when Dreams are on, and "Queued. It waits until Dreams are turned on." when they are off.
   - An agent has one dream queued or running at a time.
+- **Global Memory** is on the same list. Its pass tidies the entries every agent reads at startup, and it always waits for you to apply it, whatever **How a dream is applied** says.
+  - It rewrites or removes entries; it never adds or merges them. A rewrite keeps the entry's title and any words in quotation marks.
+  - It leaves alone AgentMux's own entries, the defaults AgentMux writes at start, entries with separate instructions per provider, and entries whose name marks them as security rules or as text for outside assistants.
+  - The nightly pass queues one when an entry changed since the last pass read it, unless an earlier one is still waiting for you.
+- **Groups** shows the dream groups in the order that ranks them: which agents each picks, which of them dream under it and which dream elsewhere or never, and the runners it tries, each with its privacy level. It is read-only; you write groups in settings.json, as below.
 - **Which agents dream on their own.** The nightly pass and the pass after a compaction dream every agent unless you say otherwise. Two settings narrow that; a dream you queue yourself with **Dream now** ignores both.
-  - `dreams:groups` is a list of groups. A group has an `include` list and an optional `exclude` list of clauses, and a clause names agent `ids`, a `provider`, a `model` (a leading `!` means not), a `seat` word, a `runtime` (`native` or `container`), a `host`, a `privacy` level (`private`, `trusted` or `limited`), or `all`. An agent that no group includes is not dreamed on its own; unset or empty, every agent is.
+  - `dreams:groups` is a list of groups. A group has an `id` (unique), a `name` and a `selector` with an `include` list (required) and an optional `exclude` list of clauses, and a clause names agent `ids`, a `provider`, a `model` (a leading `!` means not), a `seat` word, a `runtime` (`native` or `container`), a `host`, a `privacy` level (`private`, `trusted` or `limited`), or `all`. An agent that no group includes is not dreamed on its own; unset or empty, every agent is.
   - An agent in more than one group belongs to the one that names it most closely: ids first, then any other clause, then `all`. A tie goes to the group listed first.
   - `dreams:never` lists agents, by id, that never dream on their own, whatever the groups say.
   - A groups value that cannot be read is ignored, and every agent dreams as before.
+- **Which models take a group's passes.** A group can name them: see [Choosing the models for a group](#choosing-the-models-for-a-group).
 - In the autonomous mode, **Passes** also has **Agent to hold back**: choose an agent and switch **Wait for me on this agent** on so its dreams wait for you whatever the mode above.
+
+### Choosing the models for a group
+
+A group in `dreams:groups` can name the models that take its agents' passes. The app has no editor for this: write it in [`settings.json`](/settings/).
+
+Besides its `id`, `name` and `selector`, a group takes:
+
+- `proposers`: the runners that propose changes, in the order they are tried.
+- `checkers`: the runners that check those changes.
+- `mode`: `autonomous`, `review` or `wait`. Left out, `dreams:mode` applies.
+- `order`: `fixed` (default) or `quota`. Runners are tried in the order listed either way: `quota` is accepted and has no effect.
+
+A **runner** is one model and its credential:
+
+- `id`: your name for it, in lower-case letters, digits, `-` or `_` (40 at most). No two runners of a group share one.
+- `kind`: `route` or `harness`.
+- `route` (route runner): `openrouter` or `bedrock`, one of the [model routes](/model-routes/).
+- `harness` (harness runner): `claude` or `muse`. Only `claude` is called: see [Harness runners](#harness-runners).
+- `model`: for a route runner, a model that route serves; for a harness runner, the model its CLI is given.
+- `credential`:
+  - For a route runner: `{ "kind": "vault" }`, required. It uses the route's own key, or the Vault `api-key` entry you name with `label`. The call is billed to that key, not to the agent's plan.
+  - For a harness runner: `{ "kind": "own" }` (the default) for the agent's own login, or `{ "kind": "account", "id": "<id>" }` for a signed-in account. A harness runner runs on a login, not a Vault key.
+- `caps` (optional):
+  - `agent_day_usd`: the most the runner may cost for one agent in 24 hours.
+  - `night_usd`: the most it may cost for all agents together in 24 hours.
+  - `max_input_tokens`: a larger prompt is not sent to this runner.
+  - `pass_usd`: accepted, but not checked.
+- `spend_down`: accepted and has no effect.
+
+The two dollar caps are counted by the runner's `id` and checked before a call, so the call that crosses a cap still runs.
+
+A checker is always a route runner.
+
+```json
+"dreams:groups": [
+  {
+    "id": "everyone",
+    "selector": { "include": [{ "all": true }] },
+    "proposers": [
+      { "id": "haiku", "kind": "route", "route": "bedrock",
+        "model": "anthropic.claude-haiku-5-5", "credential": { "kind": "vault" } }
+    ],
+    "checkers": [
+      { "id": "gpt-oss", "kind": "route", "route": "bedrock",
+        "model": "openai.gpt-oss-120b-1:0", "credential": { "kind": "vault" } }
+    ],
+    "mode": "review",
+    "order": "fixed"
+  }
+]
+```
+
+One runner that is wrong (an unknown route or harness, a model the route does not serve, a missing or mismatched credential) makes AgentMux ignore the whole `dreams:groups` value.
+
+#### Harness runners
+
+A harness runner runs a CLI once, on a login, to propose changes. A pass is only text: a call that makes a tool call fails.
+
+- A `claude` runner with the `own` credential runs on the dreamed agent's own account.
+- A `claude` runner with an `account` credential is skipped.
+- A `muse` runner is skipped as `not_tested`: it needs a passing runner test first, and no test result is kept yet.
+
+#### Which passes use them
+
+- Every pass over the notes of one of the group's agents, including one you start with **Dream now**.
+- Not a Global Memory pass or a lessons pass. Those keep the usual model.
+- A group with no `proposers` keeps the usual model, and its `checkers` are not used.
+
+#### How a pass picks a runner
+
+Proposers are tried in the order listed, at most three of them, until one answers. Checkers are then tried the same way. The first one from a **different maker** than the proposer checks the pass.
+
+A rule can keep a runner out:
+
+| Reason | When |
+| --- | --- |
+| `privacy_refused` | The runner's privacy level is below the agent's, or below `private` for a pass that also reads saved conversations. A DeepSeek model is also refused unless the agent runs on DeepSeek, and always for a pass that reads saved conversations |
+| `not_tested` | A `muse` runner (see [Harness runners](#harness-runners)) |
+| `cap_reached` | The runner's `agent_day_usd` or `night_usd` is reached |
+| `input_cap` | The prompt is larger than the runner's `max_input_tokens` |
+| `same_maker`, `maker_unknown` | A checker whose maker is the proposer's, or is not known |
+| `trust_review_only` | A checker that may not approve changes that apply on their own |
+
+By default `bedrock` is `private`, the Claude and Codex harnesses are `trusted`, and `openrouter` is `limited`. So an `openrouter` runner is refused for a Claude or Codex agent unless you raise [`model:privacy:openrouter`](/settings-json-reference/).
+
+If no proposer can be called, or none answers, the pass is **Held**, its row says why, and a later trigger queues another. If no checker can be called, nothing applies on its own.
+
+#### When a group's pass applies on its own
+
+The group's `mode` decides. Without one, your `dreams:mode` choice applies. With neither, the mode is `review`.
+
+- `wait`: no checker is called, and the pass waits for you.
+- `review`: a checker reads each change, then the pass waits for you with its verdicts.
+- `autonomous`: a change applies on its own only when all of these hold:
+  - The proposer has earned it. `anthropic.claude-haiku-5-5` on `bedrock` starts with it. Another model earns it after at least 5 checked passes, with the checker agreeing with 90% or more of its changes.
+  - The checker is `openai.gpt-oss-120b-1:0` on `bedrock`.
+  - The agent is not in `dreams:reviewfirst`.
+  - The checker and the rules both pass the change.
+
+A model loses that standing, and starts counting again, in three cases. You revert one of its passes. A rule refuses one of its changes. Or the checker's agreement over its last 10 passes falls under 70%.
+
+A group with no `checkers` has no second check: its passes wait for you in every mode.
 
 ### Reading the list of passes
 
@@ -239,6 +347,7 @@ The **History dream** group shows what the history dream understood of one agent
 - A topic list sits beside the entries; click a topic, or **All topics**, to filter them.
 - Each entry shows its kind (**Decision**, **Outcome**, **Open question**, **Fact** or **Other**), its topic, when it was kept, the words it stands on as a quote, and the messages and conversation it came from.
 - The passes that wrote the entries are listed under the entries with how many parts were read, entries kept, entries dropped, failures and waiting parts.
+- **Undo this pass** on a pass row asks "Undo this pass?" in the row, with **Undo pass** and **Keep it**. The entries that pass wrote are marked undone, so an earlier version shows again, or the entry leaves the list when the pass created it. Nothing is deleted. The undo covers only the chosen agent's entries, and the row then shows an **Undone** pill, which stays.
 - If history reading is off, the group asks **Read conversations?** in the pane; **Turn on** sets `dreams:history`. Once history is on, it asks **Write lessons into memory?**; **Turn on lessons** sets `dreams:lessons`.
 - History reading cannot start while Dreams is off or while the private cloud route is unavailable; the warning says which.
 
@@ -271,6 +380,18 @@ The tab says whether Pollination is on or off, with the setting's name and what 
 Click a row to open it: the giver's reason, why it ended, where the receiver holds it ("Rafe holds it in build-kept.md"), whether the giver's note is now a pointer, and **What was offered**, the text, in a box that scrolls. With no offers the tab says "Nothing has been offered between agents yet."
 
 A **Kept** or **Merged** offer has **Undo**. It undoes the receiver's change, and the giver's pointer first, so both notes are as they were. If either note was edited since, nothing is undone and the notice names the files ("Edited since it was written: ... Nothing was undone."); open the pass in **Dreams** to see the difference first.
+
+### Entries proposed for Global Memory
+
+A lesson can be something every agent should know, not only the agent that learned it. With Pollination on and [history reading and lessons](#history-dream) on, a lessons pass over an agent's memory may propose such a lesson as a new entry of [Global Memory](#global), at most two a pass. The model gives a title, the instructions, why, and a quote from a conversation the pass read; AgentMux checks that the quote is really there and drops a proposal that:
+
+- repeats the title of an entry Global Memory has, or of one already waiting;
+- carries a command, a link, a credential, a marker or a rule that lets an agent act without asking, because every agent reads Global Memory;
+- does not stand on a quote from a conversation of a person or the agent.
+
+A proposal never changes Global Memory by itself. It is held as a **Ready for review** pass for **Global Memory** in [Dreams](#reading-the-list-of-passes), where **Apply** adds the entry and **Reject** drops it; an applied one has **Revert**. A new entry is shared with no limited provider until you mark it.
+
+The Pollination tab lists them under **Proposed for Global Memory**, with how many wait ("2 waiting for you, 5 in all"). Each row shows the entry's title, how it stands (**Waiting for you**, **Added**, **Rejected** or **Taken out**) and why it was proposed; click it to read **What would be added to Global Memory**. **Review in Dreams** opens Dreams, where you apply or reject it.
 
 ## Conversation history
 

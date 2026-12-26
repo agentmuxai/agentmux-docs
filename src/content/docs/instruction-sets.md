@@ -18,6 +18,8 @@ An **instruction set** is a reusable set of what an agent starts with: instructi
 
 Instruction sets are app-wide data, shared across every agent and window. An agent that already has some picked shows how many next to **Instruction sets…**.
 
+![Instruction sets in Settings: the New instruction set and Import instruction set buttons above the sets Code review, Release notes and Blank](../../assets/screenshots/instruction-sets/settings-list.png)
+
 ## What goes in one
 
 The **New instruction set** and **Edit instruction set** form has a Name, a Description, an optional **Suggested for** (provider and vendor), Instructions and per-provider instruction overrides. After an instruction set is saved, its detail view adds a **Skills** section.
@@ -37,9 +39,15 @@ An instruction set holds no MCP servers. Those are bound to agents in [Connector
 - **Import instruction set** reads an [`.abf` file](/abf/). Nothing is created until you confirm, and the review shows each skill's full text first.
 - **Delete** asks for confirmation in the same place. Agents that are running keep what they started with; new launches no longer see it.
 
+![The import review: the instruction set's name, a box to include its instructions, and one skill with its full text shown, above Cancel and Next](../../assets/screenshots/instruction-sets/import-review.png)
+
+![The delete confirmation over an instruction set: Delete this instruction set?, with Cancel and Delete](../../assets/screenshots/instruction-sets/delete-confirm.png)
+
 ## Give an agent instruction sets
 
 An agent starts with an ordered list of the instruction sets you pick for it. Open **Instruction sets…** in its **My Agents** row (under **Advanced**): each picked set has **Move up**, **Move down** and **Remove**, and **Add an instruction set…** lists the rest. Changes apply from the agent's next launch.
+
+![An agent's row in My Agents with its Advanced panel open below it, holding the Instruction sets button](../../assets/screenshots/instruction-sets/my-agents-advanced.png)
 
 The new-agent form does not ask for instruction sets: a new agent starts with an empty list, and you add some here later.
 
@@ -60,4 +68,4 @@ An agent exports an instruction set through [MuxAPI](/internals/muxapi/) (`bundl
 - [Memory](/memory/): Global Memory, Personal Memory, Dreams and Skills
 - [AgentMux file (.abf)](/abf/): the file format for moving an instruction set between installs
 - [Connectors](/connectors/): accounts and MCP servers, which an instruction set doesn't carry
-- [First Agent Setup](/first-agent/): provider login flows and the new-agent panel
+- [First agent setup](/first-agent/): provider login flows and the new-agent panel

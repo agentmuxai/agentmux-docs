@@ -51,7 +51,7 @@ A few things need more than the auth key:
   - adopting or releasing an agent's earlier memory folders;
   - answering a question AgentMux asks you, or a tool permission in a pane;
   - typing into an agent's input box;
-  - sending a Swarm broadcast;
+  - sending a Fleet broadcast;
   - accepting the terms.
 - UI automation of a pane (`UI` `screenshot`, `click` and `query`, and the `Browser` tool) requires that pane's agent signing key.
 - `Agents` `search_history` searches only the history of the agent whose identity token the request carries (see the next section).
@@ -275,8 +275,8 @@ These MCP tools act beyond the calling agent's own pane:
 
 | Tool | Scope | Guard |
 |---|---|---|
-| `Stop` `pane` | A pane that holds no agent, by block id | The caller proves its own identity with its signing key and is recorded in the audit log. A pane that holds an agent is refused, with a pointer to `Stop` `agents`. Otherwise the target is not restricted, but the pane closes only after a 30-second window in which you can keep it. |
-| `Stop` `agents` | Any agents, by block id | The auth key; the caller's signature is optional and only names it in the banner and audit log. Targets running on this instance get a 30-second window in which you can keep them. |
+| `Stop` `pane` | A pane that holds no agent, by block id | The caller proves its own identity with its signing key and is recorded in the audit log. A pane that holds an agent is refused, with a pointer to `Stop` `agents`. Otherwise the target is not restricted, but the pane closes only after a 10-second window in which you can keep it. |
+| `Stop` `agents` | Any agents, by block id | The auth key; the caller's signature is optional and only names it in the banner and audit log. Targets running on this instance get a 10-second window in which you can keep them. |
 | `UI` `window` | Any window owned by your OS user, including **other applications such as your browser or password manager**. A window of another AgentMux instance is refused | Windows owned by other OS users are refused. In an AgentMux window the Vault, Audit, Mind and personal-browser panes are blacked out, and the capture is refused if the window can't say where they are. Every call is appended to a local audit log, `capture-window-audit.log`. |
 | `UI` `windows` | Lists AgentMux windows; with `include_foreign`, other applications' windows and titles too | Audited the same way |
 | `Message` `send` | Any agent's conversation | Sender identity is labelled; see [Reactive event bus](/security/reactive-event-bus/) |
@@ -286,9 +286,9 @@ These MCP tools act beyond the calling agent's own pane:
 
 The server takes the caller from its signature and drives a pane only if that caller opened it. The record of who opened which pane is written only after checking the opener's signed identity, and ends when the user takes the pane over or closes it (`crates/srv/src/server/browser_owner.rs`). The caller's own pane needs no id.
 
-`Stop` `self` likewise acts only on the caller, which ends the caller's own session. It skips the 15-second window only when the user's own message started the current turn and asked for the quit (`crates/srv/src/server/app_api/pane.rs`).
+`Stop` `self` likewise acts only on the caller, which ends the caller's own session. It skips the 10-second window only when the user's own message started the current turn and asked for the quit (`crates/srv/src/server/app_api/pane.rs`).
 
-The 30-second window is a safeguard on the routes these MCP tools use, not a limit on the auth key. The same key reaches the UI's own stop command (`fleet.bulk-stop` over the RPC channel), which acts at once.
+The 10-second window is a safeguard on the routes these MCP tools use, not a limit on the auth key. The same key reaches the UI's own stop command (`fleet.bulk-stop` over the RPC channel), which acts at once.
 
 ## What AgentMux protects against
 
@@ -354,7 +354,7 @@ Report security issues privately to **security@agentmux.ai**, not in a public Gi
 - `crates/srv/src/server/agent_handlers/input.rs` (`carry_agent_uid_env`) — agent UID and token
 - `crates/srv/src/server/caller.rs`, `crates/srv-core/src/backend/storage/agent_tokens.rs` — attribution
 - `crates/srv/src/server/ui_handlers.rs` (`verified_block_id`), `crates/srv/src/server/app_api/pane.rs` (`handle_close_pane`, `handle_quit_self`) — own-pane checks
-- `crates/srv/src/sagas/pending_shutdown.rs`, `crates/srv/src/server/app_api/fleet.rs` — the 30-second override window (`OVERRIDE_WINDOW`)
+- `crates/srv/src/sagas/pending_shutdown.rs`, `crates/srv/src/server/app_api/fleet.rs` — the 10-second override window (`OVERRIDE_WINDOW`)
 - `crates/srv-core/src/backend/agent_admission.rs`, `crates/srv/src/server/agent_takeover.rs`, `crates/srv-core/src/muxbus/wan_lease.rs` — one live instance per agent
 - `crates/mcp/src/window_capture.rs` (`CaptureTier`) — window capture scope
 - `crates/srv/src/server/service/credential.rs` — the host-only service

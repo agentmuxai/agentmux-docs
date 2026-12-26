@@ -169,5 +169,5 @@ AgentMux is licensed under Apache-2.0. By contributing, you agree that your cont
 - [Architecture overview](/internals/architecture/) — what each crate owns
 - [Reducer stack](/internals/reducer-stack/) — the state model new contributors hit first
 - [Debugging](/internals/debugging/) — log discovery + drift diagnostics
-- [Building from Source](/internals/building/) — environment setup
+- [Building from source](/internals/building/) — environment setup
 - [MuxAPI](/internals/muxapi/) — RPC surface

@@ -7,7 +7,7 @@ description: "What each AgentMux widget looks like when it first opens."
 AgentMux is **alpha software** and under heavy active development. Many features described in these docs may be incomplete, unstable, or not yet implemented. Expect breaking changes between releases. We welcome bug reports and feedback on [GitHub Issues](https://github.com/agentmuxai/agentmux/issues) or [Discord](https://agentmux.ai/discord).
 :::
 
-Each widget as it looks the first time it opens in a new install: a pane of its own in an 800×600 window, with no agents, accounts, history or content yet. They show what each widget is and where things are; widgets in daily use are fuller. For what each one does, see [Pane Types](/pane-types/). To add widgets of your own, see [Your own widgets](/widgets/).
+Each widget as it looks the first time it opens in a new install: a pane of its own in an 800×600 window, with no agents, accounts, history or content yet. They show what each widget is and where things are; widgets in daily use are fuller. For what each one does, see [Pane types](/pane-types/). To add widgets of your own, see [Your own widgets](/widgets/).
 
 ## Agent
 
@@ -15,11 +15,11 @@ Start and resume agents. **My Agents** lists yours; **New Agent** offers the har
 
 ![The Agent widget when it first opens](../../assets/screenshots/widgets/widget-agent-small.png)
 
-## Swarm
+## Fleet
 
-A live tree of your agents with their subagents, todos and background commands, with a **Filter** and a **Broadcast** input at the top. Empty until an agent is running. See [Swarm](/subagent-watcher/).
+A live tree of your agents with their subagents, todos and background commands, with a **Filter** and a **Broadcast** input at the top. Empty until an agent is running. See [Fleet](/fleet/).
 
-![The Swarm widget when it first opens](../../assets/screenshots/widgets/widget-swarm-small.png)
+![The Fleet widget when it first opens](../../assets/screenshots/widgets/widget-swarm-small.png)
 
 ## Files
 
@@ -75,7 +75,7 @@ A read-only task manager: what AgentMux costs in memory, what each agent and pan
 
 ## Atlas
 
-The agents the Swarm lists, drawn as a map, each ringed with the machine it runs on, and who reports to whom. See [Atlas](/atlas/).
+The agents Fleet lists, drawn as a map, each ringed with the machine it runs on, and who reports to whom. See [Atlas](/atlas/).
 
 ## Messengers
 
@@ -83,7 +83,7 @@ A group of team chat and messaging apps: Discord, Slack, Telegram, WhatsApp and 
 
 ## Toolchain
 
-The CLIs and system tools AgentMux uses, with their versions and where they are installed. See [First Agent Setup](/first-agent/#system-prerequisites).
+The CLIs and system tools AgentMux uses, with their versions and where they are installed. See [First agent setup](/first-agent/#system-prerequisites).
 
 ## Vault and Audit
 

@@ -48,7 +48,7 @@ A new browser pane opens its configured URL if it has one, otherwise your Home p
 | Bookmark icon | Opens the [bookmarks menu](#bookmarks-and-home-page) |
 | Profile button | Shows who the tab is browsing as, and opens a new tab as someone else. See [Profiles and Incognito](#profiles-and-incognito). |
 
-The bookmark and profile buttons sit at the right end, bookmarks just left of profile. In a pane narrower than about 390 px the navigation and profile buttons stay in one row and the address bar takes a full-width row under them, with the bookmark button at its right end. `Ctrl`+scroll over the toolbar zooms AgentMux's own interface, not the page (see [Zoom](#zoom)).
+The bookmark and profile buttons sit at the right end, bookmarks just left of profile. In a pane narrower than about 390 px the address bar takes a full-width row on top, with the bookmark button at its right end, and the navigation and profile buttons stay in one row under it. `Tab` then starts at the address bar. `Ctrl`+scroll over the toolbar zooms AgentMux's own interface, not the page (see [Zoom](#zoom)).
 
 Clicking into the address bar selects the whole address, as in Chrome, so typing replaces it. A second click places the cursor, and a drag selects just what you drag over.
 
@@ -152,7 +152,7 @@ Choosing an entry opens a **new tab in the same pane**, at the current page (or 
     - `personal` for your own sign-ins (not for a container agent);
     - `incognito` for a fresh jar that is gone when the pane closes;
     - or a profile you have let agents use in Settings ▸ Browser.
-- **An Incognito tab** has its own cookie jar, separate from your normal browsing and from every other Incognito tab. Nothing is saved, and it's gone when the tab closes.
+- **An Incognito tab** has its own cookie jar, separate from your normal browsing and from every other Incognito tab. Its cookies, history and site data are kept in memory only, and are gone when the tab closes. A file you download stays on your disk.
 
 An agent can browse as a profile only if you switch on **Agents may use it** for that profile in Settings ▸ Browser.
 
@@ -177,7 +177,7 @@ Limitations:
 
 ## Sign-in prompts (HTTP authentication)
 
-When a site or proxy asks for HTTP authentication, a sign-in dialog appears over that pane only; the rest of AgentMux stays usable (`frontend/app/view/browser/components/BrowserAuthModal.tsx`). It shows "*origin* says: *realm*", **Username** and **Password** fields, a **Save this credential** checkbox (off by default), and **Cancel** / **Sign in**.
+When a site or proxy asks for HTTP authentication, a sign-in dialog appears over that pane only; the rest of AgentMux stays usable (`frontend/app/view/browser/components/BrowserAuthModal.tsx`). It shows "*origin* says: *realm*", **Username** and **Password** fields, a **Save this credential** checkbox (off by default), and **Cancel** / **Sign in**. The card stays inside the pane, and a long address wraps.
 
 ### Saving a credential
 
@@ -203,6 +203,8 @@ A login saved for the exact site that names no realm yet answers the first promp
 - the site has not refused it.
 
 The panel then reads "Use saved sign-in for the browser's sign-in box?", says whose box it is (the realm and the site, not part of the page), and offers **Allow once** and **Deny**, never **Always**. If the site accepts the sign-in, AgentMux writes the realm onto the login, and later prompts ask as above.
+
+A login also answers the sign-in box of a site it lists under **Also used on** (exact `https` origins, no wildcards), when no login is saved for that site itself. You are asked each time, and the question names the site the login was saved for; a yes you gave for that site doesn't count here. A login that names a realm answers only for that realm, no realm is written onto a login this way, and a proxy's prompt is never answered this way. If the site refuses the password, only that site is marked, and the login still works on its own site.
 
 When nothing answers a prompt, the agent that drives the pane is told why:
 
@@ -238,7 +240,13 @@ The user name is shown masked, to its first two characters. The bar has **Undo**
   - If the same user signs in again at once with another password, the first was probably wrong: AgentMux puts back what it saved and keeps the new one.
 - If the save fails, the bar asks as a question instead ("Save the sign-in for … to the Vault?" with **Save**, **Never for this site** and **Not now**), and AgentMux keeps the user name and password in memory, and nowhere else, until you answer.
 
-The offer is for a sign-in, not a sign-up: a form with two or three password fields, or one marked as a new password, is skipped. Only your own click or key press counts as sending the form: a page that submits one by script is ignored.
+A sign-up isn't saved this way. Only your own click or key press counts as sending the form: a page that submits one by script is ignored.
+
+A password change counts too. When you change a password on a site, the Vault's saved sign-in gets the new one once the site has taken it, and keeps the old one for 7 days.
+
+- If AgentMux can't tell whether the site took it, the saved password stays as it was and the bar says so ("Couldn't tell whether … took the new password").
+- A change form with no user name asks before updating the site's saved sign-in. With several sign-ins saved for the site, none of them changes.
+- When an agent typed the new password itself, you are asked first: "*agent* changed your password on *site*. Save the new one?"
 
 A site that asks for the user name first and the password on the next step is saved as one sign-in. A site gets at most one offer every 15 seconds, and the offer names the exact site the form belongs to, which the page cannot change. An Incognito tab never offers to save.
 
@@ -284,6 +292,8 @@ A pane may have at most 8 popup windows and 8 popup panes open at once (`crates/
 
 A sign-in popup is always a real popup window, even when it is on another site. It must be a popup, go to a known sign-in provider such as Google, GitHub, Microsoft, Apple, Okta or Auth0, and its URL must look like an OAuth authorization request. The popup shares the pane's cookies and session, so the page's sign-in completes normally, and closing the popup closes only the popup.
 
+A sign-in popup opens at the size its page asked for, in the middle of the screen the AgentMux window is on. With no size asked for it opens tall and narrow, and a very small request is enlarged so the form fits.
+
 A page on a known sign-in provider that your click opens as a tab (a link with `target="_blank"`, or `window.open(url)` with no features) also opens as a popup window with its opener. A sign-in step often talks back to the page that opened it. It needs your click or key press, and the pane must be under its popup limit.
 
 A popup window is listed in a strip under the toolbar ("Popup window: *address*") with **Show** and **Close**.
@@ -296,7 +306,7 @@ A link you click yourself there opens a pane of your own, with no site limit and
 
 ## Load failures
 
-If a page hasn't loaded after 20 seconds, the pane stops waiting and shows an error page in the style of Chrome's "This site can't be reached", with a **Retry** button. Redirects don't reset the 20-second limit. Other load failures (DNS, TLS, blocked requests) use the same error page.
+If a page hasn't loaded after 20 seconds, the pane stops waiting and shows an error page in the style of Chrome's "This site can't be reached", with a **Retry** button. Redirects don't reset the 20-second limit. A form you send has no limit: its server may take long over work it does only once, and a **Retry** would no longer carry the form. Other load failures (DNS, TLS, blocked requests) use the same error page.
 
 The pane never retries on its own. The address bar keeps showing the address that failed, and that is the address the pane saves, so a restored pane tries the same page again.
 
@@ -327,7 +337,7 @@ Right-clicking inside a page shows AgentMux's menu instead of Chromium's (`front
 3. **Copy Link Address** and **Save link as…**, over a link; **Save image as…**, over an image. Both start a download of that address in the pane, which asks where to save it like any other
 4. **Print**
 5. **View Page Source** and **Inspect Element**, only with **Dev mode** on (**Settings ▸ Advanced**; on by default in a development build, off in the installed app)
-6. The standard pane items: **Copy**, **Split Right**, **Split Down**, **Minimize to Header** (when the tab has other panes), **Pin to window tab**, **Close Pane**, and, with Dev mode on, a second **Inspect Element**
+6. The standard pane items: **Copy**, **Split** (left, right, up or down), **Minimize to Header** (when the tab has other panes), **Pin to window tab**, **Close Pane**, and, with Dev mode on, a second **Inspect Element**
 
 With Dev mode on, the first **Inspect Element** opens Chromium DevTools for the page at the element you clicked. The second, from the standard pane items, inspects AgentMux's own interface instead. **View Page Source** shows the source in the same pane, as a normal history entry.
 
@@ -369,7 +379,7 @@ Where AgentMux's browser engine can discard a page in place, a pane that wakes a
 
 A hidden pane stays awake while:
 
-- it plays or captures media, or has something typed into it;
+- it plays or captures media, has something typed into it, or has a download running;
 - its page asks before leaving (the "Leave site?" question);
 - its page's title or icon changed in the last 30 minutes, as a chat or an inbox does;
 - it shows a local development server, has a popup window open, or is waiting for you;
@@ -435,7 +445,7 @@ If the stopped address is the pane's very first page, or a redirect on the way t
   - Click **Done** when you have finished, and the agent is told the names of the files you attached in the page's file inputs, never where they are or what is in them.
   - A file chooser the agent left waiting on the page is let go when the pane is handed to you.
   - An agent can ask for the hand-off to float the pane, so the step is in a window in front of you; the page reloads there.
-  - The agent's answer and the pane's Log say who answered and how long the banner was up ("the person clicked Done after 7 s").
+  - The agent's answer and the pane's Log say who answered and how long the banner was up ("the person clicked Done after 7 s"). When you press **Done**, the agent is also told whether the page had changed since the banner appeared ("the person pressed Done after 4 s, page unchanged").
   - A Done in under 5 seconds tells the agent to check that the page really changed.
 - **Committing clicks.** A click that submits a form or is named like Submit, Send, Pay, Delete or Confirm waits for you in the pane.
   - A name that saves or changes a setting counts too (Save, Update, Apply, Approve, Enable, Disable, Revoke, Reset, Upgrade), whether or not the button is in a form.
@@ -607,6 +617,7 @@ An agent's use of an API key, a login or a note goes ahead on its reason and is 
   - It must name the pane, so it can never close its own, and it can't close a pane it doesn't drive.
   - Only the tab it names closes: the other tabs of that pane stay, and the pane closes with it only when it was the last tab.
   - You have 10 seconds to keep the tab open, and the agent is told whether you did.
+  - A pane the agent signed in on with `signin` that holds the only signed-in session its profile has for that site is not closed: the agent is told that closing it signs you out, and it closes only if it asks again with `force`. Another pane of the same profile signed in to the site, or a pane that signed in nowhere, closes as usual. An Incognito pane counts as the only one, since it has its own jar.
 
 ### Pause all agent browsing
 

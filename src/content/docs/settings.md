@@ -1,5 +1,5 @@
 ---
-title: "Settings Reference"
+title: Settings reference
 ---
 
 :::caution[Alpha Software]
@@ -325,13 +325,15 @@ Turn the switch on to skip the card for every agent; the pane still shows a one-
 
 **Sign-in test mode** (`browser:signintestmode`): off by default. Turn it on, on a computer you test on, and an agent's **Log in** opens its sign-in page in an AgentMux browser pane that agent owns, instead of your own browser, so the agent can sign in with nobody there. Use it with test accounts only. **Agents that may drive test sign-in panes** (`browser:signintestdrivers`) lists the agent ids whose `take_control` of such a pane goes ahead without asking you; every other pane still asks. The pane keeps the profile of the agent that opened it.
 
+**Debug attach** (`debug:attach:enabled`): on by default. **Let agents read this AgentMux's performance** lets an agent attach read-only with the `Debug` tool and read timings, re-run counts, stalls and process load while you work; the status bar shows each attach with a Stop button. Turn it off to refuse every attach and end the ones running. To keep only some agents out, list their ids under `debug:attach:blocked` in `settings.json`. See [Agents reading this AgentMux](/internals/debugging/#agents-reading-this-agentmux-debug-attach).
+
 **Advanced → Instruction sets** is where you create, edit, import and delete reusable starting instructions and skills you can give any agent. See [Instruction sets](/instruction-sets/).
 
 ### Supervisor
 
-The [Swarm](/subagent-watcher/) Supervisor's switch and its settings. **Supervisor** turns it on; each agent still needs its own mode, **Steady** or **Drive**, set from its row in the Swarm.
+The [Fleet](/fleet/) Supervisor's switch and its settings. **Supervisor** turns it on; each agent still needs its own mode, **Steady** or **Drive**, set from its row in Fleet.
 
-Under **Limits** are the continuations in a row and the time cap for each mode, plus how many turns in a row without a tool stop it. It also sets the wait before a continuation and the **Fleet budget** of continuations per hour. Under **Notices** are the four notifications. See [Supervisor Settings](#supervisor-settings) for the keys.
+Under **Limits** are the continuations in a row and the time cap for each mode, plus how many turns in a row without a tool stop it. It also sets the quiet time before judging, the wait before a continuation, and the **Fleet budget**: judge calls and continuations per hour, and daily caps on judge calls. Under **Notices** are the four notifications. See [Supervisor Settings](#supervisor-settings) for the keys.
 
 ### Kanban
 
@@ -501,6 +503,8 @@ Browser profiles, the standing powers you give agents on sites and **Pause all a
 | `agents:max_running` | number | `24` | With `agents:always_available` on, the most agent processes that run at once. A start over it stops the agent idle longest with no pane, or is refused if none can be. `0`: no limit. |
 | `agents:commit_limit_pct` | number | `85` | On Windows, with `agents:always_available` on: a start is refused, or the agent idle longest with no pane stopped, when memory commitment is over this percentage of the limit. No agent is stopped when stopping one idle agent could not bring it down to the limit: the start is refused and the reason says how much has to be freed. A start that is refused leaves a message for that agent held (`not_running, capacity`) until it can start. `0`: off. |
 | `agents:start_per_minute` | integer | `5` | The most agent starts one sender (an agent, or a job) may make in any 60 seconds, so two agents can't start each other in a loop. A refusal names the limit. `0`: no limit. |
+| `debug:attach:enabled` | boolean | `true` | Settings ▸ Agents ▸ **Let agents read this AgentMux's performance**. Off refuses every `Debug` attach and ends the ones running. See [Debug attach](/internals/debugging/#agents-reading-this-agentmux-debug-attach). |
+| `debug:attach:blocked` | array of strings | `[]` | Agent ids that may not attach, while the switch above is on. Set it in settings.json. |
 | `agent:maystartagents` | boolean | `false` | Skip the 30 second countdown card an agent's pane shows the first time it starts another agent. Settings ▸ Agents ▸ **Agents may start agents**. |
 | `agents:defaultruntime` | string | `"container"` | Where a new agent made with `Agents` `spawn` or `create` runs when the call does not say: `container` (when the harness has a container image and Docker answers) or `native` (on the host). |
 | `agent:askquestiontimeoutms` | integer | `30000` | How long an AskUserQuestion panel waits for you before choosing the recommended option(s) and submitting, in milliseconds (at least 1000). Settings shows it in seconds, as **Auto-answer timeout**. |
@@ -514,6 +518,8 @@ Browser profiles, the standing powers you give agents on sites and **Pause all a
 | `agy:vertex:monthly_cap_usd` | number | `150` | Local monthly estimate cap for billed Antigravity Vertex prompts, per Google Cloud project and UTC month. `0`: no cap. See [Billing guardrails on Vertex prompts](/auth/#billing-guardrails-on-vertex-prompts). |
 | `agy:vertex:owner_confirmed` | boolean | `false` | Confirm the connected Vertex project for local billing guardrails, together with `agy:vertex:confirmed_project`. Until both are set, billed Vertex prompts are refused. |
 | `agy:vertex:confirmed_project` | string | unset | The Google Cloud project ID the person confirmed for local billing guardrails. |
+| `agy:vertex:project` | string | unset | The Google Cloud project ID of the connected Antigravity Vertex account. Shown in **Settings → Advanced → Google Cloud billing**; unset until a Vertex account is connected. |
+| `agy:vertex:service_account` | string | unset | The service account of the connected Antigravity Vertex account, shown beside the project. |
 | `agent:compacthints` | boolean | `true` | At the end of a turn whose context is at least `agent:compacthintat` tokens, give the agent one note suggesting it compact itself. Once per crossing. |
 | `agent:compacthintat` | integer | `400000` | The context size, in tokens, from which that note suggests compacting. Keep it below `agent:compactat`. |
 | `agent:freshhintat` | integer | `150000` | The context size, in tokens, from which a turn that finished a Kanban task gets a note suggesting a fresh session if the next work is unrelated. |
@@ -529,7 +535,7 @@ Browser profiles, the standing powers you give agents on sites and **Pause all a
 | `agent:transcriptdeltas` | boolean | `true` | With `agent:transcriptframes` on, also store each streamed reply's text once instead of once per streaming line. |
 | `agent:floatbrowsers` | boolean | `false` | Open every browser an agent opens in a floating window of its own, when the agent does not say where it goes. Off: an agent's first browser opens in a pane below its own, and later ones are tabs of it. An agent that asks for `floating: false`, a split or a place keeps its choice. At most 4 floating panes per agent, then the next one opens docked. Settings ▸ Agents ▸ **Agent browsers float**. |
 | `agent:watermark` | string | `"subtle"` | The agent's name, large and faint in the agent's own colour, behind each agent pane's conversation: `"off"`, `"subtle"` (5 percent) or `"strong"` (10 percent). Settings ▸ Appearance ▸ **Agent watermark**. |
-| `agents:quietminutes` | number | `15` | Minutes an agent that owes work (it holds a claimed task, or is a worker that has not reported to its leader) may do nothing between turns before it is nudged once and, `agents:quietescalateminutes` later, the agents that watch it (its lead, the filer of its task) are told. `0` turns the quiet watch off. A quiet agent shows "quiet 22 min" on its Swarm row and on its claimed Kanban card. |
+| `agents:quietminutes` | number | `15` | Minutes an agent that owes work (it holds a claimed task, or is a worker that has not reported to its leader) may do nothing between turns before it is nudged once and, `agents:quietescalateminutes` later, the agents that watch it (its lead, the filer of its task) are told. `0` turns the quiet watch off. A quiet agent shows "quiet 22 min" on its Fleet row and on its claimed Kanban card. |
 | `agents:quietrunningminutes` | number | `30` | Minutes a turn that is still running may write nothing before the agents that watch it are told. It is longer than the time between turns because a long build can write nothing for a while and be healthy. |
 | `agents:quietescalateminutes` | number | `5` | Minutes after a quiet agent was nudged (or, for a running turn, after its quiet time) before the agents that watch it are told. |
 | `agent:overlapnotes` | boolean | `true` | When an agent edits a file that another agent on this computer has uncommitted, or edited in the last two hours (same repository and path, in any clone), AgentMux sends the editing agent a short `[AgentMux]` note naming the other agent, so it can message them first. At most one note per other agent and file every two hours, and three per agent every ten minutes. |
@@ -564,7 +570,7 @@ Keys in `settings.json` that connect AgentMux to a chat service, so messages the
 
 A bridge starts when AgentMux starts, only if its `enabled` key is `true` and its token keys are set; with a token missing, AgentMux logs a warning and doesn't start it.
 
-Token values are never shown to the Settings pane or to agents. Where `target` is unset, incoming messages are logged, not forwarded.
+Token values are never shown to the Settings pane or to agents. In `settings.json` itself they are stored as plain text, so anything that can read the file can read them: remove them before you copy the file to someone else or commit it. Where `target` is unset, incoming messages are logged, not forwarded.
 
 | Key | Type | Default | What it does |
 |---|---|---|---|
@@ -617,7 +623,7 @@ For the `Desktop` tool, which lets an agent look at and control native desktop a
 
 ## Supervisor Settings
 
-For the [Swarm](/subagent-watcher/) Supervisor, which continues an agent's work in **Steady** or **Drive** mode. They are Settings ▸ **Supervisor**.
+For the [Fleet](/fleet/) Supervisor, which continues an agent's work in **Steady** or **Drive** mode. They are Settings ▸ **Supervisor**.
 
 | Setting | Type | Default | Description |
 |---------|------|---------|-------------|
@@ -627,8 +633,12 @@ For the [Swarm](/subagent-watcher/) Supervisor, which continues an agent's work 
 | `supervisor:drive:continuations` | integer | `15` | Drive: how many continuations in a row it sends before it hands the agent back to you (1 to 100). |
 | `supervisor:drive:minutes` | integer | `120` | Drive: stop after this many minutes from a run's first continuation. `0`: no time cap. |
 | `supervisor:noprogress` | integer | `2` | Stop after this many continued turns in a row that used no tool, in either mode (1 to 10). |
-| `supervisor:cooldown` | integer | `30` | Seconds it waits between a turn's end and its continuation (0 to 600). |
-| `supervisor:hourly` | integer | `30` | The most continuations it sends across all panes in a rolling hour. `0`: no cap. |
+| `supervisor:quiet` | integer | `10` | Minutes an agent has been quiet after a turn before it is judged (0 to 1440). `0`: judged at the turn's end. |
+| `supervisor:cooldown` | integer | `30` | The least seconds between a turn's end and its judgement, doubled after each continuation in a row, when the quiet time is shorter (0 to 600). |
+| `supervisor:judge:othervendors` | boolean | `false` | Let Claude judge agents on other providers. The judge reads the end of the agent's conversation. |
+| `supervisor:hourly` | integer | `60` | The most judge calls and continuations across all panes in a rolling hour (a continued turn takes two). `0`: no cap. |
+| `supervisor:daily` | integer | `2000` | The most judge calls across all agents in a day (UTC). `0`: no cap. |
+| `supervisor:daily:agent` | integer | `200` | The most judge calls about one agent in a day (UTC). `0`: no cap. |
 | `supervisor:notify:needsyou` | boolean | `true` | Send an OS notice when it stops because the agent needs you. |
 | `supervisor:notify:limit` | boolean | `true` | Send an OS notice when it stops at a limit. |
 | `supervisor:notify:failed` | boolean | `true` | Send an OS notice when it couldn't continue. |
@@ -655,7 +665,7 @@ See [Dropping files onto panes](/pane-types/#dropping-files-onto-panes) and [Att
 | `attachments:sendmaxedge` | integer | `2000` | Long edge, in pixels, of the copy of each image the agent receives. |
 | `attachments:claudeinlinemax` | integer | `20` | Images Claude receives inline in one message; the rest are listed by path. `0` sends paths only. |
 | `attachments:claudesessioninlinemb` | number | `50` | Megabytes of inline images one Claude session may receive; after that, images go by path only. |
-| `attachments:retentiondays` | number | `30` | Days an attachment's files are kept after last use. Files never sent are removed after 7 days. |
+| `attachments:retentiondays` | number | `30` | How long a file you attached but never sent is kept: 7 days, or this many days if fewer. A file you sent is not removed by age. |
 
 ## Shell Environment
 
@@ -665,7 +675,7 @@ See [Dropping files onto panes](/pane-types/#dropping-files-onto-panes) and [Att
 
 ## Telemetry Settings
 
-These drive the local Sysinfo pane. Nothing is sent off your computer. See [System Metrics](/system-metrics/).
+These drive the local Sysinfo pane. Nothing is sent off your computer. See [System metrics](/system-metrics/).
 
 | Setting | Type | Default | Description |
 |---------|------|---------|-------------|
@@ -696,7 +706,7 @@ See [What a paired device can see](/lan-discovery/#what-a-paired-device-can-see)
 | `viewer:shareterminals` | boolean | `false` | Paired devices can watch this computer's terminals, read-only. Off by default, since terminal scrollback often holds secrets. The shell of an agent hidden from paired devices stays hidden. Turning it off closes feeds already open. |
 | `cloud:publishpresence` | boolean | `true` | While you're signed in to MuxBus Cloud, tell the cloud this computer is online, so your signed-in devices can list it from anywhere. `false` stops it, and tells the cloud this computer went offline. Dev builds, headless installs and isolated homes never publish. |
 | `cloud:gateway` | string | `"production"` | Which AgentMux Cloud gateway this computer signs in to and gets messages from: `"production"` (the default, also when empty or unset) or an `https` host address of your own (no port, path, user name, password or IP address) that serves the AgentMux Cloud settings document. Each gateway keeps its own sign-in, and switching back finds the old one. Applies the next time AgentMux starts; the status bar names any gateway other than production. `AGENTMUX_MUXBUS_REST_URL` wins over this setting when set. |
-| `swarm:sharesummaries` | boolean | `true` | Other AgentMux instances on this computer and on your local network show each of your agents' summary lines in their Swarm. `false` shares status only. |
+| `swarm:sharesummaries` | boolean | `true` | Other AgentMux instances on this computer and on your local network show each of your agents' summary lines in their Fleet. `false` shares status only. |
 | `tower:sharewithpaired` | boolean | `false` | Paired devices see this computer's processes in their [Tower](/tower/#other-machines): names only, never a command line, and without the processes of an agent hidden from paired devices. Off by default. Also in the Tower pane's settings menu as **Share this computer's processes with paired devices**. |
 | `statusbar:showmuxbuscloud` | boolean | `true` | Show MuxBus Cloud in the status bar: the dot after the host name and the sign-in block in the host menu. `false` hides both. LAN discovery isn't affected. |
 
@@ -716,7 +726,7 @@ See [What a paired device can see](/lan-discovery/#what-a-paired-device-can-see)
 | `notify:sounds:waiting:volume` | number | `0.25` | Volume of the waiting tone, 0 to 1, under the master volume |
 | `notify:waiting:browser` | boolean | `true` | Include browser hand-offs and approvals in the waiting tone, the tab flash and the notification |
 | `notify:waiting:toast` | boolean | `true` | Show a toast that names the agent waiting on you, with a link to it. Independent of the waiting tone. |
-| `notify:sound:agent.shutdown.pending` | boolean | `true` | A falling chime when something other than you asks to shut an agent down and you have 30 seconds (15 when the agent is quitting itself) to keep it running, and when an agent's request for a sensitive operation, such as installing a widget or an upgrade, starts its countdown |
+| `notify:sound:agent.shutdown.pending` | boolean | `true` | A falling chime when something other than you asks to shut an agent down and you have 10 seconds to keep it running, and when an agent's request for a sensitive operation, such as installing a widget or an upgrade, starts its countdown |
 | `notify:tooltones:enabled` | boolean | `true` | A quiet tone for every agent tool call |
 | `notify:tooltones:volume` | number | `0.25` | Volume of tool-call tones, 0 to 1, under the master volume |
 | `notify:tooltones:scope` | string | `"all"` | Which panes play tool-call tones: `"all"`, or `"focused"` (only the focused pane in the focused window) |
@@ -736,7 +746,7 @@ See [What a paired device can see](/lan-discovery/#what-a-paired-device-can-see)
 | `notify:os:messageneedsreview` | boolean | `true` | Notify when an agent receives a message that needs your review before it acts. The notification never contains the message. |
 | `notify:os:cloudsignedout` | boolean | `true` | Notify once when this AgentMux is signed out of MuxBus and agents stop getting messages from other computers and GitHub |
 | `notify:os:accountunavailable` | boolean | `true` | Notify once per account when its agents reach a weekly usage limit or need you to sign in again. The notification never names the account. |
-| `notify:os:jobfailed` | boolean | `true` | Notify once when a [job](/drone/#jobs) starts failing: one notification per streak, not per run. |
+| `notify:os:jobfailed` | boolean | `true` | Notify once when a [trigger](/drone/#when-to-run) starts failing: one notification per streak, not per run. |
 | `notify:os:vaultexpiring` | boolean | `true` | Notify when a [Vault](/vault/) entry's expiry date is 14 days away, 3 days away and on the day, once each. The notification names the entry by its label, never its value. |
 | `notify:os:summary` | boolean | `true` | Show what the agent is on as a small line under its notifications: its own status line when it is recent, else the Kanban task it holds. Left out when there is neither. |
 | `notify:os:preview` | string | `"redacted"` | How much of an agent's question the notification shows: `"redacted"`, `"full"` or `"none"`. Credential and destructive keywords always replace it with a generic message. |
@@ -803,25 +813,25 @@ AgentMux clears Rust build caches inside agent working folders (`~/.agentmux/age
 
 | Setting | Type | Default | Description |
 |---------|------|---------|-------------|
-| `dreams:enabled` | boolean | `false` | Let [Dreams](/memory/#dreams) run: a queued dream reads one agent's memory notes and asks a model to tidy them. Off: nothing is sent to a model and queued dreams wait. A dream only proposes; nothing changes until you apply it in the Mind pane. The switch at the top of Mind ▸ Dreams sets it |
+| `dreams:enabled` | boolean | `false` | Let [Dreams](/memory/#dreams) run: a queued dream reads one agent's memory notes and asks a model to tidy them. Off: nothing is sent to a model and queued dreams wait. Nothing changes until you apply what a dream proposes, unless your mode lets a checked change apply on its own. The switch at the top of Mind ▸ Dreams sets it |
 | `dreams:model` | string | `"claude-sonnet-5-5"` | The model a Dreams pass runs on, on the sign-in of the agent whose memory it reads |
 | `dreams:maxtokens` | integer | `120000` | The most tokens one Dreams pass reads. Notes that do not fit are left out of the pass, and its entry in the Mind pane says which |
-| `dreams:groups` | list of objects | `[]` | Which agents the automatic Dreams cover, by groups of include and exclude clauses (agent ids, provider, model, seat, runtime, host, privacy level, or all). Empty: every agent. A dream you queue yourself ignores it. See [Dreams](/memory/#dreams) |
+| `dreams:groups` | list of objects | `[]` | Which agents the automatic Dreams cover, by groups of include and exclude clauses (agent ids, provider, model, seat, runtime, host, privacy level, or all). A group can also list the `proposers` and `checkers` its agents' passes use, a `mode` and an `order`. Empty: every agent. **Dream now** can dream any agent, with its group's runners. See [Choosing the models for a group](/memory/#choosing-the-models-for-a-group) |
 | `dreams:never` | list of strings | `[]` | Agents, by id, that never dream on their own, whatever the groups say |
-| `history:compactmigrate` | boolean | `false` | Rewrite each agent's saved conversation into its compact form in the background. See [History](/history/#maintenance-switches) |
+| `history:compactmigrate` | boolean | `true` | Rewrite each agent's saved conversation into its compact form in the background. Set it to `false` to leave the conversations as they are. See [History](/history/#maintenance-switches) |
 | `history:compactmigratedryrun` | boolean | `false` | Run that rewrite as a check only: nothing is written, counts are logged |
 | `history:sessionfilereport` | boolean | `false` | Write a table of the Claude session files no segment log names, with why each can or cannot be removed. Removes nothing |
-| `history:sessionfilesweep` | boolean | `false` | Remove the files of an agent's ended Claude sessions once the history AgentMux keeps is proved to hold what they hold |
+| `history:sessionfilesweep` | boolean | `true` | Remove the files of an agent's ended Claude sessions once the history AgentMux keeps is proved to hold what they hold. Set it to `false` to keep the files. See [History](/history/#maintenance-switches) |
 
 ## Old Version Settings
 
 Every upgrade starts the new version on a copy of the old version's data, and the updater unpacks a new portable beside the running one. So old versions pile up on a machine that upgrades often.
 
-AgentMux lists what is left behind once a day (the plan is also at `GET /agentmux/old-versions`). It only removes anything on a computer that turns `oldversions:clean` on.
+AgentMux looks once a day and removes what is no longer needed. To keep everything, set `oldversions:clean` to `false`: what would be removed is then only listed, in the log and at `GET /agentmux/old-versions`. Dev, headless and test instances never remove anything.
 
 | Setting | Type | Default | Description |
 |---------|------|---------|-------------|
-| `oldversions:clean` | boolean | `false` | Remove the old version folders (`channels/<channel>/versions/<version>/`) of the running channel in the daily pass. Off: the pass only logs what it would remove |
+| `oldversions:clean` | boolean | `true` | Remove the old version folders (`channels/<channel>/versions/<version>/`) of the running channel in the daily pass. `false`: the pass only logs what it would remove |
 | `oldversions:keep_previous` | number | `1` | How many of the newest older versions to keep as the way back; never fewer than one |
 | `oldversions:idle_hours` | number | `24` | A folder written to within this many hours counts as in use |
 | `oldversions:portables` | boolean | `false` | Also remove the unpacked portable folders (`agentmux-<version>-x64-portable`) the updater made for this channel |
@@ -833,6 +843,7 @@ A folder goes only when all of these hold:
 - it is named by no running process (its command line, working folder, program path or environment)
 - nothing was written to it within `oldversions:idle_hours`
 - the machine's processes could be read at all: a scan that fails keeps everything
+- the running version has a record of where its data came from. A folder's databases go only when that record shows their data is in the running version
 
 The running version and anything in use are always kept. Nothing follows a symlink, and a folder whose name isn't a plain `x.y.z` is left alone.
 
@@ -906,4 +917,4 @@ See [Data layout](/internals/data-layout/) and [Multi-instance & dev mode](/mult
 - [Configuration](/config) — Settings overview with examples
 - [Keybindings](/keybindings) — Keyboard shortcuts
 - [Instruction sets](/instruction-sets/) — Per-agent configuration
-- [System Metrics](/system-metrics) — The Sysinfo settings explained
+- [System metrics](/system-metrics) — The Sysinfo settings explained

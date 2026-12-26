@@ -214,7 +214,7 @@ In order, undo:
 2. **Agents and folders:** with `keep_agents`, stops each made agent and keeps it. Otherwise removes each made agent's panes and definition. When every agent was removed, deletes the folders this step created, and only when they are empty; a folder that still holds files is named in a note. A folder that already existed is never removed.
 3. **Tabs:** closes each tab it opened, unless its agent removal failed.
 4. **Board:** removes the seeded **Move in** board and its cards.
-5. **Imports:** removes each imported file named by the manifest, except a `(zone, name)` that another plan's checkpoint still references, so undoing one move-in never removes another's history. When nothing failed, the plan's checkpoint is reset.
+5. **Imports:** unless the agents are kept, removes each imported file named by the manifest, except a `(zone, name)` that another plan's checkpoint still references, so undoing one move-in never removes another's history. When nothing failed, the plan's checkpoint is reset.
 6. **Vault:** marks the plan's pending or deferred requests undone, syncs the Vault list and clears `secrets.json`. Entries the person saved are never touched.
 7. **Ongoing:** turns off ongoing mode if it watched this plan.
 

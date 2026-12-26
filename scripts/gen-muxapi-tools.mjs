@@ -25,9 +25,9 @@ const AREAS = [
     { title: "Browser panes", tools: ["Browser"] },
     { title: "Terminals and commands", tools: ["Terminal"] },
     { title: "Other agents", tools: ["Agents", "Message", "Notify", "Presence", "Chat", "Stop", "Sensitive", "Supervisor", "Assistants"] },
-    { title: "Work and schedules", tools: ["Tasks", "Schedule", "Drone"] },
+    { title: "Work and schedules", tools: ["Tasks", "Schedule", "Drone", "Factory"] },
     { title: "Memory, secrets and accounts", tools: ["Memory", "Skills", "Vault", "Identity"] },
-    { title: "Widgets and AgentMux itself", tools: ["Widget", "App", "Desktop", "RegisterDevServer", "MoveIn"] },
+    { title: "Widgets and AgentMux itself", tools: ["Widget", "App", "Desktop", "RegisterDevServer", "MoveIn", "Debug"] },
     { title: "Google", tools: ["Google", "Calendar", "Drive", "Gmail"] },
 ];
 

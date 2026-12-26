@@ -103,8 +103,8 @@ The same links appear in a Kanban card's text. A message from another computer m
 |---|---|---|---|---|
 | **Your message** (`user_message`) | What you typed, or a message AgentMux sent as you. | Inverted colours (your text colour as the background) with a thick bar on the left; long lines scroll sideways instead of wrapping. Images you attached show as thumbnails. | Fixed | A few lines |
 | **Startup context** (`user_message`, startup) | The text AgentMux gives the agent when a session starts: the session context, [Global Memory](/memory/), the workspace rules. Recognised by its `# Session Context` heading. | One summary line in the same style as your message | Closed; hover to peek, click to pin | One line, or up to the whole text when pinned |
-| **Broadcast message** (`user_message`, broadcast) | A message you sent to several agents at once from the [Swarm](/subagent-watcher/). AgentMux strips the `[BROADCAST:…]` line it wrote and shows a badge in its place. | Your message, with a broadcast badge and the number of recipients | Fixed | A few lines |
-| **Supervisor message** (`system_note`, supervisor) | The nudge the [Supervisor](/subagent-watcher/#supervisor) sends to keep an agent going. It is not your turn. See [Messages that are not yours](#messages-that-are-not-yours). | A quiet container (thin edge, no inverted colours) headed **Supervisor**, with the mode and the count after it ("drive 2 of 5"), then the nudge as text | Fixed | A few lines |
+| **Broadcast message** (`user_message`, broadcast) | A message you sent to several agents at once from [Fleet](/fleet/). AgentMux strips the `[BROADCAST:…]` line it wrote and shows a badge in its place. | Your message, with a broadcast badge and the number of recipients | Fixed | A few lines |
+| **Supervisor message** (`system_note`, supervisor) | The nudge the [Supervisor](/fleet/#supervisor) sends to keep an agent going. It is not your turn. See [Messages that are not yours](#messages-that-are-not-yours). | A quiet container (thin edge, no inverted colours) headed **Supervisor**, with the mode and the count after it ("drive 2 of 5"), then the nudge as text | Fixed | A few lines |
 | **Reply** (`markdown`) | The agent's own words: the explanation between tool calls and the final answer. Text from the model, streamed as it arrives. In bug reports this is "assistant text" or a markdown block. | Normal text with Markdown rendering and highlighted code | Fixed | As long as the answer: from a line to most of the pane |
 | **Thinking** (`markdown`, thinking) | The model's reasoning, for providers that send it. | Italic, dimmed to about 60% opacity, with a thin bar on the left and a faint tint | Fixed (always shown) | A few lines to many; as long as the reasoning |
 | **Canceled thought** (`markdown`, canceled) | A thought or reply that was cut off when the turn ended or the agent stopped. | Dimmed, headed "Canceled — partial thought" | Closed; click to open | One line |
@@ -179,7 +179,7 @@ The one-line name and the body depend on the tool. AgentMux sorts the provider's
 | **Write** | The file as written, as Markdown or highlighted code |
 | **Edit** | A diff of the change |
 | **Grep**, **Glob** | The matches or the files found, as a list |
-| **Agent**, **Task**, **Workflow** | A card for the work handed to a subagent or a set of them, with its live status. The subagents also appear in the [activity dock](#around-the-transcript) and in the [Swarm](/subagent-watcher/) |
+| **Agent**, **Task**, **Workflow** | A card for the work handed to a subagent or a set of them, with its live status. The subagents also appear in the [activity dock](#around-the-transcript) and in [Fleet](/fleet/) |
 | **Other** | The result as plain text, a terminal-style output, or collapsible structured data |
 
 The row's colour follows its status: a coloured bar on the left for running, ok, failed and canceled, and the tool's own colour for a finished tool. A pinned row has an accent bar.
@@ -212,7 +212,7 @@ A jekt that is `sensitive`, or whose sender nothing proved (a trust level that d
 
 Search in the pane (`Ctrl+F`) opens the panel when a match is inside a message only the panel holds.
 
-A message that carries an id has **Open in Audit**, which opens the [Audit](/audit/) at that message's row. The unread count also shows on the pane's Swarm row and on its tab. A notice whose signature was genuine but arrived after its window reads "signature expired (arrived late)" in a muted tone on the **Needs you** card and in the message tags, not "Sender not proven".
+A message that carries an id has **Open in Audit**, which opens the [Audit](/audit/) at that message's row. The unread count also shows on the pane's Fleet row and on its tab. A notice whose signature was genuine but arrived after its window reads "signature expired (arrived late)" in a muted tone on the **Needs you** card and in the message tags, not "Sender not proven".
 
 The command palette has **Agent: Show messages panel**, **Agent: Open messages panel** and **Agent: Hide messages panel**. Hiding it for a pane puts that pane's incoming jekts back in its conversation. The choice is kept with the pane.
 
@@ -296,6 +296,7 @@ When an agent can't take a turn, one panel above the message box says why, in on
 | **Signed out** | The provider refused the sign-in the agent was using. **Sign in again**, **Use an existing account…**, **Sign in with terminal**, **Copy details**, **Details**, **Dismiss** |
 | **The model route is out of credits** | The route the agent runs on has no credits left, so every agent on it waits. **Open Connectors → Accounts**, **Retry now**, **Copy details**, **Details**, **Dismiss** |
 | **The model route refused the request** | **Open Connectors → Accounts**, **Retry now**, **Copy details**, **Details**, **Dismiss** |
+| **This agent's saved model can't be used** | Pick a model for this agent again; its messages are held until you do. **Details**, **Copy details**, **Dismiss** |
 | **No Antigravity license** or **Account not eligible** | Google says the account can't use Antigravity: a Google Workspace admin has to enable it, or use a personal Google account. **Add another account…**, **Open Connectors → Accounts**, **Copy details**, **Details**, **Dismiss** |
 | **Out of quota** | The 5-hour, weekly or monthly limit is used up; the sentence says until when, and messages sent meanwhile are kept and go out then. **Switch to** *account* (one other account fits) or **Switch account…**, else **Add another account…** or **Upgrade plan**; **Open Connectors → Accounts**, **Copy details**, **Details**, **Dismiss** |
 | **Daily spend cap reached** | The agent has used its daily cap (the day ends at 00:00 UTC). **Raise cap**, **Reset today**, **Details**, **Dismiss** |
@@ -342,7 +343,7 @@ A sign-in rejection, a usage limit, a refused model route and a refused account 
 
 When the automatic retries for a **Rate limited**, **Overloaded** or **Network** failure are used up, the row becomes one muted line. It has the failure's title and how long ago it happened, with "no longer retrying", **Retry** and **×**. That line goes at the next completed turn or when you dismiss it.
 
-When a login's sign-in has expired, AgentMux moves the agents on it to another valid login once their turn is over (see [First Agent Setup](/first-agent/#when-an-agent-fails)), so the panel for it clears by itself.
+When a login's sign-in has expired, AgentMux moves the agents on it to another valid login once their turn is over (see [First agent setup](/first-agent/#when-an-agent-fails)), so the panel for it clears by itself.
 
 A turn that an upgrade or restart cut off in the middle of a tool call isn't a failure. It ends with "This turn was cut off mid-tool, so it didn't finish." instead of an error.
 
@@ -354,7 +355,7 @@ This is separate from the Rust-side `Translator` trait that [Provider CLI integr
 
 | Provider (reader) | Reply | Thinking | Tool rows | Notes |
 |---|---|---|---|---|
-| **Claude Code** (Claude's stream) | Yes | Yes | Yes; names pass through: Read, Edit, Bash, Write, Grep, Glob, Task, Agent, Workflow, `mcp__<server>__<tool>` | The approval and question panels come from this stream, as do the session notices, and the subagent rows in the dock and the Swarm are tracked only for Claude Code |
+| **Claude Code** (Claude's stream) | Yes | Yes | Yes; names pass through: Read, Edit, Bash, Write, Grep, Glob, Task, Agent, Workflow, `mcp__<server>__<tool>` | The approval and question panels come from this stream, as do the session notices, and the subagent rows in the dock and Fleet are tracked only for Claude Code |
 | **Codex CLI** | Yes | Yes (its reasoning, and its plan updates, shown as Thinking) | Yes: `Shell` (commands), `FileChange`, `WebSearch`, MCP tools | A command's output streams in the row |
 | **Gemini CLI** | Yes | No | Yes (the tool's own name) | |
 | **GitHub Copilot CLI**, **Pi**, **Grok Build**, **DeepSeek Harness** (ACP) | Yes | Yes | Yes | |
@@ -425,6 +426,7 @@ Changing a switch also clears the folds and holds you made by hand on the rows i
 - **Fold a row** you are done with: click its header or press `e`. This is per row and is remembered for the pane.
 - **Pin a row open** to keep it out of the way of the auto-close, and visible in any view.
 - **Hover** for a preview of a row's time and size.
+- **Jump between your own messages.** The up arrow in the composer strip, left of the **View** eye, scrolls the transcript to your last message and marks it with a yellow border. Click it again, or press `Alt+↑` (`⌥↑` on macOS), to step to the message before. It is greyed with "No earlier message" at the oldest. `Alt+↓` (`⌥↓`) steps to the next one, and past the newest goes to the bottom. Messages that start the session, system notes and Supervisor messages are skipped. The palette has **Jump to previous message** and **Go to next message**. In the message box the keys jump only when the draft is empty or the caret is on its first line (`↑`) or last line (`↓`), so they keep moving the caret in a longer draft.
 - **Agent History** opens the recorded conversation in a separate tab ([Agent History](/pane-types/#agent-history)).
 
 ## See also
@@ -432,4 +434,4 @@ Changing a switch also clears the folds and holds you made by hand on the rows i
 - [Agent pane](/pane-types/#agent): composer, drawers, the activity dock and the other parts of the pane
 - [Windows, tabs, panes and renderers](/internals/renderers/): what runs where
 - [Jekt in AgentMux](/internals/jekt-protocol/) and [Interagent communication](/internals/interagent-comms/)
-- [Swarm](/subagent-watcher/): subagents and agents at a glance
+- [Fleet](/fleet/): subagents and agents at a glance

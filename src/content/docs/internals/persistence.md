@@ -247,10 +247,22 @@ grep -E "HiddenSinceOpen|HwndWithoutBrowser|WRR-DRIFT|wfr:gate|wfr:runner|pendin
 
 Each file is independently restorable:
 
-- **Cold-copy `~/.agentmux/shared/`, `~/.agentmux/channels/` and `~/.agentmux/agents/`** while AgentMux is closed. A version's `data/` folder alone misses the shared stores most of your data is in.
+- **Cold-copy `~/.agentmux/shared/`, `~/.agentmux/channels/` and `~/.agentmux/agents/`** while AgentMux is closed. A version's `data/` folder alone misses the shared stores most of your data is in. The copy does not include the Vault key on the desktop app (below).
 - **Hot copy of an individual SQLite file** while AgentMux is open: use `sqlite3 <file> ".backup <copy>"`, not a plain file copy, which can miss recent writes still in the `-wal` file. JSONL log is append-only and safe to copy at any time.
 
 Re-importing into a fresh install: stop AgentMux, place the files back where they came from, remove any `-wal` and `-shm` files beside the restored databases, and launch. See [Data structure → Backing up and restoring](/internals/data-structure/#backing-up-and-restoring).
+
+:::caution[A copy of these folders does not hold the Vault key]
+The desktop app keeps the Vault key in the operating system's credential store (Windows Credential Manager, the macOS Keychain, or the Linux keyring), not in `~/.agentmux`. On another computer, or after reinstalling the operating system, the copy alone can't open your Vault entries, sealed agent environments, connector tokens and sealed sign-ins, or this machine's LAN and WAN keys.
+
+Back the key up as well, **before** you wipe or give up the old computer:
+
+1. Open the [Vault](/vault/) and open **Kept by AgentMux**.
+2. On the **Vault key** row, choose **Back up…**.
+3. Type a passphrase twice (at least 8 characters), and save the `.vaultkey` file. Keep the file and the passphrase somewhere safe that isn't only this computer.
+
+On a headless server, run `agentmux vault-key backup <FILE>`. Its key is a file under `shared/secrets/`, which may open only on the machine that wrote it, so it needs this backup too. To use the copy and the key together, see [Moving to another computer](/internals/data-structure/#moving-to-another-computer-or-reinstalling).
+:::
 
 ## What's NOT here
 

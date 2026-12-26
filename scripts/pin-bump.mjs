@@ -2,27 +2,32 @@
 // Copyright 2026, AgentMux Corp.
 // SPDX-License-Identifier: Apache-2.0
 //
-// Moves the `src/agentmux` pin to an AgentMux release, as a pull request, when a release is published
+// Moves the `src/agentmux` pin to an AgentMux release, on a branch, when a release is published
 // (.github/workflows/pin-bump.yml). The pin is the code every page was written against: source links, quoted line
 // numbers, checked facts and the generated API pages all read it, and pr-check.yml gates a pin move with the
-// line-link, doc-reference and catalog checks. So the pin is never moved by the deploy: it moves in a pull request,
-// whose checks say what the new code drifted from the pages. A green one merges itself once reviewed; a red one is
-// the drift pass for that release.
+// line-link, doc-reference and catalog checks. So the pin is never moved by the deploy: it moves in a pull request.
 //
-//   node scripts/pin-bump.mjs decide --version X.Y.Z     read; prints `key=value` lines (action, version, old, new, reason)
-//   node scripts/pin-bump.mjs open                       write; needs VER, OLD, NEW in the environment and GH_TOKEN
-//   add --dry-run to `decide` for a local run (it is read-only anyway); `open --dry-run` prints what it would send.
+// This pushes the branch `pin-X.Y.Z` (the pin, a changeset and the generated pages brought up to date) and opens no
+// pull request: whoever does the release opens it.
+//
+//   node scripts/pin-bump.mjs decide --version X.Y.Z     read; prints `key=value` lines (action, version, old, new, older, pushed, reason)
+//   node scripts/pin-bump.mjs push                       write; needs VER, OLD, NEW, BASE (the commit the pages were generated on) and GH_TOKEN
+//   node scripts/pin-bump.mjs next-step                  prints what to do next; needs VER, and reads OLDER and STALE_FILE when set
+//   `push --dry-run` prints what it would send.
 //
 // Environment: GITHUB_REPOSITORY (default agentmuxai/agentmux-docs), GH_TOKEN (optional for `decide`: it raises the API
-// rate limit; required for `open`: the broker's token for this repository).
+// rate limit; required for `push`: the broker's token for this repository).
 //
 // Everything that comes from outside (the version, the tag's commit) is checked against a strict pattern before it is
 // used, and reaches the API only as data.
 
+import { existsSync, readFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 
 export const SOURCE_REPO = "agentmuxai/agentmux";
 export const PIN_PATH = "src/agentmux";
+/** The pages generated from the pinned code (pr-check.yml fails a pin that leaves them behind). */
+export const GENERATED_PAGES = ["src/content/docs/internals/ipc-catalog.md", "src/content/docs/internals/muxapi.md"];
 const VERSION_RE = /^[0-9]+\.[0-9]+\.[0-9]+$/;
 const SHA_RE = /^[0-9a-f]{40}$/;
 
@@ -32,14 +37,25 @@ export function parseVersion(text) {
     return VERSION_RE.test(v) ? v : null;
 }
 
-/** The branch a bump of `version` is opened from. */
+/** The branch a bump of `version` is pushed to. */
 export const branchFor = (version) => `pin-${version}`;
+
+/** The `pin-X.Y.Z` branches older than `version` among `refs`, newest first. */
+export function olderBranches(refs, version) {
+    const parts = (v) => v.split(".").map(Number);
+    const compare = (a, b) => parts(a).reduce((d, n, i) => d || n - parts(b)[i], 0);
+    return refs
+        .map((ref) => /^refs\/heads\/pin-([0-9]+\.[0-9]+\.[0-9]+)$/.exec(ref)?.[1])
+        .filter((v) => v && compare(v, version) < 0)
+        .sort((a, b) => compare(b, a))
+        .map(branchFor);
+}
 
 /**
  * What to do for `version`. `oldPin` is the pin on main, `tagSha` the commit of the release's tag (null when there is
  * no such tag), `compare` how the tag's commit stands to the pin ("ahead" when it has the pin as an ancestor and more,
  * or "identical", "behind", "diverged"), `branchExists` whether `pin-X.Y.Z` is already there.
- * The pin only moves forward, and one pull request is opened per release.
+ * The pin only moves forward, and one branch is pushed per release.
  */
 export function plan({ version, oldPin, tagSha, compare, branchExists }) {
     const none = (reason) => ({ action: "none", reason });
@@ -49,11 +65,11 @@ export function plan({ version, oldPin, tagSha, compare, branchExists }) {
     if (!SHA_RE.test(tagSha)) return none("the tag's commit is not a commit id");
     if (tagSha === oldPin || compare === "identical") return none(`the pin is already AgentMux ${version}`);
     if (compare !== "ahead") return none(`AgentMux ${version} is not ahead of the pin (${compare}); the pin only moves forward`);
-    if (branchExists) return none(`${branchFor(version)} was already opened`);
+    if (branchExists) return { ...none(`${branchFor(version)} was already pushed: open its pull request if there is none`), pushed: true };
     return { action: "bump", reason: `move the pin to AgentMux ${version}` };
 }
 
-/** The changeset file the pull request carries (changeset.yml wants a new `.changesets/<ts>-<slug>.md`). */
+/** The changeset file the branch carries (changeset.yml wants a new `.changesets/<ts>-<slug>.md`). */
 export function changeset(version, nowSec) {
     const slug = `pin-the-api-reference-to-agentmux-${version.replace(/\./g, "-")}`;
     return {
@@ -62,21 +78,23 @@ export function changeset(version, nowSec) {
     };
 }
 
-/** The pull request's title and body. */
-export function prText(version, oldPin, newPin) {
-    return {
-        title: `Pin the API reference to AgentMux ${version}`,
-        body: [
-            `Moves the \`${PIN_PATH}\` pin to the commit of AgentMux ${version}: \`${oldPin.slice(0, 9)}\` to \`${newPin.slice(0, 9)}\`.`,
-            "",
-            "The pin is the code the pages were written against: source links, quoted line numbers, checked facts and the generated API pages all read it. This pull request changes only the pin and a changeset, so its checks say what the new code drifted from the pages:",
-            "",
-            "- **Green:** nothing drifted. It merges itself once it is reviewed, and the next deploy publishes the API reference for this release.",
-            "- **Red:** a page cites a line, a path or a count that moved. Fix the pages in this branch (or a pull request into it); a moved line that still reads right is cleared with the `line-links-reviewed` label.",
-            "",
-            "Opened by the release's own run (`pin-bump.yml`); it approves and skips nothing.",
-        ].join("\n"),
-    };
+/** What the run says at its end: the branch, the next step and what the pages still need. */
+export function nextStep({ version, older = [], stale = "" }) {
+    const branch = branchFor(version);
+    const findings = stale.split("\n").filter((l) => /^\s+src\/content\//.test(l));
+    return [
+        `### Next step: open the pin PR from \`${branch}\``,
+        "",
+        `The branch is pushed. No pull request is open until someone releasing AgentMux ${version} opens it:`,
+        "",
+        `1. Open a pull request from \`${branch}\` into \`main\`, titled \`<name>@<host>: Pin the API reference to AgentMux ${version}\`, signed as every agent pull request is.`,
+        "2. Arm auto-merge on it (squash).",
+        "3. If a check is red, fix the pages in the branch.",
+        "",
+        "Merging it deploys nothing by itself.",
+        ...(older.length ? ["", `Older pin branches are still there (${older.slice(0, 3).map((b) => `\`${b}\``).join(", ")}${older.length > 3 ? ` and ${older.length - 3} more` : ""}): open \`${branch}\` instead of any of them. Nothing was deleted.`] : []),
+        ...(findings.length ? ["", "References the code of this release no longer has (fix them in the branch):", "", "```", ...findings, "```"] : []),
+    ].join("\n");
 }
 
 async function api(path, { method = "GET", body, token } = {}) {
@@ -121,48 +139,46 @@ async function decide(args, env) {
     }
     const branchExists = version ? Boolean(await api(`repos/${repo}/git/ref/heads/${branchFor(version)}`, { token })) : false;
     const p = plan({ version, oldPin, tagSha, compare, branchExists });
-    const out = { action: p.action, version: version ?? "", old: oldPin ?? "", new: tagSha ?? "", reason: p.reason };
+    const refs = version ? await api(`repos/${repo}/git/matching-refs/heads/pin-`, { token }) : null;
+    const older = version ? olderBranches((refs ?? []).map((r) => r.ref), version) : [];
+    const out = { action: p.action, version: version ?? "", old: oldPin ?? "", new: tagSha ?? "", older: older.join(" "), pushed: String(Boolean(p.pushed)), reason: p.reason };
     for (const [k, v] of Object.entries(out)) console.log(`${k}=${v}`);
 }
 
-async function open(args, env) {
+async function push(args, env) {
     const repo = env.GITHUB_REPOSITORY || "agentmuxai/agentmux-docs";
     const version = parseVersion(env.VER);
-    const { OLD: oldPin, NEW: newPin } = env;
-    if (!version || !SHA_RE.test(oldPin ?? "") || !SHA_RE.test(newPin ?? "")) throw new Error("VER, OLD and NEW must be a version and two commit ids");
+    const { OLD: oldPin, NEW: newPin, BASE: base } = env;
+    if (!version || ![oldPin, newPin, base].every((sha) => SHA_RE.test(sha ?? ""))) throw new Error("VER must be a version, and OLD, NEW and BASE commit ids");
     const token = env.GH_TOKEN;
-    if (!token && !args["dry-run"]) throw new Error("GH_TOKEN is needed to open the pull request");
-    const text = prText(version, oldPin, newPin);
+    if (!token && !args["dry-run"]) throw new Error("GH_TOKEN is needed to push the branch");
+    const branch = branchFor(version);
     const file = changeset(version, Math.floor(Date.now() / 1000));
+    const pages = GENERATED_PAGES.filter((path) => existsSync(path)).map((path) => ({ path, mode: "100644", type: "blob", content: readFileSync(path, "utf8") }));
+    const entries = [{ path: PIN_PATH, mode: "160000", type: "commit", sha: newPin }, { path: file.path, mode: "100644", type: "blob", content: file.content }, ...pages];
+    const message = `Pin the API reference to AgentMux ${version}`;
     if (args["dry-run"]) {
-        console.log(JSON.stringify({ branch: branchFor(version), tree: [{ path: PIN_PATH, mode: "160000", type: "commit", sha: newPin }, { path: file.path, mode: "100644", type: "blob" }], title: text.title }, null, 2));
-        console.log(text.body);
+        console.log(JSON.stringify({ branch, base, message, paths: entries.map((e) => e.path) }, null, 2));
         return;
     }
-    const base = (await api(`repos/${repo}/git/ref/heads/main`, { token })).object.sha;
-    // A pull request is made from the main this run read; if the pin moved meanwhile, the next release's run decides again.
+    // The branch starts at the commit the pages were generated on, so a page changed on main since then is not written over.
     if ((await pinAt(repo, base, token)) !== oldPin) {
-        console.log("the pin on main moved while this ran; nothing opened");
+        console.log("the pin on main moved while this ran; nothing pushed");
         return;
     }
     const baseTree = (await api(`repos/${repo}/git/commits/${base}`, { token })).tree.sha;
-    const tree = await api(`repos/${repo}/git/trees`, {
-        method: "POST",
-        token,
-        body: {
-            base_tree: baseTree,
-            tree: [
-                { path: PIN_PATH, mode: "160000", type: "commit", sha: newPin },
-                { path: file.path, mode: "100644", type: "blob", content: file.content },
-            ],
-        },
-    });
-    const commit = await api(`repos/${repo}/git/commits`, { method: "POST", token, body: { message: text.title, tree: tree.sha, parents: [base] } });
-    const branch = branchFor(version);
+    const tree = await api(`repos/${repo}/git/trees`, { method: "POST", token, body: { base_tree: baseTree, tree: entries } });
+    const commit = await api(`repos/${repo}/git/commits`, { method: "POST", token, body: { message, tree: tree.sha, parents: [base] } });
     await api(`repos/${repo}/git/refs`, { method: "POST", token, body: { ref: `refs/heads/${branch}`, sha: commit.sha } });
-    const pr = await api(`repos/${repo}/pulls`, { method: "POST", token, body: { title: text.title, head: branch, base: "main", body: text.body } });
-    console.log(`pr=${pr.number}`);
-    console.log(`url=${pr.html_url}`);
+    console.log(`branch=${branch}`);
+}
+
+function printNextStep(env) {
+    const version = parseVersion(env.VER);
+    if (!version) throw new Error("VER must be a version");
+    const older = String(env.OLDER ?? "").split(" ").filter(Boolean);
+    const stale = env.STALE_FILE && existsSync(env.STALE_FILE) ? readFileSync(env.STALE_FILE, "utf8") : "";
+    console.log(nextStep({ version, older, stale }));
 }
 
 function parseArgs(argv) {
@@ -180,9 +196,9 @@ function parseArgs(argv) {
 if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
     const args = parseArgs(process.argv.slice(2));
     const [mode] = args._;
-    const run = mode === "decide" ? decide : mode === "open" ? open : null;
+    const run = mode === "decide" ? decide : mode === "push" ? push : mode === "next-step" ? async (_, env) => printNextStep(env) : null;
     if (!run) {
-        console.error("usage: pin-bump.mjs decide [--version X.Y.Z] | open [--dry-run]");
+        console.error("usage: pin-bump.mjs decide [--version X.Y.Z] | push [--dry-run] | next-step");
         process.exit(2);
     }
     run(args, process.env).catch((e) => {
