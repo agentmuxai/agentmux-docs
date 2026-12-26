@@ -948,9 +948,9 @@ Use it before asserting what you previously did, said or sent: your context is a
 
 It matches message text and, with tool, the tool calls themselves, so 'did I message Agent4' is answered structurally (tool "Message", query "Agent4"; sessions from before the tools were merged recorded "SendMessage"). Newest sessions first; since and until narrow the window before any file is read.
 
-It covers every session in AgentMux's own record of you (all accounts, channels and versions), even ones whose provider transcript is gone. Returns {hits: [{session_id, timestamp, role, snippet, tool_name, source, attribution}], complete, incomplete_reasons, total_sessions, sessions_scanned, sessions_skipped, sessions_unreadable, sessions_partly_read, discovery_errors, ledger_sessions, record_only_sessions, inferred_sessions_excluded, truncated, hint}.
+It covers every session in AgentMux's own record of you (all accounts, channels and versions), even ones whose provider transcript is gone. Returns {hits: [{session_id, timestamp, role, snippet, tool_name, source, attribution}], complete, incomplete_reasons, total_sessions, sessions_scanned, sessions_skipped, sessions_unreadable, sessions_partly_read, discovery_errors, ledger_sessions, record_only_sessions, inferred_sessions_excluded, harnesses_not_read, truncated, hint}.
 
-IMPORTANT: only complete: true with no hits means it did not happen (within your window); complete: false means unknown, never 'it didn't happen' — incomplete_reasons says why (hit_limit, max_sessions, time_limit, unreadable_sessions, unreadable_records, discovery_errors); time_limit means the search stopped at its time limit and answered with what it had, and hint then says how to narrow it (since and until, role, tool, a smaller max_sessions).
+IMPORTANT: only complete: true with no hits means it did not happen (within your window); complete: false means unknown, never 'it didn't happen' — incomplete_reasons says why (hit_limit, max_sessions, time_limit, unreadable_sessions, unreadable_records, discovery_errors, harness_not_read, texts_not_read); harness_not_read means the agent runs or ran on a harness whose conversations can't be searched (only Claude Code's can), named in harnesses_not_read; time_limit means the search stopped at its time limit and answered with what it had, and hint then says how to narrow it (since and until, role, tool, a smaller max_sessions).
 
 Anyone else is refused: another agent's history on this machine is readable only by that agent's seat lead or the super seat.
 
@@ -966,7 +966,7 @@ It acts only on the calling agent's own pane, which AgentMux identifies from you
 
 `fresh`: end YOUR OWN session when your current turn ends and start a new one, for work unrelated to what's in your context (a finished task, a new one).
 
-You keep your pane, name, account, Global and Personal Memory, workspace, and Kanban and Presence claims; the old session stays in your record (search_history finds it).
+You keep your pane, name, account, Global and Personal Memory, workspace, and Kanban and Presence claims; the old session stays in your record (search_history finds it on Claude Code, the one harness it reads).
 
 Write handoff for your next self: task number, spec or file paths, open PRs, decisions, the next step; it arrives as the new session's first message, from AgentMux, with a pointer to search_history for the old session.
 
@@ -1006,7 +1006,9 @@ Returns {agent, changed: {added, changed, removed}, lines, audit_id, note}; the 
 
 `set_seat`: set or clear the seats of agents on this machine in one call, seats: [{agent (id or slug), seat: {role, qualifier, lead (id or slug; absent means the operator), also_leads (up to 4 further leads, each an id, slug or Name@host: absent keeps them, [] clears them), area, steward} or null to clear}], checked together, written all or none and recorded under your name; returns {changed, audit_ids}.
 
-You may set your own seat (but not give yourself the leader or foreman role); another agent's seat only if you are its lead (its primary lead: a further lead assigns and unblocks its work but does not change its seat), a leader, the foreman or the super agent; the super seat moves only from its holder. steward: true gives the steward duty (the computer's disk space, updates and agents), false takes it, absent keeps it; one agent of a computer holds it, so give it to another only in a call that also takes it from the holder.
+You may set your own seat (not raising your own role); another agent's seat only if you are its lead (its primary lead: a further lead assigns and unblocks its work but does not change its seat), a leader, the foreman or the super agent; the super seat moves only from its holder.
+
+Only the super agent or the foreman (or the person) makes an agent a leader or the foreman. steward: true gives the steward duty (the computer's disk space, updates and agents), false takes it, absent keeps it; one agent of a computer holds it, so give it to another only in a call that also takes it from the holder.
 
 A refusal says whom to ask.
 
