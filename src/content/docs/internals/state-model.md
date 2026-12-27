@@ -295,7 +295,7 @@ This reducer does **not** model focus or highlight.
 
 ### 3.1 Discussion #707
 
-GitHub Discussion **#707** ("Reducer-stack architecture: long-term tracking thread") is the umbrella tracking thread for the multi-layer reducer migration across launcher, host, srv, and frontend. References in codebase: `docs/specs/SPEC_OBJ_UPDATE_BRIDGE_2026-05-14.md`, `docs/analysis/LIFECYCLE_DISPATCH_LEAK_2026_05_15.md`.
+GitHub Discussion **#707** ("Reducer-stack architecture: long-term tracking thread") is the umbrella tracking thread for the multi-layer reducer migration across launcher, host, srv, and frontend. References in codebase: `docs/specs/SPEC_OBJ_UPDATE_BRIDGE_2026-05-14.md`.
 
 ### 3.2 Initiative Overview
 
