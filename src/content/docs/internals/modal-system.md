@@ -264,4 +264,3 @@ If you're building a centered dialog, you're in the system. If you're building a
 - [Architecture overview](/internals/architecture/) — where the modal layer sits in the four-process topology.
 - Source: [`frontend/app/element/modal.scss`](https://github.com/agentmuxai/agentmux/blob/main/frontend/app/element/modal.scss), [`frontend/app/element/modal.tsx`](https://github.com/agentmuxai/agentmux/blob/main/frontend/app/element/modal.tsx), [`frontend/app/element/ModalLayer.tsx`](https://github.com/agentmuxai/agentmux/blob/main/frontend/app/element/ModalLayer.tsx).
 - Design spec for the scope axis: [`SPEC_UNIFIED_MODAL_SYSTEM_2026_05_21.md`](https://github.com/agentmuxai/agentmux/blob/main/docs/specs/SPEC_UNIFIED_MODAL_SYSTEM_2026_05_21.md).
-- Compact-variant architecture: [`MODAL_COMPACT_VARIANT_ARCHITECTURE_2026_05_26.md`](https://github.com/agentmuxai/agentmux/blob/main/docs/analysis/MODAL_COMPACT_VARIANT_ARCHITECTURE_2026_05_26.md).
