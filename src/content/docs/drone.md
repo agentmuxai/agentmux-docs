@@ -302,7 +302,7 @@ A step that was running when AgentMux stopped waits for your answer in the run's
 
 A run that wakes an agent with a prompt ends as **ok**, **findings** (it finished and reported something to look at) or **failed** only when the agent reports with `Schedule` `report`; a finished turn isn't proof of success, so without a report the outcome stays unknown.
 
-Click a row to open the run. Its detail shows who started it, when it started and was scheduled, how long it took, the reason, the cost, the **Account**, and a **Summary**. **Links** lists the links a run reported, the **Agent transcript** and the **Kanban task** a failure went to. **Steps** lists each block of the drone with its status and what it said or its error. **Open drone** switches the pane to **Drones** with that drone on the canvas and the run selected, and **Close** closes the detail.
+Click a row to open the run. Its detail shows who started it, when it started and was scheduled, how long it took, the reason, the cost, the **Account**, and a **Summary**. **Links** lists the links a run reported, the **Agent transcript** and the **Kanban task** a failure went to. **Steps** lists each block of the drone with its status and what it said or its error. **Open drone** switches the pane to **Drones** with that drone on the canvas and the run selected, and **Close** closes the detail. A link of the form `agentmux://drone/run/<run-id>` opens the Runs section with that run's detail open, finding it even when it is on an older page.
 
 ### Cloud runs
 
