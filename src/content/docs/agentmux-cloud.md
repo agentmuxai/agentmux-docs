@@ -1,6 +1,6 @@
 ---
 title: AgentMux Cloud
-description: Which AgentMux Cloud gateway this computer uses, how to choose production, staging or a gateway of your own, and what a gateway of your own has to serve.
+description: Which AgentMux Cloud gateway this computer uses, how to choose production or a gateway of your own, and what a gateway of your own has to serve.
 ---
 
 :::caution[Alpha Software]
@@ -11,10 +11,9 @@ AgentMux is **alpha software** and under heavy active development. Many features
 
 ## Choose a gateway
 
-**Settings ▸ Paired devices ▸ AgentMux Cloud gateway** offers three choices:
+**Settings ▸ Paired devices ▸ AgentMux Cloud gateway** offers two choices:
 
 - **Production**: AgentMux's own gateway. This is the default; nothing is stored in `settings.json` for it.
-- **Staging**: AgentMux's own test gateway, for trying a change before it reaches production.
 - **Your own**: a gateway someone runs for you (see [Use your own gateway](#use-your-own-gateway)). Type its address and choose **Save**.
 
 The line under the choice says which gateway is **in use** and where that came from: the setting, the `AGENTMUX_MUXBUS_REST_URL` environment variable, or the default. The environment variable (used for tests and for a relay running on the same computer) wins over the setting when it is set, and the line says so.
@@ -25,7 +24,7 @@ An agent can change the setting the way it changes any other setting (`cloud:gat
 
 ## Where you are is always shown
 
-With production the status bar's cloud item stays quiet while messages arrive, as before. With any other gateway it always says where you are: **Cloud: staging** or **Cloud: gateway.example.org**, and its tip names the relay address that sign-in and messages go to. While the gateway is not production, the cloud item is a bright yellow pill with dark words, so a staging or custom-gateway instance stands out even when nothing is happening.
+With production the status bar's cloud item stays quiet while messages arrive, as before. With any other gateway it always says where you are: **Cloud: gateway.example.org**, and its tip names the relay address that sign-in and messages go to. While the gateway is not production, the cloud item is a bright yellow pill with dark words, so an instance on another gateway stands out even when nothing is happening.
 
 ## A sign-in belongs to one gateway
 
