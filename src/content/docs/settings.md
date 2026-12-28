@@ -255,6 +255,7 @@ This tab holds:
 - MuxBus sign-in
 - cloud presence, and whether to publish this computer to your devices
 - whether to share what your agents are working on
+- the **Lobby**, for message requests from people you haven't accepted, which your agents never see (requests from other people can't arrive yet)
 - whether a program on this computer may send an agent a message without a token (**Let a local program send messages without a token**)
 - whether the status bar shows MuxBus Cloud
 - **AgentMux Cloud gateway** (below)
@@ -361,6 +362,7 @@ Power-user settings, in groups:
   - **Preview scroll skid**, **Retry after the API is back**, and **Remind idle agents of their backlog**
 - **Sysinfo widget**: the sample interval and history.
 - **Drag & drop**.
+- **Files sent to agents**: how much disk the files you sent agents take. You can remove those of conversations that are gone, and second copies no agent changed for 30 days.
 - **Environment**: environment variables for every shell.
 - **Conversation history**: **Where history is kept** opens [Mind](/memory/#conversation-history) on its **Conversation history** tab, where you see how much disk the recorded conversations, what you typed and the event history use.
 
@@ -486,7 +488,7 @@ Browser profiles, the standing powers you give agents on sites and **Pause all a
 | `keybindings` | array | `[]` | Your own keyboard shortcuts, applied over the defaults. See [Keybindings](/keybindings/#your-own-shortcuts). |
 | `app:showoverlayblocknums` | boolean | `true` | Show numbered overlays for the jump-to-pane shortcuts |
 | `tab:confirmclose` | boolean | `false` | Ask before closing a window tab. Off: a tab closes at once. |
-| `pane:colors` | object | `{}` | Color per widget type, keyed by view (`"term"`, `"agent"`, `"browser"`, …): a palette color name (such as `"teal"` or `"violet"`; the 14 are listed under [Pane and tab colors](/pane-types/#pane-and-tab-colors)) replaces that widget's built-in color, `null` gives it none. A pane's own **Color** and an agent's color still win. Remove a key to return to the built-in color. Set it in Settings ▸ Appearance ▸ **Widget colors**. |
+| `pane:colors` | object | `{}` | Color per widget type, keyed by view (`"term"`, `"agent"`, `"browser"`, …): a palette color name (such as `"teal"` or `"violet"`; the 14 are listed under [Pane and tab colors](/pane-types/#pane-and-tab-colors)) replaces that widget's built-in color, `null` gives it none. A pane's own **Border Color** and an agent's color still win. Remove a key to return to the built-in color. Set it in Settings ▸ Appearance ▸ **Widget colors**. |
 | `splash:disabled` | boolean | `false` | Don't show the startup splash screen. Applies at the next launch. For a single run, `AGENTMUX_SPLASH=0` or `AGENTMUX_NO_SPLASH=1` does the same. |
 | `app:showtray` | boolean | `true` | Show the AgentMux icon in the system tray (menu bar on macOS). Applies at the next launch. See [System tray](/installation/#system-tray). |
 | `app:runinbackground` | boolean | `false` | Keep AgentMux running in the tray after its last window closes, instead of quitting. Also shows the tray icon. Applies at the next launch. |

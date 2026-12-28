@@ -35,7 +35,7 @@ In a card's text, agent names, task numbers, pull requests and web addresses are
 - A task number opens that card.
 - A pull request opens on GitHub.
 
-The tasks that need you also count in the status bar. The waiting count includes them. The list it opens has a **Tasks** row, **Kanban** with "N tasks need you", whose **Open** button opens the Kanban.
+The tasks that need you also count in the status bar. The waiting count includes them. The list it opens names the tasks that need you; click one to open its card on the Kanban.
 
 ## Boards
 
@@ -97,7 +97,7 @@ In a narrow pane the board is one list, **Needs you** first, with **Merged** and
 
 Each section's header also has a **sort** button beside its count. Its menu orders that section's tasks by **Manual order** (the default), **Date updated**, **Date created**, **Agent**, **Task number** or **State**. Pick the chosen item again to reverse the order; the arrow on the button shows the direction. The choice is kept per board and section with the pane, so it survives a restart. Sorting changes only the order a section draws its tasks in, never a task's rank or the order agents take them. In the Backlog and Spec'd groups, sorting orders the tasks inside each agent's group, and **Agent** orders the groups too, with **Anyone** last. **Manual order** returns the section to its usual order in one click.
 
-Above the board, a counted strip shows every stage with how many tasks wait in it; click a stage there to show only it, and click it again to show the board. The same strip is the header of the [Factory pane](/factory/), which draws the stages as one graph with the gates between them.
+Above the board, a counted strip shows every stage with how many tasks wait in it; click a stage there to show only it, and click it again to show the board. The [Factory pane](/factory/) draws a factory's stages as a chart with the checkpoints between them.
 
 A card shows, in this order:
 

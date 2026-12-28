@@ -53,7 +53,7 @@ To see what each one looks like, see the [widget gallery](/widget-gallery/).
 | **Fleet** | people-group | `swarm` | Live tree of your agents, with or without a pane, with their subagents, todos and background commands, the agents of other instances and of your account's other machines, selection controls and a Broadcast box — see [Fleet](/fleet/) |
 | **Atlas** | map | `atlas` | Every agent on every machine as a map, with who reports to whom and the messages and tasks passing between them — see [Atlas](/atlas/) |
 | **Drone** | diagram-project | `drone` | Visual DAG-of-blocks automation engine (Agent / API / Condition / Variables / Response blocks) |
-| **Factory** | factory | `factory` | Your board's stages as one live graph, with the gates work passes through — see [Factory pane](/factory/) |
+| **Factory** | factory | `factory` | A factory's stages and checkpoints as one chart, and the templates to make one from — see [Factory pane](/factory/) |
 | **Help** | circle-question | `help` | Built-in documentation |
 | **Audit** | list-check | `audit` | Four sections: Events (messages between agents, fleet and pane actions, agent registrations, and what agents did with your secrets), Conversations (every agent's kept conversation), Typed (what was typed to each agent) and Storage (where the history is stored) — see [Audit](/audit/) |
 | **Kanban** | table-columns | `kanban` | The tasks agents are working on, what waits for them and what needs you — see [Kanban](/kanban/) |
@@ -577,6 +577,8 @@ To read the full multi-session history, open **Agent History**. It is a read-onl
 
 It shows the entire retained conversation across every session, with day separators and session-boundary dividers, and its own independent scroll/pagination back to the very first message.
 
+Its controls are at the bottom, with **Up** where the conversation has it: it goes to your previous message. **Next**, beside it, goes forward through your messages, and from the last one back into the conversation.
+
 It's a separate tab, not a view that replaces your live conversation. Switch back to the live tab at any time, and an in-progress composer draft survives the round trip.
 
 ### Send-now queue
@@ -699,7 +701,7 @@ Every agent has its own **automatically assigned display color**, one of the 12 
 
 It is shown as the agent pane's border. It requires no action on your part; it's just how you can tell agents apart at a glance across panes.
 
-This is separate from **manual** pane/tab coloring. Right-click a **pane header** and open **Color** for **Default**, the 12 hues, and **Black** and **White**, each shown with a swatch (the pick is stored as `frame:color`). This works on every pane type, not just Agent panes, and overrides an agent's automatic color when set.
+This is separate from **manual** pane/tab coloring. Right-click a **pane header** and open **Border Color** for **Default**, the 12 hues, and **Black** and **White**, each shown with a swatch (the pick is stored as `frame:color`). This works on every pane type, not just Agent panes, and overrides an agent's automatic color when set.
 
 On a pane that isn't an agent's, once you have picked a color, **Use for all ‹Widget› panes** makes it the color of every pane of that type and returns this pane to following it.
 
@@ -707,7 +709,9 @@ Right-click a **window tab** for the same 14 colors (`tab:color`) to color the t
 
 The palette: Rose, Red, Orange, Amber, Yellow, Green, Jade, Teal, Sky, Blue, Violet, Magenta, then Black and White. Black and White stay visible in both themes: a Black pane has a graphite ring in the dark theme and a White pane a silver ring in the light theme. As a swatch, a browser profile badge or a pane backdrop they are plain black and plain white.
 
-A pane header's menu also has a **Backdrop** submenu (and the command palette has **Backdrop…**): it sets the pane's background surface, laid out like Color (**None**, the 12 hues, then Black and White). A pick applies at once and the menu stays open, so you can try backdrops one after another; **None** clears it.
+A pane header's menu also has a **Backdrop** submenu (and the command palette has **Backdrop…**): it sets the pane's background surface, laid out like Border Color (**None**, the 12 hues, then Black and White). A pick applies at once and the menu stays open, so you can try backdrops one after another; **None** clears it.
+
+An agent's pane has a backdrop in its border's color from the start. Pick another backdrop, or **None**, to change it for that pane.
 
 ![A pane's right-click menu with Color open, showing the swatches](../../assets/screenshots/chrome/chrome-pane-color-submenu.png)
 
@@ -909,7 +913,7 @@ Right-click a pane's header for its menu:
 - **Pin to window tab** (see [Window](/window/)); a pinned pane also shows a small pin mark in its header
 - **Close Pane**
 - **Inspect Element**, which opens DevTools on the pane (only with **Dev mode** on in **Settings ▸ Advanced**, on by default in a development build)
-- **Color** and **Backdrop**
+- **Border Color** and **Backdrop**
 - for a widget's pane, **Pin "*widget*" to bar**, which puts the widget on the widget bar
 
 ![A pane's right-click menu](../../assets/screenshots/chrome/chrome-pane-context-menu.png)
