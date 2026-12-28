@@ -301,7 +301,7 @@ When an agent can't take a turn, one panel above the message box says why, in on
 | **Out of quota** | The 5-hour, weekly or monthly limit is used up; the sentence says until when, and messages sent meanwhile are kept and go out then. **Switch to** *account* (one other account fits) or **Switch account…**, else **Add another account…** or **Upgrade plan**; **Open Connectors → Accounts**, **Copy details**, **Details**, **Dismiss** |
 | **Keyring locked** (Linux) | The system keyring that holds the key of the agent's environment is locked, so the agent can't start. What you type stays in the box. **Unlock** |
 | **Provider is busy** (titled with the provider's name) | The provider answered that it is busy and the turn is sent again shortly. **Stop retrying**, **Copy details**, **Details**, **Dismiss** |
-| **Messages waiting** | Messages are held for the agent. While a turn runs they go out when it ends; otherwise **Send now**, **Details** |
+| **Messages waiting** | Messages are held for the agent. While a turn runs they usually go out when it ends; one that wasn't confirmed, or a paused hold, stays held for you to send then. Otherwise **Send now**, **Details** |
 | **Daily spend cap reached** | The agent has used its daily cap (the day ends at 00:00 UTC). **Raise cap**, **Reset today**, **Details**, **Dismiss** |
 | **The route's daily cap is reached** | Every agent on the route waits. **Open Settings**, **Details**, **Dismiss** |
 | **Can't reach** *provider* | The provider's API isn't answering or is having trouble; AgentMux keeps trying and sends the waiting messages when it is back. **Retry now** (**Stop retrying** while it is retrying), **Copy details**, **Details**, **Dismiss** |

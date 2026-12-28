@@ -13,7 +13,7 @@ There are two kinds of pairing, and they are different things:
 |---|---|---|
 | What it pairs | Another computer running AgentMux | A phone or tablet with the AgentMux Mobile app |
 | How | A six-digit code, checked on both computers | A QR code the app scans |
-| What the other side can do | What you choose: your own fleet, or only the agents you share | Watch this computer's agents; a phone can send them messages once you turn on **Can send**, another computer can type to them once you turn on **Drive** |
+| What the other side can do | What you choose: your own fleet, or only the agents you share; your own computer can also type to them once you turn on **Drive** | Watch this computer's agents; a phone can send them messages once you turn on **Can send** |
 | Needs a person at | Both computers | This computer |
 
 Both start in the same place: click the computer's name in the status bar to open the network panel, and use the **Pair** block. It has two buttons, **Pair a computer** and **Pair a mobile device**, each with a line that says what it does. Each flow starts by saying which kind it is and links to the other.
