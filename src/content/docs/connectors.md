@@ -7,7 +7,7 @@ description: The Connectors pane — Accounts (sign-ins to providers and service
 AgentMux is **alpha software** and under heavy active development. Many features described in these docs may be incomplete, unstable, or not yet implemented. Expect breaking changes between releases. We welcome bug reports and feedback on [GitHub Issues](https://github.com/agentmuxai/agentmux/issues) or [Discord](https://agentmux.ai/discord).
 :::
 
-**Connectors** is the app-wide pane for what agents connect to outside AgentMux: the accounts they sign in with, the MCP servers they use, the remote hosts they run on, and the assistants that connect to their own boards. Its companion pane, [Mind](/memory/), holds what agents know and carry: Skills, Workspace instructions, Agent memory, Dreams, Pollination and Conversation history.
+**Connectors** is the app-wide pane for what agents connect to outside AgentMux: the accounts they sign in with, the MCP servers they use, the remote hosts they run on, and the assistants that connect to their own boards. Its companion pane, [Mind](/memory/), holds what agents know and carry: Workspace instructions, Agent memory, Skills, Dreams, Pollination and Conversation history.
 
 ![The Connectors widget when it first opens, on Accounts](../../assets/screenshots/widgets/widget-connectors-small.png)
 
@@ -287,7 +287,7 @@ A terminal on a remote machine names the remote in its pane tab: the nickname yo
 
 ## See also
 
-- [Mind](/memory/) — Skills, Workspace instructions, Agent memory, Dreams, Pollination and Conversation history
+- [Mind](/memory/) — Workspace instructions, Agent memory, Skills, Dreams, Pollination and Conversation history
 - [Auth flows](/auth/) — per-provider OAuth flows, API key storage, and credential storage model
 - [Identity & Accounts](/identity/) — how agents and accounts are linked
 - [MuxAPI](/internals/muxapi/) — `mcp.*` and `identity.*` RPC catalogs

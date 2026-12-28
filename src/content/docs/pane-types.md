@@ -48,7 +48,7 @@ To see what each one looks like, see the [widget gallery](/widget-gallery/).
 | **Sysinfo** | chart-line | `sysinfo` | Live system metrics graphs |
 | **Connectors** | plug | `connectors` | Accounts (sign-ins to providers and services), MCP servers and Remotes — see [Connectors](/connectors/) |
 | **Files** | folder-open | `files` | File browser with places, drives, remote hosts, previews and drag and drop — see [Files](#files) |
-| **Mind** | brain | `memory` | Skills, Workspace instructions, Agent memory, Dreams, Pollination and Conversation history — see [Mind](/memory/). |
+| **Mind** | brain | `memory` | Workspace instructions, Agent memory, Skills, Dreams, Pollination and Conversation history — see [Mind](/memory/). |
 | **Editor** | file-code | `editor` | CodeMirror 6 editor with syntax highlighting + LSP diagnostics (TypeScript / JavaScript) + a file-tree explorer rooted at $HOME (with drives and mounts), and viewers for images, PDFs, audio and video — see [Editor](#editor) and [Media](#media) |
 | **Fleet** | people-group | `swarm` | Live tree of your agents, with or without a pane, with their subagents, todos and background commands, the agents of other instances and of your account's other machines, selection controls and a Broadcast box — see [Fleet](/fleet/) |
 | **Atlas** | map | `atlas` | Every agent on every machine as a map, with who reports to whom and the messages and tasks passing between them — see [Atlas](/atlas/) |

@@ -72,7 +72,7 @@ Agents: yes.
 | Link | Opens |
 |---|---|
 | `agentmux://memory` | Mind |
-| `agentmux://memory/<section>?agent=<id>` | `skills`, `global`, `personal`, `dreams`, `pollination` or `conversation-history`; `history` and `metrics` open Dreams at their group. An agent may name only itself |
+| `agentmux://memory/<section>?agent=<id>` | `global`, `personal`, `skills`, `dreams`, `pollination` or `conversation-history`; `history` and `metrics` open Dreams at their group. An agent may name only itself |
 
 ## Kanban
 

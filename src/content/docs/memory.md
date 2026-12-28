@@ -1,28 +1,28 @@
 ---
 title: "Mind"
-description: The Mind pane — Skills, Workspace instructions, Agent memory, Dreams, Pollination and Conversation history.
+description: The Mind pane — Workspace instructions, Agent memory, Skills, Dreams, Pollination and Conversation history.
 ---
 
 :::caution[Alpha Software]
 AgentMux is **alpha software** and under heavy active development. Many features described in these docs may be incomplete, unstable, or not yet implemented. Expect breaking changes between releases. We welcome bug reports and feedback on [GitHub Issues](https://github.com/agentmuxai/agentmux/issues) or [Discord](https://agentmux.ai/discord).
 :::
 
-**Mind** is the app-wide pane for what agents know and carry: the skills every agent can use, the instructions every agent starts with, what each agent writes in its own memory, Dreams and Pollination, and the conversation history kept on this machine. Its companion pane, [Connectors](/connectors/), holds what agents connect to outside AgentMux: accounts, MCP servers and remote hosts.
+**Mind** is the app-wide pane for what agents know and carry: the instructions every agent starts with, what each agent writes in its own memory, the skills every agent can use, Dreams and Pollination, and the conversation history kept on this machine. Its companion pane, [Connectors](/connectors/), holds what agents connect to outside AgentMux: accounts, MCP servers and remote hosts.
 
 ![The Mind widget when it first opens](../../assets/screenshots/widgets/widget-memory-small.png)
 
-Mind is a regular pane (icon: `brain`, view id `memory`), opened from the widget bar like any other. It has six tabs, in this order along the top of the pane (`frontend/app/view/memory/memory.tsx`):
+Mind is a regular pane (icon: `brain`, view id `memory`), opened from the widget bar like any other. It has six tabs, in this order along the top of the pane (`frontend/app/store/section-panes.ts`):
 
 | Tab | What it manages |
 |---|---|
-| **Skills** | The skills you add, and which agents each one reaches |
 | **Workspace instructions** | Global Memory: instructions composed into every agent's startup file |
 | **Agent memory** | Personal Memory: what each agent writes in its own memory files, with history |
+| **Skills** | The skills you add, and which agents each one reaches |
 | **Dreams** | Turn Dreams on and see the passes, the history dream and memory metrics in one compact tab |
 | **Pollination** | Off until the `pollination:enabled` setting is on; it moves knowledge an agent picked up outside its specialty to the specialist who owns it |
 | **Conversation history** | How much conversation history is on this machine, what it is made of, and how long it is kept |
 
-Mind opens on **Skills**. The pane title names the section, for example "Mind · Skills". In a narrow pane the tabs show only their icons; in a wide one they stop growing and sit at the left. `Ctrl` + mouse wheel zooms the pane.
+Mind opens on **Workspace instructions**, and a Mind pane keeps the tab you last picked in it. The pane title names the section, for example "Mind · Workspace instructions". In a narrow pane the tabs show only their icons; in a wide one they stop growing and sit at the left. `Ctrl` + mouse wheel zooms the pane.
 
 ## Opening Mind
 
@@ -34,7 +34,7 @@ Mind opens on **Skills**. The pane title names the section, for example "Mind ·
 Links elsewhere in the app open Mind on the right section:
 
 - An agent pane's right-click menu has **Personal memory**, which opens **Agent memory** on that agent.
-- A deep link opens Mind on a section (the link keeps the name `memory`): `agentmux://memory/<section>`, with `skills`, `global`, `personal`, `dreams`, `pollination` or `conversation-history`.
+- A deep link opens Mind on a section (the link keeps the name `memory`): `agentmux://memory/<section>`, with `global`, `personal`, `skills`, `dreams`, `pollination` or `conversation-history`.
   - Add `?agent=<id>` to open **Agent memory** on one agent (an agent may name only itself).
   - `history` and `metrics` open **Dreams** at the **History dream** and **Metrics** groups.
   - A link, a button or a notice that points at Mind opens the Mind pane already in the window instead of a second one. See [Deep links](/deep-links/).
@@ -177,6 +177,99 @@ AgentMux keeps its own **memory record** for each agent, keyed by the agent's ID
   - The first time an agent's record meets a folder, a file whose content another agent's record already has is held for you to review instead of being taken over. It shows up in the adoption panel above.
 
 AgentMux also writes each file through to the `db_agent_native_memory` mirror on list, read and write. See `docs/specs/SPEC_MEMORY_FOLLOWS_THE_AGENT_2026_09_24.md` in the main repo for the design.
+
+## Skills
+
+A **skill** is a reusable procedure an agent follows when it is relevant: "write release notes from the merged pull requests", "pull the tables out of a PDF".
+
+Only the skill's **name and description** are in the agent's context all the time. Its full text is read when the agent uses the skill.
+
+That is why a skill is the right place for instructions an agent needs only now and then, where [Global Memory](#global) puts everything in front of every agent in every session.
+
+### A skill or Global Memory?
+
+| | Global Memory | Skill |
+|---|---|---|
+| What the agent gets | The whole entry, in its startup instructions at every launch, and again after a new session, `/clear` or a compaction | Its name and description; the text only when the skill is used |
+| Which agents | Every agent | Only the agents it is bound to |
+| Cost | Context in every session, relevant or not | Almost nothing until used |
+| Use it for | Rules that always apply: how the agent talks to you, repository rules, what it must never do | Procedures needed occasionally: a release checklist, a review routine, how to use a tool |
+
+A rule that only matters for one kind of task belongs in a skill. A rule that must hold even when the agent would never think to look it up belongs in Global Memory.
+
+### Which agents a skill reaches
+
+**AgentMux comes with one skill**, `disk-cleanup`: measure what AgentMux and builds leave on the disk first, say what is safe to remove, and ask before deleting anything. It is added once, reaches every agent, and is never overwritten: your edits stay, and a delete is final. You can switch off its reach as for any skill, below.
+
+**A global skill reaches the agents it is bound to**, directly or through an [instruction set](/instruction-sets/) that includes it, and the agents its **reach** covers. A skill bound to nobody, with no reach, reaches nobody: it stays in the catalog and no agent sees it. Binding or unbinding takes effect at the agent's next launch.
+
+**Reach** is set per skill, under the skill's name in **Mind → Skills**, with two switches:
+
+- **Every agent gets it (the ones to come too)** gives the skill to every agent without a bind.
+- **New agents get it** gives it only to the agents created from then on.
+
+A skill you add starts with **New agents get it** on. An agent can opt out of a skill that reaches every agent or new agents (below) without losing it for the others.
+
+AgentMux then writes the skills the agent is bound to into its files. For a Claude Code agent that is a slash command (`.claude/commands/<trigger>.md`) or an Agent Skill (`.claude/skills/<name>/SKILL.md`); for the other providers it is a list in the startup file. An agent can also keep skills of its own that only it sees.
+
+### Add your own
+
+1. Open **Mind → Skills** and click **+ New skill**.
+2. Fill in **Name** (required), **Format**, **Trigger** (slash commands only), **Description** and **Content**.
+   - The two formats are **Slash command (/trigger)**, which you or the agent run by typing the trigger, and **Agent Skill (SKILL.md)**, a beta format the agent picks up by its description, with no trigger.
+   - Write the description as *when to use the skill*: it is all the agent sees until it uses it.
+3. **Bind it**, or no agent will have it.
+   - Open the skill, choose an agent under **Bind to agent** and click **Bind**.
+   - Or add the skill to an [instruction set](/instruction-sets/) and give the instruction set to the agents that should have it.
+
+A skill's page says "Used by N agents" and lists them, each with **Unbind**.
+
+The section lists each skill with who it reaches. The tag reads **all agents** for `disk-cleanup`, the one skill AgentMux ships, and otherwise how many agents the skill is bound to.
+
+The list ends with **+ New skill**, **Import a skill…** and **Agents and skills**.
+
+![Mind → Skills: the skill list with its reach tag, and + New skill, Import a skill… and Agents and skills below it](../../assets/screenshots/memory/memory-skills.png)
+
+![A new skill: Name, Format, Trigger, Description and Content](../../assets/screenshots/memory/memory-skill-new.png)
+
+### Agents and skills
+
+**Agents and skills**, below the skill list in **Mind → Skills**, opens a grid with one row per agent and one column per skill. Each cell says how that agent gets that skill:
+
+| Cell | Meaning | Click |
+|---|---|---|
+| **Bound** | You bound the skill to the agent. | **Unbind** |
+| **Via bundle** | One of the agent's [instruction sets](/instruction-sets/) includes it. | Change it in the instruction set. |
+| **Every agent** or **New agents** | The skill's reach covers the agent. | **Opt out**: the agent no longer gets it. Other agents keep it. |
+| **Opted out** | The agent opted out of a skill that reaches it. | **Opt back in** |
+| empty | The agent doesn't get the skill. | **Bind** |
+
+A change reaches an agent's files at its next launch. An agent whose skills can't be read is left out of the grid.
+
+### Import a skill
+
+To bring in a skill someone else wrote, click **Import a skill…** below the skill list in **Mind → Skills**. Choose where it is under **From**:
+
+- **A folder on this computer**: a folder with a `SKILL.md`, or a folder of skills.
+- **A git repository (https)**: an `https://` address such as `https://github.com/owner/skills.git`, and optionally a branch or tag (the default branch if empty).
+- **A SKILL.md at an https address**: one file.
+
+Click **Read**. Reading a source writes nothing. AgentMux lists every skill it found, with its name, its description and its **whole text**, so you read what an agent would be told to follow before anything is added.
+
+Each shows **New**, **Differs from the catalog** (with a diff of what would change) or **Already up to date**. Tick the ones to bring in and click **Import**.
+
+- **An imported skill starts bound to nobody.** It isn't given to any agent, including new ones, until you [bind it](#add-your-own).
+- **Only https.** A `file://` or other kind of git address is refused.
+  - Symlinks aren't followed.
+  - A file over 256 KB is left out, and a source yields at most 100 skills.
+  - A note on the list says what was left out.
+- **Check for changes** on an imported skill, under its text, reads its source again and shows a diff against what you have. Nothing changes until you approve it.
+
+To bring in a whole set of skills at once, use **Settings → Agents → Advanced → Instruction sets → Import instruction set** with an [ABF](/abf/) file. The review before the import shows **each skill's full text**, so you can read what an agent would be told to follow.
+
+A skill too long to show in full is marked "Not fully shown" and starts unticked: tick it to import the whole skill. An imported skill is bound only to the instruction set it came in, so it reaches only the agents that take that instruction set.
+
+Agents manage skills with the `skill.*` commands; see [MuxAPI](/internals/muxapi/#skill) for the RPC reference.
 
 ## Dreams
 
@@ -403,99 +496,6 @@ The Pollination tab lists them under **Proposed for Global Memory**, with how ma
 - **Retention** says what is kept: agent history is kept forever and AgentMux deletes none of it on its own.
 
 **Open Storage** in **Settings → Advanced** and the status bar's conversation-history and low-disk panels open this tab. The Audit pane's Storage section shows the same panel.
-
-## Skills
-
-A **skill** is a reusable procedure an agent follows when it is relevant: "write release notes from the merged pull requests", "pull the tables out of a PDF".
-
-Only the skill's **name and description** are in the agent's context all the time. Its full text is read when the agent uses the skill.
-
-That is why a skill is the right place for instructions an agent needs only now and then, where [Global Memory](#global) puts everything in front of every agent in every session.
-
-### A skill or Global Memory?
-
-| | Global Memory | Skill |
-|---|---|---|
-| What the agent gets | The whole entry, in its startup instructions at every launch, and again after a new session, `/clear` or a compaction | Its name and description; the text only when the skill is used |
-| Which agents | Every agent | Only the agents it is bound to |
-| Cost | Context in every session, relevant or not | Almost nothing until used |
-| Use it for | Rules that always apply: how the agent talks to you, repository rules, what it must never do | Procedures needed occasionally: a release checklist, a review routine, how to use a tool |
-
-A rule that only matters for one kind of task belongs in a skill. A rule that must hold even when the agent would never think to look it up belongs in Global Memory.
-
-### Which agents a skill reaches
-
-**AgentMux comes with one skill**, `disk-cleanup`: measure what AgentMux and builds leave on the disk first, say what is safe to remove, and ask before deleting anything. It is added once, reaches every agent, and is never overwritten: your edits stay, and a delete is final. You can switch off its reach as for any skill, below.
-
-**A global skill reaches the agents it is bound to**, directly or through an [instruction set](/instruction-sets/) that includes it, and the agents its **reach** covers. A skill bound to nobody, with no reach, reaches nobody: it stays in the catalog and no agent sees it. Binding or unbinding takes effect at the agent's next launch.
-
-**Reach** is set per skill, under the skill's name in **Mind → Skills**, with two switches:
-
-- **Every agent gets it (the ones to come too)** gives the skill to every agent without a bind.
-- **New agents get it** gives it only to the agents created from then on.
-
-A skill you add starts with **New agents get it** on. An agent can opt out of a skill that reaches every agent or new agents (below) without losing it for the others.
-
-AgentMux then writes the skills the agent is bound to into its files. For a Claude Code agent that is a slash command (`.claude/commands/<trigger>.md`) or an Agent Skill (`.claude/skills/<name>/SKILL.md`); for the other providers it is a list in the startup file. An agent can also keep skills of its own that only it sees.
-
-### Add your own
-
-1. Open **Mind → Skills** and click **+ New skill**.
-2. Fill in **Name** (required), **Format**, **Trigger** (slash commands only), **Description** and **Content**.
-   - The two formats are **Slash command (/trigger)**, which you or the agent run by typing the trigger, and **Agent Skill (SKILL.md)**, a beta format the agent picks up by its description, with no trigger.
-   - Write the description as *when to use the skill*: it is all the agent sees until it uses it.
-3. **Bind it**, or no agent will have it.
-   - Open the skill, choose an agent under **Bind to agent** and click **Bind**.
-   - Or add the skill to an [instruction set](/instruction-sets/) and give the instruction set to the agents that should have it.
-
-A skill's page says "Used by N agents" and lists them, each with **Unbind**.
-
-The section lists each skill with who it reaches. The tag reads **all agents** for `disk-cleanup`, the one skill AgentMux ships, and otherwise how many agents the skill is bound to.
-
-The list ends with **+ New skill**, **Import a skill…** and **Agents and skills**.
-
-![Mind → Skills: the skill list with its reach tag, and + New skill, Import a skill… and Agents and skills below it](../../assets/screenshots/memory/memory-skills.png)
-
-![A new skill: Name, Format, Trigger, Description and Content](../../assets/screenshots/memory/memory-skill-new.png)
-
-### Agents and skills
-
-**Agents and skills**, below the skill list in **Mind → Skills**, opens a grid with one row per agent and one column per skill. Each cell says how that agent gets that skill:
-
-| Cell | Meaning | Click |
-|---|---|---|
-| **Bound** | You bound the skill to the agent. | **Unbind** |
-| **Via bundle** | One of the agent's [instruction sets](/instruction-sets/) includes it. | Change it in the instruction set. |
-| **Every agent** or **New agents** | The skill's reach covers the agent. | **Opt out**: the agent no longer gets it. Other agents keep it. |
-| **Opted out** | The agent opted out of a skill that reaches it. | **Opt back in** |
-| empty | The agent doesn't get the skill. | **Bind** |
-
-A change reaches an agent's files at its next launch. An agent whose skills can't be read is left out of the grid.
-
-### Import a skill
-
-To bring in a skill someone else wrote, click **Import a skill…** below the skill list in **Mind → Skills**. Choose where it is under **From**:
-
-- **A folder on this computer**: a folder with a `SKILL.md`, or a folder of skills.
-- **A git repository (https)**: an `https://` address such as `https://github.com/owner/skills.git`, and optionally a branch or tag (the default branch if empty).
-- **A SKILL.md at an https address**: one file.
-
-Click **Read**. Reading a source writes nothing. AgentMux lists every skill it found, with its name, its description and its **whole text**, so you read what an agent would be told to follow before anything is added.
-
-Each shows **New**, **Differs from the catalog** (with a diff of what would change) or **Already up to date**. Tick the ones to bring in and click **Import**.
-
-- **An imported skill starts bound to nobody.** It isn't given to any agent, including new ones, until you [bind it](#add-your-own).
-- **Only https.** A `file://` or other kind of git address is refused.
-  - Symlinks aren't followed.
-  - A file over 256 KB is left out, and a source yields at most 100 skills.
-  - A note on the list says what was left out.
-- **Check for changes** on an imported skill, under its text, reads its source again and shows a diff against what you have. Nothing changes until you approve it.
-
-To bring in a whole set of skills at once, use **Settings → Agents → Advanced → Instruction sets → Import instruction set** with an [ABF](/abf/) file. The review before the import shows **each skill's full text**, so you can read what an agent would be told to follow.
-
-A skill too long to show in full is marked "Not fully shown" and starts unticked: tick it to import the whole skill. An imported skill is bound only to the instruction set it came in, so it reaches only the agents that take that instruction set.
-
-Agents manage skills with the `skill.*` commands; see [MuxAPI](/internals/muxapi/#skill) for the RPC reference.
 
 ## Per agent
 

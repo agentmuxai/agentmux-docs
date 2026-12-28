@@ -41,7 +41,7 @@ A code editor with syntax highlighting, document tabs and language-server diagno
 
 ## Mind
 
-Skills, Workspace instructions, Agent memory, Dreams, Pollination and Conversation history. A new install has only AgentMux's own system entries. See [Mind](/memory/).
+Workspace instructions, Agent memory, Skills, Dreams, Pollination and Conversation history. A new install has only AgentMux's own system entries. See [Mind](/memory/).
 
 ![The Mind widget when it first opens](../../assets/screenshots/widgets/widget-memory-small.png)
 
