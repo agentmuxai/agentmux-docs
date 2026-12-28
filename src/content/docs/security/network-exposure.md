@@ -76,7 +76,7 @@ These listeners serve **only the routes LAN peers need** (`build_routers_with` i
 
 The mobile-pairing QR code in the host popover (**Pair a mobile device**) holds a one-time code and the fingerprint of this computer's certificate, not the auth key.
 
-The code works once, for two minutes, and a paired device can watch this computer's agents read-only, so show it only to your own devices. See [Pair a mobile device](/lan-discovery/#pair-a-mobile-device).
+The code works once, for two minutes, and a paired device can watch this computer's agents, and send them messages once you turn on its **Can send**, so show it only to your own devices. See [Pair a mobile device](/lan-discovery/#pair-a-mobile-device).
 
 The `lan_key` is sent in cleartext to anyone on the local network (next section). Turn LAN discovery on only on networks you trust, and restrict the listeners with your host firewall to the peers or subnet you expect.
 

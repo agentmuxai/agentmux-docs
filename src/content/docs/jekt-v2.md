@@ -69,7 +69,7 @@ A verified chain says the person typed the words. It does not say what they cove
 
 ### When a message waits for you
 
-A message that asks for something sensitive from a sender AgentMux could not prove waits for the person. The receiving agent's lead reads it first, in a note from AgentMux, and can `verify` it (AgentMux's own record of how it arrived), `confirm` it, `dismiss` it or `raise` it to you. A lead can confirm only a message with nothing proven about its sender, and never one that asks for a release, a deploy, spending, deleting a secret or a credential; those stay with you. A message its lead leaves unanswered for 30 minutes goes to you. See [Messages that wait for the person](/internals/jekt-protocol/#messages-that-wait-for-the-person).
+A message that asks for something sensitive from a sender AgentMux could not prove waits for the person. The receiving agent's lead reads it first, in a note from AgentMux, and can `verify` it (AgentMux's own record of how it arrived), `confirm` it, `dismiss` it or `raise` it to you. A lead can confirm only a message with nothing proven about its sender, and never one that asks for a release, a deploy, spending, deleting a secret or a credential; those stay with you. A message its lead leaves unanswered for 30 minutes goes to you. It goes to you at once when the lead is stopped, signed out, out of quota or can't be started. See [Messages that wait for the person](/internals/jekt-protocol/#messages-that-wait-for-the-person).
 
 ## The Jekt card and fingerprint
 

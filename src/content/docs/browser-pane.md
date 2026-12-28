@@ -404,9 +404,13 @@ An agent reads a page as a snapshot, an accessibility tree with a reference on e
 - click, fill, select and check;
 - upload files and navigate;
 - wait for text or for the page to settle;
+- watch for 1 to 10 seconds what scrolls, changes size, moves or takes focus, and which script did it;
+- read the page with a script (`eval`) that can change and send nothing;
 - close the pane when it is done.
 
 An address the agent reads can carry a sign-in redirect's one-time values (`state`, `nonce`, `code`, a token and similar, in its query or fragment). Such an address is shown to it as its host and path only, so those values never reach its context.
+
+`watch` and `eval` change nothing, so neither asks you. Both are refused on AgentMux's own pages and on a page that holds a Vault value or shows a secret once. `eval` also runs only in a pane of an agent's own profile or an Incognito one, never with your sign-ins.
 
 Where an agent's browser opens:
 
