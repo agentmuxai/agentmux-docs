@@ -656,7 +656,7 @@ Click it for the session's cost, turns, duration and token totals. Hover it for 
   - A compaction under way reads "Compacting now (*who*), started *when*."
   - A conversation without one reads "No compaction yet in this conversation."
 
-The strip also shows the account the agent uses, as its login email (shortened to 22 characters; hover for the whole address). Click it to change the agent's account.
+The strip also shows the account the agent uses, as its login email: whole when the strip has room, shortened when it doesn't (hover for the whole address). Click it to change the agent's account.
 
 The menu lists every signed-in account of the agent's provider, with the current one checked and a note beside an account that is out of quota ("out of quota until Sun 7:00 PM"). Choose one to move the agent to it.
 
@@ -1027,6 +1027,8 @@ If the operating system doesn't give AgentMux a dropped file's path, the file's 
 ### Tab tear-off
 
 Press `Esc` while dragging a window tab or a pane tab out of the window to cancel the drag, on Windows, macOS and Linux. To move a window tab into another AgentMux window instead, drop it on that window's tab strip: the tab joins that window. Dropped anywhere else, it tears off, as in Chrome.
+
+If the tab holds Editor text that isn't saved, the window it is in asks about it first, and the tab moves only once you agree.
 
 Drag a tab below the tab bar to move it into a **new window** of its own, in a new workspace. The window runs in the same AgentMux processes as the one it came from (same backend, settings, agents and browser profile); it is not a separate instance. Supported on Windows, macOS and Linux (Wayland). See [Multi-instance & dev mode](/multi-instance/#tearing-a-tab-into-its-own-window) for the full gesture.
 

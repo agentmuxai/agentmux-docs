@@ -148,11 +148,11 @@ The code holds a one-time pairing code and the fingerprint of this computer's ce
 
 A wrong code is refused: five wrong tries from one address in a minute lock that address out for the minute, and ten wrong in a row cancel every code on show.
 
-Show the code only to your own devices: whoever redeems it watches this computer's agents, read-only (see below). When a device pairs, the popover says "Paired *name*. Settings › Paired devices lists it."
+Show the code only to your own devices: whoever redeems it watches this computer's agents (see below). When a device pairs, the popover says "Paired *name*. Settings › Paired devices lists it."
 
 ## What a paired device can see
 
-A device paired with this computer (the AgentMux mobile app) watches it, read-only. Settings ▸ **Paired devices** lists the paired devices, and you can revoke each one there.
+A device paired with this computer (the AgentMux mobile app) watches it. It can also send messages to your agents as you, once you turn on **Can send** for it. Settings ▸ **Paired devices** lists the paired devices, and you can revoke each one there.
 
 - **Its panes.** The device can list every pane on this computer, window by window and tab by tab: agents, by the name their live feed opens by; terminals, including each agent's shell, and whether they are running; and every other pane by name.
 - **Agents' live feeds.** A feed keeps following an agent after it restarts in another pane, and shows lines that another pane or another AgentMux instance adds to the agent's conversation.

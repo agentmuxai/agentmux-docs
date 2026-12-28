@@ -252,6 +252,8 @@ This tab holds:
 
 - devices paired with this computer over your local network, each of which you can revoke
 - whether they can watch this computer's terminals
+- **Allow computers paired by link to watch agents here** (`viewer:allowcomputers`), for computers that paired with a link; a computer of yours that you ticked in the network panel follows that tick instead. Phones are not affected
+- **Block every computer** (`viewer:blockcomputers`), which stops all watching and driving by other computers at once, whatever was ticked or paired. Phones are not affected
 - MuxBus sign-in
 - cloud presence, and whether to publish this computer to your devices
 - whether to share what your agents are working on
