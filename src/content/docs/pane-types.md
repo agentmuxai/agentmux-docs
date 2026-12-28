@@ -713,7 +713,7 @@ A pane header's menu also has a **Backdrop** submenu (and the command palette ha
 
 An agent's pane has a backdrop in its border's color from the start. Pick another backdrop, or **None**, on one of its panes: that pane changes, and the agent's new panes get it too.
 
-![A pane's right-click menu with Color open, showing the swatches](../../assets/screenshots/chrome/chrome-pane-color-submenu.png)
+![A pane's right-click menu with Border Color open, showing the swatches](../../assets/screenshots/chrome/chrome-pane-color-submenu.png)
 
 ### Subsections
 
