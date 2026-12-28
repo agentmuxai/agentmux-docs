@@ -604,7 +604,8 @@ Same HTTP server as Channel A (`127.0.0.1:<ipc_port>`). Routes under `/agentmux/
 |-------|--------|---------|
 | `POST /agentmux/browser/query` | CSS selector query in pane DOM | Returns matching `Element[]` |
 | `POST /agentmux/browser/focus_info` | Get `document.activeElement` | Returns focused `Element` |
-| `POST /agentmux/browser/eval` | Run arbitrary JS in pane renderer | Returns serialized value |
+| `POST /agentmux/browser/eval` | Run a script that only reads the page | Returns the answer as text, or what the script threw |
+| `POST /agentmux/browser/watch` | Report what in the page scrolls, changes size, moves or takes focus, for 1 to 10 seconds | No script of the caller's runs |
 | `POST /agentmux/browser/screenshot` | Capture PNG of pane viewport | Returns base64 PNG |
 | `POST /agentmux/browser/click_element` | Synthesize mouse click at element centroid | Dispatches `Input.dispatchMouseEvent` |
 | `POST /agentmux/browser/focus_element` | Call `.focus()` on first matching element | |
@@ -618,7 +619,7 @@ Same HTTP server as Channel A (`127.0.0.1:<ipc_port>`). Routes under `/agentmux/
 
 All Browser DOM API routes speak the Chromium DevTools Protocol (CDP) **in-process**, through CEF's `SendDevToolsMessage` and a DevTools message observer on the target browser (`crates/cef/src/browser_api/cdp.rs`). They don't use the remote-debugging port (Channel I), which is off in release builds.
 
-**Security: `/agentmux/browser/eval` runs arbitrary JS.** The `eval` route accepts a caller-supplied `script` string and executes it in the pane's JS world via `Runtime.evaluate` with no sandbox or isolation (`routes.rs`). The script runs in whatever origin the pane currently loads. Any local process holding the `ipc_token` can execute arbitrary JS in any browser pane.
+**What `eval` may do.** A script can only read. The browser runs it in the mode that stops a script at the first thing that would change or send anything, in a script world of its own: it sees what is on the page and how it is laid out, not the page's variables, and cookies and stored values are closed to it. It may be up to 8,000 characters, without `async`, and runs for at most 2 seconds. `eval` and `watch` are refused on AgentMux's own pages, on a page that holds a Vault value or shows a secret once, and on a page AgentMux couldn't check all of (`crates/cef/src/browser_api/read_script.rs`, `page_gate.rs`). An agent's `eval` is further limited to a pane of an agent's own profile or an Incognito one.
 
 ---
 
@@ -817,7 +818,7 @@ This section maps the security findings to the specific code locations documente
 | **`authkey.dev` leaks both tokens (dev mode)** | `dev_authfile.rs`; written when `AGENTMUX_DEV=1` | Full API access with both `ipc_token` and `auth_key` | File is chmod 0600 / owner DACL. Dev-only. |
 | **`get_auth_key` IPC command returns srv auth key** | `ipc.rs` | Any renderer holding `ipc_token` can obtain `auth_key` (srv-side token) | No separate gate; design intentional (renderer needs both) |
 | **`get_env` returns any env var** | `platform.rs`; `ipc.rs` | Renderer can extract `AWS_SECRET_ACCESS_KEY`, `GITHUB_TOKEN`, etc. from the host process environment. Requires `ipc_token`. | No allowlist or blocklist enforced |
-| **`/agentmux/browser/eval` runs arbitrary JS** | `routes.rs` | Any caller with `ipc_token` can execute JS in any open browser pane (including cross-origin pages). | Auth: `ipc_token` required. No script length or content restriction. |
+| **`/agentmux/browser/eval` reads open pages** | `read_script.rs`, `page_gate.rs` | A caller with `ipc_token` can read what a browser pane shows, within the limits above. It can't change the page or read cookies or stored values. | Auth: `ipc_token` required. Read-only mode, 8,000 characters, 2 seconds. |
 | **OSC 16162 `E` injects env keys into block meta** | `termosc.ts` | Any program in the PTY can write arbitrary keys into `cmd:env`. Those keys are injected into future child process environments by `shell.rs`. | No key allowlist. No value validation. |
 | **OSC 16162 `X` reconfigures srv poller** | `termosc.ts` | Any terminal program can set the srv's outbound polling URL/token | `auth_key` required from the renderer. |
 | **`CorsLayer::permissive()` on host IPC server** | `ipc.rs` | Any Origin accepted on `http://127.0.0.1:<ipc_port>`. Web pages from the renderer's browsed sites can make preflight-free requests if they guess/obtain the port and token. | Not mitigated. Srv has been narrowed to loopback-only origins (`crates/srv/src/server/routes.rs`); host has not. |

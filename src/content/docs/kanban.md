@@ -278,7 +278,7 @@ When an agent opens a pull request while it holds exactly one task, AgentMux rec
 
 A card keeps every pull request linked to it, in every repository, each with its state.
 
-A task in Review whose pull request merges is accepted, with "PR #12 merged" in its history, when **Close a task when its PR merges** is on. A task with [points](#done-means) closes this way only once every sentence point is answered, and a reopened task isn't closed by a merge. A task whose claims run out after one of its pull requests merged, or while it has a linked pull request or its holder has reported progress, is put on hold with the reason on its card, not failed, and can be claimed again once the hold is lifted.
+A task in Review whose pull request merges is accepted, with "PR #12 merged" in its history, when **Close a task when its PR merges** is on. A pull request in another repository than the task's own counts only if the agent who handed the task in linked it, and no other linked pull request is unfinished. A task with [points](#done-means) closes this way only once every sentence point is answered, and a reopened task isn't closed by a merge. A task whose claims run out after one of its pull requests merged, or while it has a linked pull request or its holder has reported progress, is put on hold with the reason on its card, not failed, and can be claimed again once the hold is lifted.
 
 A task with a pull request or a branch has **Open the PR** in its drawer. A card with several pull requests shows a chip such as **2 of 3 merged** (or **3 PRs**, with **· follow-up open** when a later one is open); hover it for each pull request's state.
 
