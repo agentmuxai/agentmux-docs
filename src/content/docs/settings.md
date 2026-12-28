@@ -255,6 +255,7 @@ This tab holds:
 - MuxBus sign-in
 - cloud presence, and whether to publish this computer to your devices
 - whether to share what your agents are working on
+- the **Lobby**, for message requests from people you haven't accepted, which your agents never see (requests from other people can't arrive yet)
 - whether a program on this computer may send an agent a message without a token (**Let a local program send messages without a token**)
 - whether the status bar shows MuxBus Cloud
 - **AgentMux Cloud gateway** (below)
@@ -361,6 +362,7 @@ Power-user settings, in groups:
   - **Preview scroll skid**, **Retry after the API is back**, and **Remind idle agents of their backlog**
 - **Sysinfo widget**: the sample interval and history.
 - **Drag & drop**.
+- **Files sent to agents**: how much disk the files you sent agents take. You can remove those of conversations that are gone, and second copies no agent changed for 30 days.
 - **Environment**: environment variables for every shell.
 - **Conversation history**: **Where history is kept** opens [Mind](/memory/#conversation-history) on its **Conversation history** tab, where you see how much disk the recorded conversations, what you typed and the event history use.
 

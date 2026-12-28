@@ -110,6 +110,8 @@ An agent can ask you for an entry it needs. Before it asks you, `request` search
 
 The agent gets the new entry's id, never its value. The same request shows as a card in the asking agent's own pane.
 
+A request waits for your answer for up to seven days, also when AgentMux restarts or updates.
+
 ## One-time codes
 
 A login's **One-time code seed** (its `totp` part) lets the Vault make the login's six-digit codes, the ones your authenticator app shows. Type it into the login's form as `otpauth://` link or as the base32 key a site shows under "can't scan it". A bare key makes 6-digit codes with SHA-1 every 30 seconds, as authenticator apps read it. A link keeps its own algorithm (SHA-1, SHA-256 or SHA-512), its digits (6 to 8) and its period.
@@ -672,6 +674,7 @@ Folders and groups become tags, and notes and custom fields come in as secret no
 
 - **One Vault key**, made when AgentMux first has something to seal: your first entry, or an agent's identity token while the Vault is still empty.
   - The desktop app keeps it in the OS credential store: Windows Credential Manager, the macOS Keychain, or your desktop's keyring.
+  - On Linux, a locked keyring keeps the Vault from opening its entries. AgentMux doesn't ask for it by itself: the Vault pane says the keyring is locked and has **Unlock**. One unlock brings the Vault back, without a restart.
   - A [headless server](/headless-server/) keeps it in a file only the server's own account can read, unless you set the server up to use the machine's keychain.
 - **Each entry** is one row in `shared/identity-store.db`. Its secret parts are encrypted together with that key (ChaCha20-Poly1305, tied to the entry's id); its id, kind, label, plain details and tags are stored as they are. No column holds a value, and Activity never records one.
 

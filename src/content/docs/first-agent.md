@@ -228,9 +228,11 @@ When you open an agent from **My Agents**, Fleet's **Open** or the agent picker,
 
 This takes one turn of the agent, and it is skipped if the agent is in the middle of a turn. Restoring a layout, switching tabs or a background resume do not ask for it.
 
-An agent has one pane. Opening an agent that already has one, running or not, takes you to that pane in whichever tab it is, instead of opening a second. A layout you import or restore never adds a second pane for an agent either.
+An agent of any kind has one pane. Opening an agent that already has one, running or not, takes you to that pane in whichever tab it is, instead of opening a second. A layout you import or restore never adds a second pane for an agent either.
 
 If an older layout left an agent in two panes, AgentMux keeps the pane that runs it (else the one it launched last) and closes the others at startup. A closed pane says where the agent is and has **Go there** and **Move here**.
+
+**Move here** stops the agent in the other pane and runs it in this one. What you had typed that the agent had not read yet, and messages from other agents that were waiting for it, come along. Closing the other pane frees the agent too.
 
 An agent that opens another agent without naming a tab opens it in its own tab.
 
@@ -535,7 +537,9 @@ An agent's **seat** says where it sits in your team: what kind of agent it is, w
 
 Seats are mostly labels: the Kanban doesn't refuse a task outside an agent's area. Three things follow from a seat. The **Super agent** seat decides which agent reviews sensitive operations. A **Leader**, the **Foreman** and the **Super agent** can change other agents' seats and retire agents. And the agent an agent **Reports to** holds a lead's powers over it: it can change its seat, retire or export it, read its history, change its scheduled jobs and mute it. A further lead (**Also reports to**) holds none of these.
 
-Setting or changing a seat never renames an agent and never moves its memory or keys. AgentMux doesn't add the seat to the agent's startup instructions either; agents read seats with the `Agents` tool (see [Where seats show](#where-seats-show)).
+Setting or changing a seat never renames an agent and never moves its memory or keys. Agents read each other's seats with the `Agents` tool (see [Where seats show](#where-seats-show)).
+
+Once an agent on this computer has a seat, AgentMux tells each agent that has one how work runs, what its role does and whom it answers to. The text is in the agent's startup instructions. A running agent is told when it changes, and gets it again after a compaction. When a claimed task, a filed task or a message strays from it, the answer to that call has a one-line reminder; nothing is refused.
 
 ### Setting a seat
 

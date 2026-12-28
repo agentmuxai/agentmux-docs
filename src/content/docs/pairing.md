@@ -54,6 +54,18 @@ What it does not do: it shows that the two computers hold the keys they presente
 
 The pairing records the lower of the two answers: if one person says "my own" and the other says "another person's", it is another person's on both computers, and each is told which side said what. A computer cannot put itself into your fleet by its own word.
 
+### Watch or drive agents from another of your computers
+
+Another of your own computers on the same network can show this computer's agents, with no link to paste. You allow it on the computer the agents run on:
+
+1. Open the network panel and, on the other computer's row, **May do here**.
+2. Turn on **Watch my agents** to let it see their panes, as they are.
+3. Turn on **Drive my agents** only if it may also type to them. An agent on this computer runs commands here.
+
+On the other computer, click the agent in [Fleet](/fleet/) to watch it. If the row has no **May do here**, update AgentMux.
+
+To stop all watching and driving by other computers at once, turn on **Block every computer** in **Settings ▸ Paired devices**. Your choices are kept for when you turn that off again.
+
 ### Another person's agents
 
 A paired person's agents appear as *name*@*person*, never by the bare name, so they cannot be taken for one of yours with the same name.

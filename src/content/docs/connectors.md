@@ -68,6 +68,7 @@ Click any service tile to connect or manage credentials:
 - **API key providers** — clicking **Connect** opens an inline key entry field. **Validate & Save** checks the key against the service before it's saved.
   - The key is kept as an `api-key` entry in the [Vault](/vault/), labelled `<provider> account key: <name>`.
   - The account holds only the entry's id; deleting the account deletes the entry.
+  - A key needs a name: agents, lists and notices show the key by it.
   - For Anthropic and OpenAI the form asks only for a name, a display name and the key: the provider and the kind are already chosen.
 
 **+ Add** opens the Add Account form instead. It asks for:
@@ -110,7 +111,14 @@ With GitHub connected, agents push and open pull requests on the repositories wh
 
 ### Google: Calendar, Drive and Gmail
 
-Click the **Google** tile and **Connect with OAuth**. The sign-in runs in your browser with an OAuth client you make once in the Google Cloud console. It is an OAuth client ID of type **Desktop app**, with the consent screen set to External, or Internal for your Workspace organization.
+Everything from Google is in one **Google** tile: Gmail, Calendar, Drive, Gemini and Vertex AI. With nothing connected, it opens **Connect Google**, where you choose what to connect. Once connected, it has two groups:
+
+- **Services**: a row each for Gmail, Calendar, Drive, Gemini and Vertex AI, with the accounts that have it on and one button (**Turn on**, **Manage** or **Set up**). Open the row for what each agent may do and the rest.
+- **Accounts**: a line for each Google account, with **Details**, Edit and Delete.
+
+Antigravity accounts are listed in the **Gemini** row. You sign in to one inside an Antigravity agent, not here. The **Gemini** and **Vertex AI** rows also say how to run agents on an API key or a service account key you keep in the Vault, with **Open Vault** and **Copy the line for My Agents**.
+
+For Calendar and Drive, the sign-in runs in your browser with an OAuth client you make once in the Google Cloud console. It is an OAuth client ID of type **Desktop app**, with the consent screen set to External, or Internal for your Workspace organization.
 
 Paste its client ID and secret into the form. AgentMux keeps them in your OS keychain, so you do this once. The form shows **Using your saved client** afterwards, with **Use a different client** and **Forget this client**.
 
@@ -124,10 +132,10 @@ The account's details list its **Services**. Each one is **On**, **Partly grante
 | **Drive** | Read the files you pick for them in Google's file picker (**Give agents files from Drive…**) and the files AgentMux makes. Never the rest of your Drive. |
 | **Gmail** | Search and read your mail: threads, messages and labels. Attachments are listed by name, type and size, never downloaded. |
 
-**Gmail is early access.** Connect it from the **Gmail** tile, which makes a Google connection of its own, apart from Drive and Calendar. Google reviews apps that read mail, and AgentMux hasn't been through that review yet, so:
+**Gmail is early access.** Connect it from the **Gmail** row, which makes a Google connection of its own, apart from Drive and Calendar. Google reviews apps that read mail, and AgentMux hasn't been through that review yet, so:
 
 - Before Google's screen, AgentMux tells you what Google will show: "Google hasn't verified this app". Click **Advanced**, then **Go to AgentMux**.
-- Google lets only the first 100 people connect Gmail until that review is done, and that limit doesn't reset. AgentMux will arrange the review once early access fills. When it is full, the tile says so and nothing is sent to Google. Someone already connected can still reconnect.
+- Google lets only the first 100 people connect Gmail until that review is done, and that limit doesn't reset. AgentMux will arrange the review once early access fills. When it is full, the row says so and nothing is sent to Google. Someone already connected can still reconnect.
 - AgentMux reads your Gmail on this computer, with a permission you can take back at any time by disconnecting the account. Mail an agent reads goes to the model provider that agent runs on.
 
 If you would rather not use early access, connect Gmail with your own client, or your organization's internal one.
@@ -160,7 +168,7 @@ Connectors doesn't bind accounts to agents. An agent's account is changed from t
 
 What Connectors shows is the other direction. A card reads "Used by N agents", and an open account lists those agents by name.
 
-An account is shown by its email. There is one login per email for each provider. Signing in to an account again doesn't add a second login. Logins that turn out to be copies of one account merge into the one that works, with their agents moving to it after their turn.
+An account is shown by its email. When a sign-in names no address, the agent's account chip reads **Add email**: click it to type one. AgentMux shows it under the agents on that account and does not check it. There is one login per email for each provider. Signing in to an account again doesn't add a second login. Logins that turn out to be copies of one account merge into the one that works, with their agents moving to it after their turn.
 
 The one case where two accounts share an email is an address in two organisations of a provider (a personal and a Team sign-in). Then the organisation follows the email (`user@example.com (Acme Team)`).
 
@@ -197,7 +205,8 @@ The **Assistants** section connects an AI you already use — Claude, ChatGPT, G
 
 - **Activity** lists the newest 200 calls for that connection, newest first, with no message content. A Tasks call that names a task opens that task on the assistant's board; refused calls are marked **Refused**. The box above the list filters it.
 - The row counts each tool's successful calls as reads and changes, and when it last called. The count shares Activity's read and reloads when the section is shown again or **Refresh** is used. A refused call is left out of the count.
-- **What it can do** switches the connection's scopes on or off: **See its tasks**, **Work on its tasks**, **Read its memory folder**, **Read the brief for outside assistants**, **Message its leader** and **Set its status line**. At least one stays on; to stop it, pause it or end the connection. Only you can turn a scope on: when the assistant asks for more, the row shows what it asks for with **Allow** and **Dismiss**.
+- **What it can do** switches the connection's scopes on or off: **See its tasks**, **Work on its tasks**, **Read its memory folder**, **Read the brief for outside assistants**, **Message its leader**, **Set its status line** and, on a Claude connection, **Take memory passes** (off until you switch it on). At least one stays on; to stop it, pause it or end the connection. Only you can turn a scope on: when the assistant asks for more, the row shows what it asks for with **Allow** and **Dismiss**.
+- **Where it is answered.** One of your computers answers a connection's calls, and the row says which. **Answer on this computer** moves that here.
 - **Pause** stops its calls without ending the connection; **Resume** lets them in again. **End connection** asks in a panel under the row; the connection stops at once, must be connected again to work, and any task it holds goes back to the board.
 
 ## MCP servers

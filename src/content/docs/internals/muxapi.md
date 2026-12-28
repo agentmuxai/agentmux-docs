@@ -597,7 +597,9 @@ A point over plain text, a picture or a canvas with nothing to take a ref by is 
 
 A click, fill, select or check answers with where the page is now and says when its address moved. click, fill, select, check, key, navigate, back, forward and reload also take until_\* to wait afterwards and snapshot: true to read the page again (once it has settled), in the same call.
 
-`eval`: run JavaScript in your own browser pane and get the result.
+watch (seconds): when a page jitters, jumps, resizes by itself or feels wrong, look here first: what moved, how often, between which values, and the script and line that did it; it changes nothing and asks nobody.
+
+eval (script): read something from the page with a script; it is stopped if it would change or send anything (use querySelector: getElementById, closest and matches are stopped too), sees neither the page's variables nor its cookies and stored values, and is available only in a pane of your own profile or Incognito, not with the user's sign-ins.
 
 `handoff`: give the pane to the user for something you must not do (signing in, two-factor codes, CAPTCHAs, payment details, any field marked [secret]) and wait until they click Done (for up to a few seconds: see "waiting for the person" below); take a new snapshot after.
 
@@ -655,13 +657,13 @@ The user has 10 seconds to keep it, and the answer names the tab and says whethe
 
 Rules: you drive only panes you opened or took control of, and if the user takes one over your calls on it fail; while the user has paused one, your calls on it are refused until they resume it.
 
-On a pane you opened, eval and key with Enter or Space are refused, since they could submit a form without the user's approval: act by ref.
+On a pane you opened, key with Enter or Space is refused, since it could submit a form without the user's approval: act by ref.
 
 With an auto-approve grant that carries the enter_space power (request_auto_approve powers), key Enter or Space is taken as the click it is instead: a form's default button, a button, a link or a checkbox, checked like any click (a payment still asks); anything else is refused and you click by ref.
 
 A click that submits a form or is named like Submit, Send, Pay, Delete or Confirm waits for the user to approve it in the pane, and its answer says when they approved it; if they cancel, ask them, don't retry.
 
-While the user has turned on auto-approve for your pane, those clicks run without asking on the granted site: nobody checks them, so check each one yourself; a payment still asks, and eval and Enter/Space stay refused.
+While the user has turned on auto-approve for your pane, those clicks run without asking on the granted site: nobody checks them, so check each one yourself; a payment still asks, and Enter/Space stay refused.
 
 Passwords, one-time codes, card numbers and Social Security, taxpayer and bank numbers: never ask for one in chat, and never type one you read off the page. When the person saved a sign-in for the site, use signin.
 
@@ -683,7 +685,7 @@ The person is asked each time. You never see the seed or the digits, and a secon
 
 | Parameter | Type | Description |
 |---|---|---|
-| `action` (required) | `"open"` \| `"snapshot"` \| `"find"` \| `"click"` \| `"fill"` \| `"request_value"` \| `"capture"` \| `"signin"` \| `"passkey"` \| `"generate_password"` \| `"select"` \| `"check"` \| `"set_files"` \| `"navigate"` \| `"back"` \| `"forward"` \| `"reload"` \| `"zoom"` \| `"scroll"` \| `"drag"` \| `"locate"` \| `"click_at"` \| `"key"` \| `"terminal"` \| `"focus"` \| `"focus_info"` \| `"wait"` \| `"eval"` \| `"handoff"` \| `"handoff_status"` \| `"request_status"` \| `"cancel_request"` \| `"retake"` \| `"take_control"` \| `"release"` \| `"request_auto_approve"` \| `"stop_auto_approve"` \| `"list"` \| `"show"` \| `"hide"` \| `"log"` \| `"close"` | What to do |
+| `action` (required) | `"open"` \| `"snapshot"` \| `"find"` \| `"click"` \| `"fill"` \| `"request_value"` \| `"capture"` \| `"signin"` \| `"passkey"` \| `"generate_password"` \| `"select"` \| `"check"` \| `"set_files"` \| `"navigate"` \| `"back"` \| `"forward"` \| `"reload"` \| `"zoom"` \| `"scroll"` \| `"drag"` \| `"locate"` \| `"click_at"` \| `"key"` \| `"terminal"` \| `"focus"` \| `"focus_info"` \| `"wait"` \| `"watch"` \| `"eval"` \| `"handoff"` \| `"handoff_status"` \| `"request_status"` \| `"cancel_request"` \| `"retake"` \| `"take_control"` \| `"release"` \| `"request_auto_approve"` \| `"stop_auto_approve"` \| `"list"` \| `"show"` \| `"hide"` \| `"log"` \| `"close"` | What to do |
 | `pane` | `string` | A pane id from open, or a popup's id from a snapshot. Default: your own pane, if it is a browser pane |
 | `url` | `string` | open: an http:// or https:// URL; navigate: the URL to go to |
 | `allowed_origins` | `array of string` | open: keep the pane on these sites. Each is example.com (https://example.com), \*.example.com (it and its subdomains, https) or a full origin like http://localhost:3000; url must be on the list. Include every site a sign-in on the way needs |
@@ -745,8 +747,8 @@ The person is asked each time. You never see the seed or the digits, and a secon
 | `until_gone` | `string` | wait (or after an action): until the element with this ref has left the page |
 | `until_state` | `"load"` \| `"idle"` | wait (or after an action): until the page has loaded (load) or has loaded and stopped changing (idle, about half a second still). wait with no until_\* at all waits for idle |
 | `timeout_seconds` | `number` | wait: give up after this long (default 10, max 60); terminal: how long to wait for output (default 5, max 60); capture with download: how long to wait for the file (default 60, max 120); capture with copy: how long to wait for the copy (default 5, max 30) |
-| `script` | `string` | eval: a JavaScript expression; returns {result, type, exception} |
-| `await_promise` | `boolean` | eval: wait for a returned Promise to resolve |
+| `script` | `string` | eval: JavaScript: one expression, whose value is the answer, or statements that return it. At most 8000 characters, stopped after 2 seconds; answer text or numbers, not elements. It can't wait for anything, and async functions are refused |
+| `seconds` | `number` | watch: how long, 1 to 10 (default 3) |
 | `reason` | `string` | fill with vault, signin, passkey (mode signin or register), capture, generate_password: why you use or store the Vault entry or make the account, one line of 8 to 300 characters (required; the person sees it in the approval, and it is kept in the entry's history). handoff: what the user should do, up to 600 characters (a longer one is refused, never cut: the person reads all of it on the card), e.g. "Sign in to your Microsoft account"; request_auto_approve: what you need it for, e.g. "Delete 75 old drafts"; terminal, when the user asked to see each line: why you are running it |
 | `minutes` | `number` | request_auto_approve: how long, 15, 60 (default) or 240 minutes |
 | `powers` | `array of string` | request_auto_approve: what you need besides committing clicks: ["terminal"] to run commands in a web terminal, or ["terminal_ask"] for one where the user is shown each line first; ["enter_space"] to press Enter and Space (key), each taken as the click it is: a form's default button, a button, a link or a checkbox; ["uploads"] to fill a file chooser the page opens (set_files with chooser true) from files in your workspace |
@@ -1627,7 +1629,7 @@ Hand in with done, [{point, evidence}] for each sentence point; a hand-in with o
 | `kind` | `string` | enqueue: a tag to filter claims by (e.g. review, repro); claim: only items with this tag |
 | `target_agent` | `string` | enqueue: only this agent, by name or uid (not with target_group); move, start, reassign: the agent it is for or goes to |
 | `target_group` | `string` | enqueue: only members of this agent group (not with target_agent) |
-| `repo` | `string` | enqueue: the repository it is about, owner/repo (default: the one you work in) |
+| `repo` | `string` | enqueue: the repository it is about, owner/repo. Omitting it stores none |
 | `hold` | `boolean` | enqueue: on hold: no one takes it until it is taken off hold (Tasks unhold, by you, another agent or the operator) |
 | `review` | `boolean` | enqueue: whether the operator must accept it when it is handed in (default: yes when the operator asked for it) |
 | `after` | `array of string` | enqueue: the tasks it starts after, by number ("12") or id; nobody takes it until they are done |
@@ -2422,7 +2424,7 @@ A plan id addresses the completed work for status and undo.
 
 #### `Debug`
 
-Attach read-only to the AgentMux you run in and read its real timings while the person works: for performance work on the live instance, which a test build cannot show.
+Attach read-only to the AgentMux you run in and read its real timings while the person works: for performance work on the live instance, which a test build cannot show. For a page in a browser pane, use Browser watch.
 
 Nothing is changed and nothing is driven; the person sees a chip in the status bar with a Stop button, and the attach ends by itself at its cap. Every call takes an action.
 

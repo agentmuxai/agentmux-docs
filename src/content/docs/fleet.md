@@ -119,7 +119,7 @@ An agent row shows:
 
 Only the chevron expands or collapses a row, and ticking the checkbox doesn't move focus. Rows start collapsed. Clicking empty space in Fleet focuses the Fleet pane itself.
 
-Rows use the agent's own pane-tab color: the row of the currently focused agent pane has a thin border in that color, and hovering a row outlines it in a lighter shade of it. The color is the pane's **Color** if you set one, otherwise the agent's assigned color.
+Rows use the agent's own pane-tab color: the row of the currently focused agent pane has a thin border in that color, and hovering a row outlines it in a lighter shade of it. The color is the pane's **Border Color** if you set one, otherwise the agent's assigned color.
 
 Under an expanded agent, child rows are grouped in this order. A group is hidden when it is empty. A supervised agent's first group is the [Supervisor](#supervisor)'s recent decisions.
 
@@ -500,6 +500,12 @@ The Supervisor never:
 - gives an agent new work: it only continues the task the agent already has;
 - starts an agent that isn't running;
 - continues a turn you stopped.
+
+### Initiatives
+
+An **initiative** is a lasting aim you give an agent, for example keeping a list up to date. When one has slipped, the Supervisor reminds the agent of it. Choose **Initiatives…** in the menu of the agent's row to add, pause or end one. The row then shows how many it has.
+
+An agent can also set its own, or those of an agent it leads, with the `Supervisor` tool. It can't change one that you set.
 
 ### Watching and stopping it
 
