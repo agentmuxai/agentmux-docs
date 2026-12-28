@@ -711,7 +711,7 @@ The palette: Rose, Red, Orange, Amber, Yellow, Green, Jade, Teal, Sky, Blue, Vio
 
 A pane header's menu also has a **Backdrop** submenu (and the command palette has **Backdrop…**): it sets the pane's background surface, laid out like Border Color (**None**, the 12 hues, then Black and White). A pick applies at once and the menu stays open, so you can try backdrops one after another; **None** clears it.
 
-An agent's pane has a backdrop in its border's color from the start. Pick another backdrop, or **None**, to change it for that pane.
+An agent's pane has a backdrop in its border's color from the start. Pick another backdrop, or **None**, on one of its panes: that pane changes, and the agent's new panes get it too.
 
 ![A pane's right-click menu with Color open, showing the swatches](../../assets/screenshots/chrome/chrome-pane-color-submenu.png)
 
