@@ -44,7 +44,7 @@ The Accounts section shows every service AgentMux can connect to. Each entry dis
 
 Click any service tile to connect or manage credentials:
 
-- **OAuth providers** (Claude, Codex, Gemini, GitHub Copilot) — clicking **Connect** opens a PKCE or Device Flow browser login.
+- **OAuth providers** (Claude, Codex, GitHub Copilot) — clicking **Connect** opens a PKCE or Device Flow browser login.
   - The resulting token is stored in a per-account credential dir under `<state>/identities/<account_id>/<provider>/` (`<state>` is `~/.agentmux/shared` for `stable`, `~/.agentmux/channels/<channel>/state` for any other channel; never plaintext via AgentMux).
   - Tokens are validated against the live service on load — an expired token shows a ⚠ badge.
 - **GitHub** — the tile offers two choices:

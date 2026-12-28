@@ -13,7 +13,7 @@ The chart shows how work flows, not the work itself. The tasks, how many wait in
 
 ## Where to find it
 
-- **Factory** in the widget bar, where it is pinned by default. Right-click it for **New factory**.
+- **Factory** in the widget bar, where it is pinned by default. Right-click it for **From a template…**.
 - Choose **Factory** in a pane tab's **+** picker.
 - **Open Factory** in the command palette (`open:factory`), or press `Ctrl+Shift+O` then `O` (`⌘⇧O` then `O` on macOS).
 - A deep link: `agentmux://factory` opens the pane, `agentmux://factory/board/<slug>` opens the factory of the board named in the link, `agentmux://factory/new` the template picker, and `agentmux://factory/setup` the list of factory types. A Factory pane that is already open switches to the factory a link names.
