@@ -80,7 +80,6 @@ Proptests in `crates/launcher/src/reducer/tests.rs` (`both_drain_paths_remove_ju
 ## Reading the event log
 
 ```bash
-# All WRR drift events
 # All WRR drift records, as JSON
 grep hwnd_drift_detected "$AGENTMUX_LOG_DIR/../data/launcher-events.log"
 
