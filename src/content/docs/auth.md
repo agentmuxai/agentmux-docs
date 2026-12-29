@@ -246,7 +246,7 @@ Clicking any other tile offers **Connect with OAuth**, **Add API key / token**, 
   - Without one the tile says **Sign in to AgentMux Cloud to connect GitHub** and offers the sign-in.
   - If you save an OAuth app of your own for GitHub (its client ID), Connect uses GitHub's device flow with it, and needs no sign-in.
   - A connected GitHub account reads "Connected as @login" in its details and asks to reconnect if you revoke it on GitHub.
-- **Google** and **Slack** use a PKCE browser login with an OAuth app of your own: paste its client ID and client secret (`frontend/app/view/accounts/oauth-catalog.ts`).
+- **Google** and **Slack** use a PKCE browser login with an OAuth app of your own: paste its client ID and client secret (`frontend/app/view/accounts/oauth-catalog.ts`). Gmail can also connect without one, through AgentMux's [early access](/connectors/#google-calendar-drive-and-gmail).
   - A Google account can give agents Gmail, Calendar and Drive, service by service: see [Connectors → Google](/connectors/#google-calendar-drive-and-gmail).
 - **AWS** and **Custom** offer only **Add API key / token**.
 - **Add API key / token** opens the Add Account form. A key you paste is kept as an `api-key` entry in the [Vault](/vault/), and the account holds only the entry's id. **Validate & Save** checks the key against the service first; this is available for GitHub, OpenAI and Anthropic keys. **Save without validating** skips the check.

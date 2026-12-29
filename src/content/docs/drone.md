@@ -550,7 +550,7 @@ When a limit is reached the run says which, in words. A block that runs again ke
 
 ## Branches and Join
 
-Blocks that are ready together run together: up to four at once. At most one of them starts an agent (an **Agent** or **Spawn** block), because a drone run counts as one unattended agent run.
+Blocks that are ready together run together: up to four at once, whether or not they start an agent. An **Agent** or **Spawn** block also needs one of the three places for agent runs that nobody is watching, which all drones share, so a fourth agent waits until one ends.
 
 Blocks that read or send run in a batch. **Variables**, **Response**, **Wait**, **Drone**, **For each** and **Join**, and anything inside a loop, run alone.
 

@@ -28,7 +28,7 @@ AgentMux runs a launcher, a CEF host (the window and UI), the server `agentmux-s
 | CEF host → server, host-only services | The host-registration secret. Panes and agents don't receive it. It guards the browser-password broker and the host's registration for UI automation. |
 | Agent → server, UI automation | The agent's own signing key (`AGENTMUX_JEKT_KEY`) proves which pane the agent may automate. |
 | Other instances on this machine | Each other's auth keys, read from registry files under `~/.agentmux/` (mode `0600` on Unix). |
-| LAN peers | The `lan_key`, which opens a short list of routes: messaging, agent names and states, and whether an agent is running on this machine. It is broadcast on the LAN while LAN discovery is on. A request for a [remote operation](#remote-operations-on-another-machine) must also be signed by a pinned agent key. See [Network exposure](/security/network-exposure/). |
+| LAN peers | The `lan_key`, which opens a short list of routes to a computer that is on your account or [paired](/pairing/) with you, and is refused from any other: messaging, agent names and states, and whether an agent is running on this machine. It is broadcast on the LAN while LAN discovery is on. A request for a [remote operation](#remote-operations-on-another-machine) must also be signed by a pinned agent key. See [Network exposure](/security/network-exposure/). |
 
 ## The auth key and an agent's credential
 
@@ -226,10 +226,14 @@ These operations run this way (table below):
 
 - closing AgentMux;
 - an AgentMux upgrade;
-- a widget or job-template install or approval;
+- a widget or job-template install or approval, or a widget's update;
 - control of a desktop app;
 - using a Vault entry or allowing one for good;
-- trusting a new key for an agent;
+- adding a site a Vault login may be used on, or letting a model route use a Vault key;
+- trusting a new key for an agent, or forgetting the pin of an agent's name;
+- running or changing a drone that needs your say;
+- receiving an agent moved here from another computer;
+- changing the AgentMux Cloud address;
 - pairing a device;
 - letting agents browse again after a pause;
 - answering an app's or page's prompt for an agent;
@@ -249,15 +253,22 @@ If it approves, a banner appears in the agent panes: "*agent* asked: *what will 
 | Upgrade AgentMux | **Don't upgrade** | **Upgrade now** | 2 minutes |
 | Roll AgentMux back to an earlier version | **Don't roll back** | **Roll back now** | 2 minutes |
 | Install a widget | **Don't install** | **Install now** | 30 seconds |
+| Update a widget | **Don't update** | **Update now** | 30 seconds |
 | Let an agent control the desktop | **Don't allow** | **Allow now** | 30 seconds |
 | Use a Vault entry, or allow one for good | **Don't allow** | **Allow now** | 30 seconds |
+| Change where a Vault entry may be used | **Don't change** | **Change now** | 30 seconds |
+| Let a model route use a Vault key | **Don't allow** | **Allow now** | 30 seconds |
 | Trust a new key for an agent | **Don't trust** | **Trust now** | 30 seconds |
+| Forget the pin of an agent's name | **Keep it** | **Forget now** | 30 seconds |
 | Install a job template | **Don't install** | **Install now** | 30 seconds |
 | Approve a job template | **Don't approve** | **Approve now** | 30 seconds |
 | Pair a device | **Don't pair** | **Pair now** | 30 seconds |
 | Let agents browse again | **Keep paused** | **Resume now** | 30 seconds |
 | Answer a prompt for an agent | **Don't answer** | **Answer now** | 30 seconds |
 | Clear idle agents' build folders | **Keep them** | **Clear now** | 30 seconds |
+| Run or change a drone | **Don't do it** | **Do it now** | 30 seconds; at least 1 minute when it reaches outside AgentMux |
+| Receive an agent moved from another computer | **Don't receive** | **Receive now** | 30 seconds |
+| Change the AgentMux Cloud address | **Don't change** | **Change now** | 30 seconds |
 
 If you do nothing, it happens when the countdown ends. A chime plays (the sound setting is `notify:sound:agent.shutdown.pending`) and an OS notification names what will happen and who asked.
 

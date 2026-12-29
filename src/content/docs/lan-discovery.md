@@ -188,7 +188,7 @@ A cloud row has no provider, seat or account, and it is display only: a broadcas
 
 [Fleet](/fleet/) shows agents running in this computer's other AgentMux instances (other channels) and on LAN peers, each with its status. By default it also shows each agent's one-line summary of what it is working on. Your signed-in devices see the same lines, over the cloud and on the local network.
 
-The summaries go out through the same route as your agents' names, so anyone on your network who has the `lan_key` can read them. To share status only, turn off **Settings ▸ Paired devices ▸ Share what my agents are working on** (`swarm:sharesummaries`).
+The summaries go out through the same route as your agents' names, so your own computers on the network (on your account, or paired as your own) can read them. To share status only, turn off **Settings ▸ Paired devices ▸ Share what my agents are working on** (`swarm:sharesummaries`).
 
 ## Remote operations
 
@@ -281,7 +281,7 @@ macOS refuses every send on the local network, without saying so, until you allo
 
 ## Why it's off by default
 
-Turning it on exposes the server to the network, broadcasts a key that lets anyone on the LAN message your agents, and triggers a firewall prompt on Windows. Leaving it off means a fresh install never does any of that. See [Network exposure](/security/network-exposure/) for the full picture.
+Turning it on exposes the server to the network, announces this computer to everyone on the LAN, and triggers a firewall prompt on Windows. Leaving it off means a fresh install never does any of that. See [Network exposure](/security/network-exposure/) for the full picture.
 
 ## Privacy considerations
 
@@ -289,7 +289,7 @@ While it's on, anyone on your broadcast domain learns:
 
 - your machine's **hostname** and IP addresses;
 - the **AgentMux version** and the server's port;
-- the **`lan_key`**, and through it the **names of your agents**, which of them are running, and, unless you turn off `swarm:sharesummaries`, each agent's one-line summary.
+- the **`lan_key`**. It doesn't show your agents by itself: their names, states and one-line summaries go to your own computers (on your account, or [paired](/pairing/) as your own) and to devices you paired. Another person's paired computer reaches only the agents you share with it. (For a week after this computer first runs a version with pairing, the names and states can still be read with the key alone.)
 
 The broadcast carries no conversation content, files, or credentials other than the `lan_key`.
 

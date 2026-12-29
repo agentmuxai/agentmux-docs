@@ -6,7 +6,7 @@ title: Settings reference
 AgentMux is **alpha software** and under heavy active development. Many features described in these docs may be incomplete, unstable, or not yet implemented. Expect breaking changes between releases. We welcome bug reports and feedback on [GitHub Issues](https://github.com/agentmuxai/agentmux/issues) or [Discord](https://agentmux.ai/discord).
 :::
 
-Complete reference for all AgentMux settings. Settings are stored in `settings.json` and edited directly in your default editor.
+What each tab of the Settings pane holds, and the `settings.json` keys behind it. Change a setting in the pane, or edit `settings.json` in AgentMux's Editor. This page explains the keys you are most likely to change; the [settings.json reference](/settings-json-reference/) lists every one.
 
 ![The Settings widget when it first opens, on Appearance](../../assets/screenshots/widgets/widget-settings-small.png)
 
@@ -133,6 +133,8 @@ This tab holds:
 
 Turn it off to keep suggestions to this computer (your history and the addresses you typed). Incognito tabs never ask, as in Chrome. See [Suggestions as you type](/browser-pane/#suggestions-as-you-type).
 
+**Ask where to save each download** (`browser:askdownloadlocation`, on by default): a download opens the system Save As dialog. Turn it off to save straight into your Downloads folder.
+
 **Hibernate hidden browser panes** works with **Minutes hidden before it sleeps** and **Sites that never sleep**. A browser pane out of sight for a while frees its memory and loads again when you are about to look at it. See [Browser settings](#browser-settings).
 
 **Browser profiles**: each keeps its own sign-ins, cookies and site data, so one site can be open as two accounts side by side. The **Personal** profile is the one every tab starts with and can't be removed; add others by name.
@@ -232,7 +234,9 @@ This tab holds:
 - how much of a question a notification shows
 - a test notification
 
-**The system tray:** the tray icon, staying in the tray after the last window closes, and starting at login.
+**Notification history and review:** whether each toast is kept for 30 days in the bell in the status bar (`notify:history`), and whether things worth a look, such as an expired Vault entry, are listed there under **To review** (`notify:notices`).
+
+**The system tray:** the tray icon, staying in the tray after the last window closes, and starting at login. On macOS the tab is named **Notifications & Menu Bar**.
 
 See [Desktop notification settings](#desktop-notification-settings) and [App Settings](#app-settings).
 
@@ -241,6 +245,8 @@ See [Desktop notification settings](#desktop-notification-settings) and [App Set
 ### Recording
 
 Voice input: the microphone button on agent and terminal panes, the transcription engine (whisper.cpp runs offline; Groq sends audio to Groq's API, with a key from your Vault), the input device, and a microphone test.
+
+**Send by voice** (`voice:sendEnabled`, on by default) sends the message when a dictation in an agent pane ends with the **Send phrase** (`voice:sendPhrase`, "send it"), after a full stop or on its own. So saying "send it" at the end sends the message without a key press; turn it off to keep those words as text.
 
 With the Groq engine, **Groq API key** is a list of the API keys in your [Vault](/vault/) plus **Add a key to the Vault…**; settings.json holds only the name of the entry you chose. See [Voice input](/pane-types/#voice-input).
 
@@ -259,7 +265,8 @@ This tab holds:
 - whether to share what your agents are working on
 - the **Lobby**, for message requests from people you haven't accepted, which your agents never see (requests from other people can't arrive yet)
 - whether a program on this computer may send an agent a message without a token (**Let a local program send messages without a token**)
-- whether the status bar shows MuxBus Cloud
+- whether the status bar shows AgentMux Cloud (**Show AgentMux Cloud in the status bar**)
+- **Hidden from devices**: agents that paired devices can't see or watch
 - **AgentMux Cloud gateway** (below)
 
 See [What a paired device can see](/lan-discovery/#what-a-paired-device-can-see).
@@ -322,6 +329,8 @@ Below are the switches, one row per kind of row: **Thinking**, **Tool calls**, *
 
 **Agent browsers float** (`agent:floatbrowsers`): off by default, an agent's first browser opens in a pane below its own and later ones are tabs of it. Turn it on to open every browser an agent opens in a floating window of its own, up to 4 at a time. An agent that asks for a split or a docked browser keeps its choice.
 
+**Let agents look at and control desktop apps** (`desktop:enabled`): off by default, and Windows only for now. Even when it is on, an agent needs a grant for each app. See [Desktop Settings](#desktop-settings).
+
 **Agents may start agents**: off by default. The first time an agent starts another agent, its pane shows a card with a 30 second countdown that goes ahead on its own, with **Stop it**, **Start now** and **Always allow** for that agent.
 
 Turn the switch on to skip the card for every agent; the pane still shows a one-line notice (`agent:maystartagents`).
@@ -334,9 +343,13 @@ Turn the switch on to skip the card for every agent; the pane still shows a one-
 
 ### Supervisor
 
-The [Fleet](/fleet/) Supervisor's switch and its settings. **Supervisor** turns it on; each agent still needs its own mode, **Steady** or **Drive**, set from its row in Fleet.
+The [Fleet](/fleet/) Supervisor's switch and its settings. **Supervisor** turns it on. You set an agent's mode, **Steady** or **Drive**, from its row in Fleet.
 
-Under **Limits** are the continuations in a row and the time cap for each mode, plus how many turns in a row without a tool stop it. It also sets the quiet time before judging, the wait before a continuation, and the **Fleet budget**: judge calls and continuations per hour, and daily caps on judge calls. Under **Notices** are the four notifications. See [Supervisor Settings](#supervisor-settings) for the keys.
+**Workers holding a task: Steady** (`supervisor:autoworkers`) is on by default. So once the Supervisor is on, a worker or specialist agent is kept in Steady by itself while it holds a [Kanban](/kanban/) task, unless you set its mode. An **Off** you set stays Off. Turn this switch off to choose every agent's mode yourself.
+
+Under **Judge** you choose who runs the judge, which reads the end of an agent's conversation (see [Who judges](/fleet/#who-judges)).
+
+Under **Limits** are the continuations in a row and the time cap for each mode, plus how many turns in a row without a tool stop it. It also sets the quiet time before judging, the wait before a continuation, and the **Fleet budget**: judge calls and continuations per hour, and daily caps on judge calls. Under **Stuck turns** are the minutes after which a running turn with no output is flagged, and in Drive may be cancelled and continued. Under **Initiatives** is how often an agent with an initiative is looked at. Under **Notices** are the four notifications. See [Supervisor Settings](#supervisor-settings) for the keys.
 
 ### Kanban
 
@@ -357,16 +370,18 @@ Power-user settings, in groups:
 - **Agent panes**:
   - the auto-answer timeout
   - when Claude agents compact (**Compact agents at** and **Suggest compacting**)
-  - the **OpenRouter daily cap** and **Anthropic API key daily cap**
+  - the **OpenRouter daily cap**, **Bedrock daily cap** and **Anthropic API key daily cap**, and the Bedrock region and profile
+  - **Google Cloud billing**: the monthly cap for Antigravity on Vertex
   - the memory and CPU limits of container agents
   - the models of Claude's sub-agents and Explore sub-agents
   - overlap notes between agents
   - **Preview scroll skid**, **Retry after the API is back**, and **Remind idle agents of their backlog**
+- **Privacy level**: how far each provider and model route is trusted with your material. An agent on a **Limited** one gets only the [Global Memory](/memory/) entries you mark for limited providers. OpenRouter, Gemini, Antigravity, Grok, Muse, DeepSeek Harness, Copilot, Pi, OpenCode and Hermes start as Limited. Pi, OpenCode and Hermes on a model route take the route's level.
 - **Sysinfo widget**: the sample interval and history.
 - **Drag & drop**.
 - **Files sent to agents**: how much disk the files you sent agents take. You can remove those of conversations that are gone, and second copies no agent changed for 30 days.
 - **Environment**: environment variables for every shell.
-- **Conversation history**: **Where history is kept** opens [Mind](/memory/#conversation-history) on its **Conversation history** tab, where you see how much disk the recorded conversations, what you typed and the event history use.
+- **Conversation history**: **Bring your history in** opens the [Move in](/move-in/) pane. **Where history is kept** has **Open Storage**, which opens [Mind](/memory/#conversation-history) on its **Conversation history** tab, where you see how much disk the recorded conversations, what you typed and the event history use.
 
 ![Settings, Advanced tab: the agent panes group, with the compaction and container limit settings](../../assets/screenshots/settings/settings-advanced.png)
 
@@ -478,7 +493,7 @@ Browser profiles, the standing powers you give agents on sites and **Pause all a
 | `window:zoom` | number | `1` | The zoom of the window's title bar, status bar and pane headers (1 is 100%), as you last set it. AgentMux saves it when you zoom them, and a new window, a new tab or a restart starts at it. |
 | `window:prewarmagenttabs` | boolean | `false` | Draw the agent transcripts of window tabs you haven't opened yet while the window is idle, one pane at a time, so the first visit shows the whole tab at once. Uses more memory, and pauses under memory pressure. |
 | `window:autorecycle` | boolean | `true` | Reload a window that has been idle for 10 minutes when its page uses much more memory than it did after loading (over 600 MB and twice its size after load), to give that memory back. Drafts, scroll positions and layout are kept, and it waits while anything would be lost. `false`: reload only on request (**Reload Window (Free Memory)** in the command palette). See [Windows, tabs, panes and renderers](/internals/renderers/#what-gives-memory-back). |
-| `window:confirmcloseworking` | boolean | `true` | Ask before closing a window, or switching [workspace](/workspaces/), while an agent in it is mid-turn (Settings: **Warn before closing a window with working agents**). Closing stops its agents only when `agents:always_available` is off or it is the last window, so that is when it asks; otherwise the agents keep running. The window stays in the workspace, to reopen from the instance panel. The same setting governs a close the operating system starts (`Alt+F4`, the taskbar; Windows and Linux) and the question the tray's **Quit AgentMux** asks. The warning's **Don't ask again** turns it off. |
+| `window:confirmcloseworking` | boolean | `true` | Ask before closing a window, or switching [workspace](/workspaces/), while an agent in it is mid-turn (Settings: **Warn before closing a window with working agents**). Closing stops its agents only when `agents:always_available` is off, or it is the last window and AgentMux ends with it, so that is when it asks; otherwise the agents keep running. The window stays in the workspace, to reopen from the instance panel. The same setting governs a close the operating system starts (`Alt+F4`, the taskbar; Windows and Linux) and the question the tray's **Quit AgentMux** asks. The warning's **Don't ask again** turns it off. |
 | `mouse:sidebuttons` | boolean | `true` | The mouse Back and Forward side buttons re-select the pane you had selected before or after, in any tab (Settings: **Mouse side buttons select the previous / next pane**). `Ctrl` + a side button is the page's own back / forward over a browser pane. Off: the page keeps its own history on these buttons. See [Pane selection history](/pane-types/#pane-selection-history). |
 | `window:showstatusbar` | boolean | `true` | Show the status bar along the bottom of the window (Settings: **Show the status bar**). It comes back by itself while the backend is down. **Toggle Status Bar** in the command palette flips it. |
 
@@ -620,7 +635,7 @@ For the `Desktop` tool, which lets an agent look at and control native desktop a
 
 | Setting | Type | Default | Description |
 |---------|------|---------|-------------|
-| `desktop:enabled` | boolean | `false` | Let agents use the Desktop tool. Even when on, an agent can use an app only with a grant for that app: it asks, the super agent reviews the request (with none, the countdown is twice as long), and you can veto it during the countdown. You can stop it at any time. Every action is logged. Web browsers, password managers and AgentMux itself are refused. |
+| `desktop:enabled` | boolean | `false` | Let agents use the Desktop tool (Settings ▸ Agents ▸ **Let agents look at and control desktop apps**). Even when on, an agent can use an app only with a grant for that app: it asks, the super agent reviews the request (with none, the countdown is twice as long), and you can veto it during the countdown. You can stop it at any time. Every action is logged. Web browsers, password managers and AgentMux itself are refused. |
 | `desktop:blocklist` | array of strings | `[]` | App names the tool must never control, added to the built-in list. An entry matches an app's name exactly (`notepad`) or any part of a window's title (`bank`). |
 | `desktop:allowlist` | array of strings | `[]` | App names to take off the built-in blocklist, for example a browser you want an agent to control. AgentMux itself can't be taken off. |
 | `desktop:grantminutes` | integer | `30` | How many minutes a grant to control an app lasts once the agent's request is approved (1 to 1440). |
@@ -632,6 +647,7 @@ For the [Fleet](/fleet/) Supervisor, which continues an agent's work in **Steady
 | Setting | Type | Default | Description |
 |---------|------|---------|-------------|
 | `supervisor:enabled` | boolean | `false` | The master switch. Off: nothing is judged or continued, and a pane can't be set to Steady or Drive. |
+| `supervisor:autoworkers` | boolean | `true` | Keep a worker or specialist agent in Steady while it holds a Kanban task, unless you set its mode. Needs the Supervisor switched on. |
 | `supervisor:steady:continuations` | integer | `5` | Steady: how many continuations in a row it sends before it hands the agent back to you (1 to 100). |
 | `supervisor:steady:minutes` | integer | `0` | Steady: stop after this many minutes from a run's first continuation. `0`: no time cap. |
 | `supervisor:drive:continuations` | integer | `15` | Drive: how many continuations in a row it sends before it hands the agent back to you (1 to 100). |
@@ -639,6 +655,9 @@ For the [Fleet](/fleet/) Supervisor, which continues an agent's work in **Steady
 | `supervisor:noprogress` | integer | `2` | Stop after this many continued turns in a row that used no tool, in either mode (1 to 10). |
 | `supervisor:quiet` | integer | `10` | Minutes an agent has been quiet after a turn before it is judged (0 to 1440). `0`: judged at the turn's end. |
 | `supervisor:cooldown` | integer | `30` | The least seconds between a turn's end and its judgement, doubled after each continuation in a row, when the quiet time is shorter (0 to 600). |
+| `supervisor:judge` | string | `"auto"` | Who runs the judge: `"auto"`, `"claude"`, `"route"` or `"local"`. See [Who judges](/fleet/#who-judges). |
+| `supervisor:stuck:minutes` | integer | `20` | Minutes with no output after which a running turn is called stuck. In Drive it may then be cancelled and continued. `0` turns the check off. |
+| `supervisor:stuck:toolminutes` | integer | `60` | The same, while a tool the agent started is still running. |
 | `supervisor:judge:othervendors` | boolean | `false` | Let Claude judge agents on other providers. The judge reads the end of the agent's conversation. |
 | `supervisor:hourly` | integer | `60` | The most judge calls and continuations across all panes in a rolling hour (a continued turn takes two). `0`: no cap. |
 | `supervisor:daily` | integer | `2000` | The most judge calls across all agents in a day (UTC). `0`: no cap. |
@@ -712,7 +731,7 @@ See [What a paired device can see](/lan-discovery/#what-a-paired-device-can-see)
 | `cloud:gateway` | string | `"production"` | Which AgentMux Cloud gateway this computer signs in to and gets messages from: `"production"` (the default, also when empty or unset) or an `https` host address of your own (no port, path, user name, password or IP address) that serves the AgentMux Cloud settings document. Each gateway keeps its own sign-in, and switching back finds the old one. Applies the next time AgentMux starts; the status bar names any gateway other than production. `AGENTMUX_MUXBUS_REST_URL` wins over this setting when set. |
 | `swarm:sharesummaries` | boolean | `true` | Other AgentMux instances on this computer and on your local network show each of your agents' summary lines in their Fleet. `false` shares status only. |
 | `tower:sharewithpaired` | boolean | `false` | Paired devices see this computer's processes in their [Tower](/tower/#other-machines): names only, never a command line, and without the processes of an agent hidden from paired devices. Off by default. Also in the Tower pane's settings menu as **Share this computer's processes with paired devices**. |
-| `statusbar:showmuxbuscloud` | boolean | `true` | Show MuxBus Cloud in the status bar: the dot after the host name and the sign-in block in the host menu. `false` hides both. LAN discovery isn't affected. |
+| `statusbar:showmuxbuscloud` | boolean | `true` | Show AgentMux Cloud in the status bar: the dot after the host name and the sign-in block in the host menu. `false` hides both. LAN discovery isn't affected. |
 
 ## Sound Settings
 
@@ -904,7 +923,8 @@ Dev builds (`task dev`) skip the version-scoping and use a single per-(branch, c
 
 | Purpose | Path | Scope |
 |---|---|---|
-| Config (`settings.json`, per-provider auth-config-dir homes) | `~/.agentmux/channels/<channel>/config/` | Channel-wide |
+| `settings.json` | `~/.agentmux/channels/settings.json` (`stable`); `~/.agentmux/channels/<channel>/config/settings.json` (any other channel) | Per channel |
+| Per-provider auth-config-dir homes | `~/.agentmux/channels/<channel>/config/` | Channel-wide |
 | Agent definitions and registry | `~/.agentmux/shared/agents/` (`stable`); `~/.agentmux/channels/<channel>/state/agents/` (any other channel) | Per channel |
 | Agent working folders | `~/.agentmux/agents/<slug>/` | Machine-wide |
 | SQLite stores (objects, filestore, sagas) | `~/.agentmux/channels/<channel>/versions/<v>/data/db/` | Version-scoped |

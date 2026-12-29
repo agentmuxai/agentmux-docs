@@ -15,6 +15,7 @@ This page is for IT teams, network admins and security reviewers who need to kno
 | Container gateway | `agentmux-srv` | Linux only: the gateway address of Docker's `agentmux-agents` network, never `0.0.0.0` | HTTP | Only a live container token, only from that network's subnet; the instance key and the LAN key are refused | A container agent is running |
 | mDNS | `agentmux-srv` | UDP 5353, multicast | mDNS / DNS-SD | None | LAN discovery on |
 | UDP discovery responder | `agentmux-srv` | `0.0.0.0:47891` UDP | JSON | None; answers only private, link-local and loopback source addresses | LAN discovery on |
+| UDP peer discovery | `agentmux-srv` | `0.0.0.0:29700` UDP | JSON; also broadcasts a probe every 30 seconds | None; answers only private-range source addresses | LAN discovery on (the first instance on a computer holds the port) |
 | Dev proxy | `agentmux-srv` | `127.0.0.1:8090` | HTTP reverse proxy | None | Always (skipped if the port is taken) |
 | OAuth callback | `agentmux-srv` | `127.0.0.1`, ephemeral | HTTP, one request | OAuth `state` and PKCE | Only during a browser sign-in to an account you configured OAuth for |
 | Host IPC server | `agentmux-cef` | `127.0.0.1`, ephemeral | HTTP | Bearer token on `/ipc` and `/agentmux/browser/*`. Public: `/health`, the frontend's static files | Always |
@@ -65,7 +66,7 @@ It re-checks the interface list every 20 seconds, and removes the listeners when
 These listeners serve **only the routes LAN peers need** (`build_routers_with` in `crates/srv/src/server/routes.rs`, the `lan` router), with no filtering by source address. From any network that can reach one of those addresses:
 
 - anyone can call `GET /` and `/health` (the version) and the WhatsApp webhook;
-- anyone holding the `lan_key` can call a short list of routes:
+- anyone holding the `lan_key` can knock on a short list of routes, and what answers depends on [pairing](/pairing/). A computer on your account, or paired as your own, is served all of them; another person's paired computer reaches only the agents you share with it; any other computer is refused with "not paired with this machine". (For the first week after this computer began checking pairings, computers it already trusted keep working.) The routes:
   - send a jekt (with files);
   - look up one agent;
   - list agent names and states;
@@ -95,7 +96,7 @@ It also listens on UDP port 47891. A datagram `{"type":"agentmux_discover","v":1
   "hostname": "<hostname>", "version": "<version>", "port": <web port>, "auth_key": "<lan_key>" }
 ```
 
-Neither channel has confidentiality or authentication. Anyone on the broadcast domain learns the machine's hostname, AgentMux version, server port and `lan_key`, and can then send messages to its agents. The `lan_key` is regenerated at each launch.
+Neither channel has confidentiality or authentication. Anyone on the broadcast domain learns the machine's hostname, AgentMux version, server port and `lan_key`. The key alone doesn't get a message to your agents: the sending computer must be on your account or [paired](/pairing/). The `lan_key` is regenerated at each launch.
 
 While LAN discovery is on, the server also contacts every peer it discovers, presenting that peer's advertised `lan_key`:
 
@@ -207,7 +208,7 @@ If a proxy is set and can't be used, the connection fails; it never goes direct.
 Windows Firewall prompts for the program the first time you turn LAN discovery on. Peers need:
 
 - inbound TCP to the instance's ports in 29700 to 29799;
-- inbound UDP 5353 (mDNS) and, for probe-based discovery, UDP 47891.
+- inbound UDP 5353 (mDNS) and, for probe-based discovery, UDP 29700 (other computers) and UDP 47891 (mobile devices).
 
 Restrict these to your LAN subnet or to known peers.
 

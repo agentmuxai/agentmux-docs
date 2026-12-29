@@ -42,14 +42,14 @@ AgentMux counts what each agent uses, in dollars, and stops an agent that reache
 | **Qwen3.8 Max** | 1M | yes |
 | **Kimi K3** | 1M | yes |
 | **Kimi K3.1 Pro** | 1M | yes |
+| **Muse Ember 1.1** | 1M | yes |
 
 #### Free models
 
-OpenRouter also serves five `:free` models after the paid list, under **Free models: no charge, limited requests per minute and per day**. All five call tools and think, and each counts as $0 so it never moves an agent's or OpenRouter's daily [spend cap](#spend-caps).
+OpenRouter also serves four `:free` models after the paid list, under **Free models: no charge, limited requests per minute and per day**. All four call tools and think, and each counts as $0 so it never moves an agent's or OpenRouter's daily [spend cap](#spend-caps).
 
 | Model | Context | Reads images |
 |---|---|---|
-| **Muse Ember 1.1 (free)** | 1M | yes |
 | **Nemotron 3 Ultra (free)** | 1M | no |
 | **Nemotron 3.5 Super VL (free)** | 1M | yes |
 | **Flint 1.1 (free)** | 262K | no |
@@ -63,9 +63,11 @@ When OpenRouter returns a rate limit on a free model, AgentMux gives the agent o
 
 | Model | Context | Reads images |
 |---|---|---|
-| **Claude Sonnet 5.5** (the route's default) | 1M | yes |
+| **Claude Sonnet 5.6** (the route's default) | 1M | yes |
+| **Claude Opus 5.6** | 1M | yes |
 | **Claude Fable 5.2** | 1M | yes |
 | **Claude Opus 5.5** | 1M | yes |
+| **Claude Sonnet 5.5** | 1M | yes |
 | **Claude Haiku 5.5** | 1M | yes |
 | **Amazon Ergo** | 1M | no |
 | **DeepSeek V3.2** | 164K | no |
@@ -102,6 +104,8 @@ Without it, the route's models in the **Model** popup are greyed with **key miss
 - **In the agent's pane:** open the **Model** popup in the composer strip and pick a model under the route's name (see [Pane types](/pane-types/#composer-strip)). The agent keeps its conversation and restarts after its turn. Grok Build is the exception: moving onto or off a route starts a new session.
 
   Your pick is your approval: that agent now spends your OpenRouter key. A **Back to *model*** row returns it to where it was.
+
+  OpenRouter starts at the **Limited** privacy level. So from its next start an agent on it gets only the [Global Memory](/memory/#global) entries AgentMux ships and the ones you marked **Share with limited providers**. Mark the entries it needs, or raise the level in **Settings ▸ Advanced ▸ Privacy level**.
 
   By default the conversation is resumed on the new model. A model that did not write a long conversation can read it badly, so the popup has a **Start a fresh session** choice.
 

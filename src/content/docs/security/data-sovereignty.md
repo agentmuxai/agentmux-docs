@@ -27,7 +27,7 @@ AgentMux doesn't upload any of this. But your prompts and your agents' work do l
 
 ### Your agents' model traffic
 
-Each agent CLI (Claude Code, Codex, Gemini, and the rest) talks directly to its provider over HTTPS. **AgentMux is not a proxy for this traffic.** The provider's own terms govern the data. To inspect or block it, use OS-level tools (proxy, firewall, packet capture); the CLIs use whatever you configure.
+Each agent CLI (Claude Code, Codex, Gemini, and the rest) talks directly to its provider over HTTPS. **AgentMux is not a proxy for this traffic**, with one exception. An agent on a [model route](/model-routes/), and a container agent that uses an Anthropic API key or a model server of its own, sends its requests to AgentMux's server on this computer. The server adds the key and passes them on to `openrouter.ai`, to Amazon Bedrock (`bedrock-runtime.<region>.amazonaws.com`), to `api.anthropic.com` or to your model server. The provider's own terms govern the data. To inspect or block it, use OS-level tools (proxy, firewall, packet capture); the CLIs use whatever you configure.
 
 ### Harness defaults AgentMux changes
 
@@ -54,6 +54,7 @@ What AgentMux doesn't change:
 | DeepSeek account balance | `https://api.deepseek.com/user/balance` | The DeepSeek API key from the Vault entry labelled **DeepSeek API key**, in one request header | About every five minutes, only while an agent runs on the DeepSeek Harness and the Vault holds that entry (`crates/srv-core/src/backend/dsh_balance.rs`) |
 | Background model calls | Anthropic, through the Claude agent's own CLI | Excerpts of that agent's conversation | See [Background model calls](#background-model-calls) |
 | Supervisor verdicts | Anthropic, on the judging Claude account (or that agent's own model server), or the route model or local model server that [`supervisor:judge`](/fleet/#who-judges) uses | The end of the supervised agent's conversation and, when it holds Kanban tasks, their titles, the start of their briefs and the state of their pull requests | Only for agents the Supervisor is on for, when a turn ends or looks stuck. **Off by default** (`supervisor:enabled`); once on, a worker holding a task is put in Steady unless `supervisor:autoworkers` is off |
+| Pull request status for Kanban | `api.github.com` | The repository's name and the pull request's number or branch, with no credential | When an agent holding a task opens a pull request, and then about every ten minutes while a task's linked pull request is open. While a merged task waits for a release, the repository's releases are read about every half hour (`crates/srv-core/src/backend/kanban/prs.rs`) |
 | Link favicons | `https://www.google.com/s2/favicons?domain=<host>` | The hostname of each result | Whenever an agent's web-search or web-fetch results are shown |
 | Markdown images | The image's own server | An ordinary image request | Whenever rendered Markdown contains an image URL |
 | Browser pane Home page | `https://agentmux.ai` | An ordinary page load | When a browser pane opens without a URL |
@@ -82,11 +83,13 @@ Obvious secrets are redacted from the continuity-summary prompt, but it is still
 | Installing an agent CLI | `registry.npmjs.org`; your own npm configuration is ignored |
 | Toolchain pane version check | `registry.npmjs.org/<package>/latest`, when the pane opens (cached 6 hours) or on request |
 | Installing jq or ripgrep from the tool catalog | GitHub release downloads |
+| Browsing the widget catalog or the skill catalog, and installing from them | `agentmuxai.github.io` |
 | Installing a harness that isn't on npm | AgentMux downloads it, never the vendor's installer script. Grok Build: `x.ai`. Muse Code: `lookaside.facebook.com`. Hermes Agent: `github.com` (the pinned `uv` and its Python), `pypi.org` and `files.pythonhosted.org` (its wheels). |
 | One-click Node.js, Git or Python install | winget, Homebrew, or your Linux package manager |
 | Validating a credential in Connectors → Accounts | `api.github.com/user`, `api.openai.com/v1/models`, `api.anthropic.com/v1/models`, or Slack `auth.test`, carrying the credential. An agent can also trigger this with the `Identity` tool (action `validate`). |
 | Signing in to MuxBus Cloud | AgentMux's sign-in service (`auth.agentmux.ai`) and `muxbus.agentmux.ai` |
-| OAuth sign-in for Google, Microsoft, GitHub or Slack accounts | That provider's OAuth endpoints. AgentMux ships no OAuth client ids, so this runs only with your own OAuth app's credentials. |
+| OAuth sign-in for Google, Microsoft, GitHub or Slack accounts | That provider's OAuth endpoints. Google Calendar, Google Drive, Microsoft and Slack run only with an OAuth app of your own. Gmail can also use AgentMux's own early-access client, which first reads whether early access is open from `raw.githubusercontent.com`. GitHub uses AgentMux's GitHub App through AgentMux Cloud, or an OAuth app of your own. |
+| Agents using a Google account you connected | Google's Gmail, Calendar and Drive APIs (`gmail.googleapis.com`, `www.googleapis.com`). What an agent reads there goes to its model provider. |
 | Voice input | Groq's transcription API by default, and only once you set a Groq API key. The local Whisper engine runs offline, but downloads its model from Hugging Face the first time unless you point it at a model file. |
 | Discord, Telegram, Slack and WhatsApp bridges | Those services' APIs. Each bridge is off until you enable it and supply a token. |
 | Drone workflow API steps | The URLs you configure. Private addresses are blocked. |

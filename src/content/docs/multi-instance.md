@@ -25,7 +25,7 @@ This page explains how that works from a user's perspective. For the underlying 
 
 | Mode | When | Default channel | Data dir |
 |---|---|---|---|
-| **Installed** | Inno Setup installer | `stable` | Runtime (DB, cache, logs): `~/.agentmux/channels/stable/versions/<v>/`. Shared (agents, settings): `~/.agentmux/channels/stable/`. See [Data layout → Per-channel contents](/internals/data-layout/#per-channel-contents) for the full split. |
+| **Installed** | Inno Setup installer | `stable` | Runtime (DB, cache, logs): `~/.agentmux/channels/stable/versions/<v>/`. Shared: agents and sign-ins in `~/.agentmux/shared/`, settings in `~/.agentmux/channels/settings.json`. See [Data layout → Per-channel contents](/internals/data-layout/#per-channel-contents) for the full split. |
 | **Portable** (released `.7z`) | Extracted release `.7z`, run from `<extracted-folder>/agentmux.exe` | `stable` | Same as installed — both bind to the `stable` channel. |
 | **Portable** (local `task package`) | A portable you built yourself from source | `local-<branch>-<hash>-<build-id>` (per build) | `~/.agentmux/channels/local-<branch>-<hash>-<build-id>/versions/<v>/` (version-scoped like any release; **each rebuild gets its own channel**, so every build starts isolated) |
 | **Dev** (`task dev`) | `task dev` from a checked-out source tree | `dev-<branch>` | `~/.agentmux/dev/<branch>/<clone-id>/` |
@@ -66,7 +66,7 @@ Three axes of isolation, often confused:
 
 **Per-channel** (one set per channel, shared across every version of that channel, isolated between channels — these are the things you want to survive an upgrade):
 
-- **Settings** — `settings.json` (your own shortcuts are its `keybindings` entry) under `channels/<ch>/config/`.
+- **Settings** — `settings.json` (your own shortcuts are its `keybindings` entry) under `channels/<ch>/config/`; `stable` keeps it at `channels/settings.json`.
 
 Provider auth-config dirs (OAuth tokens, API keys) are per channel too. `stable` keeps them in `~/.agentmux/shared/providers/<provider>/`, and every other channel under its own `state/` folder, so credentials persist across that channel's upgrades and are never seen by another channel. See [Auth flows](/auth/#each-channel-keeps-its-own-sign-ins).
 
