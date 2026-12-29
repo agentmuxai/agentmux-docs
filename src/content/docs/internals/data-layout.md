@@ -187,8 +187,11 @@ This is the canonical forensic source when something feels off at the OS level: 
 
 ```bash
 # Windows / Git Bash / muxlog-style
-grep -E "HiddenSinceOpen|HwndWithoutBrowser|WRR-DRIFT|wfr:gate|wfr:runner|pending=" \
-    "$AGENTMUX_DATA_DIR/launcher-events.log"
+# Every window drift record, as JSON
+grep hwnd_drift_detected "$AGENTMUX_LOG_DIR/../data/launcher-events.log"
+
+# The launcher's own line for each, with the connection id
+grep WRR-DRIFT ~/.agentmux/logs/agentmux-launcher.log
 ```
 
 See [Window Reality Reconciliation](/internals/wrr/) for what the WRR drift records mean.

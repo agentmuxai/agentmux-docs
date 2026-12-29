@@ -47,7 +47,7 @@ WRR records drift events as `Event::HwndDriftDetected { kind, .. }` (see `crates
 | `LingeringHwnd` | The host reported a window closed, but OS events for its HWND keep firing: it never went away on the Win32 side. |
 | `OrphanInstance` | No user-meaningful window is left but the host is still running, because pool windows keep it alive. It is paired with a host-should-quit event. |
 
-The kinds are `HwndDriftKind` in `crates/common/src/ipc/types.rs`. The reducer applies a corrective action specific to each kind, or simply logs the drift if it is within an acceptable transient window.
+The kinds are `HwndDriftKind` in `crates/common/src/ipc/types.rs`; in the event log they are written in `snake_case`, with underscores between their words. The reducer applies a corrective action specific to each kind, or simply logs the drift if it is within an acceptable transient window.
 
 ## The "just promoted" bridge
 
@@ -81,15 +81,17 @@ Proptests in `crates/launcher/src/reducer/tests.rs` (`both_drain_paths_remove_ju
 
 ```bash
 # All WRR drift events
-grep -E "HiddenSinceOpen|HwndWithoutBrowser|WRR-DRIFT|wfr:gate|wfr:runner|pending=" \
-    "$AGENTMUX_DATA_DIR/launcher-events.log"
+# All WRR drift records, as JSON
+grep hwnd_drift_detected "$AGENTMUX_LOG_DIR/../data/launcher-events.log"
 
 # Just the promote → open bridge
-grep -E "PoolWindowPromoted|ReportWindowOpened|just_promoted" \
-    "$AGENTMUX_DATA_DIR/launcher-events.log"
+grep -E "pool_window_promoted|window_opened" "$AGENTMUX_LOG_DIR/../data/launcher-events.log"
+
+# The launcher's own line for each drift
+grep WRR-DRIFT ~/.agentmux/logs/agentmux-launcher.log
 ```
 
-`WRR-DRIFT` lines include the connection id (`conn_id=`), the kind, the label, and the HWND — enough to correlate with what the host saw.
+`WRR-DRIFT` lines, in the launcher log, include the connection id (`conn_id=`), the kind, the label, and the HWND — enough to correlate with what the host saw.
 
 See [Debugging](/internals/debugging/) for live-tail recipes (`muxlog`, pointer files), and [Persistence](/internals/persistence/) for the broader role of `launcher-events.log` in the durable log layer.
 
