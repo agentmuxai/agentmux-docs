@@ -209,7 +209,7 @@ Once signed in, the instance holds a WebSocket to `wss://muxbus-ws.agentmux.ai` 
 
 A message body to an agent whose AgentMux advertises sealing is sealed end to end: only that AgentMux can read it. A body that is still too long for the relay once compressed is refused, with its size, before anything is sent ([Jekt in AgentMux](/internals/jekt-protocol/#how-each-tier-is-proven)).
 
-There is no setting to use a different relay.
+**Settings ▸ Paired devices ▸ AgentMux Cloud gateway** chooses another gateway in its place; see [AgentMux Cloud gateway](/agentmux-cloud/).
 
 The claim on a cloud message is atomic and happens before local delivery, so when two instances register the same agent name, only one of them delivers each cloud message. A claimed message whose local delivery fails is released back to the relay for retry.
 

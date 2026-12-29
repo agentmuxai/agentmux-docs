@@ -268,7 +268,7 @@ The list of hidden values is size-bounded; if that list can't be used, every lin
 At each agent launch (`inject_identity_env` in `crates/srv-core/src/identity/resolver/inject.rs`):
 
 1. AgentMux looks up the accounts linked to the agent's definition.
-2. For an **API-key** account it resolves the `SecretRef` and sets the provider's variables in the process environment: `GITHUB_TOKEN` and `GH_TOKEN` for GitHub, `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `AWS_ACCESS_KEY_ID`. A failed resolution is logged and the binding is skipped: the agent runs without that credential, and there is nothing it could fall back to (an agent's `GH_CONFIG_DIR` holds no login, and the other keys are read only from the account).
+2. For an **API-key** account it resolves the `SecretRef` and sets the provider's variables in the process environment: `GITHUB_TOKEN` and `GH_TOKEN` for GitHub, `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `AWS_ACCESS_KEY_ID`. A failed resolution is logged and the binding is skipped: the agent runs without that account's credential. The other keys are read only from the account; for GitHub, see below for when a plain `gh` can reach your own login.
 3. For an **OAuth** account it sets the CLI's config-directory variable. A failure refuses the launch, unless the agent is set to use the ambient login: a config directory that could not be resolved would otherwise leave the CLI on the person's own login (`~/.claude` and the like), running the agent as the wrong account without saying so.
 4. Credentials go into the process environment, never onto the command line. Container agents receive them through the Docker API, not `docker exec -e`.
 5. The log records account ids, providers and the number of variables injected, not the values.
@@ -278,14 +278,16 @@ AgentMux adds its own variables to every agent process as well:
 - `AGENTMUX_AUTH_KEY` holds different things depending on the process:
   - in a host agent's process, it is the agent's own credential, which names the agent and is refused on the app's own socket and on routes that act for you;
   - in a container agent, it is a narrower per-agent token instead;
-  - in a terminal you type in, it is the instance key, which has full control of the local AgentMux server.
+  - in a terminal you type in, it is the instance key, which opens AgentMux's local HTTP API ([what it grants](/security/trust-model/#what-the-key-grants)).
 - `AGENTMUX_AGENT_TOKEN`.
 
 Your MuxBus Cloud login is not passed to agents: `MUXBUS_TOKEN` and the variable that names the sign-in service's domain are removed from every agent's environment. See the [trust model](/security/trust-model/#the-auth-key-and-an-agents-credential).
 
-It also sets `GH_CONFIG_DIR` in every Native agent process (not in container agents), and in commands run on an agent's behalf, to a per-agent directory under AgentMux's config directory that holds no `gh` login. A login made there is removed at the next spawn (`crates/srv-core/src/backend/gh_guard.rs`).
+When an agent has a GitHub identity to use instead of yours (`gh-agent` on this computer, or GitHub through the AgentMux App), AgentMux also sets `GH_CONFIG_DIR` in a Native agent's processes (not in container agents), and in commands run on the agent's behalf, to a per-agent directory under AgentMux's config directory that holds no `gh` login. A login made there is removed at the next spawn (`crates/srv-core/src/backend/gh_guard.rs`).
 
-A plain `gh` command in an agent therefore can't act as the `gh` login you made on the machine. A GitHub token from the agent's own account (`GH_TOKEN`) still works.
+A plain `gh` command in such an agent therefore can't act as the `gh` login you made on the machine. A GitHub token from the agent's own account (`GH_TOKEN`) still works.
+
+Without `gh-agent` or the App, AgentMux leaves `gh` to you: a Native agent's plain `gh` uses `GH_TOKEN` from its GitHub account when it has one, and otherwise your own login.
 
 ## Rotation
 

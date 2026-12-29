@@ -1,13 +1,13 @@
 ---
 title: Provider CLI integration
-description: How AgentMux spawns provider CLIs into PTYs — the blockcontroller, per-provider launch argument construction, stream format parsing, and subprocess lifecycle.
+description: How AgentMux runs provider CLIs over pipes — the blockcontroller, per-provider launch argument construction, stream format parsing, and subprocess lifecycle.
 ---
 
 :::caution[Alpha Software]
 AgentMux is **alpha software** and under heavy active development. Many features described in these docs may be incomplete, unstable, or not yet implemented. Expect breaking changes between releases. We welcome bug reports and feedback on [GitHub Issues](https://github.com/agentmuxai/agentmux/issues) or [Discord](https://agentmux.ai/discord).
 :::
 
-AgentMux does not call AI provider APIs directly. Instead, it manages a provider CLI subprocess — `claude`, `codex`, `gemini`, or others — inside a PTY, and communicates with the provider's API through that CLI. This page describes how that subprocess is created, configured, and supervised.
+AgentMux does not call AI provider APIs directly. Instead, it manages a provider CLI subprocess — `claude`, `codex`, `gemini`, or others — with its input and output on pipes, and communicates with the provider's API through that CLI. This page describes how that subprocess is created, configured, and supervised.
 
 ## Supported providers
 
@@ -90,51 +90,36 @@ The construction process:
 
 This means the same agent definition can be launched with different models or effort levels without changing the stored definition — the runtime config overrides are applied at spawn time.
 
-## Step 3 — PTY creation (the blockcontroller)
+## Step 3 — Process creation (the blockcontroller)
 
-The **blockcontroller** (`crates/srv-core/src/backend/blockcontroller/shell/mod.rs`) is the component that creates and supervises the PTY. It owns the agent subprocess from birth to death.
+The **blockcontroller** (`crates/srv-core/src/backend/blockcontroller/`) creates and supervises the CLI process, with a controller for each controller type. It owns the agent subprocess from birth to death.
 
-### PTY creation
-
-```rust
-let pty_system = native_pty_system();
-let pair = pty_system.openpty(pty_size)?;
-```
-
-`native_pty_system()` from the `portable-pty` crate selects the platform implementation:
-
-- **Windows:** ConPTY (Windows Pseudo Console API)
-- **Unix:** a POSIX pseudo-terminal (openpty)
-
-The PTY size is seeded from the frontend-computed terminal dimensions before the process starts, avoiding a post-spawn resize race. Fallback is 25 rows × 200 columns.
+An agent's CLI has no PTY: its stdin, stdout and stderr are pipes. On Windows it gets no console window.
 
 ### Environment injection
 
-The following environment variables are injected into the agent's PTY at spawn:
+These are among the variables set for the agent's process at spawn:
 
 | Variable | Value |
 |---|---|
 | `AGENTMUX_LOCAL_URL` | `http://127.0.0.1:<port>` — sidecar base URL |
 | `AGENTMUX_BLOCKID` | Pane UUID — the agent's own pane context |
 | `AGENTMUX_AGENT_ID` | Agent's registered name |
-| `TERM`, `COLORTERM`, `TERM_PROGRAM` | Terminal capability hints |
 | `PATH` | Augmented with AgentMux-managed binary paths |
 
-srv removes `AGENTMUX_AUTH_KEY` from its own environment, but a pane's process gets it again by design (it is on `PANE_ENV_KEEP`), because the shell helpers, `agentmux-mcp` and `agentmux-bashwrap` use it to authenticate to the instance. See [`AGENTMUX_AUTH_KEY`](/internals/env-vars/#agentmux_auth_key).
+srv removes `AGENTMUX_AUTH_KEY` from its own environment. An agent's process gets a credential of the agent's own in that variable, not the instance key, and the agent's tools use it to reach the instance. See the [trust model](/security/trust-model/#the-auth-key-and-an-agents-credential).
 
 See [Environment variable contract](/internals/env-vars/) for the full variable list.
 
 ### Internal async structure
 
-Once the process is running, the blockcontroller runs three concurrent async tasks:
+The persistent controller, which runs Claude Code, has these tasks around the process:
 
 | Task | Responsibility |
 |---|---|
-| **PTY read loop** | Reads process stdout → line-buffer → JSON parse → FileStore + WPS events |
-| **Input loop** | Routes the input channel → PTY writer (user turns, resize events, signals) |
-| **Wait loop** | Monitors process exit, updates block status, classifies failures |
-
-The blockcontroller state machine has three states: `INIT → RUNNING → DONE`.
+| **Stdout reader** | Reads the CLI's stdout a line at a time and records it |
+| **Stdin writer** | Writes your turns and control requests to stdin |
+| **Process waiter** | Watches for the exit, updates block status, classifies failures |
 
 ## Step 4 — Output stream parsing
 
@@ -153,17 +138,11 @@ Three implementations exist, in `crates/srv-core/src/agents/translator/`:
 
 The interactive subprocess-controller path, which drives an agent pane, doesn't route frames through this trait. The controller captures the session id and publishes the raw frames, and the frontend's per-provider translators render them (for Codex, see the note below).
 
-### Line buffering and fast-reject
+### Reading the output
 
-Raw bytes from the PTY are accumulated in a line buffer before JSON parsing:
+The CLI's stdout is read a line at a time, each line a JSON frame. Stderr is read separately.
 
-- Lines not starting with `{` are fast-rejected (terminal UI output, not structured events)
-- The buffer preserves raw bytes (not lossy-decoded strings) so multi-byte UTF-8 sequences that span chunk boundaries are handled correctly
-- Buffer cap is 1 MiB (`AGENT_LINE_BUFFER_CAP`); reset if no newline is found within that window
-
-Parsed events are published on the WPS scope `agent_event:<block_id>` and simultaneously written as raw bytes to the xterm.js renderer.
-
-Source: `crates/srv-core/src/backend/blockcontroller/shell/translation.rs` `extract_agent_events()`.
+Source: `crates/srv-core/src/backend/blockcontroller/persistent/stdout_reader.rs`.
 
 ### Claude stream-json event types
 
@@ -198,25 +177,19 @@ Codex is launched as `codex exec --json --dangerously-bypass-approvals-and-sandb
 
 Its init frame looks like `{"type":"thread.started","thread_id":"..."}`, contrasted with Claude's `{"type":"system","subtype":"init","session_id":"..."}` and Gemini's `{"type":"init","session_id":"..."}`. Codex is the one provider keyed on `thread_id` rather than `session_id` (`session_id_field: "thread_id"`).
 
-Codex frames go through the same line-buffered, fast-reject front door described above. In an interactive pane they are not translated by the `Translator` trait: the subprocess controller captures the session id (`crates/srv-core/src/backend/blockcontroller/subprocess/host_spawn.rs`) and publishes the raw frames as WPS events, and the frontend renders them with `frontend/app/view/agent/providers/codex-translator.ts`. The Rust `CodexTranslator` handles only the answer text of a one-shot turn, for `/btw`.
+In an interactive pane they are not translated by the `Translator` trait: the subprocess controller captures the session id (`crates/srv-core/src/backend/blockcontroller/subprocess/host_spawn.rs`) and publishes the raw frames as WPS events, and the frontend renders them with `frontend/app/view/agent/providers/codex-translator.ts`. The Rust `CodexTranslator` handles only the answer text of a one-shot turn, for `/btw`.
 
 ## Step 5 — Subprocess lifecycle and signal handling
 
-### Graceful stop
+### Stopping
 
-When an agent is stopped (via `agent.stop` RPC or user action):
+When a pane with a Claude Code agent closes (`crates/srv-core/src/backend/blockcontroller/persistent/mod.rs`):
 
-**Unix:**
+1. A turn that is running is interrupted, and AgentMux waits for its result.
+2. The CLI's stdin is closed, so it can exit by itself.
+3. A process that is still running at the deadline is killed.
 
-1. `SIGTERM` sent to the **process group** (negative PID) — signals the CLI and all its children
-2. Grace period waits (`KILL_GRACE_SECS = 5`)
-3. `SIGKILL` sent if the process is still running
-4. PTY writer (`input_tx`) is dropped, delivering EOF/SIGHUP as a belt-and-suspenders signal
-
-**Windows:**
-- `child.kill()` only — no signal support in Win32
-
-Source: `crates/srv-core/src/backend/blockcontroller/shell/lifecycle.rs` `stop()`.
+A stop without a grace period kills the process at once.
 
 ### Unexpected crash handling
 
@@ -248,7 +221,7 @@ The abstraction is **hybrid** — not a single unified interface throughout:
 |---|---|
 | Frontend provider definitions | Static lookup table (`PROVIDERS` record), conditional branching on `provider.id` |
 | Argument construction | Conditional logic per provider in `buildRuntimeArgs.ts` |
-| Backend spawn | Conditional on `ProviderDefinition.controllerType` (persistent / subprocess / acp / terminal) |
+| Backend spawn | Conditional on `ProviderDefinition.controllerType` (persistent / subprocess / acp / msp) |
 | Backend stream parsing | Abstract `Translator` trait (`translate(frame) -> Vec<AgentEvent>`) with Claude, Codex and Gemini implementations; the Codex and Gemini ones read only the answer text for `/btw`, and other providers' interactive-pane frames are parsed by the frontend (see Step 4's Codex note) |
 
 ## See also
