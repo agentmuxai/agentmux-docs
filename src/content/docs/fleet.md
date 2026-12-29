@@ -394,7 +394,9 @@ While it is off, nothing is judged or continued. **Steady** and **Drive** are gr
 
 While agents are selected and the switch is off, the selection's row says "Supervisor is off." with a **Turn it on in Settings.** link. Every mode menu ends with **Supervisor settings…**, which opens that section.
 
-With the switch on, the mode is set per agent, and every agent starts **Off**. Each agent's row has a Supervisor chip (a shield icon). Click it and pick a mode:
+With the switch on, the mode is set per agent. An agent starts **Off**, with one exception: a worker or specialist that holds a Kanban task is in **Steady** while it holds it, unless someone set its mode (**Workers holding a task: Steady** in the Supervisor settings, `supervisor:autoworkers`, on by default). An **Off** you set stays Off.
+
+Each agent's row has a Supervisor chip (a shield icon). Click it and pick a mode:
 
 | Mode | What the menu says |
 |---|---|
@@ -490,6 +492,7 @@ The section sets:
 - the quiet time before judging;
 - the wait before continuing;
 - the fleet budget (0 for no cap);
+- **Stuck turns**: after how many minutes with no output a running turn is flagged and judged (20 by default, 60 while a tool runs; 0 turns the check off). In Drive a turn the judge finds stuck is cancelled and continued, at most twice an hour;
 - four switches for the notifications: when it needs you, when it hits a limit, when it couldn't continue and when it finds the work done.
 
 The rows and the decision list show every stop whatever the notification switches say.

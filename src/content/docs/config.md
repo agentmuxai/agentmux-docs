@@ -95,5 +95,6 @@ See [Connectors](/connectors/#mcp-servers) for binding servers to agents.
 ## See Also
 
 - [Keybindings](/keybindings) — Every shortcut, and the `keybindings` setting for your own
-- [Settings reference](/settings) — Complete settings list
+- [settings.json reference](/settings-json-reference/) — Every key, with its default
+- [Settings reference](/settings) — What each Settings tab holds
 - [Instruction sets](/instruction-sets/) — Per-agent configuration
