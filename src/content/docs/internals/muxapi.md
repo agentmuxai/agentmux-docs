@@ -2665,13 +2665,11 @@ curl -s -X POST "$AGENTMUX_LOCAL_URL/api/v1/tab/name" \
 
 ## Transport (WebSocket JSON-RPC)
 
-The underlying protocol is WebSocket, JSON-RPC 2.0 — the same transport the frontend uses. The MCP tools and REST endpoints are thin wrappers over this. Direct WebSocket access is available for advanced use (streaming events, subscriptions):
+The underlying protocol is WebSocket, JSON-RPC 2.0, and the socket is the app's own: the frontend uses it. The MCP tools and REST endpoints are the way in for everything else.
 
 - **Protocol:** WebSocket, JSON-RPC 2.0
-- **Endpoint:** `ws://127.0.0.1:<port>/ws?authkey=<AGENTMUX_AUTH_KEY>`, with the instance key. An agent's own credential is refused here (`403`): an agent uses the MCP tools or the HTTP routes
-- **Auth:** `authkey` query param on connect (custom headers not supported by the browser WS API)
-
-The WebSocket connection receives server-pushed JSON-RPC notifications for live agent output and workspace events — use these instead of polling the REST endpoints.
+- **Endpoint:** `ws://127.0.0.1:<port>/ws`
+- **Auth:** the window opens it with a ticket that is used once and expires after ten seconds; the launcher's notification client has a credential of its own, and a browser signed in to a headless server uses its session. In a released desktop app, the instance key and an agent's own credential are refused (`403`).
 
 ## Permission boundary
 
@@ -2679,7 +2677,7 @@ Agents are *sub-trusted*: they run as the user, but their processes hold their o
 
 What the curated MCP tool surface allows today: open panes, browser panes and widgets, rename UI elements, navigate, drive its own pane's UI, discover and message peers, manage shells, and read and write its own memory and Global Memory.
 
-The broader MuxAPI RPC surface (agent lifecycle, sessions, identity, memory, drones) is driven by the frontend and internal tooling over the authenticated WebSocket transport.
+The broader MuxAPI RPC surface (agent lifecycle, sessions, identity, memory, drones) is driven by the frontend over the app's own WebSocket.
 
 What it does not expose: access to other agents' file systems, or raw `dispatch_service` destructive commands. An agent can stop another agent (`Stop` `agents`, or `Agents` `stop`) or close a pane that holds no agent (`Stop` `pane`), but the user first has 10 seconds to keep it running.
 
