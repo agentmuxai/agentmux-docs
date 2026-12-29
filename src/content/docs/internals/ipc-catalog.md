@@ -1,6 +1,6 @@
 ---
 title: IPC catalog
-description: Every inter-process channel in AgentMux — transport, direction, authentication, and the bearer-token leak surface.
+description: Every inter-process channel in AgentMux — transport, direction and authentication.
 ---
 
 This document catalogs every inter-process channel in AgentMux, their wire contracts, authentication models, and security properties. It is intended as both a developer reference and a security audit anchor point.
@@ -20,11 +20,11 @@ This document catalogs every inter-process channel in AgentMux, their wire contr
 9. [Channel G: Browser DOM API (HTTP over IPC)](#9-channel-g-browser-dom-api-http-over-ipc)
 10. [Channel H: OSC 16162 — Terminal Shell Integration Escape Sequences](#10-channel-h-osc-16162--terminal-shell-integration-escape-sequences)
 11. [Channel I: Chromium Remote Debug Port (CDP)](#11-channel-i-chromium-remote-debug-port-cdp)
-12. [IPC Token and Auth Key — Lifecycle and Leak Surface](#12-ipc-token-and-auth-key--lifecycle-and-leak-surface)
+12. [Tokens and keys](#12-tokens-and-keys)
 13. [Launcher ↔ Srv Named Pipe (Reducer Bus)](#13-launcher--srv-named-pipe-reducer-bus)
 14. [Command/Event Domain Mixing in crates/common/src/ipc.rs](#14-commandevent-domain-mixing-in-cratescommonsrcipcrs)
 15. [Environment Variable Contract](#15-environment-variable-contract)
-16. [Security Findings Cross-Reference](#16-security-findings-cross-reference)
+16. [Security properties](#16-security-properties)
 
 ---
 
@@ -51,10 +51,10 @@ agentmux-launcher.exe  (owns Win32 Job Object J0)
 | B | CEF JS event push | `frame.execute_javascript()` | host→renderer | none (same process trust) | Push typed events to frontend |
 | C | Launcher named pipe / Unix socket | Named pipe (Win) / Unix socket | host↔launcher | none (OS pipe ownership) | Window state mirror, saga dispatch, WRR |
 | D | Srv named pipe bridge | Named pipe (Win) / Unix socket | host←srv (read-only) | none (OS pipe ownership) | Forward srv reducer events to renderer |
-| E | Srv WebSocket RPC | `WS ws://127.0.0.1:<rnd>/ws` | renderer↔srv | `?authkey=` query param (WS-only) | RPC commands, event bus subscription |
-| F | Srv HTTP service | `HTTP POST 127.0.0.1:<rnd>/agentmux/service` | renderer→srv | `X-AuthKey` header | Object CRUD, tab/block/workspace ops |
+| E | Srv WebSocket RPC | `WS ws://127.0.0.1:<rnd>/ws` | renderer↔srv | Single-use ticket (window); a credential of its own (launcher) | RPC commands, event bus subscription |
+| F | Srv HTTP service | `HTTP POST 127.0.0.1:<rnd>/agentmux/service` | renderer→srv | `X-AuthKey` header with the window credential | Object CRUD, tab/block/workspace ops |
 | G | Browser DOM API | `HTTP POST 127.0.0.1:<rnd>/agentmux/browser/*` | renderer→host | Bearer `ipc_token` | CSS query, JS eval, screenshot, click, key in browser panes |
-| H | OSC 16162 | Terminal escape sequence (PTY output) | shell→renderer | none (data in PTY stream) | Inject env keys into block metadata; configure poller |
+| H | OSC 16162 | Terminal escape sequence (PTY output) | shell→renderer | none (data in PTY stream) | Shell integration: report the agent name, leave the alternate screen |
 | I | Chromium remote debug | HTTP/WS 127.0.0.1:9222 (prod) / 9223 (dev), or a free port. Off in release builds unless `AGENTMUX_CDP_PORT` turns it on | any local process→renderer | none | External CDP tooling and test harnesses. Not used by the Browser DOM API |
 | 13 | Launcher↔Srv named pipe | Named pipe (Win) / Unix socket | launcher↔srv | none (OS pipe ownership) | Srv reducer Command/Event bus |
 
@@ -66,7 +66,7 @@ agentmux-launcher.exe  (owns Win32 Job Object J0)
 
 ### Transport
 
-Axum HTTP server bound to `127.0.0.1:0` (random ephemeral port). Port is written to `<data_dir>/ipc-port-<hash>` file as `<port>:<token>` after CEF init. File is owner-readable only on Unix (0600); no Windows DACL restriction on the port file itself (only on `authkey.dev`).
+Axum HTTP server bound to `127.0.0.1:0` (random ephemeral port). After CEF init the host writes `<port>:<token>` to the `<data_dir>/ipc-port-<hash>` file, readable by its owner only (mode 0600 on Unix, an owner-only ACL on Windows). The token in that file is the forwarding token below, not the window's.
 
 Routes:
 - `POST /ipc` — main command handler (`ipc.rs`)
@@ -75,10 +75,14 @@ Routes:
 
 ### Authentication
 
-`Authorization: Bearer <ipc_token>` header required on `POST /ipc` (`ipc.rs`).  
-`ipc_token` is a random UUID generated once per host process.
+`Authorization: Bearer <token>` header required on `POST /ipc` (`ipc.rs`). There are two tokens, each a random UUID made new at every host start (`crates/cef/src/ipc_forward/mod.rs`):
 
-**Gap:** `CorsLayer::permissive()` is applied (`ipc.rs`), accepting any Origin header. Any web page that guesses or reads the port can make unauthenticated cross-origin preflight-exempt requests (OPTIONS is ignored by the auth check) and then authenticated ones if it has obtained the token.
+| Token | Opens | Where it goes |
+|---|---|---|
+| Window token (`ipc_token`) | Every command | To the window, in its page URL |
+| Forwarding token | `open_new_window`, `focus_window`, `open_link` (and `quit_app` for a host with no launcher to quit it) | The `ipc-port-<hash>` file |
+
+CORS on this server is permissive (`CorsLayer::permissive()`), so the bearer token is what admits a request.
 
 ### Wire Format
 
@@ -484,9 +488,9 @@ WebSocket at `ws://127.0.0.1:<srv_port>/ws`.
 
 ### Authentication
 
-`?authkey=<auth_key>` query parameter on the WebSocket upgrade URL (`crates/srv/src/server/auth.rs`). This is the only route that accepts the authkey via query string; all other routes require the `X-AuthKey` header.
+The socket is the app's own. The window asks for a ticket on the service route (`IssueWsTicket`), and the socket's URL carries the ticket alone. A ticket is used once and expires ten seconds after it is issued. The launcher's notification client connects with a credential of its own. A browser signed in to a headless server connects with its session.
 
-**Gap:** The query-string authkey is visible in browser history, server access logs, and `Referer` headers on cross-origin navigations. Acceptable for WebSocket (where the browser API does not permit custom headers) but represents a key leak risk if the URL is ever logged or forwarded.
+In a released desktop app, neither the instance auth key nor an agent's own credential opens `/ws` (`crates/srv/src/server/window_credential.rs`, `channel_policy.rs`).
 
 ### Protocol
 
@@ -553,7 +557,7 @@ Or type-tagged messages for ping/bus/setblocktermsize/blockinput:
 
 ### Authentication
 
-`X-AuthKey: <auth_key>` header required (`crates/srv/src/server/auth.rs`). Auth middleware also accepts `?authkey=` query param exclusively on the `/ws` route.
+The service route is the window's. `X-AuthKey` carries the window credential, which the server gives only to a host that has proved itself. The instance auth key is refused for its methods, except the host's registration and credential-broker calls, which carry their own proof; the host reaches a few window methods with its registration secret (`crates/srv/src/server/channel_policy.rs`).
 
 ### CORS
 
@@ -638,20 +642,15 @@ Registered as an OSC handler on xterm.js number `16162` (`termwrap.ts`).
 
 ### Authentication
 
-None. The sequence is parsed from PTY byte stream. Any program running in the terminal can emit `OSC 16162` and trigger the handler.
+None: the sequence is part of the terminal's output, so any program running in the terminal can send it.
 
 ### Commands
 
-| Sub-command | Wire example | Handler action | Security implication |
-|-------------|-------------|----------------|---------------------|
-| `E` | `\033]16162;E;{"AGENTMUX_AGENT_ID":"Alice"}\007` | Calls `RpcApi.SetMetaCommand` to write `{"cmd:env": <payload>}` into the block's persistent metadata (`termosc.ts`). Empty payload clears. | **Env-key injection**: any terminal program can write arbitrary keys into `cmd:env`. Values are then injected into child process environments (`shell.rs`). No key allow-list or value range is enforced. |
-| `X` | `\033]16162;X;{"muxbus_url":"https://...","muxbus_token":"tok"}\007` | Makes an authenticated `POST /agentmux/reactive/poller/config` to reconfigure the cloud MuxBus poller URL and token (`termosc.ts`). | **Poller injection**: any terminal program can redirect the srv's outbound polling to an attacker-controlled endpoint. The route requires `X-AuthKey`. |
-| `A` | `\033]16162;A;{}\007` | Sets `shell:state = "ready"` in block RT info | State metadata injection |
-| `C` | `\033]16162;C;{"cmd64":"<b64>"}\007` | Sets `shell:state = "running-command"`, decodes `cmd64` → `shell:lastcmd` | Last-command display |
-| `D` | `\033]16162;D;{"exitcode":0}\007` | Sets `shell:lastcmdexitcode` | Exit code display |
-| `I` | `\033]16162;I;{"inputempty":true}\007` | Sets `shell:inputempty` | Input state |
-| `M` | `\033]16162;M;{"shell":"bash","shellversion":"5.2","uname":"Linux"}\007` | Sets `shell:type`, `shell:version`, `shell:uname` | Shell metadata |
-| `R` | `\033]16162;R;{}\007` | If in alternate screen buffer: writes `ESC[?1049l` to exit alternate screen | Screen reset |
+| Sub-command | Wire example | What the window does |
+|-------------|-------------|----------------------|
+| `E` | `\033]16162;E;{"AGENTMUX_AGENT_ID":"Alice"}\007` | Records the agent name the shell reports, to show it and register it. It is never written to the pane's environment, and a pane that already has an identity there keeps it. A report without a name clears it. |
+| `R` | `\033]16162;R;{}\007` | If the terminal is in the alternate screen buffer, leaves it |
+| `A`, `C`, `D`, `I`, `M` | `\033]16162;A;{}\007` | Accepted and ignored |
 
 ### Shell Integration Deployment
 
@@ -686,7 +685,7 @@ No CSP header is configured.
 - Intercept network traffic
 - Modify DOM
 
-**Note:** `no_sandbox: 1` is set in CEF settings (`crates/cef/src/lib.rs`), which means the Chromium renderer processes run without the OS sandbox. This widens the blast radius of any renderer compromise.
+**Note:** the renderer processes run in Chromium's sandbox by default (`crates/cef/src/lib.rs`). It is off when `AGENTMUX_UNSAFE_NOSANDBOX=1` is set, when you choose to continue without it in the Linux dialog, on macOS for a build run outside its app bundle, and in a build made without the `sandbox` feature.
 
 ### Internal Use
 
@@ -694,24 +693,26 @@ None in the app. The Browser DOM API (Channel G) drives CDP in-process (see Chan
 
 ---
 
-## 12. IPC Token and Auth Key — Lifecycle and Leak Surface
+## 12. Tokens and keys
 
-There are two distinct secrets:
+| Secret | Who uses it | Lasts |
+|--------|-------------|-------|
+| Window token (`ipc_token`) | The window, on `POST /ipc` (Channel A) and `/agentmux/browser/*` (Channel G) | One host start |
+| Forwarding token | A second launch, on `POST /ipc` | One host start |
+| Instance auth key (`auth_key`) | `X-AuthKey` on HTTP routes | One launch |
+| Window credential | The window, on the service route (Channel F) | One server start |
+| Ticket | One `/ws` connection (Channel E) | Ten seconds, used once |
 
-| Secret | Name in code | Where generated | Who uses it | Scope |
-|--------|-------------|-----------------|-------------|-------|
-| `ipc_token` | `state.ipc_token` | Random UUID, host startup | `POST /ipc` (Channel A) and `POST /agentmux/browser/*` (Channel G) | Per-host-process |
-| `auth_key` | `state.auth_key` (host); `AppState.auth_key` (srv) | Random UUID, srv startup; passed to host via env or backend-info | `/ws?authkey=` (Channel E) and `X-AuthKey` (Channel F) | Per-srv-process |
+Agents have credentials of their own: see the [trust model](/security/trust-model/#the-auth-key-and-an-agents-credential).
 
-### Leak Vectors
+### Where they are kept
 
-| Vector | Leaks | Condition |
-|--------|-------|-----------|
-| `ipc-port-<hash>` file (`<data_dir>/ipc-port-<hash>`) | `<port>:<ipc_token>` | Always (owner-readable, but data dir may have lax permissions on some installations) |
-| `authkey.dev` file (`<data_dir>/authkey.dev`) | Both `ipc_token` and `auth_key`, plus both endpoint addresses | Dev mode only (`AGENTMUX_DEV=1`); file is chmod 0600 (Unix) / DACL-restricted (Windows) (`dev_authfile.rs`) |
-| Renderer URL query string | `ipc_token` via `?ipc_token=<token>` (if frontend embeds it in the URL on load) | Visible in process arguments, browser history, `Referer` headers |
-| WS URL query string | `auth_key` via `?authkey=<key>` | Visible in server access logs (`crates/srv/src/server/auth.rs`) |
-| `get_auth_key` IPC command | `auth_key` | Any caller that already holds `ipc_token` — no additional gate |
+| Place | Holds | Notes |
+|-------|-------|-------|
+| `<data_dir>/ipc-port-<hash>` | The port and the forwarding token | Owner-only |
+| `<data_dir>/authkey.dev` | The auth key, window token, window credential and endpoint addresses | Dev builds only; owner-only |
+| The window's page URL | The window token | The page removes it from the address once it has read it |
+| `get_auth_key` command | Returns the auth key | Needs the window token |
 
 ### `authkey.dev` File Contents
 
@@ -723,6 +724,7 @@ There are two distinct secrets:
   "ws_endpoint": "127.0.0.1:<port>",
   "ipc_endpoint": "127.0.0.1:<port>",
   "ipc_token": "<uuid>",
+  "window_key": "<key>",
   "service_path": "/agentmux/service",
   "file_path": "/agentmux/file",
   "instance": "v<version>",
@@ -801,29 +803,26 @@ There is no sub-module or feature-flag separation between launcher-domain and sr
 
 The variables srv puts in a pane's environment, who sets them and which are kept from the instance's own environment are in [Environment variables](/internals/env-vars/).
 
-The pane allow-list (`PANE_ENV_KEEP` in `crates/srv-core/src/backend/pane_env.rs`) decides which `AGENTMUX_*` variables reach a pane, and `AGENTMUX` is always set to `1`. The OSC 16162 `E` command can still write keys into a block's `cmd:env` (section 10).
+The pane allow-list (`PANE_ENV_KEEP` in `crates/srv-core/src/backend/pane_env.rs`) decides which `AGENTMUX_*` variables reach a pane, and `AGENTMUX` is always set to `1`.
 
 `AGENTMUX_AGENT_COLOR` and `AGENTMUX_AGENT_TEXT_COLOR` are decommissioned: nothing injects or reads them, and the pane border uses the agent's persisted `ui:color`.
 
 ---
 
-## 16. Security Findings Cross-Reference
+## 16. Security properties
 
-This section maps the security findings to the specific code locations documented above.
+| Property | Where |
+|----------|-------|
+| The `ipc-port` file holds only the forwarding token, readable by its owner only | `crates/cef/src/ipc_forward/` |
+| In a released desktop app, the instance auth key opens neither the app's WebSocket nor its service methods | `crates/srv/src/server/channel_policy.rs` |
+| `get_env` refuses a name that contains `KEY`, `SECRET`, `TOKEN`, `PASSWORD`, `PASSWD`, `CREDENTIAL` or `AUTH` | `crates/cef/src/commands/platform.rs` |
+| `/agentmux/browser/eval` only reads: it can't change the page, or read cookies or stored values | `read_script.rs`, `page_gate.rs` |
+| Terminal output can't write a pane's environment | `frontend/app/view/term/termosc.ts` |
+| The Chromium sandbox is on by default (the exceptions are in section 11) | `crates/cef/src/lib.rs` |
+| The server answers browser requests only from loopback origins | `crates/srv/src/server/routes.rs` |
 
-| Finding | Location | Impact | Mitigation status |
-|---------|----------|--------|-------------------|
-| **`ipc_token` leaks via ipc-port file** | `crates/cef/src/lib.rs` writes `port:token` to `<data_dir>/ipc-port-<hash>` | Any process that can read data dir obtains both port and token; can drive Channel A and G fully | File permissions not explicitly restricted (unlike `authkey.dev`). The launcher reads it for single-instance forwarding. |
-| **`ipc_token` leaks via renderer URL query** | Frontend's load-time URL (its source is not read in this catalog) | Token in browser history, `Referer`, process arguments | Not mitigated in code seen |
-| **`authkey.dev` leaks both tokens (dev mode)** | `dev_authfile.rs`; written when `AGENTMUX_DEV=1` | Full API access with both `ipc_token` and `auth_key` | File is chmod 0600 / owner DACL. Dev-only. |
-| **`get_auth_key` IPC command returns srv auth key** | `ipc.rs` | Any renderer holding `ipc_token` can obtain `auth_key` (srv-side token) | No separate gate; design intentional (renderer needs both) |
-| **`get_env` returns any env var** | `platform.rs`; `ipc.rs` | Renderer can extract `AWS_SECRET_ACCESS_KEY`, `GITHUB_TOKEN`, etc. from the host process environment. Requires `ipc_token`. | No allowlist or blocklist enforced |
-| **`/agentmux/browser/eval` reads open pages** | `read_script.rs`, `page_gate.rs` | A caller with `ipc_token` can read what a browser pane shows, within the limits above. It can't change the page or read cookies or stored values. | Auth: `ipc_token` required. Read-only mode, 8,000 characters, 2 seconds. |
-| **OSC 16162 `E` injects env keys into block meta** | `termosc.ts` | Any program in the PTY can write arbitrary keys into `cmd:env`. Those keys are injected into future child process environments by `shell.rs`. | No key allowlist. No value validation. |
-| **OSC 16162 `X` reconfigures srv poller** | `termosc.ts` | Any terminal program can set the srv's outbound polling URL/token | `auth_key` required from the renderer. |
-| **`CorsLayer::permissive()` on host IPC server** | `ipc.rs` | Any Origin accepted on `http://127.0.0.1:<ipc_port>`. Web pages from the renderer's browsed sites can make preflight-free requests if they guess/obtain the port and token. | Not mitigated. Srv has been narrowed to loopback-only origins (`crates/srv/src/server/routes.rs`); host has not. |
-| **CDP port unauthenticated, when on** | `crates/cef/src/cdp_port.rs`, `crates/cef/src/lib.rs` | Any local process can enumerate targets, execute JS, capture screens, intercept network. | Off in release builds unless `AGENTMUX_CDP_PORT` opts in; on in dev builds. Web origins refused via `--remote-allow-origins`. No auth. `no_sandbox: 1` widens blast radius. |
-| **No CSP on any route** | `ipc.rs`, `crates/srv/src/server/mod.rs` | XSS in the main window or a browser pane has no Content-Security-Policy barrier. | Not mitigated. |
-| **`no_sandbox: 1` in CEF settings** | `crates/cef/src/lib.rs` | Renderer processes run without OS sandbox. Renderer compromise can access host filesystem and processes directly. | Required for current platform support; documented limitation. |
-| **WS authkey in query string** | `crates/srv/src/server/auth.rs` | `auth_key` in URLs, logs, `Referer`. Intentional WS-only exception (browser WS API cannot set custom headers). | Accepted on the `/ws` route only. |
+Limits to know:
 
+- While the remote-debugging port is on, it has no authentication (section 11).
+- The host's IPC server accepts any origin; the bearer token is what admits a request.
+- No Content-Security-Policy header is set.
