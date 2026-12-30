@@ -518,7 +518,7 @@ A skill reaches the agents it is bound to and the agents its reach covers: every
 
 See [Skills](/memory/#skills) for when to use a skill instead of Global Memory, and how binding works:
 
-![Mind → Skills: the skill list, with + New skill, Import a skill… and Agents and skills](../../assets/screenshots/memory/memory-skills.png)
+![Mind → Skills: the skill list, with + New skill, Import a skill…, Browse the catalog and Agents and skills above it](../../assets/screenshots/memory/memory-skills.png)
 
 AgentMux writes skills into the agent's working directory as Claude Code slash commands (`.claude/commands/`) and skills (`.claude/skills/`), so they take effect for Claude Code agents (`crates/srv-core/src/backend/agent_config.rs`, `build_config_files`).
 
