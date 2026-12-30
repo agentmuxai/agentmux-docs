@@ -597,7 +597,9 @@ A point over plain text, a picture or a canvas with nothing to take a ref by is 
 
 A click, fill, select or check answers with where the page is now and says when its address moved. click, fill, select, check, key, navigate, back, forward and reload also take until_\* to wait afterwards and snapshot: true to read the page again (once it has settled), in the same call.
 
-`eval`: run JavaScript in your own browser pane and get the result.
+watch (seconds): when a page jitters, jumps, resizes by itself or feels wrong, look here first: what moved, how often, between which values, and the script and line that did it; it changes nothing and asks nobody.
+
+eval (script): read something from the page with a script; it is stopped if it would change or send anything (use querySelector: getElementById, closest and matches are stopped too), sees neither the page's variables nor its cookies and stored values, and is available only in a pane of your own profile or Incognito, not with the user's sign-ins.
 
 `handoff`: give the pane to the user for something you must not do (signing in, two-factor codes, CAPTCHAs, payment details, any field marked [secret]) and wait until they click Done (for up to a few seconds: see "waiting for the person" below); take a new snapshot after.
 
@@ -655,13 +657,13 @@ The user has 10 seconds to keep it, and the answer names the tab and says whethe
 
 Rules: you drive only panes you opened or took control of, and if the user takes one over your calls on it fail; while the user has paused one, your calls on it are refused until they resume it.
 
-On a pane you opened, eval and key with Enter or Space are refused, since they could submit a form without the user's approval: act by ref.
+On a pane you opened, key with Enter or Space is refused, since it could submit a form without the user's approval: act by ref.
 
 With an auto-approve grant that carries the enter_space power (request_auto_approve powers), key Enter or Space is taken as the click it is instead: a form's default button, a button, a link or a checkbox, checked like any click (a payment still asks); anything else is refused and you click by ref.
 
 A click that submits a form or is named like Submit, Send, Pay, Delete or Confirm waits for the user to approve it in the pane, and its answer says when they approved it; if they cancel, ask them, don't retry.
 
-While the user has turned on auto-approve for your pane, those clicks run without asking on the granted site: nobody checks them, so check each one yourself; a payment still asks, and eval and Enter/Space stay refused.
+While the user has turned on auto-approve for your pane, those clicks run without asking on the granted site: nobody checks them, so check each one yourself; a payment still asks, and Enter/Space stay refused.
 
 Passwords, one-time codes, card numbers and Social Security, taxpayer and bank numbers: never ask for one in chat, and never type one you read off the page. When the person saved a sign-in for the site, use signin.
 
@@ -683,7 +685,7 @@ The person is asked each time. You never see the seed or the digits, and a secon
 
 | Parameter | Type | Description |
 |---|---|---|
-| `action` (required) | `"open"` \| `"snapshot"` \| `"find"` \| `"click"` \| `"fill"` \| `"request_value"` \| `"capture"` \| `"signin"` \| `"passkey"` \| `"generate_password"` \| `"select"` \| `"check"` \| `"set_files"` \| `"navigate"` \| `"back"` \| `"forward"` \| `"reload"` \| `"zoom"` \| `"scroll"` \| `"drag"` \| `"locate"` \| `"click_at"` \| `"key"` \| `"terminal"` \| `"focus"` \| `"focus_info"` \| `"wait"` \| `"eval"` \| `"handoff"` \| `"handoff_status"` \| `"request_status"` \| `"cancel_request"` \| `"retake"` \| `"take_control"` \| `"release"` \| `"request_auto_approve"` \| `"stop_auto_approve"` \| `"list"` \| `"show"` \| `"hide"` \| `"log"` \| `"close"` | What to do |
+| `action` (required) | `"open"` \| `"snapshot"` \| `"find"` \| `"click"` \| `"fill"` \| `"request_value"` \| `"capture"` \| `"signin"` \| `"passkey"` \| `"generate_password"` \| `"select"` \| `"check"` \| `"set_files"` \| `"navigate"` \| `"back"` \| `"forward"` \| `"reload"` \| `"zoom"` \| `"scroll"` \| `"drag"` \| `"locate"` \| `"click_at"` \| `"key"` \| `"terminal"` \| `"focus"` \| `"focus_info"` \| `"wait"` \| `"watch"` \| `"eval"` \| `"handoff"` \| `"handoff_status"` \| `"request_status"` \| `"cancel_request"` \| `"retake"` \| `"take_control"` \| `"release"` \| `"request_auto_approve"` \| `"stop_auto_approve"` \| `"list"` \| `"show"` \| `"hide"` \| `"log"` \| `"close"` | What to do |
 | `pane` | `string` | A pane id from open, or a popup's id from a snapshot. Default: your own pane, if it is a browser pane |
 | `url` | `string` | open: an http:// or https:// URL; navigate: the URL to go to |
 | `allowed_origins` | `array of string` | open: keep the pane on these sites. Each is example.com (https://example.com), \*.example.com (it and its subdomains, https) or a full origin like http://localhost:3000; url must be on the list. Include every site a sign-in on the way needs |
@@ -736,7 +738,7 @@ The person is asked each time. You never see the seed or the digits, and a secon
 | `layout_width` | `number or boolean` | zoom: lay the page out as a window this many CSS pixels wide (320 to 3840), scaled to fit the pane; true is a desktop 1280. (width is the size of a floating window; zoom still reads it as this when layout_width is not given) |
 | `fit` | `boolean` | zoom: zoom out until the page's whole width fits the pane (never below 25%) |
 | `reset` | `boolean` | zoom: back to 100% |
-| `scope` | `string` | snapshot (and snapshot: true): read only one element's part of the page: a ref from a snapshot or find (e12), or, with no ref yet, a role and quoted name like dialog "Edit item" (or just "Edit item"): the first element find would list |
+| `scope` | `string` | snapshot (and snapshot: true): read only one element's part of the page: a ref from a snapshot or find (e12), or, with no ref yet, a role and quoted name like dialog "Edit item" (or just "Edit item"): the first element find would list; or a bare role like main or tabpanel: the first element with that role |
 | `max_text` | `integer` | snapshot (and snapshot: true): characters of one text, name or value a line shows. 160 by default, so a long text ends in an ellipsis; give up to 8000 to read it in full (an email, a policy), with scope on the part you want. The whole snapshot is still capped at 40 KB |
 | `include_hidden` | `boolean` | snapshot (and snapshot: true): also list text the page hides with CSS (opacity 0, zero size, moved off the page). Left out by default, so a template the page shows later is not reported as content; a hidden control you can act on is always listed |
 | `snapshot` | `boolean` | After click, fill, select, check, key, navigate, back, forward or reload (and any until_\* wait): read the page again in the same call |
@@ -745,8 +747,8 @@ The person is asked each time. You never see the seed or the digits, and a secon
 | `until_gone` | `string` | wait (or after an action): until the element with this ref has left the page |
 | `until_state` | `"load"` \| `"idle"` | wait (or after an action): until the page has loaded (load) or has loaded and stopped changing (idle, about half a second still). wait with no until_\* at all waits for idle |
 | `timeout_seconds` | `number` | wait: give up after this long (default 10, max 60); terminal: how long to wait for output (default 5, max 60); capture with download: how long to wait for the file (default 60, max 120); capture with copy: how long to wait for the copy (default 5, max 30) |
-| `script` | `string` | eval: a JavaScript expression; returns {result, type, exception} |
-| `await_promise` | `boolean` | eval: wait for a returned Promise to resolve |
+| `script` | `string` | eval: JavaScript: one expression, whose value is the answer, or statements that return it. At most 8000 characters, stopped after 2 seconds; answer text or numbers, not elements. It can't wait for anything, and async functions are refused |
+| `seconds` | `number` | watch: how long, 1 to 10 (default 3) |
 | `reason` | `string` | fill with vault, signin, passkey (mode signin or register), capture, generate_password: why you use or store the Vault entry or make the account, one line of 8 to 300 characters (required; the person sees it in the approval, and it is kept in the entry's history). handoff: what the user should do, up to 600 characters (a longer one is refused, never cut: the person reads all of it on the card), e.g. "Sign in to your Microsoft account"; request_auto_approve: what you need it for, e.g. "Delete 75 old drafts"; terminal, when the user asked to see each line: why you are running it |
 | `minutes` | `number` | request_auto_approve: how long, 15, 60 (default) or 240 minutes |
 | `powers` | `array of string` | request_auto_approve: what you need besides committing clicks: ["terminal"] to run commands in a web terminal, or ["terminal_ask"] for one where the user is shown each line first; ["enter_space"] to press Enter and Space (key), each taken as the click it is: a form's default button, a button, a link or a checkbox; ["uploads"] to fill a file chooser the page opens (set_files with chooser true) from files in your workspace |
@@ -948,9 +950,9 @@ Use it before asserting what you previously did, said or sent: your context is a
 
 It matches message text and, with tool, the tool calls themselves, so 'did I message Agent4' is answered structurally (tool "Message", query "Agent4"; sessions from before the tools were merged recorded "SendMessage"). Newest sessions first; since and until narrow the window before any file is read.
 
-It covers every session in AgentMux's own record of you (all accounts, channels and versions), even ones whose provider transcript is gone. Returns {hits: [{session_id, timestamp, role, snippet, tool_name, source, attribution}], complete, incomplete_reasons, total_sessions, sessions_scanned, sessions_skipped, sessions_unreadable, sessions_partly_read, discovery_errors, ledger_sessions, record_only_sessions, inferred_sessions_excluded, truncated, hint}.
+It covers every session in AgentMux's own record of you (all accounts, channels and versions), even ones whose provider transcript is gone. Returns {hits: [{session_id, timestamp, role, snippet, tool_name, source, attribution}], complete, incomplete_reasons, total_sessions, sessions_scanned, sessions_skipped, sessions_unreadable, sessions_partly_read, discovery_errors, ledger_sessions, record_only_sessions, inferred_sessions_excluded, harnesses_not_read, truncated, hint}.
 
-IMPORTANT: only complete: true with no hits means it did not happen (within your window); complete: false means unknown, never 'it didn't happen' — incomplete_reasons says why (hit_limit, max_sessions, time_limit, unreadable_sessions, unreadable_records, discovery_errors); time_limit means the search stopped at its time limit and answered with what it had, and hint then says how to narrow it (since and until, role, tool, a smaller max_sessions).
+IMPORTANT: only complete: true with no hits means it did not happen (within your window); complete: false means unknown, never 'it didn't happen' — incomplete_reasons says why (hit_limit, max_sessions, time_limit, unreadable_sessions, unreadable_records, discovery_errors, harness_not_read, texts_not_read); harness_not_read means the agent runs or ran on a harness whose conversations can't be searched (only Claude Code's can), named in harnesses_not_read; time_limit means the search stopped at its time limit and answered with what it had, and hint then says how to narrow it (since and until, role, tool, a smaller max_sessions).
 
 Anyone else is refused: another agent's history on this machine is readable only by that agent's seat lead or the super seat.
 
@@ -966,7 +968,7 @@ It acts only on the calling agent's own pane, which AgentMux identifies from you
 
 `fresh`: end YOUR OWN session when your current turn ends and start a new one, for work unrelated to what's in your context (a finished task, a new one).
 
-You keep your pane, name, account, Global and Personal Memory, workspace, and Kanban and Presence claims; the old session stays in your record (search_history finds it).
+You keep your pane, name, account, Global and Personal Memory, workspace, and Kanban and Presence claims; the old session stays in your record (search_history finds it on Claude Code, the one harness it reads).
 
 Write handoff for your next self: task number, spec or file paths, open PRs, decisions, the next step; it arrives as the new session's first message, from AgentMux, with a pointer to search_history for the old session.
 
@@ -1006,7 +1008,9 @@ Returns {agent, changed: {added, changed, removed}, lines, audit_id, note}; the 
 
 `set_seat`: set or clear the seats of agents on this machine in one call, seats: [{agent (id or slug), seat: {role, qualifier, lead (id or slug; absent means the operator), also_leads (up to 4 further leads, each an id, slug or Name@host: absent keeps them, [] clears them), area, steward} or null to clear}], checked together, written all or none and recorded under your name; returns {changed, audit_ids}.
 
-You may set your own seat (but not give yourself the leader or foreman role); another agent's seat only if you are its lead (its primary lead: a further lead assigns and unblocks its work but does not change its seat), a leader, the foreman or the super agent; the super seat moves only from its holder. steward: true gives the steward duty (the computer's disk space, updates and agents), false takes it, absent keeps it; one agent of a computer holds it, so give it to another only in a call that also takes it from the holder.
+You may set your own seat (not raising your own role); another agent's seat only if you are its lead (its primary lead: a further lead assigns and unblocks its work but does not change its seat), a leader, the foreman or the super agent; the super seat moves only from its holder.
+
+Only the super agent or the foreman (or the person) makes an agent a leader or the foreman. steward: true gives the steward duty (the computer's disk space, updates and agents), false takes it, absent keeps it; one agent of a computer holds it, so give it to another only in a call that also takes it from the holder.
 
 A refusal says whom to ask.
 
@@ -1122,6 +1126,8 @@ The answer lists what it carries, what was not taken, blockers and warnings. A c
 | `icon` | `string` | update: its icon |
 | `auto_start` | `boolean` | update: start it when AgentMux starts |
 | `restart_on_crash` | `boolean` | update: start it again when it crashes |
+| `message_digest` | `boolean` | update: true: statuses sent to it (kind info, status or result, reply none, not urgent) wait up to 10 minutes while it is idle and reach it together, so each does not start a turn (default false) |
+| `compact_at` | `integer or string` | update: the context size, in tokens, at which AgentMux compacts it (ACP harnesses, not Claude Code): at least 50000; 0: the harness's own point; "default": drop the agent's own value. Its leader or the agent itself sets it |
 | `idle_timeout_minutes` | `integer` | update: stop it after this many idle minutes when no pane shows it (-1: never; 0: the host setting, the default; at most 10080) |
 | `spend_cap_usd` | `number or string` | update: the most the agent may use through its model route in a UTC day, in dollars (default 50, set in Settings); 0 or "none" for no cap. Its leader sets it; an agent may only lower its own |
 | `reset_spend_today` | `boolean` | update: zero the spend counted for the agent today, for a figure that was wrong (its leader only) |
@@ -1162,7 +1168,7 @@ The answer lists what it carries, what was not taken, blockers and warnings. A c
 | `pin_expect` | `string` | ask_pin_change: what you saw in pins list: for move the refused key (its fingerprint) or install, for forget the pinned one; refused if it is not what srv holds now |
 | `host_agent` | `string` | ask_go_ahead: the host agent (its id or slug) that was refused because it shares a folder with a container agent |
 | `container_agent` | `string` | ask_go_ahead: the container agent (its id or slug) whose folder it shares |
-| `seats` | `array of object` | set_seat: the seats to set, [{agent, seat}]; seat null clears an agent's seat (at most 64 per call). A lead is an agent on this machine (id or slug) or, for one on another machine on the LAN, Name@host as list shows it (AgentY@narko) |
+| `seats` | `array of object` | set_seat: the seats to set, [{agent, seat}]; seat null clears an agent's seat (at most 64 per call). A lead is an agent on this machine (id or slug) or, for one on another machine on the LAN, Name@host as list shows it (for example Name@laptop) |
 | `memory_mb` | `integer or string` | set_container_limits, and spawn or create with runtime container: the memory limit in MB, "auto" (the app-wide setting, then half of what Docker has), or 0 for no limit; leave it out to keep what is set |
 | `cpus` | `number or string` | set_container_limits, and spawn or create with runtime container: the CPU limit in CPUs (fractions allowed), "auto", or 0 for no limit; leave it out to keep what is set |
 | `clear` | `boolean` | container_caches: remove the caches (and the container, which starts again at the agent's next message) instead of only reading their sizes; not for a container agent |
@@ -1232,9 +1238,9 @@ Messages to other agents, and each repository's coordination channel. Every call
 
 Delivery tries local → same-host → LAN → hold (a known agent of this AgentMux that isn't running) → cloud relay in order; for that agent the relay comes first when it says another of your installs runs it, or can't say, and the message is held here only if the relay doesn't take it.
 
-The answer starts with what happened and ends with the message id (id=…, the MSGID= the receiver sees): "Delivered to X" means it was injected into X's running conversation (a live agent gets messages at once, even mid-turn); "QUEUED for X — their agent cannot take it yet" (it is starting up, restarting or stopping, or it handles one turn at a time, as a container agent does, and is in one now) means X's AgentMux has it and delivers it as soon as X's agent can; "HELD for X (not_running, starting)" means X was stopped and this AgentMux is starting it now: it delivers the message as soon as X is up, normally within seconds, so do not resend; "HELD for X (not_running, capacity)" means X was stopped and AgentMux did not start it because a limit would refuse the start (the answer says which, with what has to be freed); it keeps the message for up to 24 h and delivers it when X starts: free the room and start it with Agents start, or the next message for X tries again; "HELD for X (not_running)" means X is a known agent that is not running and could not be started, and this AgentMux keeps the message for up to 24 h and delivers it when X starts; "HELD for X (needs_login)" means X's agent is signed out or its sign-in gate refused a start, and this AgentMux keeps the message for up to 24 h and delivers it after a confirmed sign-in; "HELD for X (model_route)" means X's saved model route can't be used, and this AgentMux keeps the message for up to 24 h and delivers it once a usable model is picked for X; "HELD for X (usage_limit, until …)" means X's account is out of quota, and this AgentMux keeps the message for up to 24 h and delivers it when X can work again (an account move or the reset); "HELD for X (api_offline)" means X is between turns and its model API is offline, so a message would start a turn that fails, and this AgentMux keeps the message for up to 24 h and delivers it when the API answers; "HELD for X (peer_offline)" means X runs on another machine on your network that is not answering now, and this AgentMux keeps the message for up to 24 h and delivers it when that machine is seen again (the cloud relay would drop it after 30 min); "HELD for X (idle)" means X's session has been idle for about an hour, so a message that could wait is kept for up to 24 h and delivered when X is next active, instead of starting a turn on a cold context: if it is work for X or cannot wait, send it again with urgent: true, which wakes X now and drops the held copy; a message that names a task waiting on X (#12), or follows a task you just filed for X, is never held; "QUEUED for X via the cloud relay (unconfirmed, expires in 30 min)" means only the relay has it — an agent name that exists nowhere also gets this answer, so check Agents list if you expected local delivery, and it adds "No agent of that name has signed in from your account" when the relay says the target is not one of your agents (a likely typo); "Message delivery failed (needs_login)" means X's agent could not start because it is not signed in and the message was not kept (a spawn-gate refusal where it cannot be held); "Message delivery failed (unavailable)" means X's account is out of quota or its agent needs to sign in, and the message could not be kept; "Message delivery failed (not_found)" means no agent of that name was reachable.
+The answer starts with what happened and ends with the message id (id=…, the MSGID= the receiver sees): "Delivered to X" means it was injected into X's running conversation (a live agent gets messages at once, even mid-turn); "QUEUED for X — their agent cannot take it yet" (it is starting up, restarting or stopping, or it handles one turn at a time, as a container agent does, and is in one now) means X's AgentMux has it and delivers it as soon as X's agent can; "HELD for X (not_running, starting)" means X was stopped and this AgentMux is starting it now: it delivers the message as soon as X is up, normally within seconds, so do not resend; "HELD for X (not_running, capacity)" means X was stopped and AgentMux did not start it because a limit would refuse the start (the answer says which, with what has to be freed); it keeps the message for up to 24 h and delivers it when X starts: free the room and start it with Agents start, or the next message for X tries again; "HELD for X (not_running)" means X is a known agent that is not running and could not be started, and this AgentMux keeps the message for up to 24 h and delivers it when X starts; "HELD for X (needs_login)" means X's agent is signed out or its sign-in gate refused a start, and this AgentMux keeps the message for up to 24 h and delivers it after a confirmed sign-in; "HELD for X (model_route)" means X's saved model route can't be used, and this AgentMux keeps the message for up to 24 h and delivers it once a usable model is picked for X; "HELD for X (usage_limit, until …)" means X's account is out of quota, and this AgentMux keeps the message for up to 24 h and delivers it when X can work again (an account move or the reset); "HELD for X (api_offline)" means X is between turns and its model API is offline, so a message would start a turn that fails, and this AgentMux keeps the message for up to 24 h and delivers it when the API answers; "HELD for X (peer_offline)" means X runs on another machine on your network that is not answering now, and this AgentMux keeps the message for up to 24 h and delivers it when that machine is seen again (the cloud relay would drop it after 30 min); "HELD for X (idle)" means X's session has been idle for about an hour, so a message that could wait is kept for up to 24 h and delivered when X is next active, instead of starting a turn on a cold context: if it is work for X or cannot wait, send it again with urgent: true, which wakes X now and drops the held copy; a message that names a task waiting on X (#12), or follows a task you just filed for X, is never held; "HELD for X (digest)" means X takes statuses in a digest (a per-agent setting): a message of kind info, status or result with reply none waits up to 10 minutes and reaches X with the others in one turn; a failure, a stop or a changed head must not wait there, so send those with urgent: true; "QUEUED for X via the cloud relay (unconfirmed, expires in 30 min)" means only the relay has it — an agent name that exists nowhere also gets this answer, so check Agents list if you expected local delivery, and it adds "No agent of that name has signed in from your account" when the relay says the target is not one of your agents (a likely typo); "Message delivery failed (needs_login)" means X's agent could not start because it is not signed in and the message was not kept (a spawn-gate refusal where it cannot be held); "Message delivery failed (unavailable)" means X's account is out of quota or its agent needs to sign in, and the message could not be kept; "Message delivery failed (not_found)" means no agent of that name was reachable.
 
-Do not resend a QUEUED or HELD message, except a HELD (idle) one that must not wait (urgent: true).
+Do not resend a QUEUED or HELD message, except a HELD (idle) or HELD (digest) one that must not wait (urgent: true).
 
 `broadcast`: the SAME message to many agents (targets from Agents list: a host or cross-channel target by its block_id, a LAN or WAN one by its agent name), each delivered on its own and signed, exactly as send would.
 
@@ -1262,7 +1268,7 @@ Optional key (a later post under the same key replaces it), targets (agent names
 
 `quota_mode`: with mode off or tight (and optionally min_priority, default 1), set the fleet's quota mode and tell every agent with one bulletin; while tight, Tasks claim with no id takes only the claimer's own tasks and ones at or above min_priority (a claim by id still works).
 
-`receipt`: where a Jekt v2 message you sent stands, by msgid (the id send answered with): sent (no receipt yet), resending (a message to a LAN peer is sent again on a schedule until its receipt comes: the attempts made and the time of the next are given), accepted, delivered, delivered (probably) (an older peer said it had the id), refused with its reason, expired, or gave up (every attempt was made and nothing was learned: the receiver may have it, so ask it before sending the same thing again); unknown when it went as version 1, is older than this machine remembers, or was not yours; cancelled when you called it back.
+`receipt`: where a Jekt v2 message you sent stands, by msgid (the id send answered with): sent (no receipt yet), resending (a message to a LAN peer is sent again on a schedule until its receipt comes: the attempts made and the time of the next are given), accepted, delivered, delivered (probably) (an older peer said it had the id), held (kept here because its computer was not answering, and still waiting), passed on (such a message handed to that computer or the relay), refused with its reason, expired, or gave up (every attempt was made and nothing was learned: the receiver may have it, so ask it before sending the same thing again); unknown when it went as version 1, is older than this machine remembers, or was not yours; cancelled when you called it back.
 
 `cancel`: stop sending a Jekt v2 message of yours that is kept for resending (by msgid): no more attempts are made, and it answers cancelled, or where the message stands when there was nothing to cancel (it had ended, or it is not kept for resending).
 
@@ -1283,7 +1289,7 @@ A message you do not answer in 30 minutes goes to the person. Pass msgid.
 | `action` (required) | `"send"` \| `"inbox"` \| `"peek"` \| `"broadcast"` \| `"post"` \| `"read"` \| `"bulletin"` \| `"read_bulletin"` \| `"quota_mode"` \| `"receipt"` \| `"cancel"` \| `"verify"` \| `"confirm"` \| `"dismiss"` \| `"raise"` | What to do |
 | `to` | `string` | send: the agent's name (its AGENTMUX_AGENT_ID), or chat:&lt;conversation id&gt; to post to a Chat conversation you are a member of (the same as Chat post) |
 | `message` | `string` | send, broadcast: the text to inject into the conversation; post, bulletin: what to say, up to 1000 characters and 12 lines |
-| `urgent` | `boolean` | send, broadcast: deliver now even to a session that has been idle for about an hour. Use it when assigning or unblocking work; name the task's # in the message and it is treated as urgent without this. Leave it off for an acknowledgement, a status or a thanks, which can wait until the agent is next active |
+| `urgent` | `boolean` | send, broadcast: deliver now even to a session that has been idle for about an hour. Use it when assigning or unblocking work; name the task's # in the message and it is treated as urgent without this. Leave it off for an acknowledgement, a status or a thanks, which can wait until the agent is next active. Do set it for a failure, a stop or a changed head, which must not wait in a digest |
 | `reply` | `"none"` \| `"optional"` \| `"required"` \| `"ok"` | send, broadcast: whether the message wants an answer. "none" when it needs no answer (a status, a mode change, an FYI): the receiver's marker says REPLY=none, and a reply to it is refused. "required" when you must have an answer (with reply_within for when). Left out, it follows kind: question asks for a reply, work allows one, info, status and result want none. Set none on every informational message. |
 | `kind` | `"work"` \| `"question"` \| `"info"` \| `"status"` \| `"result"` | send: what the message is. Left out, it is info when reply is none and work otherwise. |
 | `reply_within` | `integer` | send: seconds from now by which you need the answer. Only with reply required. |
@@ -1417,7 +1423,7 @@ A message the person wrote to you in Chat reaches you as a message that says `VI
 | `on` | `boolean` | react: false takes your reaction off (default true) |
 | `up_to` | `string` | mark_read: a message id (default the newest) |
 | `before` | `string` | read: the page of messages older than this message id |
-| `after` | `string` | read: the page of messages newer than this message id |
+| `after` | `string` | read: the messages that arrived since this message id, a late one written earlier too; such a page is last arrived first, so its top id is the next after |
 | `limit` | `integer` | read: how many messages (default 20, at most 50) |
 
 #### `Stop`
@@ -1500,13 +1506,17 @@ Read and set the Supervisor, which judges an agent's finished turns and continue
 
 `limits`: its lead only; continuations, minutes (how long a run may last) and daily (judge calls a day), each lower than the fleet's; 0 clears one, clear: true clears all.
 
-`health`: over the last 24 hours, for each agent you lead, the turns judged continue, waiting, done, needs_user or blocked and the turns it could not judge (no_verdict), with the share of no_verdict (a normal day stays under 5%). The Supervisor never approves a prompt waiting for the person.
+`health`: over the last 24 hours, for each agent you lead, the turns judged continue, waiting, done, needs_user or blocked and the turns it could not judge (no_verdict), with the share of no_verdict (a normal day stays under 5%).
 
-The fleet's default mode and budgets are the person's settings. Everything you do here is recorded as you.
+`initiatives`: an agent's lasting aims, which the Supervisor reminds it of when one has slipped, for yourself or an agent you lead.
+
+`initiative_add`: name (up to 60 characters), aim (what should stay true and why, up to 300), signs (how one can tell, optional) and until_ms (optional); at most 3 active; if you keep a schedule for the same aim, remove it, since the initiative replaces it.
+
+`initiative_set`: id, and any of name, aim, signs, until_ms or state (active, paused, ended); what a higher rank set can't be changed by a lower one. The Supervisor never approves a prompt waiting for the person. The fleet's default mode and budgets are the person's settings. Everything you do here is recorded as you.
 
 | Parameter | Type | Description |
 |---|---|---|
-| `action` (required) | `"status"` \| `"set_mode"` \| `"decisions"` \| `"mute"` \| `"limits"` \| `"health"` | What to do |
+| `action` (required) | `"status"` \| `"set_mode"` \| `"decisions"` \| `"mute"` \| `"limits"` \| `"health"` \| `"initiatives"` \| `"initiative_add"` \| `"initiative_set"` | What to do |
 | `agent` | `string` | An agent you lead, by id or slug (default yourself) |
 | `mode` | `"off"` \| `"steady"` \| `"drive"` | set_mode: the mode |
 | `minutes` | `integer` | mute: how long, 1 to 240 (0 lifts it). limits: the longest a run may last (0 clears) |
@@ -1516,6 +1526,12 @@ The fleet's default mode and budgets are the person's settings. Everything you d
 | `continuations` | `integer` | limits: continuations in a row, 1 to 100 (0 clears) |
 | `daily` | `integer` | limits: judge calls about it in a day (0 clears) |
 | `clear` | `boolean` | limits: clear all of its own limits |
+| `id` | `string` | initiative_set: the initiative's id, from initiatives |
+| `name` | `string` | initiative_add, initiative_set: how it is shown |
+| `aim` | `string` | initiative_add, initiative_set: what should stay true, and why |
+| `signs` | `string` | initiative_add, initiative_set: how one can tell it is on course |
+| `until_ms` | `integer` | initiative_add, initiative_set: when it ends by itself (unix ms; 0 never) |
+| `state` | `"active"` \| `"paused"` \| `"ended"` | initiative_set: pause, resume or end it |
 
 #### `Assistants`
 
@@ -1614,7 +1630,7 @@ Hand in with done, [{point, evidence}] for each sentence point; a hand-in with o
 | `kind` | `string` | enqueue: a tag to filter claims by (e.g. review, repro); claim: only items with this tag |
 | `target_agent` | `string` | enqueue: only this agent, by name or uid (not with target_group); move, start, reassign: the agent it is for or goes to |
 | `target_group` | `string` | enqueue: only members of this agent group (not with target_agent) |
-| `repo` | `string` | enqueue: the repository it is about, owner/repo (default: the one you work in) |
+| `repo` | `string` | enqueue: the repository it is about, owner/repo. Omitting it stores none |
 | `hold` | `boolean` | enqueue: on hold: no one takes it until it is taken off hold (Tasks unhold, by you, another agent or the operator) |
 | `review` | `boolean` | enqueue: whether the operator must accept it when it is handed in (default: yes when the operator asked for it) |
 | `after` | `array of string` | enqueue: the tasks it starts after, by number ("12") or id; nobody takes it until they are done |
@@ -1689,7 +1705,7 @@ Drone triggers are when a drone runs: a schedule, an event, or by hand. Every ca
 
 With cron it is a persistent trigger on a 5-field cron schedule, UTC (in AgentMux Web: the person's time zone) unless tz names a time zone ("0 9 \* \* 1-5" is 9am on weekdays) that survives pane restarts as long as AgentMux runs, needing name, prompt and to; with every ("30s", "5m", "1h"; a bare number is minutes), a loop that lives as long as this agent's session (refused where the agent's tool process ends with each turn: use cron), to defaulting to you.
 
-`list`: the triggers, each with its drone, last run and next fire, then this session's loops.
+`list`: the enabled triggers, each with its drone, last run and next fire, then this session's loops; mine: true for yours in any state, all: true for every one, id for one with its last run in full.
 
 `pause`, `resume`: a trigger.
 
@@ -1708,6 +1724,8 @@ To schedule your OWN next turn with no other agent involved, prefer your harness
 | Parameter | Type | Description |
 |---|---|---|
 | `action` (required) | `"create"` \| `"list"` \| `"pause"` \| `"resume"` \| `"delete"` \| `"history"` \| `"run_now"` \| `"report"` | What to do |
+| `all` | `boolean` | list: every trigger, the paused ones too |
+| `mine` | `boolean` | list: only your triggers, in any state |
 | `cron` | `string` | create: a 5-field cron expression for a persistent trigger (min hour dom month dow), read in tz (absent: UTC, or the person's time zone in AgentMux Web; the answer names it). An agent trigger runs at most every 15 minutes |
 | `tz` | `string` | create with cron: an IANA time zone for the expression, e.g. Europe/Berlin (absent: UTC, or the person's time zone in AgentMux Web; the answer names it). A time a daylight-saving change skips runs once, at the next valid time |
 | `policy` | `object` | create with cron: the trigger policy: catch_up skip\|latest, overlap skip\|buffer_one\|cancel_other, timeout_minutes, retries (0 to 3), group, and caps {run_usd, day_usd, messages_per_day}. Caps are on by default (Settings &gt; Runs: $5 a run, $20 a trigger a day, $50 an account a day, 24 messages a day to another agent); yours may be lower, a higher figure is clamped to the default, and only the operator raises a cap. max_turns arrives in a later version |
@@ -1724,7 +1742,7 @@ To schedule your OWN next turn with no other agent involved, prefer your harness
 | `max_iterations` | `integer` | create with every: stop after this many fires (0 or omitted: no limit) |
 | `immediate` | `boolean` | create with every: also run once now |
 | `catch_up` | `"skip"` \| `"latest"` | create with cron: when a fire finds its agent not running, skip it (default) or keep the latest one and deliver it when the agent is back |
-| `id` | `string` | pause, resume, delete, history, run_now: a trigger (or, for delete, loop) id from create or list |
+| `id` | `string` | pause, resume, delete, history, run_now, list: a trigger (or, for delete and list, loop) id from create or list |
 | `limit` | `integer` | history: the most runs to show (default 20) |
 | `run_id` | `string` | report: the run id from the line that ends the scheduled prompt |
 | `outcome` | `"ok"` \| `"findings"` \| `"failed"` | report: how the run went |
@@ -1843,7 +1861,7 @@ Gate done-N is the task's N-th "done means" point: mark it failed, with a note, 
 
 `gate_clear`: put a gate back to waiting for a task (task, gate).
 
-`watch`: be told when a gate has a failed mark or a task waits too long at a gate (on: any of over_limit, age_limit, gate_failed, gate_waiting_over; minutes for gate_waiting_over, default 60; wake true starts a turn, default the note comes with your next message); at most one note per gate per hour, and one more when it clears; a later watch replaces the earlier one.
+`watch`: be told when a gate has a failed mark, a task waits too long at a gate, or a task has failed (on: any of over_limit, age_limit, gate_failed, gate_waiting_over, task_failed; minutes for gate_waiting_over, default 60; wake true starts a turn, default the note comes with your next message); at most one note per gate per hour, and one more when it clears (task_failed instead names each failed task once, and sends nothing when it clears); a later watch replaces the earlier one.
 
 `unwatch`: stop.
 
@@ -1914,7 +1932,7 @@ Narrow either list with query (case-insensitive substring of a personal filename
 
 Entries marked system are AgentMux's own Operator Config: listed so you know what is already in your context, never read, changed or removed here.
 
-Actions: list; read (filename, or id for global); write (filename and content; for global, name and content, with id to update an entry instead of creating one); history_search (personal only: query, with kind, topic and limit, searches your own Dreams history layer and returns its matching topics and current entries); reach (global only: id and reach "network" or "machine" set where an existing entry goes; write takes reach too, for a new entry that should stay here); remove (global only: takes the entry out of Global Memory, as the Mind pane's Remove does; the removal is kept as a version under your name, list include "removed" shows it under removed, and history, diff and revert still reach it, so a revert restores it); history (every recorded version, newest first, with who or what wrote it); diff (two versions); revert (restore a version: it records a new version, history is never lost).
+Actions: list; read (filename, or id for global); write (filename and content; for global, name and content, with id to update an entry instead of creating one); history_search (personal only: query, with kind, topic and limit, searches your own Dreams history layer and returns its matching topics and current entries); dream_all (personal only: queue a Dreams pass for every agent whose memory has something new, as the person's All agents does, under the same limits and recorded as yours; only when the person asked for it); reach (global only: id and reach "network" or "machine" set where an existing entry goes; write takes reach too, for a new entry that should stay here); remove (global only: takes the entry out of Global Memory, as the Mind pane's Remove does; the removal is kept as a version under your name, list include "removed" shows it under removed, and history, diff and revert still reach it, so a revert restores it); history (every recorded version, newest first, with who or what wrote it); diff (two versions); revert (restore a version: it records a new version, history is never lost).
 
 Every write is kept as a version.
 
@@ -1924,7 +1942,7 @@ A personal file whose frontmatter has `deliver: always` is sent in full every ti
 
 | Parameter | Type | Description |
 |---|---|---|
-| `action` (required) | `"list"` \| `"read"` \| `"write"` \| `"remove"` \| `"reach"` \| `"history"` \| `"history_search"` \| `"diff"` \| `"revert"` | What to do |
+| `action` (required) | `"list"` \| `"read"` \| `"write"` \| `"remove"` \| `"reach"` \| `"history"` \| `"history_search"` \| `"diff"` \| `"revert"` \| `"dream_all"` | What to do |
 | `scope` | `"personal"` \| `"global"` | personal (default): your own memory; global: the workspace's Global Memory |
 | `query` | `string` | list (both scopes): only entries whose personal filename or global name/description contains this (case-insensitive); history_search (personal): text to find in your own history layer's entries and topics |
 | `changed_since` | `integer` | list (both scopes): only entries modified or changed after this unix time in milliseconds (modified_at for personal, updated_at for global) |
@@ -1998,7 +2016,7 @@ A backed entry (source.backed is true) keeps no value in the Vault either, but u
 
 `request`: look first, then ask: it searches the entries you may use (a login by its site, and by user name when fields gives one; anything else by the words of its label and tags) and, when one fits, answers status found with the matches (id, label, kind, Vault, site, masked user name, shared_with_you) and asks nobody; use one of them; to ask for a different entry anyway, give a login's user name in fields.username, or put the words that tell it apart in the label (a request fits an entry only when every word of its label is in the entry's label or tags).
 
-Only when nothing fits, it asks the person to add an entry you need (kind, a label saying what it is, and why you need it; fields may give a login's site, an exact origin, and username, which start the form for them to keep or change, and which make you the one who may set that login's site, realm and proxy later with update); the Vault opens it for them to fill in, and you get back the new entry's id, declined, or pending if they haven't answered within wait_secs (the request stays open for an hour).
+Only when nothing fits, it asks the person to add an entry you need (kind, a label saying what it is, and why you need it; fields may give a login's site, an exact origin, and username, which start the form for them to keep or change, and which make you the one who may set that login's site, realm and proxy later with update); the Vault opens it for them to fill in, and you get back the new entry's id, declined, or pending if they haven't answered within wait_secs: the request then stays in the Vault until they answer, for 7 days, and you get a message when they do, so don't poll.
 
 Asking again with the same kind and label is safe, even after your session ended mid-wait: it opens no second form, and waits on the open request or returns the entry the person already saved (after a dismissal, it opens a new form). wait_secs 0 returns at once.
 
@@ -2407,7 +2425,7 @@ A plan id addresses the completed work for status and undo.
 
 #### `Debug`
 
-Attach read-only to the AgentMux you run in and read its real timings while the person works: for performance work on the live instance, which a test build cannot show.
+Attach read-only to the AgentMux you run in and read its real timings while the person works: for performance work on the live instance, which a test build cannot show. For a page in a browser pane, use Browser watch.
 
 Nothing is changed and nothing is driven; the person sees a chip in the status bar with a Stop button, and the attach ends by itself at its cap. Every call takes an action.
 
@@ -2648,13 +2666,11 @@ curl -s -X POST "$AGENTMUX_LOCAL_URL/api/v1/tab/name" \
 
 ## Transport (WebSocket JSON-RPC)
 
-The underlying protocol is WebSocket, JSON-RPC 2.0 — the same transport the frontend uses. The MCP tools and REST endpoints are thin wrappers over this. Direct WebSocket access is available for advanced use (streaming events, subscriptions):
+The underlying protocol is WebSocket, JSON-RPC 2.0, and the socket is the app's own: the frontend uses it. The MCP tools and REST endpoints are the way in for everything else.
 
 - **Protocol:** WebSocket, JSON-RPC 2.0
-- **Endpoint:** `ws://127.0.0.1:<port>/ws?authkey=<AGENTMUX_AUTH_KEY>`, with the instance key. An agent's own credential is refused here (`403`): an agent uses the MCP tools or the HTTP routes
-- **Auth:** `authkey` query param on connect (custom headers not supported by the browser WS API)
-
-The WebSocket connection receives server-pushed JSON-RPC notifications for live agent output and workspace events — use these instead of polling the REST endpoints.
+- **Endpoint:** `ws://127.0.0.1:<port>/ws`
+- **Auth:** the window opens it with a ticket that is used once and expires after ten seconds; the launcher's notification client has a credential of its own, and a browser signed in to a headless server uses its session. In a released desktop app, the instance key and an agent's own credential are refused (`403`).
 
 ## Permission boundary
 
@@ -2662,7 +2678,7 @@ Agents are *sub-trusted*: they run as the user, but their processes hold their o
 
 What the curated MCP tool surface allows today: open panes, browser panes and widgets, rename UI elements, navigate, drive its own pane's UI, discover and message peers, manage shells, and read and write its own memory and Global Memory.
 
-The broader MuxAPI RPC surface (agent lifecycle, sessions, identity, memory, drones) is driven by the frontend and internal tooling over the authenticated WebSocket transport.
+The broader MuxAPI RPC surface (agent lifecycle, sessions, identity, memory, drones) is driven by the frontend over the app's own WebSocket.
 
 What it does not expose: access to other agents' file systems, or raw `dispatch_service` destructive commands. An agent can stop another agent (`Stop` `agents`, or `Agents` `stop`) or close a pane that holds no agent (`Stop` `pane`), but the user first has 10 seconds to keep it running.
 

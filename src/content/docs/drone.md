@@ -302,7 +302,7 @@ A step that was running when AgentMux stopped waits for your answer in the run's
 
 A run that wakes an agent with a prompt ends as **ok**, **findings** (it finished and reported something to look at) or **failed** only when the agent reports with `Schedule` `report`; a finished turn isn't proof of success, so without a report the outcome stays unknown.
 
-Click a row to open the run. Its detail shows who started it, when it started and was scheduled, how long it took, the reason, the cost, the **Account**, and a **Summary**. **Links** lists the links a run reported, the **Agent transcript** and the **Kanban task** a failure went to. **Steps** lists each block of the drone with its status and what it said or its error. **Open drone** switches the pane to **Drones** with that drone on the canvas and the run selected, and **Close** closes the detail.
+Click a row to open the run. Its detail shows who started it, when it started and was scheduled, how long it took, the reason, the cost, the **Account**, and a **Summary**. **Links** lists the links a run reported, the **Agent transcript** and the **Kanban task** a failure went to. **Steps** lists each block of the drone with its status and what it said or its error. **Open drone** switches the pane to **Drones** with that drone on the canvas and the run selected, and **Close** closes the detail. A link of the form `agentmux://drone/run/<run-id>` opens the Runs section with that run's detail open, finding it even when it is on an older page.
 
 ### Cloud runs
 
@@ -550,7 +550,7 @@ When a limit is reached the run says which, in words. A block that runs again ke
 
 ## Branches and Join
 
-Blocks that are ready together run together: up to four at once. At most one of them starts an agent (an **Agent** or **Spawn** block), because a drone run counts as one unattended agent run.
+Blocks that are ready together run together: up to four at once, whether or not they start an agent. An **Agent** or **Spawn** block also needs one of the three places for agent runs that nobody is watching, which all drones share, so a fourth agent waits until one ends.
 
 Blocks that read or send run in a batch. **Variables**, **Response**, **Wait**, **Drone**, **For each** and **Join**, and anything inside a loop, run alone.
 

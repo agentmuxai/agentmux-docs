@@ -35,7 +35,7 @@ In a card's text, agent names, task numbers, pull requests and web addresses are
 - A task number opens that card.
 - A pull request opens on GitHub.
 
-The tasks that need you also count in the status bar. The waiting count includes them. The list it opens has a **Tasks** row, **Kanban** with "N tasks need you", whose **Open** button opens the Kanban.
+The tasks that need you also count in the status bar. The waiting count includes them. The list it opens names the tasks that need you; click one to open its card on the Kanban.
 
 ## Boards
 
@@ -97,7 +97,7 @@ In a narrow pane the board is one list, **Needs you** first, with **Merged** and
 
 Each section's header also has a **sort** button beside its count. Its menu orders that section's tasks by **Manual order** (the default), **Date updated**, **Date created**, **Agent**, **Task number** or **State**. Pick the chosen item again to reverse the order; the arrow on the button shows the direction. The choice is kept per board and section with the pane, so it survives a restart. Sorting changes only the order a section draws its tasks in, never a task's rank or the order agents take them. In the Backlog and Spec'd groups, sorting orders the tasks inside each agent's group, and **Agent** orders the groups too, with **Anyone** last. **Manual order** returns the section to its usual order in one click.
 
-Above the board, a counted strip shows every stage with how many tasks wait in it; click a stage there to show only it, and click it again to show the board. The same strip is the header of the [Factory pane](/factory/), which draws the stages as one graph with the gates between them.
+Above the board, a counted strip shows every stage with how many tasks wait in it; click a stage there to show only it, and click it again to show the board. The [Factory pane](/factory/) draws a factory's stages as a chart with the checkpoints between them.
 
 A card shows, in this order:
 
@@ -278,7 +278,7 @@ When an agent opens a pull request while it holds exactly one task, AgentMux rec
 
 A card keeps every pull request linked to it, in every repository, each with its state.
 
-A task in Review whose pull request merges is accepted, with "PR #12 merged" in its history, when **Close a task when its PR merges** is on. A task with [points](#done-means) closes this way only once every sentence point is answered, and a reopened task isn't closed by a merge. A task whose claims run out after one of its pull requests merged, or while it has a linked pull request or its holder has reported progress, is put on hold with the reason on its card, not failed, and can be claimed again once the hold is lifted.
+A task in Review whose pull request merges is accepted, with "PR #12 merged" in its history, when **Close a task when its PR merges** is on. A pull request in another repository than the task's own counts only if the agent who handed the task in linked it, and no other linked pull request is unfinished. A task with [points](#done-means) closes this way only once every sentence point is answered, and a reopened task isn't closed by a merge. A task whose claims run out after one of its pull requests merged, or while it has a linked pull request or its holder has reported progress, is put on hold with the reason on its card, not failed, and can be claimed again once the hold is lifted.
 
 A task with a pull request or a branch has **Open the PR** in its drawer. A card with several pull requests shows a chip such as **2 of 3 merged** (or **3 PRs**, with **· follow-up open** when a later one is open); hover it for each pull request's state.
 

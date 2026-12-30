@@ -231,7 +231,7 @@ The launcher's two sagas, `pool_respawn` and `window_cleanup` (`crates/launcher/
 
 ## `launcher-events.log` — Layer 1 event log
 
-JSONL, append-only. Written by the launcher's `event_log::run_disk_writer` task to `<data-dir>/launcher-events.log`. Holds every command + event the launcher reducer processed: process spawn/exit, window create/destroy, monitor changes, drag operations, tear-off events. Includes WRR (Window Reality Reconciliation) drift records.
+JSONL, append-only. Written by the launcher's `event_log::run_disk_writer` task to `<data-dir>/launcher-events.log`. Holds every event the launcher reducer emitted: process spawn/exit, window create/destroy, monitor changes, drag operations, tear-off events. Includes WRR (Window Reality Reconciliation) drift records.
 
 In-memory ring buffer (4096 entries) backs disk overflow — recent events are queryable from a running instance without touching disk.
 
@@ -239,8 +239,11 @@ This is the canonical forensic source when something feels off at the OS level: 
 
 ```bash
 # Windows / Git Bash / muxlog-style
-grep -E "HiddenSinceOpen|HwndWithoutBrowser|WRR-DRIFT|wfr:gate|wfr:runner|pending=" \
-    "$AGENTMUX_DATA_DIR/launcher-events.log"
+# Every window drift record, as JSON
+grep hwnd_drift_detected "$AGENTMUX_LOG_DIR/../data/launcher-events.log"
+
+# The launcher's own line for each, with the connection id
+grep WRR-DRIFT ~/.agentmux/logs/agentmux-launcher.log
 ```
 
 ## Backup + portability

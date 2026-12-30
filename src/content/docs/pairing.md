@@ -13,7 +13,7 @@ There are two kinds of pairing, and they are different things:
 |---|---|---|
 | What it pairs | Another computer running AgentMux | A phone or tablet with the AgentMux Mobile app |
 | How | A six-digit code, checked on both computers | A QR code the app scans |
-| What the other side can do | What you choose: your own fleet, or only the agents you share | Watch this computer's agents, read-only |
+| What the other side can do | What you choose: your own fleet, or only the agents you share; your own computer can also type to them once you turn on **Drive** | Watch this computer's agents; a phone can send them messages once you turn on **Can send** |
 | Needs a person at | Both computers | This computer |
 
 Both start in the same place: click the computer's name in the status bar to open the network panel, and use the **Pair** block. It has two buttons, **Pair a computer** and **Pair a mobile device**, each with a line that says what it does. Each flow starts by saying which kind it is and links to the other.
@@ -54,6 +54,18 @@ What it does not do: it shows that the two computers hold the keys they presente
 
 The pairing records the lower of the two answers: if one person says "my own" and the other says "another person's", it is another person's on both computers, and each is told which side said what. A computer cannot put itself into your fleet by its own word.
 
+### Watch or drive agents from another of your computers
+
+Another of your own computers on the same network can show this computer's agents, with no link to paste. You allow it on the computer the agents run on:
+
+1. Open the network panel and, on the other computer's row, **May do here**. A computer known by your account shows **on your account** there instead: click that.
+2. Turn on **Watch my agents** to let it see their panes, as they are.
+3. Turn on **Drive my agents** only if it may also type to them. An agent on this computer runs commands here.
+
+On the other computer, click the agent in [Fleet](/fleet/) to watch it. If the row has neither, update AgentMux.
+
+To stop all watching and driving by other computers at once, turn on **Block every computer** in **Settings ▸ Paired devices**. Your choices are kept for when you turn that off again.
+
 ### Another person's agents
 
 A paired person's agents appear as *name*@*person*, never by the bare name, so they cannot be taken for one of yours with the same name.
@@ -80,7 +92,7 @@ A [Headless](/headless-server/) server pairs from its own page in a browser: the
 
 Choose **Pair a mobile device**, then **Show the QR code** (it is disabled while LAN discovery is off). Open the AgentMux Mobile app and scan it. The code works once, for two minutes; **New code** shows another, **Copy link** copies the same pairing as a link, and **Hide** removes it.
 
-A paired mobile device watches this computer's agents, read-only. Settings ▸ Paired devices lists mobile devices and lets you revoke each one. See [Pair a mobile device](/lan-discovery/#pair-a-mobile-device) and [What a paired device can see](/lan-discovery/#what-a-paired-device-can-see) for the detail.
+A paired mobile device watches this computer's agents, and can send them messages as you once you turn on **Can send** for it. Settings ▸ Paired devices lists mobile devices and lets you revoke each one. See [Pair a mobile device](/lan-discovery/#pair-a-mobile-device) and [What a paired device can see](/lan-discovery/#what-a-paired-device-can-see) for the detail.
 
 ## See also
 

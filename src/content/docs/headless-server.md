@@ -13,7 +13,7 @@ A release has it for Windows (x64), macOS (Apple Silicon) and Linux (x86_64 and 
 
 There is one AgentMux per computer. With AgentMux Headless running, a desktop app you open does not start a second one: it says "AgentMux Headless is already running", where to open it (`agentmux open` gives the sign-in link) and that `agentmux stop` (or stopping its service) lets the desktop app start. The other way round, `agentmux start` and `agentmux run` refuse while the desktop app runs on the computer, and say to quit it first.
 
-Headless runs on its own **channel**, `headless`, with its own data folder, settings, ports and agents.
+Headless runs on its own **channel**, `headless`, with its own settings, log, ports and windows. Its agents, their memory, accounts and history are the ones your `stable` desktop app has: both use the folder `~/.agentmux/shared`. To keep them apart, give the server a folder of its own with `--home` (see [Where things are](#where-things-are)).
 
 ## Install
 
@@ -421,7 +421,7 @@ The server works in your browser, but the AgentMux on another computer never lis
 
 ## Where things are
 
-The server's data, settings and agents are in `~/.agentmux/channels/headless/` (on Windows, `%USERPROFILE%\\.agentmux\\channels\\headless\\`; another channel has its own folder there). `agentmux status` prints the exact data folder.
+The server's own data and settings are in `~/.agentmux/channels/headless/` (on Windows, `%USERPROFILE%\.agentmux\channels\headless`; another channel has its own folder there). `agentmux status` prints the exact data folder.
 
 Agent definitions, accounts and the rest of your data are in `shared/` under `~/.agentmux`, the same folder the `stable` desktop app uses, so a headless server on the same account shows the same agents. A desktop channel other than `stable` keeps its own data and does not see them; copy them once with [`agentmux channel import`](/auth/#bringing-accounts-from-another-channel).
 

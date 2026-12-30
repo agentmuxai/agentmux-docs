@@ -100,7 +100,7 @@ The auth checks are `auth_middleware` and `lan_or_full_auth_middleware` in `crat
 
 **The `lan_key`** is a second per-launch key (two random UUIDs).
 
-An instance with LAN discovery on broadcasts it in cleartext in its mDNS record and in replies to UDP discovery probes, so **anyone on the local network can obtain it**. It opens only the LAN-peer routes above. With it, a device on your LAN can:
+An instance with LAN discovery on broadcasts it in cleartext in its mDNS record and in replies to UDP discovery probes, so **anyone on the local network can obtain it**. It opens only the LAN-peer routes above, and only for a computer that is on your account or [paired](/pairing/) with you: any other is refused with "not paired with this machine", and another person's paired computer reaches only the agents you share with it. A computer that is served can:
 
 - send a jekt to any agent on the instance. The message always arrives as `DELIVERY=lan`, whatever the request body claims;
 - list the names and states of the instance's registered agents, and read one agent's registration: agent id, block id, tab id, UID, registration times, and its LAN public key;
@@ -112,7 +112,7 @@ A message a LAN device sends is labelled `TRUST=network-claimed` unless it carri
 - a valid one makes it `lan-verified`;
 - one that fails the check makes it `unverified` and sensitive.
 
-Clean content still arrives at `TIER=coord`. That is, **with LAN discovery on, any device on the LAN can put text into your agents' conversations**, marked as an unverified network message.
+Clean content still arrives at `TIER=coord`. That is, **with LAN discovery on, a computer you paired, or one on your account, can put text into your agents' conversations**. A computer that is neither can't, once the first week described below has passed.
 
 ## The trust marker
 
@@ -289,7 +289,7 @@ Two kinds of WAN message carry a signature the receiver verifies: muxreview's (`
 |---|---|
 | Local API | The instance auth key: be a process in an AgentMux pane, read it from such a process's environment, or read `authkey.dev` from the data directory. Any process running as your user can do each of these, and, while it is turned on, processes of other users can get it through the [remote-debugging port](/security/network-exposure/#chromium-remote-debugging-port). |
 | Another instance on this machine | That instance's auth key, from `~/.agentmux/agents/` or `~/.agentmux/shared/agents/reactive/` (mode `0600` on Unix). Same boundary: your OS user. |
-| LAN | Nothing beyond network access while LAN discovery is on: the `lan_key` is broadcast. Messages arrive as `DELIVERY=lan`, `TRUST=network-claimed`, unless they carry a LAN signature (`lan-verified` when it holds, `unverified` when it fails). |
+| LAN | A computer on your account or [paired](/pairing/) with this one, while LAN discovery is on. The `lan_key` is broadcast, but alone it is refused. (For the first week after this computer began checking pairings, computers it already trusted keep working.) Messages arrive as `DELIVERY=lan`, `TRUST=network-claimed`, unless they carry a LAN signature (`lan-verified` when it holds, `unverified` when it fails). |
 | WAN | A message that MuxBus Cloud accepts for your agent. Who may send one is decided by the service, not by the desktop app. Messages arrive as `DELIVERY=wan`, `TRUST=network-claimed`, unless they carry a same-account signature (`TRUST=wan-verified` when it holds, `unverified` when it fails). |
 | Forging an agent's name | Detected, labelled `TRUST=unverified`, forced sensitive and marked `ESCALATE=required` only when a key for that name exists and the check fails: this instance holds its HMAC key, a LAN public key is found for it, or a same-account WAN signature is carried and fails. A name with no key anywhere (a bridge's, or a made-up one), or an unsigned WAN message, arrives as `self-declared` or `network-claimed` and is not flagged. Anyone holding the agent's keys, which any same-user process can read, can sign as it. |
 

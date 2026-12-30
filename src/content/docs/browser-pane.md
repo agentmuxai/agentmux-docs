@@ -108,7 +108,7 @@ A new browser pane that opens as the selected pane puts the keyboard straight in
 
 ## Bookmarks and Home page
 
-The bookmark button next to Home opens a menu (`frontend/app/view/browser/browser-nav-bar.tsx`). While a page is loaded it shows:
+The bookmark button, just left of the profile button, opens a menu (`frontend/app/view/browser/browser-nav-bar.tsx`). While a page is loaded it shows:
 
 - **Set as Home Page** (reads **This Is Your Home Page** when the current page already is);
 - **Bookmark This Page**, or **Remove Bookmark** if the page is already bookmarked;
@@ -347,8 +347,7 @@ Some sites handle right-click themselves and show their own menu (messengers do 
 
 ## Platform differences
 
-- **Selecting a pane by clicking in the page** works on Windows and macOS.
-  - On Linux, clicking inside a page doesn't make that pane the focused pane and doesn't close open AgentMux menus; click the pane's header instead.
+- **Selecting a pane by clicking in the page** works on Windows, macOS and Linux, and closes open AgentMux menus.
 - **Menus over a page:** a web page draws on top of AgentMux's own menus unless AgentMux makes room.
   - On Windows, macOS and Linux, AgentMux cuts the area under a menu, tooltip or dialog out of the page, and the rest of the page stays live.
   - `Esc` or a click in the page closes the menu.
@@ -404,9 +403,13 @@ An agent reads a page as a snapshot, an accessibility tree with a reference on e
 - click, fill, select and check;
 - upload files and navigate;
 - wait for text or for the page to settle;
+- watch for 1 to 10 seconds what scrolls, changes size, moves or takes focus, and which script did it;
+- read the page with a script (`eval`) that can change and send nothing;
 - close the pane when it is done.
 
 An address the agent reads can carry a sign-in redirect's one-time values (`state`, `nonce`, `code`, a token and similar, in its query or fragment). Such an address is shown to it as its host and path only, so those values never reach its context.
+
+`watch` and `eval` change nothing, so neither asks you. Both are refused on AgentMux's own pages and on a page that holds a Vault value or shows a secret once. `eval` also runs only in a pane of an agent's own profile or an Incognito one, never with your sign-ins.
 
 Where an agent's browser opens:
 
@@ -570,7 +573,7 @@ An agent fills a secret field in one of four ways:
   - With `part` `totp`, `signin` types the login's one-time code instead (see [One-time codes](/vault/#one-time-codes)).
   - An Incognito tab uses Personal's sign-in the same way: it goes ahead on the agent's reason, is recorded, and offers no **Always**.
 
-An agent's use of an API key, a login or a note goes ahead on its reason and is recorded, with no question; an entry tagged `person-only` or `master` asks, and goes ahead once if nobody answers within 30 seconds, and an ID or card entry waits for your yes. See [How agents use entries](/vault/#how-agents-use-entries).
+An agent's use of an API key, a login or a note goes ahead on its reason and is recorded, with no question; an entry tagged `person-only` or `master`, an ID and a card each ask you, and without your yes the use is refused. See [How agents use entries](/vault/#how-agents-use-entries).
 
 ### Uploading files, forms and frames
 
@@ -643,7 +646,7 @@ A resume is recorded as that agent's, never as yours. One asked for before a new
 
 The renderer controls each browser pane through host IPC commands (`crates/cef/src/ipc.rs`). Examples: `browser_pane_create`, `browser_pane_navigate`, `browser_pane_resize`, `browser_pane_go_back`, `browser_pane_go_forward`, `browser_pane_reload`, `browser_pane_focus` and `browser_pane_close`. Other IPC commands handle printing, view-source, inspect, clipboard and the authentication prompt. Agents don't use these commands.
 
-Per-pane browser state (URL, title, favicon, loading and error state, back/forward availability) lives in a reducer (`frontend/app/store/browser-pane-state/reducer.ts`, wrapped per pane by `frontend/app/store/browser-pane-state-store.ts`); the view model reads it from there. On Windows and macOS, a click inside the page sends a `browser-pane-clicked` event. The reducer turns it into a focus change for that pane, and a separate listener closes any open menus. See [Reducer stack](/internals/reducer-stack/).
+Per-pane browser state (URL, title, favicon, loading and error state, back/forward availability) lives in a reducer (`frontend/app/store/browser-pane-state/reducer.ts`, wrapped per pane by `frontend/app/store/browser-pane-state-store.ts`); the view model reads it from there. A click inside the page sends a `browser-pane-clicked` event. The reducer turns it into a focus change for that pane, and a separate listener closes any open menus. See [Reducer stack](/internals/reducer-stack/).
 
 On Windows and macOS, the address bar and the page compete for keyboard focus at the OS level. Pressing the mouse on the address bar moves OS focus back to the AgentMux window before the text field takes focus, so typed characters go to the address bar and not to the page.
 

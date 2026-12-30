@@ -123,6 +123,14 @@ Settings → Widgets lists every widget and its state:
 
 From the same list you can **Turn off** a widget or **Turn on** again, **Show folder** to see its files, and **Uninstall** it. **Open widgets folder** shows where they all are. Uninstalling deletes its folder, its approval, and any data it kept (AgentMux asks first).
 
+## Packs of panes
+
+A **pack** is a set of panes you install, update and remove together. Packs are in the Toolchain pane (the widget bar's **more** → **Toolchain**), under **AgentMux Packs**.
+
+- **Install from a folder…** asks for the pack's folder, then shows who signed it, its panes and the permissions they ask for. Nothing is installed until you confirm.
+- An installed pack can be updated, taken back to an earlier version, or removed.
+- Installing and removing packs needs the AgentMux app: a browser can't do it.
+
 ## Commands and status bar items
 
 A widget can add entries to the command palette (under **Widgets**) and small items to the status bar. They come with the widget and leave when you turn it off or uninstall it. A widget's status bar item always names the widget in its tooltip; running one of its commands, or clicking its item, opens or focuses the widget's pane.

@@ -44,6 +44,8 @@ const REWORDED = {
     "launcher:recent": "The widget keys opened last, newest first (at most 12): the Shortcuts pane shows these tiles first. Kept by the app; empty until a widget is opened.",
     "supervisor:enabled": "The Fleet Supervisor's master switch. While off, nothing is judged or continued, a pane can't be set to Steady or Drive, and a mode set earlier is not read.",
     "agent:toolrowlineheight": "The line height of the tool-call rows in an agent pane, as a multiple of the row's text size: 1 is the tightest, 2 the roomiest. It follows the pane font and the zoom. A change applies to open panes.",
+    "window:confirmcloseworking": "Ask before closing a window, or switching workspace, while an agent in it is mid-turn and closing would stop it: when agents:always_available is off, or it is the last window and AgentMux ends with it. Otherwise the agents keep running. The window stays in the workspace, to reopen from the instance panel.",
+    "browser:hibernate": "A browser pane out of sight for a while hibernates: its page closes to free its memory (often 100 to 200 MB) and loads again when you're about to look at it, with a note while it restores. Never one playing or capturing media, one with something typed into it, or a local dev server. An agent's pane stays awake until the agent has left it alone for browser:hibernateafter minutes. Off: browser panes keep running while hidden.",
     "agy:vertex:confirmed_project": "The Google Cloud project IDs the person confirmed for local billing guardrails: a list, or a single ID.",
 };
 

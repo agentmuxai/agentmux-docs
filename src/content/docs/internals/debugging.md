@@ -326,11 +326,17 @@ When a question like "what mutated this state?" comes up, filter the ring for th
 [Window Reality Reconciliation](/internals/wrr/) reconciles AgentMux's model against Win32 reality. When a window appears to "freeze" or windows mysteriously vanish, the launcher reducer's event log is the authority. Useful greps:
 
 ```bash
-grep -E "HiddenSinceOpen|HwndWithoutBrowser|WRR-DRIFT|wfr:gate|wfr:runner|pending=" \
-    "$AGENTMUX_DATA_DIR/launcher-events.log"
+# Every window drift record, as JSON
+grep hwnd_drift_detected "$AGENTMUX_LOG_DIR/../data/launcher-events.log"
+
+# The launcher's own line for each, with the connection id
+grep WRR-DRIFT ~/.agentmux/logs/agentmux-launcher.log
+
+# Window work the host held back
+muxlog host 'wfr:gate'
 ```
 
-`HiddenSinceOpen` and `HwndWithoutBrowser` indicate the window's lifecycle state diverged from CEF's view. `WRR-DRIFT` lines show the specific reconciliation action taken.
+In the event log the kinds are in `snake_case`, with underscores between their words. `HiddenSinceOpen` and `HwndWithoutBrowser`, for example, mean the window's lifecycle state diverged from CEF's view. A `WRR-DRIFT` line gives the kind, the window and the detail.
 
 ## Sidecar crash dumps
 
@@ -398,8 +404,7 @@ grep -i "dnd\|drag\|tab-drag\|tab drop\|ReorderTab\|tab-reorder" "$LOG"
 muxlog host mem_heartbeat
 
 # WRR drift
-grep -E "HiddenSinceOpen|HwndWithoutBrowser|WRR-DRIFT|wfr:gate|wfr:runner" \
-    "$AGENTMUX_DATA_DIR/launcher-events.log"
+grep hwnd_drift_detected "$AGENTMUX_LOG_DIR/../data/launcher-events.log"
 
 # Saga lifecycle
 grep -E "saga.start|saga.step|saga.complete|saga.fail" "$LOG"

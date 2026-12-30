@@ -103,11 +103,11 @@ An agent row shows:
 | Checkbox | Selects the agent for a fleet action |
 | Chevron (▸ / ▾) | Expands or collapses the row. Shown only when the agent has child rows. |
 | Provider logo and name | The pane's agent name, or "Agent" if it has none |
-| Seat tag | The agent's [seat](/first-agent/#seats), such as "Leader · product", in a colour for its role, when it has one, right after the agent's name. Hover over it for the whole seat. With too little room it is cut with an ellipsis, then dropped, so the status word keeps its room. |
+| Seat tag | The agent's [seat](/first-agent/#seats), such as "Leader · product", in a colour for its role, when it has one, right after the agent's name. Hover over it for the whole seat. The icon, the name and all the tags are one line that wraps, and a tag wider than the row is cut with an ellipsis (hover it for the whole). |
 | **No pane** tag | Shown on an agent that is running with no pane, because closing its pane, tab or window parked it. Hover it for how to bring it back: open the agent from **My Agents**. My Agents marks its row the same way. See [Closing and shutting down](/closing-and-shutting-down/) |
 | Child count | Number of child rows, shown while the row is collapsed |
 | Context size | The context-window reading from the agent's last turn, e.g. `45.2k` |
-| Status chip | **working** (red) while the agent is in a turn, including while it runs tools or stops; **question** while it waits for your answer, with a countdown when the question has a timeout; **idle** (green) otherwise. An agent that can't start a turn shows **Out of quota** (with the time the limit lifts, when the provider gave one), **Provider busy** (with its reset time, when known), or **Signed out** in its place, so a resting agent and a stuck one don't look alike. Beside **Out of quota**, **Check now** asks AgentMux to check the limit again at once, in case the plan was raised or the quota refilled; it is not offered for a route out of credits or a provider-busy hold |
+| Status chip | At the top right of the row, with how long a resting agent has been quiet beside it ("idle 11h"). **working** (red) while the agent is in a turn, including while it runs tools or stops; **question** while it waits for your answer, with a countdown when the question has a timeout; **idle** (green) otherwise. An agent that can't start a turn shows **Out of quota** (with the time the limit lifts, when the provider gave one), **Provider busy** (with its reset time, when known), or **Signed out** in its place, so a resting agent and a stuck one don't look alike. Beside **Out of quota**, **Check now** asks AgentMux to check the limit again at once, in case the plan was raised or the quota refilled; it is not offered for a route out of credits or a provider-busy hold |
 | Activity line | A one-line summary of what the agent is doing, when available. The agent sets its own: it writes one short line (5 to 10 words, up to 80 characters) when it starts a task, changes plan, is blocked or waiting for an answer, or is done (`Presence` `status`, see [MuxAPI](/internals/muxapi/#presence)). That line comes first, ahead of the generated title, and a generated title last judged more than a day ago is not shown as what the agent is doing; claiming a [Kanban](/kanban/) task puts the task's title there until the agent says more. A line older than 30 minutes shows muted, with its age ("· 2h ago"). An agent that can't work reads **Out of quota until …**, **Provider busy until …** or **Needs sign-in**; one with a question or approval parked for you reads as waiting on you, even with no pane showing it |
 | Notes | **Holding the build slot · 12 min · cargo test** while the agent holds this computer's build slot, so other builds wait for it; **Running … · 12 min** while one tool call runs long; **2 held** for messages typed to it that wait to be sent, in order, while its model API is out, its usage limit has a known reset still to come, it needs to sign in, or it isn't running. Information only |
 | Current tool | The tool the agent is running right now, while it is working |
@@ -119,7 +119,7 @@ An agent row shows:
 
 Only the chevron expands or collapses a row, and ticking the checkbox doesn't move focus. Rows start collapsed. Clicking empty space in Fleet focuses the Fleet pane itself.
 
-Rows use the agent's own pane-tab color: the row of the currently focused agent pane has a thin border in that color, and hovering a row outlines it in a lighter shade of it. The color is the pane's **Color** if you set one, otherwise the agent's assigned color.
+Rows use the agent's own pane-tab color: the row of the currently focused agent pane has a thin border in that color, and hovering a row outlines it in a lighter shade of it. The color is the pane's **Border Color** if you set one, otherwise the agent's assigned color.
 
 Under an expanded agent, child rows are grouped in this order. A group is hidden when it is empty. A supervised agent's first group is the [Supervisor](#supervisor)'s recent decisions.
 
@@ -277,7 +277,7 @@ An instance that hasn't been heard from for 60 seconds is shown as stale: its ro
 
 With **Group by: Lead**, an agent that reports a seat sits under its lead. The lead is matched by name among the agents of the same machine and channel, so a worker follows a lead on its own machine. A lead that machine couldn't name heads a group called "an agent on another machine". Agents that report no seat, and this machine's other channels, stay under **Other instances**.
 
-Clicking one of these rows doesn't focus the agent: its pane is in another instance. They can be selected for a [Broadcast](#broadcast), and agents on this machine's other channels for a Stop too.
+Clicking the name of an agent on a LAN computer opens it here in a remote pane, watching. If this computer may not watch it yet, the row says what stands in the way, or asks for the other computer's [pairing](/pairing/#watch-or-drive-agents-from-another-of-your-computers) link. Agents in the cloud tier can't be opened. Rows can be selected for a [Broadcast](#broadcast), and agents on this machine's other channels for a Stop too.
 
 What you can't do from a row, an agent can do with the `host` argument of its tools. On a LAN peer it can:
 
@@ -394,7 +394,9 @@ While it is off, nothing is judged or continued. **Steady** and **Drive** are gr
 
 While agents are selected and the switch is off, the selection's row says "Supervisor is off." with a **Turn it on in Settings.** link. Every mode menu ends with **Supervisor settings…**, which opens that section.
 
-With the switch on, the mode is set per agent, and every agent starts **Off**. Each agent's row has a Supervisor chip (a shield icon). Click it and pick a mode:
+With the switch on, the mode is set per agent. An agent starts **Off**, with one exception: a worker or specialist that holds a Kanban task is in **Steady** while it holds it, unless someone set its mode (**Workers holding a task: Steady** in the Supervisor settings, `supervisor:autoworkers`, on by default). An **Off** you set stays Off.
+
+Each agent's row has a Supervisor chip (a shield icon). Click it and pick a mode:
 
 | Mode | What the menu says |
 |---|---|
@@ -490,6 +492,7 @@ The section sets:
 - the quiet time before judging;
 - the wait before continuing;
 - the fleet budget (0 for no cap);
+- **Stuck turns**: after how many minutes with no output a running turn is flagged and judged (20 by default, 60 while a tool runs; 0 turns the check off). In Drive a turn the judge finds stuck is cancelled and continued, at most twice an hour;
 - four switches for the notifications: when it needs you, when it hits a limit, when it couldn't continue and when it finds the work done.
 
 The rows and the decision list show every stop whatever the notification switches say.
@@ -500,6 +503,12 @@ The Supervisor never:
 - gives an agent new work: it only continues the task the agent already has;
 - starts an agent that isn't running;
 - continues a turn you stopped.
+
+### Initiatives
+
+An **initiative** is a lasting aim you give an agent, for example keeping a list up to date. When one has slipped, the Supervisor reminds the agent of it. Choose **Initiatives…** in the menu of the agent's row to add, pause or end one. The row then shows how many it has.
+
+An agent can also set its own, or those of an agent it leads, with the `Supervisor` tool. It can't change one that you set.
 
 ### Watching and stopping it
 

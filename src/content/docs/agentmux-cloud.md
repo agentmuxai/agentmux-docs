@@ -9,6 +9,11 @@ AgentMux is **alpha software** and under heavy active development. Many features
 
 **AgentMux Cloud** is the set of web services AgentMux talks to once you sign in: your account, the relay that carries messages to this computer's agents from your other computers and from GitHub reviews and CI, and the list of your devices. The service this computer talks to is its **gateway**. By default that is AgentMux's own, called **production**.
 
+## When the sign-in needs you
+
+- **It is about to end.** Three days before your AgentMux Cloud sign-in ends, and again on the last day, a notice says so and has **Sign in**. When it ends, this computer stops getting cloud messages and review notices.
+- **The keyring is locked (Linux).** The sign-in is kept in your desktop's keyring. While that is locked, the status bar reads **MuxBus: keyring locked** and cloud messages pause or will soon. Click it and choose **Unlock**; messages come back by themselves.
+
 ## Choose a gateway
 
 **Settings ▸ Paired devices ▸ AgentMux Cloud gateway** offers two choices:
