@@ -44,7 +44,7 @@ Links elsewhere in the app open Mind on the right section:
 
 **Workspace instructions** holds **Global Memory**: a set of entries that agents inherit at launch (`frontend/app/view/global-bundle/global-bundle-manager.tsx`). The section reads "Every agent inherits this at launch — takes effect after a restart. Drag entries to change their order."
 
-It shows a tile per entry, a read-only `CLAUDE.md` tile, a **Combined preview** of what agents receive, and **+ Add memory**. Click a tile to open the entry with its history, a diff view and revert.
+It shows a tile per entry, a read-only `CLAUDE.md` tile, a **Delivered to a Native agent** tile with what such an agent receives (**Container** above the entries shows the other kind), and **+ Add memory**. Click a tile to open the entry with its history, a diff view and revert.
 
 **An agent on a limited provider gets none of your entries until you mark them.** Each provider and [model route](/model-routes/) has a privacy level in **Settings ▸ Advanced ▸ Privacy level**.
 
@@ -57,7 +57,7 @@ To mark an entry, open it and turn on **Share with limited providers**. To give 
 
 Entries you remove are listed under **Removed**, with who removed each (you, or an agent's name) and how long ago. **Restore** puts an entry back at the end of the order. A removal is recorded in the entry's history either way.
 
-![Mind → Workspace instructions: AgentMux's system entries, three of your own entries, the read-only CLAUDE.md, Combined preview and + Add memory](../../assets/screenshots/memory/memory-global.png)
+![Mind → Workspace instructions: AgentMux's system entries, three of your own entries, the read-only CLAUDE.md, Delivered to a Native agent and + Add memory](../../assets/screenshots/memory/memory-global.png)
 
 ![A Global Memory entry opened: Edit, move up and down, Remove, its versions, and its text](../../assets/screenshots/memory/memory-global-entry.png)
 
