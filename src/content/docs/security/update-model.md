@@ -114,11 +114,11 @@ Every AgentMux version and channel on the machine shares that folder.
 
 | Provider | npm package | Pinned version |
 |---|---|---|
-| Claude Code | `@anthropic-ai/claude-code` | 2.1.337 |
+| Claude Code | `@anthropic-ai/claude-code` | 2.1.354 |
 | Codex | `@openai/codex` | 0.154.0 |
-| Gemini | `@google/gemini-cli` | 0.73.0 |
+| Gemini | `@google/gemini-cli` | 0.74.1 |
 | Pi | `pi-acp`, with `@earendil-works/pi-coding-agent` | 0.0.36, with 1.10.0 |
-| Copilot | `@github/copilot` | 1.0.122 |
+| Copilot | `@github/copilot` | 1.0.129 |
 | OpenCode | `opencode-ai` | 1.19.6 |
 | DeepSeek Harness | `@deepseek-ai/dsh` | 0.2.2-rc.5 (a prerelease) |
 

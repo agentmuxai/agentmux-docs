@@ -25,7 +25,7 @@ This page explains how that works from a user's perspective. For the underlying 
 
 | Mode | When | Default channel | Data dir |
 |---|---|---|---|
-| **Installed** | Inno Setup installer | `stable` | Runtime (DB, cache, logs): `~/.agentmux/channels/stable/versions/<v>/`. Shared (agents, settings): `~/.agentmux/channels/stable/`. See [Data layout → Per-channel contents](/internals/data-layout/#per-channel-contents) for the full split. |
+| **Installed** | Inno Setup installer | `stable` | Runtime (DB, cache, logs): `~/.agentmux/channels/stable/versions/<v>/`. Shared: agents and sign-ins in `~/.agentmux/shared/`, settings in `~/.agentmux/channels/settings.json`. See [Data layout → Per-channel contents](/internals/data-layout/#per-channel-contents) for the full split. |
 | **Portable** (released `.7z`) | Extracted release `.7z`, run from `<extracted-folder>/agentmux.exe` | `stable` | Same as installed — both bind to the `stable` channel. |
 | **Portable** (local `task package`) | A portable you built yourself from source | `local-<branch>-<hash>-<build-id>` (per build) | `~/.agentmux/channels/local-<branch>-<hash>-<build-id>/versions/<v>/` (version-scoped like any release; **each rebuild gets its own channel**, so every build starts isolated) |
 | **Dev** (`task dev`) | `task dev` from a checked-out source tree | `dev-<branch>` | `~/.agentmux/dev/<branch>/<clone-id>/` |
@@ -66,7 +66,7 @@ Three axes of isolation, often confused:
 
 **Per-channel** (one set per channel, shared across every version of that channel, isolated between channels — these are the things you want to survive an upgrade):
 
-- **Settings** — `settings.json` (your own shortcuts are its `keybindings` entry) under `channels/<ch>/config/`.
+- **Settings** — `settings.json` (your own shortcuts are its `keybindings` entry) under `channels/<ch>/config/`; `stable` keeps it at `channels/settings.json`.
 
 Provider auth-config dirs (OAuth tokens, API keys) are per channel too. `stable` keeps them in `~/.agentmux/shared/providers/<provider>/`, and every other channel under its own `state/` folder, so credentials persist across that channel's upgrades and are never seen by another channel. See [Auth flows](/auth/#each-channel-keeps-its-own-sign-ins).
 
@@ -234,11 +234,11 @@ This is independent of tear-off: it applies whenever two different versions laun
 
 A second one of another version waits about 20 seconds for it to leave (an upgrade restarts the server, and the old one may still be going). It then starts without the shared folder: its agents, accounts and history are the channel's own until you restart it alone, and AgentMux records an incident that says so.
 
-While it runs without the shared folder, the status bar shows a warning chip, **Running without your accounts**. Click it to see which AgentMux holds the folder (its version and channel, and its process id) and what to do: update the holder to this version or close it, then restart this one (when the holder is a Headless server that is being updated to this version, restart this one when that update has finished). Its **Version & updates** button opens the instance panel. Agents calling `Presence` or `Identity` also get the same warning line appended to their answer.
+While it runs without the shared folder, the status bar shows a warning chip, **Running without your accounts**. Click it to see which AgentMux holds the folder (its version and channel, and its process id) and what to do: update the holder to this version or close it, then restart this one. Its **Version & updates** button opens the instance panel. Agents calling `Presence` or `Identity` also get the same warning line appended to their answer.
 
 When the new version first has to update the shared data and the other one still holds it, it does not start. The desktop shows a dialog, **AgentMux cannot start yet**, that names the running AgentMux (its version, and its channel when it has one) and says to close it and open AgentMux again.
 
-When the one that holds the folder is an older [AgentMux Headless](/headless-server/), the desktop first asks that server to upgrade to its own version, as `agentmux update --yes` does, and waits up to two minutes for it.
+While [AgentMux Headless](/headless-server/) runs, the desktop app doesn't start: a dialog, **AgentMux Headless is already running**, says where to open it in your browser, or to stop it first (`agentmux stop`, or its service).
 
 A Headless upgrade (`agentmux update`, or **Upgrade & restart** in its page) refuses before it stops anything while another version holds the folder, and says which.
 

@@ -42,9 +42,18 @@ Links elsewhere in the app open Mind on the right section:
 <a id="global"></a>
 ## Workspace instructions
 
-**Workspace instructions** holds **Global Memory**: a set of entries that every agent inherits at launch (`frontend/app/view/global-bundle/global-bundle-manager.tsx`). The section reads "Every agent inherits this at launch — takes effect after a restart. Drag entries to change their order."
+**Workspace instructions** holds **Global Memory**: a set of entries that agents inherit at launch (`frontend/app/view/global-bundle/global-bundle-manager.tsx`). The section reads "Every agent inherits this at launch — takes effect after a restart. Drag entries to change their order."
 
 It shows a tile per entry, a read-only `CLAUDE.md` tile, a **Combined preview** of what agents receive, and **+ Add memory**. Click a tile to open the entry with its history, a diff view and revert.
+
+**An agent on a limited provider gets none of your entries until you mark them.** Each provider and [model route](/model-routes/) has a privacy level in **Settings ▸ Advanced ▸ Privacy level**.
+
+- Claude and Codex start as **Trusted**, so their agents get every entry.
+- OpenRouter, Gemini, Antigravity, Grok, Muse, DeepSeek Harness, Copilot, Pi, OpenCode and Hermes start as **Limited**. Their agents get only the entries AgentMux ships and the ones you mark.
+- An agent takes the lower of its provider's and its route's level, from its next start.
+- Pi, OpenCode and Hermes have no model vendor of their own. On a model route they take the route's level, unless you set one for the harness.
+
+To mark an entry, open it and turn on **Share with limited providers**. To give a provider every entry, raise its level.
 
 Entries you remove are listed under **Removed**, with who removed each (you, or an agent's name) and how long ago. **Restore** puts an entry back at the end of the order. A removal is recorded in the entry's history either way.
 
@@ -83,7 +92,7 @@ On a channel other than `stable`, the Workspace instructions tab shows a banner 
 
 **Bring them here** copies them in (an entry whose name is already taken is renamed); agents get them at their next launch. Nothing is shared without this click (`frontend/app/view/global-bundle/GlobalMemoryImportBanner.tsx`).
 
-Everything in Global Memory is delivered whole, to every agent, every time. For instructions an agent needs only now and then, use a [skill](#skills) instead.
+Everything an agent gets from Global Memory is delivered whole, every time. For instructions an agent needs only now and then, use a [skill](#skills) instead.
 
 Agents can read and change Global Memory with the `Memory` MCP tool and `scope: "global"`. Its actions are:
 
@@ -191,7 +200,7 @@ That is why a skill is the right place for instructions an agent needs only now 
 | | Global Memory | Skill |
 |---|---|---|
 | What the agent gets | The whole entry, in its startup instructions at every launch, and again after a new session, `/clear` or a compaction | Its name and description; the text only when the skill is used |
-| Which agents | Every agent | Only the agents it is bound to |
+| Which agents | Every agent on a private or trusted provider; one on a limited provider gets only the entries you mark | Only the agents it is bound to, or that its reach covers |
 | Cost | Context in every session, relevant or not | Almost nothing until used |
 | Use it for | Rules that always apply: how the agent talks to you, repository rules, what it must never do | Procedures needed occasionally: a release checklist, a review routine, how to use a tool |
 
@@ -226,7 +235,7 @@ A skill's page says "Used by N agents" and lists them, each with **Unbind**.
 
 The section lists each skill with who it reaches. The tag reads **all agents** for `disk-cleanup`, the one skill AgentMux ships, and otherwise how many agents the skill is bound to.
 
-The list ends with **+ New skill**, **Import a skill…** and **Agents and skills**.
+The list ends with **+ New skill**, **Import a skill…**, **Browse the catalog** and **Agents and skills**. The catalog lists computer-use skills, from AgentMux and from others, and shows who signed each. Installing one adds it for you to review, and its scripts stay unapproved until you approve them.
 
 ![Mind → Skills: the skill list with its reach tag, and + New skill, Import a skill… and Agents and skills below it](../../assets/screenshots/memory/memory-skills.png)
 

@@ -10,7 +10,7 @@ This page documents the trust boundaries AgentMux relies on, so you can decide w
 ## The short version
 
 - **Your OS user account is the security boundary.** Anything running as you can control AgentMux, read its data, and act as any of your agents.
-- **Every terminal pane and every agent holds the key to the local AgentMux API.** An agent, or any program it runs, can do anything you can do in the AgentMux UI.
+- **Every terminal pane you type in holds the key to the local AgentMux API, and every agent holds a credential of its own.** A program holding either can drive AgentMux: running commands, reading files, messaging agents. In a released desktop app, neither opens the app's own socket.
 - **Native agents are not sandboxed.** They run as you, with your files and your network.
 - **On a machine shared with other OS users, the defaults are not enough.** See [Shared machines](#shared-multi-user-machines).
 
@@ -22,13 +22,13 @@ AgentMux runs a launcher, a CEF host (the window and UI), the server `agentmux-s
 |---|---|
 | Launcher → server and CEF host | At each launch the launcher generates a UUIDv4 **auth key** and a separate **host-registration secret**, and passes both to the server and the CEF host in environment variables. The server removes them from its own environment after reading them. |
 | UI → CEF host | A bearer token generated at each start of the host, passed to the UI in the page URL. The host returns the server auth key to the UI over this channel. |
-| UI → server | The auth key, in the `X-AuthKey` header or, for the WebSocket, the `?authkey=` query parameter. |
+| UI → server | On service calls, a credential only the window is given. For the WebSocket, a ticket the window asks for, used once and good for ten seconds. Other routes take the auth key in the `X-AuthKey` header. |
 | Terminal panes you type in → server | **The auth key**, as `AGENTMUX_AUTH_KEY`, with the server URL as `AGENTMUX_LOCAL_URL`. See the next section. |
 | Agents, and the panes they open → server | **The agent's own credential** (it starts `amxh_`), in the same variable. It names the agent, so every request on it is attributed to that agent, and it is refused on the app's own socket and on routes that act for you. See the next section. Container agents get a narrower per-agent token (`amxc_`) instead; see [Container agents](#container-agents). |
 | CEF host → server, host-only services | The host-registration secret. Panes and agents don't receive it. It guards the browser-password broker and the host's registration for UI automation. |
 | Agent → server, UI automation | The agent's own signing key (`AGENTMUX_JEKT_KEY`) proves which pane the agent may automate. |
 | Other instances on this machine | Each other's auth keys, read from registry files under `~/.agentmux/` (mode `0600` on Unix). |
-| LAN peers | The `lan_key`, which opens a short list of routes: messaging, agent names and states, and whether an agent is running on this machine. It is broadcast on the LAN while LAN discovery is on. A request for a [remote operation](#remote-operations-on-another-machine) must also be signed by a pinned agent key. See [Network exposure](/security/network-exposure/). |
+| LAN peers | The `lan_key`, which opens a short list of routes to a computer that is on your account or [paired](/pairing/) with you, and is refused from any other: messaging, agent names and states, and whether an agent is running on this machine. It is broadcast on the LAN while LAN discovery is on. A request for a [remote operation](#remote-operations-on-another-machine) must also be signed by a pinned agent key. See [Network exposure](/security/network-exposure/). |
 
 ## The auth key and an agent's credential
 
@@ -36,13 +36,14 @@ AgentMux puts `AGENTMUX_AUTH_KEY` and `AGENTMUX_LOCAL_URL` into the environment 
 
 ### What the key grants
 
-The key grants the same local API the AgentMux UI uses. With it, a process can, among other things:
+The key grants AgentMux's local HTTP API. With it, a process can, among other things:
 
-- run commands in new shells (`/api/v1/shell/create`, the RPC service);
+- run commands in new shells (`/api/v1/shell/create`);
 - read any file your user can read (`/agentmux/stream-local-file`);
 - read other agents' live transcripts;
-- send messages into any agent's conversation, stop agents, and close panes;
-- change settings.
+- send messages into any agent's conversation, stop agents, and close panes.
+
+In a released desktop app it does not open the app's own WebSocket, and the app's service calls refuse it (`crates/srv/src/server/channel_policy.rs`).
 
 A few things need more than the auth key:
 
@@ -195,7 +196,7 @@ A device on the LAN can't use this without an agent key this machine has pinned.
 
 ## Who each action is recorded as
 
-Every state-changing call, on the RPC channel (the WebSocket the UI and agents use) and over HTTP (`POST`, `PUT`, `PATCH` and `DELETE`), leaves one line in the audit log, `GET /agentmux/reactive/audit` and the audit file. The line records:
+Every state-changing call, on the RPC channel (the WebSocket the UI uses) and over HTTP (`POST`, `PUT`, `PATCH` and `DELETE`), leaves one line in the audit log, `GET /agentmux/reactive/audit` and the audit file. The line records:
 
 - who made it;
 - the command;
@@ -226,10 +227,14 @@ These operations run this way (table below):
 
 - closing AgentMux;
 - an AgentMux upgrade;
-- a widget or job-template install or approval;
+- a widget or job-template install or approval, or a widget's update;
 - control of a desktop app;
 - using a Vault entry or allowing one for good;
-- trusting a new key for an agent;
+- adding a site a Vault login may be used on, or letting a model route use a Vault key;
+- trusting a new key for an agent, or forgetting the pin of an agent's name;
+- running or changing a drone that needs your say;
+- receiving an agent moved here from another computer;
+- changing the AgentMux Cloud address;
 - pairing a device;
 - letting agents browse again after a pause;
 - answering an app's or page's prompt for an agent;
@@ -249,15 +254,22 @@ If it approves, a banner appears in the agent panes: "*agent* asked: *what will 
 | Upgrade AgentMux | **Don't upgrade** | **Upgrade now** | 2 minutes |
 | Roll AgentMux back to an earlier version | **Don't roll back** | **Roll back now** | 2 minutes |
 | Install a widget | **Don't install** | **Install now** | 30 seconds |
+| Update a widget | **Don't update** | **Update now** | 30 seconds |
 | Let an agent control the desktop | **Don't allow** | **Allow now** | 30 seconds |
 | Use a Vault entry, or allow one for good | **Don't allow** | **Allow now** | 30 seconds |
+| Change where a Vault entry may be used | **Don't change** | **Change now** | 30 seconds |
+| Let a model route use a Vault key | **Don't allow** | **Allow now** | 30 seconds |
 | Trust a new key for an agent | **Don't trust** | **Trust now** | 30 seconds |
+| Forget the pin of an agent's name | **Keep it** | **Forget now** | 30 seconds |
 | Install a job template | **Don't install** | **Install now** | 30 seconds |
 | Approve a job template | **Don't approve** | **Approve now** | 30 seconds |
 | Pair a device | **Don't pair** | **Pair now** | 30 seconds |
 | Let agents browse again | **Keep paused** | **Resume now** | 30 seconds |
 | Answer a prompt for an agent | **Don't answer** | **Answer now** | 30 seconds |
 | Clear idle agents' build folders | **Keep them** | **Clear now** | 30 seconds |
+| Run or change a drone | **Don't do it** | **Do it now** | 30 seconds; at least 1 minute when it reaches outside AgentMux |
+| Receive an agent moved from another computer | **Don't receive** | **Receive now** | 30 seconds |
+| Change the AgentMux Cloud address | **Don't change** | **Change now** | 30 seconds |
 
 If you do nothing, it happens when the countdown ends. A chime plays (the sound setting is `notify:sound:agent.shutdown.pending`) and an OS notification names what will happen and who asked.
 
@@ -276,7 +288,7 @@ These MCP tools act beyond the calling agent's own pane:
 | Tool | Scope | Guard |
 |---|---|---|
 | `Stop` `pane` | A pane that holds no agent, by block id | The caller proves its own identity with its signing key and is recorded in the audit log. A pane that holds an agent is refused, with a pointer to `Stop` `agents`. Otherwise the target is not restricted, but the pane closes only after a 10-second window in which you can keep it. |
-| `Stop` `agents` | Any agents, by block id | The auth key; the caller's signature is optional and only names it in the banner and audit log. Targets running on this instance get a 10-second window in which you can keep them. |
+| `Stop` `agents` | Any agents, by block id | The agent's token is required and names it in the banner and audit log; its signature is optional and only identifies its own pane, so that it is not stopped. Targets running on this instance get a 10-second window in which you can keep them. |
 | `UI` `window` | Any window owned by your OS user, including **other applications such as your browser or password manager**. A window of another AgentMux instance is refused | Windows owned by other OS users are refused. In an AgentMux window the Vault, Audit, Mind and personal-browser panes are blacked out, and the capture is refused if the window can't say where they are. Every call is appended to a local audit log, `capture-window-audit.log`. |
 | `UI` `windows` | Lists AgentMux windows; with `include_foreign`, other applications' windows and titles too | Audited the same way |
 | `Message` `send` | Any agent's conversation | Sender identity is labelled; see [Reactive event bus](/security/reactive-event-bus/) |
@@ -288,12 +300,12 @@ The server takes the caller from its signature and drives a pane only if that ca
 
 `Stop` `self` likewise acts only on the caller, which ends the caller's own session. It skips the 10-second window only when the user's own message started the current turn and asked for the quit (`crates/srv/src/server/app_api/pane.rs`).
 
-The 10-second window is a safeguard on the routes these MCP tools use, not a limit on the auth key. The same key reaches the UI's own stop command (`fleet.bulk-stop` over the RPC channel), which acts at once.
+The 10-second window is a safeguard on the routes these MCP tools use, not a limit on the auth key.
 
 ## What AgentMux protects against
 
 - **Network access with LAN discovery off.** Nothing listens on a non-loopback address. See [Network exposure](/security/network-exposure/).
-- **Web pages driving the local server.** The server requires the auth key on every route except a version endpoint and the WhatsApp webhook (which checks Meta's signature), and reflects CORS only for loopback origins.
+- **Web pages driving the local server.** The server requires a credential on every route except a version endpoint and the WhatsApp webhook (which checks Meta's signature), and reflects CORS only for loopback origins.
 - **Replay of old keys.** The auth key, the host-registration secret, the host's bearer token and the `lan_key` are all regenerated at each launch.
 - **Casual impersonation between agents.** A message that claims the name of an agent whose key this instance holds, without that agent's signature, is labelled and forced to the sensitive tier. See [Reactive event bus](/security/reactive-event-bus/).
 - **Instance cross-talk.** Panes don't inherit AgentMux's internal environment variables beyond an allow-list, so a second AgentMux started from a pane doesn't adopt the first one's data directory.

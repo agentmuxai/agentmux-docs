@@ -9,12 +9,13 @@ This page is for IT teams, network admins and security reviewers who need to kno
 
 | Listener | Process | Bind | Protocol | Authentication | When |
 |---|---|---|---|---|---|
-| AgentMux server (web and ws ports) | `agentmux-srv` | `127.0.0.1`, two ports from the range 29700 to 29799 (the next two free ones; if fewer than two are free, the OS chooses) | HTTP, WebSocket | `X-AuthKey` (instance auth key). Public: `GET /`, `/webhook/whatsapp` | Always |
+| AgentMux server (web and ws ports) | `agentmux-srv` | `127.0.0.1`, two ports from the range 29700 to 29799 (the next two free ones; if fewer than two are free, the OS chooses) | HTTP, WebSocket | `X-AuthKey` (the instance auth key or a caller's own credential); a single-use ticket for the window's WebSocket. Public: `GET /`, `/webhook/whatsapp` | Always |
 | AgentMux server, LAN listeners | `agentmux-srv` | The same two ports on every non-loopback interface address (on Windows, only IPv4 addresses the firewall covers) | HTTP | Only a short list of LAN-peer routes, each taking the `lan_key` or the auth key; a request for a remote operation also needs a valid signature. Public: `GET /`, `/health`, `/webhook/whatsapp` | LAN discovery on (default **off**) |
 | Mobile viewer | `agentmux-srv` | A third port of the same range, on every non-loopback interface address | HTTPS (self-signed certificate the device pins by the fingerprint in the pairing QR) | A per-device viewer token handed out once against a pairing code shown on this screen, stored hashed and revocable; never the LAN key or the auth key | LAN discovery on |
 | Container gateway | `agentmux-srv` | Linux only: the gateway address of Docker's `agentmux-agents` network, never `0.0.0.0` | HTTP | Only a live container token, only from that network's subnet; the instance key and the LAN key are refused | A container agent is running |
 | mDNS | `agentmux-srv` | UDP 5353, multicast | mDNS / DNS-SD | None | LAN discovery on |
 | UDP discovery responder | `agentmux-srv` | `0.0.0.0:47891` UDP | JSON | None; answers only private, link-local and loopback source addresses | LAN discovery on |
+| UDP peer discovery | `agentmux-srv` | `0.0.0.0:29700` UDP | JSON; also broadcasts a probe every 30 seconds | None; answers only private-range source addresses | LAN discovery on (the first instance on a computer holds the port) |
 | Dev proxy | `agentmux-srv` | `127.0.0.1:8090` | HTTP reverse proxy | None | Always (skipped if the port is taken) |
 | OAuth callback | `agentmux-srv` | `127.0.0.1`, ephemeral | HTTP, one request | OAuth `state` and PKCE | Only during a browser sign-in to an account you configured OAuth for |
 | Host IPC server | `agentmux-cef` | `127.0.0.1`, ephemeral | HTTP | Bearer token on `/ipc` and `/agentmux/browser/*`. Public: `/health`, the frontend's static files | Always |
@@ -39,14 +40,14 @@ The range is fixed so a firewall rule can name it. The bind address is fixed in 
 
 Authentication (`auth_middleware` in `crates/srv/src/server/auth.rs`):
 
-- Every route requires the `X-AuthKey` header to equal the instance auth key. The key is a UUIDv4 the launcher generates at each launch.
-- `/ws` also accepts the key as an `?authkey=` query parameter, because the browser WebSocket API can't set headers. No other route accepts it in the query string.
+- Routes take a credential in the `X-AuthKey` header: the instance auth key, an [agent's own credential](/security/trust-model/#the-auth-key-and-an-agents-credential), or the window's. Each is admitted only on the routes meant for it. The instance auth key is a UUIDv4 the launcher generates at each launch.
+- `/ws` is the app's own socket. The window opens it with a ticket that is used once and expires after ten seconds, and its URL carries the ticket alone. The launcher's notification client connects with a credential of its own. In a released desktop app, neither the instance auth key nor an agent's credential opens it (`crates/srv/src/server/channel_policy.rs`).
 - Unauthenticated: `GET /` returns `{"status":"ok","version":"<version>"}`. `/webhook/whatsapp` is the receiver for the WhatsApp bridge; it checks Meta's verify token and `X-Hub-Signature-256` HMAC instead of the auth key, and returns 503 until that bridge is set up.
 - Every response, including unauthenticated ones, carries an `x-agentmux-srv-version` header.
 
 CORS reflects only the origins `http://127.0.0.1[:port]` and `http://localhost[:port]`. A web page from any other origin can't read responses. A page still can't call any authenticated route without the key.
 
-`/ws` also refuses a WebSocket upgrade whose `Origin` header is anything other than those two (`ws_origin_guard` in `crates/srv/src/server/routes.rs`); a client that sends no `Origin`, such as the launcher or `agentmux-mcp`, is allowed.
+`/ws` also refuses a WebSocket upgrade whose `Origin` header is anything other than those two (`ws_origin_guard` in `crates/srv/src/server/routes.rs`); a client that sends no `Origin`, such as the launcher, is allowed.
 
 Every key and token a caller presents is compared in constant time (`crates/common/src/secret_eq.rs`).
 
@@ -65,7 +66,7 @@ It re-checks the interface list every 20 seconds, and removes the listeners when
 These listeners serve **only the routes LAN peers need** (`build_routers_with` in `crates/srv/src/server/routes.rs`, the `lan` router), with no filtering by source address. From any network that can reach one of those addresses:
 
 - anyone can call `GET /` and `/health` (the version) and the WhatsApp webhook;
-- anyone holding the `lan_key` can call a short list of routes:
+- anyone holding the `lan_key` can knock on a short list of routes, and what answers depends on [pairing](/pairing/). A computer on your account, or paired as your own, is served all of them; another person's paired computer reaches only the agents you share with it; any other computer is refused with "not paired with this machine". (For the first week after this computer began checking pairings, computers it already trusted keep working.) The routes:
   - send a jekt (with files);
   - look up one agent;
   - list agent names and states;
@@ -95,7 +96,7 @@ It also listens on UDP port 47891. A datagram `{"type":"agentmux_discover","v":1
   "hostname": "<hostname>", "version": "<version>", "port": <web port>, "auth_key": "<lan_key>" }
 ```
 
-Neither channel has confidentiality or authentication. Anyone on the broadcast domain learns the machine's hostname, AgentMux version, server port and `lan_key`, and can then send messages to its agents. The `lan_key` is regenerated at each launch.
+Neither channel has confidentiality or authentication. Anyone on the broadcast domain learns the machine's hostname, AgentMux version, server port and `lan_key`. The key alone doesn't get a message to your agents: the sending computer must be on your account or [paired](/pairing/). The `lan_key` is regenerated at each launch.
 
 While LAN discovery is on, the server also contacts every peer it discovers, presenting that peer's advertised `lan_key`:
 
@@ -112,10 +113,11 @@ Unregistered hosts get 404. It has no authentication: any local process, includi
 
 ## Host IPC server
 
-The CEF host (`agentmux-cef`) runs an HTTP server on an ephemeral `127.0.0.1` port (`crates/cef/src/ipc.rs`). It serves the frontend's static files and `/health` without authentication. `/ipc` and the browser-automation routes `/agentmux/browser/*` require `Authorization: Bearer <token>`, a UUIDv4 generated at each start of the host.
+The CEF host (`agentmux-cef`) runs an HTTP server on an ephemeral `127.0.0.1` port (`crates/cef/src/ipc.rs`). It serves the frontend's static files and `/health` without authentication. `/ipc` and the browser-automation routes `/agentmux/browser/*` require `Authorization: Bearer <token>`. The host makes two tokens, new at each start.
 
-- The token is passed to the frontend in the page URL. It is also written to an `ipc-port-<hash>` file in the data directory, with default file permissions (on Unix the data root itself is owner-only), so a second launch can find the running instance.
-- `/ipc` returns the server auth key to the frontend (`get_auth_key`), so the token is as valuable as the auth key itself.
+- **The window's token** opens every command. It is passed to the frontend in the page URL, and a release build writes it to no file.
+- **A second token** is written to an `ipc-port-<hash>` file in the data directory, readable by you alone, so a second launch can find the running instance. It only opens a window, raises one or opens an `agentmux://` link.
+- `/ipc` returns the server auth key to the frontend (`get_auth_key`), so the window's token is as valuable as the auth key itself.
 - The CORS layer is fully permissive (`CorsLayer::permissive()`): the bearer token is the only barrier.
 
 ## Chromium remote-debugging port
@@ -207,7 +209,7 @@ If a proxy is set and can't be used, the connection fails; it never goes direct.
 Windows Firewall prompts for the program the first time you turn LAN discovery on. Peers need:
 
 - inbound TCP to the instance's ports in 29700 to 29799;
-- inbound UDP 5353 (mDNS) and, for probe-based discovery, UDP 47891.
+- inbound UDP 5353 (mDNS) and, for probe-based discovery, UDP 29700 (other computers) and UDP 47891 (mobile devices).
 
 Restrict these to your LAN subnet or to known peers.
 

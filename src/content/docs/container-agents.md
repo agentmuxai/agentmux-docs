@@ -295,7 +295,7 @@ A container agent's Runtime menu offers **Bypass** and **Plan** only, because no
 
 A container agent keeps its account menu, so you can switch its account like a Native agent's, and the account chip shows even before an account is linked.
 
-An agent that hits its usage limit moves to another signed-in account of its provider unless you cleared **Fail over to this account** on it; `agent:accountfailover` turns the moving off.
+A container agent isn't moved to another account by itself, at a usage limit or when a login expires: it signs in inside its own container. At a usage limit it waits for the limit to reset. You can switch its account yourself.
 
 A Claude container agent signs in to Claude itself, inside its container. Your computer's own Claude sign-in is never copied into a container.
 

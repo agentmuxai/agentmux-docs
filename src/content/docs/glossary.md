@@ -69,7 +69,7 @@ Opened from the widget bar or the command palette. See [Connectors](/connectors/
 
 <a id="fleet"></a><a id="swarm"></a>**Fleet** — The multi-agent overview pane. Lists every agent on this instance, with or without a pane, as a tree, with each agent's [subagents](#subagent), todos, shells, cron jobs and background commands, plus selection controls and a Broadcast box. See [Fleet](/fleet/).
 
-<a id="global-memory"></a>**Global Memory** — Entries composed into every agent's startup file (`CLAUDE.md`, `AGENTS.md`, `GEMINI.md`, …) at launch, as `# [Workspace] <name>` sections, after AgentMux's own Operator Config entries (`# [AgentMux System]`). Managed in [Mind → Workspace instructions](/memory/#global); agents use the `Memory` MCP tool with `scope: "global"`. Kept per channel.
+<a id="global-memory"></a>**Global Memory** — Entries composed into every agent's startup file (`CLAUDE.md`, `AGENTS.md`, `GEMINI.md`, …) at launch, as `# [Workspace] <name>` sections, after AgentMux's own Operator Config entries (`# [AgentMux System]`). Managed in [Mind → Workspace instructions](/memory/#global); agents use the `Memory` MCP tool with `scope: "global"`. Kept per channel. An agent on a [limited](/memory/#global) provider gets only the entries you mark.
 
 <a id="host"></a>**host** — The CEF process (`agentmux-cef`). (Not a [Native agent](#native-agent), which is an agent that runs on your computer.) One per [instance](#instance).
 

@@ -106,6 +106,8 @@ When a window of an account passes 75%, and again at 90%, the leaders of its age
 
 When an agent's turn fails on its usage limit, AgentMux moves it, once its turn is over, to another signed-in account of the same provider that has quota. It tells the agent and its lead in one note, and the agent carries on with what the limit cut off. Switching an agent's account yourself always works.
 
+A [container agent](/container-agents/) is not moved by itself: it signs in inside its own container, so at a usage limit it waits for the limit to reset.
+
 It never picks:
 
 - an account that is signed out, or that another agent has just found out of quota;
@@ -120,7 +122,7 @@ A Muse Code turn that fails because the plan's quota is used up ("Subscription q
 
 ## When a login expires
 
-When a login's sign-in has expired or been refused, AgentMux moves its agents by itself, once their turn is over. It looks first for another valid login of the same account. Then it looks for another signed-in account of the same provider that can run and that you haven't cleared **Fail over to this account** on.
+When a login's sign-in has expired or been refused, AgentMux moves its agents by itself, once their turn is over. It looks first for another valid login of the same account. Then it looks for another signed-in account of the same provider that can run and that you haven't cleared **Fail over to this account** on. A container agent is not moved: its sign-in is its own.
 
 An agent whose turn stopped on the expired login is told that its last step may not have finished and to check `git status` and its pull request before it carries on.
 
