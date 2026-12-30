@@ -233,17 +233,17 @@ AgentMux then writes the skills the agent is bound to into its files. For a Clau
 
 A skill's page says "Used by N agents" and lists them, each with **Unbind**.
 
-The section lists each skill with who it reaches. The tag reads **all agents** for `disk-cleanup`, the one skill AgentMux ships, and otherwise how many agents the skill is bound to.
+The section lists each skill with who it reaches. The tag reads **Every agent** for `disk-cleanup`, the one skill AgentMux ships, and otherwise how many agents the skill is bound to.
 
-The list ends with **+ New skill**, **Import a skill…**, **Browse the catalog** and **Agents and skills**. The catalog lists computer-use skills, from AgentMux and from others, and shows who signed each. Installing one adds it for you to review, and its scripts stay unapproved until you approve them.
+Above the list are **+ New skill**, **Import a skill…**, **Browse the catalog** and **Agents and skills**. The catalog lists computer-use skills, from AgentMux and from others, and shows who signed each. Installing one adds it for you to review, and its scripts stay unapproved until you approve them.
 
-![Mind → Skills: the skill list with its reach tag, and + New skill, Import a skill… and Agents and skills below it](../../assets/screenshots/memory/memory-skills.png)
+![Mind → Skills: the skill list with its reach tag, and + New skill, Import a skill…, Browse the catalog and Agents and skills above it](../../assets/screenshots/memory/memory-skills.png)
 
 ![A new skill: Name, Format, Trigger, Description and Content](../../assets/screenshots/memory/memory-skill-new.png)
 
 ### Agents and skills
 
-**Agents and skills**, below the skill list in **Mind → Skills**, opens a grid with one row per agent and one column per skill. Each cell says how that agent gets that skill:
+**Agents and skills**, above the skill list in **Mind → Skills**, opens a grid with one row per agent and one column per skill. Each cell says how that agent gets that skill:
 
 | Cell | Meaning | Click |
 |---|---|---|
@@ -257,7 +257,7 @@ A change reaches an agent's files at its next launch. An agent whose skills can'
 
 ### Import a skill
 
-To bring in a skill someone else wrote, click **Import a skill…** below the skill list in **Mind → Skills**. Choose where it is under **From**:
+To bring in a skill someone else wrote, click **Import a skill…** above the skill list in **Mind → Skills**. Choose where it is under **From**:
 
 - **A folder on this computer**: a folder with a `SKILL.md`, or a folder of skills.
 - **A git repository (https)**: an `https://` address such as `https://github.com/owner/skills.git`, and optionally a branch or tag (the default branch if empty).

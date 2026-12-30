@@ -26,4 +26,4 @@ With the screenshot tool in the agentmux repo, `scripts/ui-screenshots/` (spec: 
 
 Re-running the tool after a UI change writes the same file names, so images can be replaced in place.
 
-Captured from AgentMux 0.59.14 on 2026-10-08. Tracking: #162.
+Captured from AgentMux 0.59.14 on 2026-10-08, except the two Mind widget pictures, taken again from 0.60.103 on 2026-12-30. Tracking: #162.

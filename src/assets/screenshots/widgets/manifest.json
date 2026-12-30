@@ -237,11 +237,12 @@
       "viewport": {
         "width": 1280,
         "height": 800,
-        "scale": 1
+        "scale": 2
       },
       "containsWorkspaceData": false,
       "file": "widget-memory-medium.png",
-      "capturedAt": "2026-10-08T04:01:07.888Z",
+      "capturedAt": "2026-12-30T09:27:00.000Z",
+      "app": "AgentMux 0.60.103",
       "width": 1280,
       "height": 744
     },
@@ -253,13 +254,14 @@
       "viewport": {
         "width": 800,
         "height": 600,
-        "scale": 1
+        "scale": 2
       },
       "containsWorkspaceData": false,
       "file": "widget-memory-small.png",
-      "capturedAt": "2026-10-08T04:01:06.563Z",
+      "capturedAt": "2026-12-30T09:27:00.000Z",
+      "app": "AgentMux 0.60.103",
       "width": 800,
-      "height": 522
+      "height": 544
     },
     {
       "id": "widget-remotes",
