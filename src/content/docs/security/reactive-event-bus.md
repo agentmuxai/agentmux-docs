@@ -297,7 +297,8 @@ Two kinds of WAN message carry a signature the receiver verifies: muxreview's (`
 
 **Source-of-truth references**:
 
-- `crates/srv/src/server/reactive.rs` — `deliver` (tier order), `verify_jekt_signature`, `verify_reagent_signature`, `verify_lan_signature`, `verify_cross_channel_signature`, `resolve_transcript_request_tier_fields`, `hold_for_absent_target`, `try_cloud_relay`
+- `crates/srv/src/server/reactive.rs` — `deliver` (tier order), `verify_jekt_signature`, `verify_reagent_signature`, `verify_lan_signature`, `verify_cross_channel_signature`, `resolve_transcript_request_tier_fields`, `hold_for_absent_target`
+- `crates/srv/src/server/reactive/cloud_tier.rs` — `cloud_relay_verdict` (the cloud relay tier)
 - `crates/srv-core/src/backend/reactive/handler.rs` — target resolution, recipient verification, the forced-sensitive and `ESCALATE` rules
 - `crates/srv-core/src/backend/reactive/sanitize.rs` — `wrap_jekt_message`, `marker_field`, `neutralize_markers`, keyword lists
 - `crates/srv/src/server/routes.rs` — `lan_forward_routes`
