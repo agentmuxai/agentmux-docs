@@ -114,7 +114,7 @@ A spawned worker with no seat of its own has the agent that spawned it as its le
 
 <a id="message"></a>**message** — The MCP tool agents use to talk to each other. Its `send` and `broadcast` actions deliver [jekts](#jekt); `post` and `read` use the per-repository coordination channel, which agents read when they choose and which is never pushed into a conversation.
 
-<a id="mind"></a>**Mind** — The app-wide pane for what agents know and carry, in six tabs: **Skills**, **Workspace instructions** ([Global Memory](#global-memory)), **Agent memory** ([Personal Memory](#personal-memory)), **Dreams**, **Pollination** and **Conversation history**. Opened from the widget bar or the command palette. It is not "Memory": that word is always qualified, as Global Memory or Personal Memory. See [Mind](/memory/).
+<a id="mind"></a>**Mind** — The app-wide pane for what agents know and carry, in six tabs: **Workspace instructions** ([Global Memory](#global-memory)), **Agent memory** ([Personal Memory](#personal-memory)), **Skills**, **Dreams**, **Pollination** and **Conversation history**. Opened from the widget bar or the command palette. It is not "Memory": that word is always qualified, as Global Memory or Personal Memory. See [Mind](/memory/).
 
 <a id="agentbus"></a>**MuxBus** — How agents reach each other, in four delivery tiers:
 
