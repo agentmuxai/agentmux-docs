@@ -65,7 +65,7 @@ An agent exports an instruction set through [MuxAPI](/internals/muxapi/) (`bundl
 
 ## See also
 
-- [Memory](/memory/): Global Memory, Personal Memory, Dreams and Skills
+- [Memory](/memory/): Workspace instructions, Agent memory, Skills, Dreams, Pollination and Conversation history
 - [AgentMux file (.abf)](/abf/): the file format for moving an instruction set between installs
 - [Connectors](/connectors/): accounts and MCP servers, which an instruction set doesn't carry
 - [First agent setup](/first-agent/): provider login flows and the new-agent panel
