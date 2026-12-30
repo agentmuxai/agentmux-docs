@@ -1127,6 +1127,7 @@ The answer lists what it carries, what was not taken, blockers and warnings. A c
 | `auto_start` | `boolean` | update: start it when AgentMux starts |
 | `restart_on_crash` | `boolean` | update: start it again when it crashes |
 | `message_digest` | `boolean` | update: true: statuses sent to it (kind info, status or result, reply none, not urgent) wait up to 10 minutes while it is idle and reach it together, so each does not start a turn (default false) |
+| `compact_at` | `integer or string` | update: the context size, in tokens, at which AgentMux compacts it (ACP harnesses, not Claude Code): at least 50000; 0: the harness's own point; "default": drop the agent's own value. Its leader or the agent itself sets it |
 | `idle_timeout_minutes` | `integer` | update: stop it after this many idle minutes when no pane shows it (-1: never; 0: the host setting, the default; at most 10080) |
 | `spend_cap_usd` | `number or string` | update: the most the agent may use through its model route in a UTC day, in dollars (default 50, set in Settings); 0 or "none" for no cap. Its leader sets it; an agent may only lower its own |
 | `reset_spend_today` | `boolean` | update: zero the spend counted for the agent today, for a figure that was wrong (its leader only) |
@@ -1267,7 +1268,7 @@ Optional key (a later post under the same key replaces it), targets (agent names
 
 `quota_mode`: with mode off or tight (and optionally min_priority, default 1), set the fleet's quota mode and tell every agent with one bulletin; while tight, Tasks claim with no id takes only the claimer's own tasks and ones at or above min_priority (a claim by id still works).
 
-`receipt`: where a Jekt v2 message you sent stands, by msgid (the id send answered with): sent (no receipt yet), resending (a message to a LAN peer is sent again on a schedule until its receipt comes: the attempts made and the time of the next are given), accepted, delivered, delivered (probably) (an older peer said it had the id), refused with its reason, expired, or gave up (every attempt was made and nothing was learned: the receiver may have it, so ask it before sending the same thing again); unknown when it went as version 1, is older than this machine remembers, or was not yours; cancelled when you called it back.
+`receipt`: where a Jekt v2 message you sent stands, by msgid (the id send answered with): sent (no receipt yet), resending (a message to a LAN peer is sent again on a schedule until its receipt comes: the attempts made and the time of the next are given), accepted, delivered, delivered (probably) (an older peer said it had the id), held (kept here because its computer was not answering, and still waiting), passed on (such a message handed to that computer or the relay), refused with its reason, expired, or gave up (every attempt was made and nothing was learned: the receiver may have it, so ask it before sending the same thing again); unknown when it went as version 1, is older than this machine remembers, or was not yours; cancelled when you called it back.
 
 `cancel`: stop sending a Jekt v2 message of yours that is kept for resending (by msgid): no more attempts are made, and it answers cancelled, or where the message stands when there was nothing to cancel (it had ended, or it is not kept for resending).
 
@@ -1422,7 +1423,7 @@ A message the person wrote to you in Chat reaches you as a message that says `VI
 | `on` | `boolean` | react: false takes your reaction off (default true) |
 | `up_to` | `string` | mark_read: a message id (default the newest) |
 | `before` | `string` | read: the page of messages older than this message id |
-| `after` | `string` | read: the page of messages newer than this message id |
+| `after` | `string` | read: the messages that arrived since this message id, a late one written earlier too; such a page is last arrived first, so its top id is the next after |
 | `limit` | `integer` | read: how many messages (default 20, at most 50) |
 
 #### `Stop`
