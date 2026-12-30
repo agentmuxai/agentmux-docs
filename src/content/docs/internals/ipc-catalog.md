@@ -22,7 +22,7 @@ This document catalogs every inter-process channel in AgentMux, their wire contr
 11. [Channel I: Chromium Remote Debug Port (CDP)](#11-channel-i-chromium-remote-debug-port-cdp)
 12. [Tokens and keys](#12-tokens-and-keys)
 13. [Launcher ↔ Srv Named Pipe (Reducer Bus)](#13-launcher--srv-named-pipe-reducer-bus)
-14. [Command/Event Domain Mixing in crates/common/src/ipc.rs](#14-commandevent-domain-mixing-in-cratescommonsrcipcrs)
+14. [Command/Event Domain Mixing in crates/common/src/ipc/](#14-commandevent-domain-mixing-in-cratescommonsrcipc)
 15. [Environment Variable Contract](#15-environment-variable-contract)
 16. [Security properties](#16-security-properties)
 
@@ -742,7 +742,7 @@ Agents have credentials of their own: see the [trust model](/security/trust-mode
 
 ## 13. Launcher ↔ Srv Named Pipe (Reducer Bus)
 
-**Source:** `crates/common/src/ipc.rs` (shared wire types), `crates/launcher/src/` (server side, not read directly)
+**Source:** `crates/common/src/ipc.rs` and `crates/common/src/ipc/` (shared wire types), `crates/launcher/src/` (server side, not read directly)
 
 ### Transport
 
@@ -759,7 +759,7 @@ Same `agentmux_common::ipc::Command` / `agentmux_common::ipc::Event` newline-del
 
 ### srv-Domain Commands (routed to the srv reducer)
 
-All `Command` variants from the second half of `ipc.rs` (Phase E.x):
+All `Command` variants from the srv-domain half of `crates/common/src/ipc/command.rs`, starting at `GetSrvSnapshot` (Phase E.x):
 
 | Command | Purpose |
 |---------|---------|
@@ -773,7 +773,7 @@ All `Command` variants from the second half of `ipc.rs` (Phase E.x):
 
 ### Domain Mixing Note
 
-`crates/common/src/ipc.rs` (2034 LOC) contains a single `Command` enum that conflates two distinct domains:
+`crates/common/src/ipc/command.rs` (867 lines) contains a single `Command` enum that conflates two distinct domains:
 
 - **Launcher domain** (`Register`, `Ping`, `ReportWindow*`, `ReportHwnd*`, `SpawnPoolWindow`, `ReapPanes`, `DrainPoolIfLast`, `GetSnapshot`, `GetEvents`, …) — processed by the launcher's reducer.
 - **Srv domain** (`GetSrvSnapshot`, `CreateWorkspace`, `DeleteWorkspace`, `CreateTab`, `LayoutSetTree`, …) — processed by the srv reducer.
@@ -784,19 +784,15 @@ See `ipc.rs` for the stated backward-compat policy (externally tagged enums, unk
 
 ---
 
-## 14. Command/Event Domain Mixing in crates/common/src/ipc.rs
+## 14. Command/Event Domain Mixing in crates/common/src/ipc/
 
-`crates/common/src/ipc.rs` is 2034 lines. It defines:
+The wire types live in a folder: `crates/common/src/ipc.rs` (33 lines) is the module root — the backward-compat policy quoted in §13 and a re-export of three submodules — and the definitions sit beside it:
 
-- `ClientKind` enum — `Host`, `Renderer`, `Srv`, `Tool`
-- `Command` enum — all commands from both the launcher domain and the srv domain (see §13 above)
-- `Event` enum — all events from both domains (~60 variants)
-- `HostFrame` — `{"kind":"event"|"command", ...}` CPD-1 envelope
-- Helper types: `Rect`, `WindowKind`, `WindowSnapshot`, `LifecyclePhase`, `DriftKind`, `HwndDriftKind`, `Severity`, `ErrorCode`
+- `crates/common/src/ipc/command.rs` (867 lines) — `ClientKind` enum (`Host`, `Renderer`, `Srv`, `Tool`) and the `Command` enum: all commands from both the launcher domain and the srv domain (see §13 above), 73 variants in one enum
+- `crates/common/src/ipc/event.rs` (760 lines) — the `Event` enum (all events from both domains, 57 variants) and `HostFrame`, the `{"kind":"event"|"command", ...}` CPD-1 envelope
+- `crates/common/src/ipc/types.rs` (145 lines) — helper types: `Rect`, `WindowKind`, `WindowSnapshot`, `LifecyclePhase`, `DriftKind`, `HwndDriftKind`, `Severity`, `ErrorCode`
 
-There is no sub-module or feature-flag separation between launcher-domain and srv-domain variants. Operators reading the enum cannot tell at a glance which variants belong to which pipe. The only documentation is inline comments citing phase numbers (e.g., "Phase E.2", "Phase B.4").
-
-**Recommendation:** Add `// === LAUNCHER DOMAIN ===` and `// === SRV DOMAIN ===` section comments at the boundary within the enum to make the split explicit without requiring a breaking split into two enums.
+The submodules separate commands, events and helper types, but there is no separation between launcher-domain and srv-domain variants inside the `Command` and `Event` enums, and no feature-flag separation either. Operators reading an enum cannot tell at a glance which variants belong to which pipe. The only documentation is inline comments citing phase numbers (e.g., "Phase E.2", "Phase B.4").
 
 ---
 
