@@ -22,7 +22,7 @@ This document catalogs every inter-process channel in AgentMux, their wire contr
 11. [Channel I: Chromium Remote Debug Port (CDP)](#11-channel-i-chromium-remote-debug-port-cdp)
 12. [Tokens and keys](#12-tokens-and-keys)
 13. [Launcher ↔ Srv Named Pipe (Reducer Bus)](#13-launcher--srv-named-pipe-reducer-bus)
-14. [Command/Event Domain Mixing in crates/common/src/ipc.rs](#14-commandevent-domain-mixing-in-cratescommonsrcipcrs)
+14. [Command/Event Domain Mixing in crates/common/src/ipc/](#14-commandevent-domain-mixing-in-cratescommonsrcipc)
 15. [Environment Variable Contract](#15-environment-variable-contract)
 16. [Security properties](#16-security-properties)
 
@@ -742,7 +742,7 @@ Agents have credentials of their own: see the [trust model](/security/trust-mode
 
 ## 13. Launcher ↔ Srv Named Pipe (Reducer Bus)
 
-**Source:** `crates/common/src/ipc.rs` (shared wire types), `crates/launcher/src/` (server side, not read directly)
+**Source:** `crates/common/src/ipc/` (shared wire types), `crates/launcher/src/` (server side, not read directly)
 
 ### Transport
 
@@ -759,7 +759,7 @@ Same `agentmux_common::ipc::Command` / `agentmux_common::ipc::Event` newline-del
 
 ### srv-Domain Commands (routed to the srv reducer)
 
-All `Command` variants from the second half of `ipc.rs` (Phase E.x):
+All srv-pipe `Command` variants (the Phase E.x variants in `crates/common/src/ipc/command.rs`):
 
 | Command | Purpose |
 |---------|---------|
@@ -767,36 +767,32 @@ All `Command` variants from the second half of `ipc.rs` (Phase E.x):
 | `CreateWorkspace`, `DeleteWorkspace`, `RenameWorkspace`, `UpdateWorkspaceMeta` | Workspace CRUD |
 | `CreateTab`, `DeleteTab`, `SetActiveTab`, `ReorderTab`, `ReorderTabsBulk`, `RenameTab`, `UpdateTabMeta`, `MoveTab` | Tab CRUD and ordering |
 | `CreateWindow`, `CloseWindowInternal`, `SwitchWorkspace`, `UpdateWindowMeta` | Window↔workspace mapping |
-| `CreateBlock`, `DeleteBlock`, `MoveBlock`, `UpdateBlockMeta` | Block CRUD |
+| `CreateBlock`, `DeleteBlock`, `MoveBlock`, `UpdateBlockMeta`, `PinBlock`, `UnpinBlock`, `ParkBlock`, `AttachBlock` | Block CRUD |
 | `SetFocusedNode`, `SetMagnifiedNode` | Layout focus/magnify |
-| `LayoutApplyIntent`, `LayoutSetTree`, `LayoutDeleteNode`, `LayoutDeleteNodeByBlock`, `LayoutStackPush`, `LayoutStackActivate`, `LayoutStackMove`, `LayoutStackMoveMany`, `LayoutQueueBackendActions` | Layout tree mutations |
+| `LayoutApplyIntent`, `LayoutSetTree`, `LayoutDeleteNode`, `LayoutDeleteNodeByBlock`, `LayoutStackPush`, `LayoutStackActivate`, `CreateBlockInStack`, `LayoutStackMove`, `LayoutStackMoveMany`, `LayoutQueueBackendActions` | Layout tree mutations |
 
 ### Domain Mixing Note
 
-`crates/common/src/ipc.rs` (2034 LOC) contains a single `Command` enum that conflates two distinct domains:
+The wire types live in the `crates/common/src/ipc/` module: `command.rs` holds a single `Command` enum that conflates two distinct domains:
 
 - **Launcher domain** (`Register`, `Ping`, `ReportWindow*`, `ReportHwnd*`, `SpawnPoolWindow`, `ReapPanes`, `DrainPoolIfLast`, `GetSnapshot`, `GetEvents`, …) — processed by the launcher's reducer.
 - **Srv domain** (`GetSrvSnapshot`, `CreateWorkspace`, `DeleteWorkspace`, `CreateTab`, `LayoutSetTree`, …) — processed by the srv reducer.
 
 These share a wire-level namespace. The routing logic lives in the respective process's connection handler and is not enforced by the type system. A mis-addressed `CreateWorkspace` sent to the launcher pipe returns `Event::Error { code: InvalidCommand }` rather than a type error.
 
-See `ipc.rs` for the stated backward-compat policy (externally tagged enums, unknown-command → `Event::Error`).
+See the `ipc` module root (`crates/common/src/ipc.rs`) for the stated backward-compat policy (externally tagged enums, unknown-command → `Event::Error`).
 
 ---
 
-## 14. Command/Event Domain Mixing in crates/common/src/ipc.rs
+## 14. Command/Event Domain Mixing in crates/common/src/ipc/
 
-`crates/common/src/ipc.rs` is 2034 lines. It defines:
+The wire types are a module folder, `crates/common/src/ipc/`. Its root (`ipc.rs`, 33 lines) states the wire format and the backward-compat policy and re-exports the submodules:
 
-- `ClientKind` enum — `Host`, `Renderer`, `Srv`, `Tool`
-- `Command` enum — all commands from both the launcher domain and the srv domain (see §13 above)
-- `Event` enum — all events from both domains (~60 variants)
-- `HostFrame` — `{"kind":"event"|"command", ...}` CPD-1 envelope
-- Helper types: `Rect`, `WindowKind`, `WindowSnapshot`, `LifecyclePhase`, `DriftKind`, `HwndDriftKind`, `Severity`, `ErrorCode`
+- `command.rs` (867 lines) — `ClientKind` enum (`Host`, `Renderer`, `Srv`, `Tool`) and the `Command` enum (73 variants): all commands from both the launcher domain and the srv domain (see §13 above)
+- `event.rs` (760 lines) — the `Event` enum (57 variants) for both domains, and `HostFrame`, the `{"kind":"event"|"command", ...}` CPD-1 envelope
+- `types.rs` (145 lines) — helper types: `Rect`, `WindowKind`, `WindowSnapshot`, `LifecyclePhase`, `DriftKind`, `HwndDriftKind`, `Severity`, `ErrorCode`
 
-There is no sub-module or feature-flag separation between launcher-domain and srv-domain variants. Operators reading the enum cannot tell at a glance which variants belong to which pipe. The only documentation is inline comments citing phase numbers (e.g., "Phase E.2", "Phase B.4").
-
-**Recommendation:** Add `// === LAUNCHER DOMAIN ===` and `// === SRV DOMAIN ===` section comments at the boundary within the enum to make the split explicit without requiring a breaking split into two enums.
+Commands, events and shared types sit in separate submodules, but there is no separation between launcher-domain and srv-domain variants inside `Command` or `Event`, and no feature-flag split. Operators reading the enums cannot tell at a glance which variants belong to which pipe. The only documentation is inline comments citing phase numbers (e.g., "Phase E.2", "Phase B.4").
 
 ---
 
