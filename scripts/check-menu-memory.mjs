@@ -2,7 +2,7 @@
 // Menu memory check for the built site (run after `npm run build`).
 //
 // What a reader opens or closes in the menu stays so across pages and refreshes; the current page's groups are open on
-// arrival; nothing in the menu moves after the first paint (src/components/Sidebar.astro). Runs each case at desktop,
+// arrival and stay open on the next pages; nothing in the menu moves after the first paint (src/components/Sidebar.astro). Runs each case at desktop,
 // low-window and phone size against dist/, whose HTML is sent in slow pieces so that a half-parsed menu can be painted.
 // Usage: node scripts/check-menu-memory.mjs [chromium|firefox|webkit] [port]
 import { existsSync } from 'node:fs';
@@ -21,7 +21,8 @@ const vault = { path: '/vault/', groups: ['Accounts and secrets'] };
 const memory = { path: '/memory/', groups: ['Memory and history'] };
 const nested = { path: '/workspaces/', groups: ['Windows and panes', 'Windows and panes > Window and workspaces'] };
 const inner = nested.groups[1];
-for (const { path } of [vault, memory, nested]) {
+const guide = { path: '/user-guide/', groups: ['Getting started'] };
+for (const { path } of [vault, memory, nested, guide]) {
   if (!existsSync(`dist${path}index.html`)) {
     console.error(`build first (or update the pages in this script): ${path}`);
     process.exit(2);
@@ -141,40 +142,58 @@ for (const view of [{ name: 'desktop', width: 1280, height: 900 }, { name: 'low 
   const kept = ['Settings', 'Internals', 'Internals > Architecture'];
   await opens('the groups open on a click', tab, [...vault.groups, ...kept]);
   await tab.go(memory);
-  await opens('opened groups stay open on another page, and only they and the current one', tab, [...memory.groups, ...kept]);
+  await opens('opened groups stay open on another page, and only they, the last page\'s and the current one', tab, [...memory.groups, ...vault.groups, ...kept]);
   await tab.refresh();
-  await opens('and after a refresh', tab, [...memory.groups, ...kept]);
-  await opens('and in a new tab', await someone.tab(vault), [...vault.groups, ...kept]);
+  await opens('and after a refresh', tab, [...memory.groups, ...vault.groups, ...kept]);
+  await opens('and in a new tab, without the groups of pages read in the first', await someone.tab(vault), [...vault.groups, ...kept]);
   await tab.toggle('Settings');
   await tab.refresh();
-  await opens('a closed group stays closed after a refresh', tab, [...memory.groups, ...kept.slice(1)]);
+  await opens('a closed group stays closed after a refresh', tab, [...memory.groups, ...vault.groups, ...kept.slice(1)]);
   await tab.go(vault);
-  await opens('and on another page', tab, [...vault.groups, ...kept.slice(1)]);
+  await opens('and on another page', tab, [...memory.groups, ...vault.groups, ...kept.slice(1)]);
   menuChanged = true;
   await tab.go(memory);
-  await opens('a menu with a new first group keeps them', tab, [...memory.groups, ...kept.slice(1)]);
+  await opens('a menu with a new first group keeps them', tab, [...memory.groups, ...vault.groups, ...kept.slice(1)]);
   menuChanged = false;
+  await someone.close();
+
+  // The groups of the pages read: only the reader closes one.
+  someone = await reader();
+  tab = await someone.tab(guide);
+  await tab.go(memory);
+  await opens('the group of the last page stays open on another page', tab, [...guide.groups, ...memory.groups]);
+  await tab.toggle(guide.groups[0]);
+  await tab.go(guide);
+  await tab.go(vault);
+  await opens('closed before, opened by a page in it, it stays open after that page', tab, [...guide.groups, ...memory.groups, ...vault.groups]);
+  const other = await someone.tab(vault);
+  for (let i = 0; i < 2; i++) await other.toggle(memory.groups[0]);
+  await tab.go(guide);
+  await opens('closed in another tab, it is closed on the next page here', tab, [...guide.groups, ...vault.groups]);
+  await tab.toggle(guide.groups[0]);
+  await tab.go(memory);
+  await opens('closed on its own page, it stays closed on another', tab, [...memory.groups, ...vault.groups]);
   await someone.close();
 
   // The current page's groups.
   someone = await reader();
   tab = await someone.tab(vault);
   await tab.go(nested);
-  await opens('both levels of the current group are open on arrival', tab, nested.groups);
+  await opens('both levels of the current group are open on arrival', tab, [...vault.groups, ...nested.groups]);
   await tab.toggle(inner);
   await tab.refresh();
-  await opens('the current group, closed, stays closed on a refresh of its page', tab, nested.groups.slice(0, 1));
+  await opens('the current group, closed, stays closed on a refresh of its page', tab, [...vault.groups, nested.groups[0]]);
   await tab.go(vault);
-  await opens('the last page\'s group closes again', tab, vault.groups);
+  await opens('and on another page, while the group around it stays open', tab, [...vault.groups, nested.groups[0]]);
   await tab.go(nested);
-  await opens('the current group is open on the next arrival, though closed before', tab, nested.groups);
+  await opens('the current group is open on the next arrival, though closed before', tab, [...vault.groups, ...nested.groups]);
   await tab.refresh();
-  await opens('and stays open on a refresh then', tab, nested.groups);
+  await opens('and stays open on a refresh then', tab, [...vault.groups, ...nested.groups]);
   await tab.toggle(nested.groups[0]);
   await tab.go(memory);
   await Promise.all([tab.page.waitForURL(base + nested.path), tab.page.goBack()]);
   await tab.page.waitForTimeout(250);
-  await opens('the current group is open on coming back with Back', tab, nested.groups);
+  await opens('the current group is open on coming back with Back', tab, [...vault.groups, ...memory.groups, ...nested.groups]);
   await someone.close();
 
   // The menu's scroll position.
@@ -207,12 +226,12 @@ for (const view of [{ name: 'desktop', width: 1280, height: 900 }, { name: 'low 
   // Stored values that make no sense, and no storage: the same script at every size, so once.
   if (view.name !== 'desktop') continue;
   for (const bad of ['{broken', 'null', '7', '[]', '{"Settings":"yes","Gone":true,"constructor":true}']) {
-    someone = await reader(`try { if (!sessionStorage.seeded) { sessionStorage.seeded = 1; for (const key of ['menu-groups', 'menu-closed-here', 'menu-scroll']) { localStorage.setItem(key, ${JSON.stringify(bad)}); sessionStorage.setItem(key, ${JSON.stringify(bad)}); } } } catch {}`);
+    someone = await reader(`try { if (!sessionStorage.seeded) { sessionStorage.seeded = 1; for (const key of ['menu-groups', 'menu-closed-here', 'menu-visited', 'menu-scroll']) { localStorage.setItem(key, ${JSON.stringify(bad)}); sessionStorage.setItem(key, ${JSON.stringify(bad)}); } } } catch {}`);
     tab = await someone.tab(vault);
     await opens(`a stored ${bad} is ignored`, tab, vault.groups);
     await tab.toggle('Widgets');
     await tab.go(memory);
-    await opens(`and the menu remembers again after a stored ${bad}`, tab, [...memory.groups, 'Widgets']);
+    await opens(`and the menu remembers again after a stored ${bad}`, tab, [...memory.groups, ...vault.groups, 'Widgets']);
     await someone.close();
   }
   someone = await reader(() => { for (const store of ['localStorage', 'sessionStorage']) Object.defineProperty(window, store, { get() { throw new DOMException('blocked', 'SecurityError'); } }); });
