@@ -5,8 +5,10 @@
 
   - What a reader opens or closes themselves stays so on every page and after a refresh, in every tab (localStorage).
     A group is remembered by its path of labels, so a change of the menu loses only what was renamed or moved.
-  - The groups holding the page being read are open on arriving at it, without that being remembered. Closed there, they
-    stay closed when that same page is refreshed (sessionStorage), and open again on the next arrival.
+  - The groups holding the page being read are open on arriving at it, and stay open on the pages read after it in this
+    tab (sessionStorage) until the reader closes them, here or in another tab. A new visit starts without them.
+  - Closed on their own page, they stay closed when that same page is refreshed (sessionStorage) and on other pages, and
+    open again on the next arrival.
   - The menu's scroll position is kept (sessionStorage), and the current page's link is brought into view when it is
     outside it. Only the menu scrolls, never the page.
 
@@ -61,7 +63,15 @@ const current = JSON.stringify(currentGroups(sidebar) ?? []);
 
     let toggled = read('localStorage', 'menu-groups');
     let closedHere = read('sessionStorage', 'menu-closed-here');
+    // How often the reader has clicked each group, in any tab; and the groups opened by arriving at a page in them, each
+    // with that count at the time. Such a group is open until the count changes: from then on `toggled` says what it is.
+    let clicks = read('localStorage', 'menu-clicks');
+    const clicked = (key) => (Number.isInteger(clicks[key]) ? clicks[key] : 0);
+    let visited = read('sessionStorage', 'menu-visited');
     const arrive = () => {
+      visited = read('sessionStorage', 'menu-visited');
+      for (const key of current) visited[key] = clicked(key);
+      write('sessionStorage', 'menu-visited', visited);
       closedHere = { page: location.pathname, groups: [] };
       write('sessionStorage', 'menu-closed-here', closedHere);
     };
@@ -70,6 +80,7 @@ const current = JSON.stringify(currentGroups(sidebar) ?? []);
     const restore = (group) => {
       const key = keyOf(group);
       if (current.includes(key)) group.open = !closedHere.groups.includes(key);
+      else if (visited[key] === clicked(key)) group.open = true;
       else if (typeof toggled[key] === 'boolean') group.open = toggled[key];
     };
     if (!customElements.get('sl-sidebar-restore')) {
@@ -88,6 +99,9 @@ const current = JSON.stringify(currentGroups(sidebar) ?? []);
       const key = keyOf(group), open = !group.open;
       toggled = { ...read('localStorage', 'menu-groups'), [key]: open };
       write('localStorage', 'menu-groups', toggled);
+      clicks = read('localStorage', 'menu-clicks');
+      clicks[key] = clicked(key) + 1;
+      write('localStorage', 'menu-clicks', clicks);
       if (!current.includes(key)) return;
       closedHere.groups = closedHere.groups.filter((k) => k !== key).concat(open ? [] : key);
       write('sessionStorage', 'menu-closed-here', closedHere);
@@ -97,6 +111,7 @@ const current = JSON.stringify(currentGroups(sidebar) ?? []);
     addEventListener('pageshow', (event) => {
       if (!event.persisted) return;
       toggled = read('localStorage', 'menu-groups');
+      clicks = read('localStorage', 'menu-clicks');
       arrive();
       pane.querySelectorAll('details').forEach(restore);
     });
