@@ -17,7 +17,7 @@ Starlight generates a fully static multi-page site. Every page is a standalone H
 |------|---------|
 | `astro.config.mjs` | Starlight config: sidebar, social links, logo, favicon, custom CSS |
 | `src/content/docs/*.md` | Documentation pages (Markdown with frontmatter) |
-| `src/styles/custom.css` | Theme overrides — colors, fonts (synced with agentmux.ai) |
+| `src/styles/custom.css` | Theme overrides — the app's palettes, typeface and flat, square shapes (see `DESIGN.md`) |
 | `src/assets/logo.svg` | Site logo (used via Astro image import, NOT public/) |
 | `public/favicon.svg` | Favicon (SVG) |
 | `public/favicon.ico` | Favicon (ICO fallback) |
@@ -28,7 +28,7 @@ Custom CSS overrides Starlight's CSS custom properties. Key details:
 
 - **Gray scale is INVERTED between dark and light mode.** In dark mode, `gray-1` is the lightest color (text) and `gray-6` is the darkest (background). In light mode, `gray-1` is the darkest (text) and `gray-6` is the lightest (background).
 - **`--sl-color-white` and `--sl-color-black` swap semantic meaning.** In dark mode, `white` = white text. In light mode, `white` = dark text color. `black` is the opposite.
-- **`--sl-color-gray-7` exists only in light mode.** It's used for `--sl-color-bg-nav` (the navigation background). It is a valid Starlight variable despite only appearing in light mode definitions.
+- **`--sl-color-gray-7` exists only in light mode.** It is a valid Starlight variable despite only appearing in light mode definitions.
 - **No workarounds for the AgentMux browser pane.** Don't hide, delay, fade or re-lay-out page chrome (header, sidebar, body) to mask how the AgentMux app's browser pane renders the site, for example its resize during load. Such masks become flashes in every other browser: the header and sidebar guards removed on 2026-10-05 did exactly that. A rendering problem that appears only in the pane is a bug in agentmuxai/agentmux; file it there. Don't hide page chrome until JavaScript runs at all, and test UI changes in a standard browser, cold and warm cache.
 - **Selectors matter.** Dark mode uses `:root`. Light mode MUST use `:root[data-theme='light']` to match Starlight's specificity. Using `[data-theme='light']` without `:root` will be overridden.
 
