@@ -173,6 +173,11 @@ for (const view of [{ name: 'desktop', width: 1280, height: 900 }, { name: 'low 
   await tab.toggle(guide.groups[0]);
   await tab.go(memory);
   await opens('closed on its own page, it stays closed on another', tab, [...memory.groups, ...vault.groups]);
+  await tab.go(guide);
+  await other.go(guide);
+  await other.toggle(guide.groups[0]);
+  await tab.go(memory);
+  await opens('closed before, opened by a page in it, closed again in another tab, it is closed on the next page here', tab, [...memory.groups, ...vault.groups]);
   await someone.close();
 
   // The current page's groups.
@@ -226,7 +231,7 @@ for (const view of [{ name: 'desktop', width: 1280, height: 900 }, { name: 'low 
   // Stored values that make no sense, and no storage: the same script at every size, so once.
   if (view.name !== 'desktop') continue;
   for (const bad of ['{broken', 'null', '7', '[]', '{"Settings":"yes","Gone":true,"constructor":true}']) {
-    someone = await reader(`try { if (!sessionStorage.seeded) { sessionStorage.seeded = 1; for (const key of ['menu-groups', 'menu-closed-here', 'menu-visited', 'menu-scroll']) { localStorage.setItem(key, ${JSON.stringify(bad)}); sessionStorage.setItem(key, ${JSON.stringify(bad)}); } } } catch {}`);
+    someone = await reader(`try { if (!sessionStorage.seeded) { sessionStorage.seeded = 1; for (const key of ['menu-groups', 'menu-clicks', 'menu-closed-here', 'menu-visited', 'menu-scroll']) { localStorage.setItem(key, ${JSON.stringify(bad)}); sessionStorage.setItem(key, ${JSON.stringify(bad)}); } } } catch {}`);
     tab = await someone.tab(vault);
     await opens(`a stored ${bad} is ignored`, tab, vault.groups);
     await tab.toggle('Widgets');
