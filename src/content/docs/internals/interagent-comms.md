@@ -161,6 +161,8 @@ An agent passes on a file it received by sending the path from its own list.
 
 ### `Message` `inbox` and `peek`
 
+<!-- rules: TRUST-35, TRUST-36 -->
+
 Parameters: none besides `action`.
 
 `inbox` returns your own waiting messages, the ones held for you because they could not be delivered, oldest first. Each has the real [marker block](#message-trust-markers) a delivery would have carried (`FROM`, `TRUST`, `TIER`, `ESCALATE`, `MSGID`, `SIG`). Reading marks them read, so they are not delivered again. `peek` shows the same messages and marks nothing.
@@ -263,6 +265,8 @@ The full model is in [Reactive event bus](/security/reactive-event-bus/). In sho
 - **WAN:** your MuxBus Cloud sign-in. The relay can read messages.
 
 ### Message trust markers
+
+<!-- rules: TRUST-1, TRUST-2, TRUST-20, TRUST-21, TRUST-22, TRUST-24, TRUST-31, TRUST-32, TRUST-33 -->
 
 Every delivered message is wrapped in a marker the receiving server computes. The first line looks like this:
 

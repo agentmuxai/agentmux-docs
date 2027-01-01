@@ -116,6 +116,8 @@ Clean content still arrives at `TIER=coord`. That is, **with LAN discovery on, a
 
 ## The trust marker
 
+<!-- rules: TRUST-1, TRUST-2, TRUST-4, TRUST-7, TRUST-19, TRUST-20, TRUST-21, TRUST-22, TRUST-23, TRUST-24, TRUST-26, TRUST-30, TRUST-31, TRUST-32, TRUST-33 -->
+
 Every delivered message is wrapped in a marker that the receiving server computes. Its first line looks like this:
 
 ```
@@ -150,6 +152,8 @@ The marker is instruction text for the receiving agent. `ESCALATE=required` does
 The server-side parts are the labels, the tier, and a desktop notification with the fixed text "Open AgentMux to see the sender and trust level before it acts."
 
 ## Signing keys
+
+<!-- rules: TRUST-8, TRUST-9, TRUST-10, TRUST-11, TRUST-12, TRUST-13, TRUST-14, TRUST-15, TRUST-18 -->
 
 `agentmux-mcp` signs every message an agent sends with `Message` with each key it has: the HMAC, LAN and cross-channel signatures. A WAN signature is made by the sending AgentMux server itself (see [WAN signing](#wan-signing)).
 
@@ -194,15 +198,19 @@ Every key is stored in an AgentMux database, and any process running as your OS 
 
 ### LAN signing
 
-The sender's public key is fetched from whichever LAN peer answers `GET /agentmux/reactive/agent?id=<sender>`. mDNS discovery is unauthenticated, so the first key seen for a name is **pinned** (`db_lan_peer_pubkey_pins`). A later, different key for the same name is treated as a forgery.
+<!-- rules: TRUST-16 -->
 
-The first answer is trusted on first use: a device on the LAN that answers for a name before the real peer does has its own key pinned for that name.
+The sender's public key is fetched from whichever LAN peer answers `GET /agentmux/reactive/agent?id=<sender>`. mDNS discovery is unauthenticated, so an answer alone proves nothing. A key is **pinned** to the name (`db_lan_peer_pubkey_pins`) only when an install this computer trusts vouches for it with a certificate, or when you accept it. A later, different key for the same name fails the check, unless a trusted install vouches for it in the same way; then the pin moves to it.
+
+Until a name has a pin, its messages stay unproven: they read `TRUST=network-claimed`.
 
 You move or forget a pin in **Pinned senders** in [Settings](/settings/). An agent can ask you to: `Agents` `ask_pin_change` puts a card in the agent's own pane with the pin's name, what is trusted now and what would be trusted instead, with **Allow** and **Don't allow**.
 
 The pin changes only for exactly what the card shows, and only when you click **Allow**; no answer in 10 minutes is a no.
 
 ### WAN signing
+
+<!-- rules: TRUST-17, TRUST-23 -->
 
 WAN signatures are checked only between installs signed in to the **same** MuxBus Cloud account. Each install (one per channel on a machine) has an instance keypair, created on first start and kept in `channels/<channel>/wan-identity/wan.db` together with its agents' WAN keys, so upgrades keep the same identity (`crates/srv-core/src/backend/storage/wan_identity.rs`).
 
@@ -246,6 +254,8 @@ Creating an install and publishing keys for it takes your MuxBus account login. 
 The login is still stored on disk, though: a process running as your OS user can read it, or copy an install's `wan.db`, and sign as an install until it is revoked. That is a compromise of your machine, which nothing here defends against.
 
 ## Durable hold
+
+<!-- rules: TRUST-34 -->
 
 When no tier can deliver a message to a known agent of this channel, the message is stored in `db_jekt_held` in the instance's `objects.db` (`crates/srv-core/src/backend/storage/jekt_held.rs`) and replayed when the agent registers. The replay loop also runs every 30 seconds:
 

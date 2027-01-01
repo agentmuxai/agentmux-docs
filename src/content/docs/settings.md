@@ -273,7 +273,7 @@ See [What a paired device can see](/lan-discovery/#what-a-paired-device-can-see)
 
 #### Pinned senders
 
-**Pinned senders** lists the keys and installs AgentMux has pinned to the names of agents speaking to it from elsewhere. Each entry records either the first key seen for a name on your network, or the first of your installs seen speaking for a name through your cloud account.
+**Pinned senders** lists the keys and installs AgentMux has pinned to the names of agents speaking to it from elsewhere. Each entry records either the key pinned to a name on your network, which a computer you trust vouched for or you accepted, or the first of your installs seen speaking for a name through your cloud account.
 
 A message from anything else for a pinned name still arrives, but it fails verification: it is marked sensitive and the receiving agent is told to stop and ask you. Beside each pin it shows what failed (a different key or install, how many times, when).
 

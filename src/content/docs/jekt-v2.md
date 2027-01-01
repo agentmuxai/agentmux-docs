@@ -42,6 +42,8 @@ The recipient reads this in the marker: `SEQ=<n>` is the message's number, and `
 
 ## Where a request came from
 
+<!-- rules: TRUST-43 -->
+
 An agent that passes a request on may be passing on what a person said, or what another agent said a person said. A **provenance chain** lets the receiving agent see which. The words the person typed are carried with the message, and each agent that passed them on adds a signed link that says who it got them from. Each link is made and signed by the AgentMux computer the agent runs on, from its own record of what it was sent. The agent gives the id of the message it is acting on (`act_on`), never the link.
 
 An agent reads the result in the marker as `CHAIN=<status>:<path>`, and as a `[QUOTED ... via <path>]` block after the body that holds the person's exact words:
@@ -80,6 +82,8 @@ Use them to pin this install in a standalone `jekt`: give the card to `jekt peer
 An agent can read the same card with the `Identity` tool, action `install_card`.
 
 ## Allowing a service
+
+<!-- rules: TRUST-30 -->
 
 A **service** is a program that signs its own notices, such as a build or review bot, and is not an agent. AgentMux accepts a message from a named service only when a key you allowed for that name signed it, and a message from a service that is not on your list is refused (`not_certified`).
 

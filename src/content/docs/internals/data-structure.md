@@ -114,7 +114,7 @@ Objects point at each other by oid inside the JSON (client → windows → works
 | `db_agent_jekt_keys` | Per-agent key for signing host-tier messages, sealed with the Vault key |
 | `db_agent_lan_keys`, `db_agent_wan_keys`, and their `_by_uid` copies | Per-agent LAN and WAN signing keys, sealed with the Vault key |
 | `db_agent_key_tombstones` | Names of deleted agents, so a name can't silently inherit an old key |
-| `db_lan_peer_uid_pins`, `db_lan_peer_pubkey_pins` | Keys first seen for remote agents (trust on first use) |
+| `db_lan_peer_uid_pins`, `db_lan_peer_pubkey_pins` | Keys pinned to the names of remote agents |
 | `db_jekt_held` | Messages held for an agent that isn't running |
 | `db_conversation_trust_grants` | Which peers may request an agent's transcript when its visibility is `trusted_peers`. Nothing in the app adds a grant yet |
 | `db_viewer_devices` | Paired viewer devices |

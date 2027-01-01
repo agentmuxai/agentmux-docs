@@ -2,9 +2,9 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import assert from "node:assert/strict";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import test from "node:test";
-import { GENERATED_PAGES, branchFor, changeset, nextStep, olderBranches, parseVersion, plan } from "./pin-bump.mjs";
+import { GENERATED_PAGES, branchFor, changeset, nextStep, olderBranches, pagesToRead, parseVersion, plan } from "./pin-bump.mjs";
 
 const OLD = "a".repeat(40);
 const NEW = "b".repeat(40);
@@ -61,6 +61,33 @@ test("the run ends by naming the branch and the next step", () => {
     assert.ok(more.includes("src/content/docs/a.md:3"));
     assert.ok(nextStep({ version: "0.60.68", older: ["pin-0.60.67", "pin-0.60.66", "pin-0.60.65", "pin-0.60.64", "pin-0.60.63"] }).includes("and 2 more"));
     assert.equal(branchFor("0.60.68"), "pin-0.60.68");
+});
+
+test("a page that names a changed rule is listed, and one that names an unchanged rule is not", () => {
+    const changed = "TRUST-31 changed: A sensitive message stops the agent.\nTRUST-5 retired: An old rule.\nTRUST-3 new: A new rule.\n";
+    const page = (ids) => `# Page\n\n<!-- rules: ${ids} -->\n\nText.\n`;
+    const listed = (ids) => pagesToRead(changed, [["src/content/docs/a.md", page(ids)]]);
+    assert.deepEqual(listed("TRUST-1, TRUST-31"), ["  src/content/docs/a.md:3: [rule] TRUST-31 changed: A sensitive message stops the agent."]);
+    assert.equal(listed("TRUST-5").length, 1, "a retired rule");
+    assert.deepEqual(listed("TRUST-3, TRUST-32, TRUST-50"), [], "a new rule and two unchanged ones");
+    assert.deepEqual(pagesToRead("", [["src/content/docs/a.md", page("TRUST-31")]]), [], "no list of rules, such as an old pin without rules pages");
+    const end = nextStep({ version: "0.60.68", stale: listed("TRUST-31").join("\n") });
+    assert.ok(end.includes("Read these pages again") && end.includes("a.md:3: [rule] TRUST-31"));
+    assert.ok(!end.includes("no longer has"));
+});
+
+test("every rules line in the pages is one the job can read", () => {
+    const docs = new URL("../src/content/docs/", import.meta.url);
+    let found = 0;
+    for (const f of readdirSync(docs, { recursive: true }).map(String).filter((f) => /\.mdx?$/.test(f))) {
+        const text = readFileSync(new URL(f.replaceAll("\\", "/"), docs), "utf8");
+        for (const line of text.split(/\r?\n/).filter((l) => /<!--\s*rules/i.test(l))) {
+            assert.match(line, /^<!-- rules: [A-Z][A-Z0-9]*-[1-9]\d*(, [A-Z][A-Z0-9]*-[1-9]\d*)* -->$/, `${f}: ${line}`);
+            assert.ok(f.endsWith(".md"), `${f}: an .mdx page can't hold an HTML comment`);
+            found++;
+        }
+    }
+    assert.ok(found > 0);
 });
 
 test("the workflow opens no pull request and generates with the ref the pull request check uses", () => {

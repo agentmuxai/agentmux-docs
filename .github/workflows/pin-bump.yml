@@ -98,6 +98,18 @@ jobs:
           sparse-checkout: scripts
           persist-credentials: false
 
+      # Only for the list of changed rules. A pin from before the rules pages has no such folder, and then nothing is listed.
+      - name: The rules pages of the old pin
+        if: steps.decide.outputs.action == 'bump'
+        continue-on-error: true
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          repository: agentmuxai/agentmux
+          ref: ${{ steps.decide.outputs.old }}
+          path: .ci-old-rules
+          sparse-checkout: docs/rules
+          persist-credentials: false
+
       # A generator or check that fails does not stop the branch: the pull request's own checks show what is left.
       - name: Bring the generated pages up to date and list stale references
         if: steps.decide.outputs.action == 'bump'
@@ -106,6 +118,8 @@ jobs:
           node .ci-agentmux-scripts/scripts/gen-ipc-catalog.mjs --code src/agentmux --page src/content/docs/internals/ipc-catalog.md --write || echo "::warning::the host command catalog was not regenerated"
           node scripts/gen-muxapi-tools.mjs || echo "::warning::the MCP tool reference was not regenerated"
           node .ci-agentmux-scripts/scripts/check-doc-references.mjs --docs src/content/docs --code src/agentmux --facts --any-symbol --allow scripts/doc-references.allow --deny scripts/doc-references.deny > "$RUNNER_TEMP/stale.txt" 2>&1 || true
+          node src/agentmux/scripts/check-rules.mjs --changed .ci-old-rules/docs/rules src/agentmux/docs/rules > "$RUNNER_TEMP/rules.txt" || echo "::warning::the changed rules were not listed"
+          RULES_FILE="$RUNNER_TEMP/rules.txt" node scripts/pin-bump.mjs rules >> "$RUNNER_TEMP/stale.txt" || echo "::warning::the pages of the changed rules were not listed"
           cat "$RUNNER_TEMP/stale.txt"
 
       - name: Ask the actions broker for a short-lived token that can push a branch here
