@@ -639,21 +639,20 @@ The strip shows the **context reading**, how much of the model's context window 
 
 Point at it for a short note; click it for its details panel. The panel starts with the explanation, and the session's cost, token totals and history are below it. The explanation says:
 
-- the exact figure and its share of the window ("This is the conversation sent to the model on its latest call.");
-- where auto-compaction will happen and how many tokens are left before it;
-- what the last compaction did.
-
-- **Compacts automatically at** *n* **tokens (≈*left* tokens left).* means the running agent reported its own point.
-  - **Compacts automatically at about** *n* **tokens (≈*left* tokens left).* is Claude Code's default for the window, assumed because the agent has not reported one yet.
+- **Context window:** the exact figure, the window and the share used ("The conversation sent to the model on its latest call.").
+- **Compaction:** where auto-compaction starts and how many tokens are left before it.
+  - "starts at *n* tokens" means the running agent reported its own point.
+  - "starts at about *n* tokens" is Claude Code's default for the window, assumed because the agent has not reported one yet.
+  - "the agent picks its own moment between tasks once the context passes *n* tokens" is shown for an agent that compacts by itself; the next line gives the point where compaction starts if it does not.
   - **Compact agents at** in Settings changes it when an agent next starts (`agent:compactat`). An agent that is already running may keep the old number until then.
   - "Auto-compaction is off for this session; a manual /compact still works." appears when it is off.
   - The point applies to auto-compaction only: a manual `/compact` can happen at any fill level.
-- **Last compaction:** *when*, *cause*. *The context went from* *a* *to* *b* *tokens*.
-  - The reason reads "auto-compaction" or "a /compact".
+- **Last compaction:** when, the cause, and the size before and after.
+  - The cause reads "auto-compaction" or "a /compact".
   - It reads "the agent chose to compact (Agents compact)" when the agent scheduled it itself shortly before.
   - It reads "found from a drop in the context size" when the pane only saw the context shrink.
   - Before the next call has measured the new size, it reads "The context was *a* tokens; the summary that replaced it is *s* tokens."
-  - A compaction under way reads "Compacting now (*who*), started *when*."
+  - A compaction under way reads "Compacting now (*cause*), started *when*."
 
 The strip also shows the account the agent uses, as its login email: whole when the strip has room, shortened when it doesn't (hover for the whole address). Click it to change the agent's account.
 
@@ -881,7 +880,7 @@ A pane that holds two Editors has **Merge document tabs** at the end of it (see 
 | Split Below | `⇧⌘D` | `Ctrl+Alt+Shift+D` |
 | Split in a direction | `Ctrl+Shift+S`, then ← (left), ↑ (above), ↓ (below) or → (right) | Same |
 
-A pane's right-click menu has the same splits as one **Split** row of four buttons, in the order up, down, left, right. The command palette lists **Split Up**, **Split Down**, **Split Left** and **Split Right**. A split to the left or up puts the new pane before the one you split.
+A pane's right-click menu has the same splits as one **Split** row of four buttons, in the order up, down, left, right, and the command palette has **Split Left**, **Split Right**, **Split Up** and **Split Down**. A split to the left or up puts the new pane before the one you split.
 
 **Every split opens a Shortcuts pane** beside the pane it came from, for you to choose what the new pane should be. It does not copy the pane you split.
 
