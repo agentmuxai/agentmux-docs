@@ -104,7 +104,7 @@ An agent can read and set the same zooms with the `Zoom` tool; every change it m
 
 Pin a pane to keep it on screen, in the same place, in every tab of its window. Do one of these:
 
-- Choose **Pin to window tab** in the pane's menu.
+- Choose **Pin to window tab** in the pane's menu (in an agent pane, under **More**).
 - Press `Ctrl+Shift+J` (`Cmd+Shift+J` on macOS).
 
 A pinned pane stays where it is and is drawn over the other tabs of its window, so switching tabs does not reload it.

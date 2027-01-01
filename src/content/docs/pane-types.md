@@ -637,24 +637,23 @@ On Antigravity CLI, an agent on **Gemini 4 Neon** whose pool stays busy through 
 
 The strip shows the **context reading**, how much of the model's context window the conversation uses (for example `104k / 200k`; a Claude pane with history and no reading yet shows **session**). Its colour moves from calm to warning as the reading nears the point where the agent compacts.
 
-Click it for the session's cost, turns, duration and token totals. Click the context figure for the details panel:
+Point at it for a short note; click it for its details panel. The panel starts with the explanation, and the session's cost, token totals and history are below it. The explanation says:
 
 - the exact figure and its share of the window ("This is the conversation sent to the model on its latest call.");
 - where auto-compaction will happen and how many tokens are left before it;
 - what the last compaction did.
 
-- **Auto-compacts at** *n* **tokens** means the running agent reported its own point.
-  - **Auto-compacts around** *n* **tokens** is Claude Code's default for the window, assumed because the agent has not reported one yet.
+- **Compacts automatically at** *n* **tokens (≈*left* tokens left).* means the running agent reported its own point.
+  - **Compacts automatically at about** *n* **tokens (≈*left* tokens left).* is Claude Code's default for the window, assumed because the agent has not reported one yet.
   - **Compact agents at** in Settings changes it when an agent next starts (`agent:compactat`). An agent that is already running may keep the old number until then.
   - "Auto-compaction is off for this session; a manual /compact still works." appears when it is off.
   - The point applies to auto-compaction only: a manual `/compact` can happen at any fill level.
-- **Last compaction:** *when*, *who*. *The context went from* *a* *to* *b* *tokens*.
-  - The reason reads "auto-compaction" or "a /compact, and the CLI does not say who ran it".
+- **Last compaction:** *when*, *cause*. *The context went from* *a* *to* *b* *tokens*.
+  - The reason reads "auto-compaction" or "a /compact".
   - It reads "the agent chose to compact (Agents compact)" when the agent scheduled it itself shortly before.
   - It reads "found from a drop in the context size" when the pane only saw the context shrink.
   - Before the next call has measured the new size, it reads "The context was *a* tokens; the summary that replaced it is *s* tokens."
   - A compaction under way reads "Compacting now (*who*), started *when*."
-  - A conversation without one reads "No compaction yet in this conversation."
 
 The strip also shows the account the agent uses, as its login email: whole when the strip has room, shortened when it doesn't (hover for the whole address). Click it to change the agent's account.
 
@@ -719,7 +718,7 @@ An agent's pane has a backdrop in its border's color from the start. Pick anothe
 
 The agent pane has no drawer of its own. What belongs to one agent is reached from the agent's **My Agents** row and from the pane's right-click menu, and the rest lives in the app-wide panes.
 
-**The pane's right-click menu** has **Find** (the conversation's find bar), **Agent History**, **Quick Fork** and **Shut down**, then **Copy**, **Split Up**, **Split Down**, **Split Left** and **Split Right**, **Minimize to Header**, and **More**. The pin row is inside **More** when that submenu exists. A pinned pane shows a small pin mark in its header. **Magnify Pane** and **Close Pane** are not in this menu: they are in the pane's header. For an agent with a saved definition, **More** holds **Pin to window tab**, **Seat…**, **Personal memory** and the checkbox **Starts agents without asking** (and **Uses Google without asking** once you have given that). A container agent also has **Container limits…**.
+**The pane's right-click menu** has **Find** (the conversation's find bar), **Agent History**, **Quick Fork** and **Shut down**, then **Copy**, one **Split** row (up, down, left, right), **Minimize to Header** and, as the last row, **More**. For an agent with a saved definition, **More** holds **Pin to window tab**, **Seat…**, **Personal memory** and the checkbox **Starts agents without asking** (and **Uses Google without asking** once you have given that). An agent without one has no **More**, and **Pin to window tab** is in the menu itself. A pinned pane shows a small pin mark in its header. **Magnify Pane** and **Close Pane** are not in this menu: they are in the pane's header. A container agent also has **Container limits…**.
 
 **Shut down** is the one act that ends the agent (closing the pane keeps it running). What the pane shows is chosen with the eye button in the composer's control row.
 
@@ -910,7 +909,7 @@ Right-click a pane's header for its menu:
 - **Paste** (in a pane that takes typed input; says so in a notification when the clipboard has no readable text)
 - **Split**: one row of four buttons for up, down, left and right. Each shows which half the new pane takes; hover for its name and shortcut
 - **Minimize to Header** (when the tab has more than one pane)
-- **More** contains **Pin to window tab** (see [Window](/window/)); a pinned pane also shows a small pin mark in its header
+- **Pin to window tab** (see [Window](/window/); in an agent pane it is inside **More**); a pinned pane also shows a small pin mark in its header
 - **Close Pane**
 - **Inspect Element**, which opens DevTools on the pane (only with **Dev mode** on in **Settings ▸ Advanced**, on by default in a development build)
 - **Border Color** and **Backdrop**
