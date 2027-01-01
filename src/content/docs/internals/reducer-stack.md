@@ -65,7 +65,7 @@ Per-pane (and a few global) state cells that project the layers above into Solid
 | editor-pane-state | `editor-pane-state-store.ts` (one file) | An Editor pane's open buffers (path, language, load state, scratch identity), the dirty-close confirmation and the audit ring. The tab list itself is the shared model in `doc-tabs` |
 | launch-phase-state | `launch-phase-state/` | An agent pane's launch and login state after the pane is mounted: the launch phase, the pane's own login attempts and the counter they share |
 | launcher-event | `launcher-event/`, `launcher-event-store.ts` | One global slice that mirrors the launcher's window state into the frontend (see [Layer 1](#layer-1--launcher)) |
-| window-opacity | `window-opacity/`, `window-opacity-store.ts` | One opacity per window, keyed by the window's label (a main window or a floating pane), kept between 0.35 and 1.0; fully opaque is "no entry". The native call lives in the store, not the reducer |
+| window-opacity | `window-opacity/`, `window-opacity-store.ts` | One opacity per window, keyed by the window's label (a main window or a floating pane), kept between 0.5 and 1.0; fully opaque is "no entry". The native call lives in the store, not the reducer |
 
 Pure state machines that aren't slices: the document-tab model (`doc-tabs`), the layout tree functions (`frontend/layout/lib/layoutTree.ts`), predictive echo in the terminal, and the agent pane's scroll-follow.
 

@@ -38,10 +38,10 @@ A window without a theme of its own uses **Settings ▸ Appearance ▸ Theme**, 
 
 There is one opacity per window. You can set it from two places, and they show the same value:
 
-- **The AgentMux logo menu → Opacity:** 100% down to 35%, in 5% steps.
+- **The AgentMux logo menu → Opacity:** 100, 98, 96, 94, 92 and 90%, then every 5% down to 50%. The sliders stop at the same values.
 - **The window list in the status bar:** click the version chip in the bottom status bar to open the Instance Panel, then drag the **Opacity** slider on a window's row. The window changes as you drag, and the value is saved when you let go.
 
-![The AgentMux logo menu's Opacity submenu: 100% down to 35% in 5% steps, the current value checked](../../assets/screenshots/chrome/chrome-logo-opacity.png)
+![The AgentMux logo menu's Opacity submenu, the current value checked](../../assets/screenshots/chrome/chrome-logo-opacity.png)
 
 ![The Instance Panel, with Window 1 at 100% on its opacity slider under Default Workspace](../../assets/screenshots/chrome/chrome-status-instance.png)
 
@@ -49,7 +49,7 @@ A choice in the menu moves the slider, and dragging the slider moves the menu's 
 
 The value is saved as `window:opacity` in the window's own meta. 100% is saved as `1`, so a window you set to fully opaque stays opaque even when the default is see-through. It survives a reload, a restart and a crash.
 
-Both controls stop at **35%**, because text becomes hard to read below that.
+Both controls stop at **50%**, because text becomes hard to read below that.
 
 Menus, submenus, popovers and drop-downs stay fully solid at any opacity, and a Browser pane fades with its window on Windows. Text keeps its sharp sub-pixel smoothing while a window is at 100%. A window you lower in a session that started at 100% fades through the system until the next start, and the Opacity menu then ends with **Menus turn solid after a restart**.
 

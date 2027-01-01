@@ -99,7 +99,7 @@ The families `app:*`, `term:*`, `window:*`, `widget:*`, `blockheader:*`, `teleme
 | `window:transparent` | boolean | `false` | — | All | Enable background transparency and blur. |
 | `window:autorecycle` | boolean | `true` | — | All | Reload a window that has been idle for 10 minutes when its page uses much more memory than it did after loading (over 600 MB and twice its size after load), to give that memory back. Drafts, scroll positions and layout are kept, and it waits while anything would be lost. Default true; set false to only reload on request (Reload Window (Free Memory)). |
 | `window:blur` | boolean | `false` | — | All | Blur the content behind the window. |
-| `window:opacity` | number | `0.8` | — | All | Default window opacity (35 to 100 percent) for windows without one of their own; the menu sets one window's. |
+| `window:opacity` | number | `0.8` | — | All | Default window opacity (50 to 100 percent) for windows without one of their own; the menu sets one window's. |
 | `window:bgcolor` | string | `""` | — | All | Window background color override, as a hex color. Blank uses the theme's. |
 | `window:tilegapsize` | integer | `3` | — | All | Pixels between tiled panes (0 to 20). |
 | `window:showstatusbar` | boolean | `true` | — | All | Show the status bar along the bottom of the window. Default true; set false to hide it. It comes back by itself while the backend is down. The "Toggle Status Bar" palette command flips it. |

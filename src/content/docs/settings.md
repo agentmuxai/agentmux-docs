@@ -61,7 +61,7 @@ A switch or a drop-down keeps its heading beside it. An error stays under the fi
 The AgentMux logo menu also has submenus for the two things you change most, for the window you open it in:
 
 - **Theme** ▸ Pick one of the 24 Omarchy themes, from **Anduril Bluechip**, the default and the first on the list, to **White**. It changes only this window, and is saved with the window, not in `settings.json`. See [Window appearance](/window-appearance/#theme).
-- **Opacity** ▸ This window's translucency, from 100% down to 35% in 5% steps. It is the same value as the window's slider in the status bar's Instance Panel.
+- **Opacity** ▸ This window's translucency: 100, 98, 96, 94, 92 and 90%, then every 5% down to 50%. It is the same value as the window's slider in the status bar's Instance Panel.
 
 Settings ▸ Appearance holds the defaults for windows that have no theme or opacity of their own (`window:theme`, `window:opacity`). See [Window appearance](/window-appearance/).
 
@@ -480,7 +480,7 @@ Browser profiles, the standing powers you give agents on sites and **Pause all a
 | `window:theme` | string | `"omarchy-anduril-bluechip"` | Default UI color theme, for windows without one of their own (the AgentMux logo menu's **Theme** sets one window's). One of the 24 Omarchy themes, named `omarchy-` and the theme's name in lower case with dashes (`omarchy-tokyo-night`); see [Window appearance](/window-appearance/#theme) for the list. Any other value shows as the default. |
 | `window:transparent` | boolean | `false` | Make windows see-through by default (Settings: **Window transparency**). A window's own opacity, set from the AgentMux logo menu, applies whether or not this is on. |
 | `window:blur` | boolean | `false` | Shown in Settings as **Background blur**. It makes windows see-through by default, like `window:transparent`; AgentMux doesn't currently draw a blur behind the window itself. |
-| `window:opacity` | number | `0.8` | Default opacity for windows without their own, used only while `window:transparent` or `window:blur` is on. Settings allows 0.35–1. A window's own opacity is saved with the window. See [Window appearance](/window-appearance/). |
+| `window:opacity` | number | `0.8` | Default opacity for windows without their own, used only while `window:transparent` or `window:blur` is on. Settings allows 0.5–1. A window's own opacity is saved with the window. See [Window appearance](/window-appearance/). |
 | `window:bgcolor` | string | `""` | Custom background color (hex). Blank uses the theme's. |
 | `window:tilegapsize` | integer | `3` | Gap between panes in pixels (Settings allows 0–20) |
 | `window:magnifiedblockopacity` | number | `1` | Background opacity of a pane while it's hover-magnified (0–1) |
