@@ -647,12 +647,12 @@ Point at it for a short note; click it for its details panel. The panel starts w
   - **Compact agents at** in Settings changes it when an agent next starts (`agent:compactat`). An agent that is already running may keep the old number until then.
   - "Auto-compaction is off for this session; a manual /compact still works." appears when it is off.
   - The point applies to auto-compaction only: a manual `/compact` can happen at any fill level.
+  - While the agent compacts, it reads "running now (*cause*), started *when*."
 - **Last compaction:** when, the cause, and the size before and after.
   - The cause reads "auto-compaction" or "a /compact".
   - It reads "the agent chose to compact (Agents compact)" when the agent scheduled it itself shortly before.
   - It reads "found from a drop in the context size" when the pane only saw the context shrink.
-  - Before the next call has measured the new size, it reads "The context was *a* tokens; the summary that replaced it is *s* tokens."
-  - A compaction under way reads "Compacting now (*cause*), started *when*."
+  - Before the next call has measured the new size, it reads "The context was *a* tokens; the summary that replaced it was *s* tokens."
 
 The strip also shows the account the agent uses, as its login email: whole when the strip has room, shortened when it doesn't (hover for the whole address). Click it to change the agent's account.
 
