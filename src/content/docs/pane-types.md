@@ -637,7 +637,7 @@ On Antigravity CLI, an agent on **Gemini 4 Neon** whose pool stays busy through 
 
 The strip shows the **context reading**, how much of the model's context window the conversation uses (for example `104k / 200k`; a Claude pane with history and no reading yet shows **session**). Its colour moves from calm to warning as the reading nears the point where the agent compacts.
 
-Click it for the session's cost, turns, duration and token totals. Hover it for the details:
+Click it for the session's cost, turns, duration and token totals. Click the context figure for the details panel:
 
 - the exact figure and its share of the window ("This is the conversation sent to the model on its latest call.");
 - where auto-compaction will happen and how many tokens are left before it;
@@ -719,7 +719,7 @@ An agent's pane has a backdrop in its border's color from the start. Pick anothe
 
 The agent pane has no drawer of its own. What belongs to one agent is reached from the agent's **My Agents** row and from the pane's right-click menu, and the rest lives in the app-wide panes.
 
-**The pane's right-click menu** has **Find** (the conversation's find bar), **Agent History**, **Quick Fork** and **Shut down**, then **Copy**, **Split Right** and **Split Down**, **Minimize to Header** and **Pin to window tab**. The pin is in the menu, and a pinned pane shows a small pin mark in its header. **Magnify Pane** and **Close Pane** are not in this menu: they are in the pane's header. **More** is the last row. For an agent with a saved definition it holds **Seat…**, **Personal memory** and the checkbox **Starts agents without asking** (and **Uses Google without asking** once you have given that). A container agent also has **Container limits…**.
+**The pane's right-click menu** has **Find** (the conversation's find bar), **Agent History**, **Quick Fork** and **Shut down**, then **Copy**, **Split Up**, **Split Down**, **Split Left** and **Split Right**, **Minimize to Header**, and **More**. The pin row is inside **More** when that submenu exists. A pinned pane shows a small pin mark in its header. **Magnify Pane** and **Close Pane** are not in this menu: they are in the pane's header. For an agent with a saved definition, **More** holds **Pin to window tab**, **Seat…**, **Personal memory** and the checkbox **Starts agents without asking** (and **Uses Google without asking** once you have given that). A container agent also has **Container limits…**.
 
 **Shut down** is the one act that ends the agent (closing the pane keeps it running). What the pane shows is chosen with the eye button in the composer's control row.
 
@@ -882,7 +882,7 @@ A pane that holds two Editors has **Merge document tabs** at the end of it (see 
 | Split Below | `⇧⌘D` | `Ctrl+Alt+Shift+D` |
 | Split in a direction | `Ctrl+Shift+S`, then ← (left), ↑ (above), ↓ (below) or → (right) | Same |
 
-A pane's right-click menu has the same splits as one **Split** row of four buttons, and the command palette has **Split Left**, **Split Right**, **Split Up** and **Split Down**. A split to the left or up puts the new pane before the one you split.
+A pane's right-click menu has the same splits as one **Split** row of four buttons, in the order up, down, left, right. The command palette lists **Split Up**, **Split Down**, **Split Left** and **Split Right**. A split to the left or up puts the new pane before the one you split.
 
 **Every split opens a Shortcuts pane** beside the pane it came from, for you to choose what the new pane should be. It does not copy the pane you split.
 
@@ -908,9 +908,9 @@ A Shortcuts pane is a grid of tiles, one for every pane type and every installed
 Right-click a pane's header for its menu:
 
 - **Paste** (in a pane that takes typed input; says so in a notification when the clipboard has no readable text)
-- **Split**: one row of four buttons for left, right, up and down. Each shows which half the new pane takes; hover for its name and shortcut
+- **Split**: one row of four buttons for up, down, left and right. Each shows which half the new pane takes; hover for its name and shortcut
 - **Minimize to Header** (when the tab has more than one pane)
-- **Pin to window tab** (see [Window](/window/)); a pinned pane also shows a small pin mark in its header
+- **More** contains **Pin to window tab** (see [Window](/window/)); a pinned pane also shows a small pin mark in its header
 - **Close Pane**
 - **Inspect Element**, which opens DevTools on the pane (only with **Dev mode** on in **Settings ▸ Advanced**, on by default in a development build)
 - **Border Color** and **Backdrop**
