@@ -12,6 +12,7 @@
 //
 //   node scripts/pin-bump.mjs decide --version X.Y.Z     read; prints `key=value` lines (action, version, old, new, older, pushed, reason)
 //   node scripts/pin-bump.mjs push                       write; needs VER, OLD, NEW, BASE (the commit the pages were generated on) and GH_TOKEN
+//   node scripts/pin-bump.mjs rules                      prints the pages that name a changed rule; needs RULES_FILE
 //   node scripts/pin-bump.mjs next-step                  prints what to do next; needs VER, and reads OLDER and STALE_FILE when set
 //   `push --dry-run` prints what it would send.
 //
@@ -21,7 +22,7 @@
 // Everything that comes from outside (the version, the tag's commit) is checked against a strict pattern before it is
 // used, and reaches the API only as data.
 
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 
 export const SOURCE_REPO = "agentmuxai/agentmux";
@@ -78,10 +79,28 @@ export function changeset(version, nowSec) {
     };
 }
 
+/**
+ * The pages to read again because a rule they rest on is not what it was: one line for each `<!-- rules: TRUST-31 -->` that
+ * names such a rule. `changed` is what `check-rules.mjs --changed` in the code repository prints, one rule a line
+ * (`TRUST-31 changed: ...`, or `retired`, `gone`, `new`); `pages` are `[path, text]`. A new rule is on no page yet.
+ */
+export function pagesToRead(changed, pages) {
+    const rules = new Map([...changed.matchAll(/^([A-Z][A-Z0-9]*-[1-9]\d*) (changed|retired|gone): (.*)$/gm)].map((m) => [m[1], `${m[1]} ${m[2]}: ${m[3]}`]));
+    return pages.flatMap(([path, text]) =>
+        text.split("\n").flatMap((line, i) => {
+            const named = /^<!-- rules: (.+) -->\s*$/.exec(line)?.[1].split(/,\s*/) ?? [];
+            return named.filter((id) => rules.has(id)).map((id) => `  ${path}:${i + 1}: [rule] ${rules.get(id)}`);
+        }),
+    );
+}
+
 /** What the run says at its end: the branch, the next step and what the pages still need. */
 export function nextStep({ version, older = [], stale = "" }) {
     const branch = branchFor(version);
-    const findings = stale.split("\n").filter((l) => /^\s+src\/content\//.test(l));
+    const lines = stale.split("\n").filter((l) => /^\s+src\/content\//.test(l));
+    const isRule = (l) => /^\s+\S+: \[rule\] /.test(l);
+    const findings = lines.filter((l) => !isRule(l));
+    const toRead = lines.filter(isRule);
     return [
         `### Next step: open the pin PR from \`${branch}\``,
         "",
@@ -94,6 +113,7 @@ export function nextStep({ version, older = [], stale = "" }) {
         "Merging it deploys nothing by itself.",
         ...(older.length ? ["", `Older pin branches are still there (${older.slice(0, 3).map((b) => `\`${b}\``).join(", ")}${older.length > 3 ? ` and ${older.length - 3} more` : ""}): open \`${branch}\` instead of any of them. Nothing was deleted.`] : []),
         ...(findings.length ? ["", "References the code of this release no longer has (fix them in the branch):", "", "```", ...findings, "```"] : []),
+        ...(toRead.length ? ["", "Read these pages again: a rule they rest on changed in this release, and the text under the line may no longer be right.", "", "```", ...toRead, "```"] : []),
     ].join("\n");
 }
 
@@ -173,6 +193,14 @@ async function push(args, env) {
     console.log(`branch=${branch}`);
 }
 
+function printRules(env) {
+    const pages = readdirSync("src/content/docs", { recursive: true })
+        .map((f) => `src/content/docs/${String(f).replaceAll("\\", "/")}`)
+        .filter((f) => f.endsWith(".md"))
+        .sort();
+    for (const line of pagesToRead(readFileSync(env.RULES_FILE, "utf8"), pages.map((f) => [f, readFileSync(f, "utf8")]))) console.log(line);
+}
+
 function printNextStep(env) {
     const version = parseVersion(env.VER);
     if (!version) throw new Error("VER must be a version");
@@ -196,9 +224,9 @@ function parseArgs(argv) {
 if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
     const args = parseArgs(process.argv.slice(2));
     const [mode] = args._;
-    const run = mode === "decide" ? decide : mode === "push" ? push : mode === "next-step" ? async (_, env) => printNextStep(env) : null;
+    const run = mode === "decide" ? decide : mode === "push" ? push : mode === "rules" ? async (_, env) => printRules(env) : mode === "next-step" ? async (_, env) => printNextStep(env) : null;
     if (!run) {
-        console.error("usage: pin-bump.mjs decide [--version X.Y.Z] | push [--dry-run] | next-step");
+        console.error("usage: pin-bump.mjs decide [--version X.Y.Z] | push [--dry-run] | rules | next-step");
         process.exit(2);
     }
     run(args, process.env).catch((e) => {

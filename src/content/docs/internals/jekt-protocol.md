@@ -89,6 +89,8 @@ The receiving instance resolves `target_agent` in this order: a UID (exact, then
 
 ### Durable hold
 
+<!-- rules: TRUST-34 -->
+
 A jekt for a known agent of this instance that can't take it now is stored and delivered when it can:
 
 | Reason | When | Delivered |
@@ -184,6 +186,8 @@ A bulletin is a short post for the agents of one AgentMux, read at their next tu
 
 ### Pulling messages: inbox and peek
 
+<!-- rules: TRUST-35, TRUST-36 -->
+
 An agent that is not reading a typed conversation, such as one that lives in a terminal multiplexer, pulls its messages instead. `Message` `inbox`, or `agentmux jekt inbox` with the agent's token, returns the messages held for that agent ([Durable hold](#durable-hold)), oldest first.
 
 Each message comes as the marker block a delivery would have carried: the same `FROM`, `TRUST`, `TIER`, `ESCALATE`, `MSGID` and `SIG`, decided by the same rules. `Message` `peek` and `agentmux jekt inbox --peek` return the same messages and mark nothing.
@@ -194,6 +198,8 @@ Each message comes as the marker block a delivery would have carried: the same `
 - **Only the agent's own.** The token names the agent; there is no way to read another agent's inbox. An empty inbox says so.
 
 ### Messages from a local program
+
+<!-- rules: TRUST-27 -->
 
 `agentmux jekt send --to <agent>` with `--message <text>` or `--file <file>` sends a message from a script or a tool on this computer. `agentmux jekt inbox` reads an agent's waiting messages ([Pulling messages: inbox and peek](#pulling-messages-inbox-and-peek)). The command reaches the running instance through a per-user local endpoint that only the same operating-system user can open.
 
@@ -209,13 +215,15 @@ It finds the instance from its data folder (`--channel`, `--home`), uses no inst
 
 ## How each tier is proven
 
+<!-- rules: TRUST-8, TRUST-9, TRUST-10, TRUST-11, TRUST-12, TRUST-13, TRUST-14, TRUST-15, TRUST-16, TRUST-17, TRUST-18 -->
+
 The sending agent's `agentmux-mcp` signs every `Message` request with each key it holds, and the receiving instance checks only the signature that fits the delivery tier. The signature formats, the windows and the test vectors are in the [Jekt specification](https://github.com/agentmuxai/jekt/tree/main/spec); this is what AgentMux does with them.
 
 | Tier | Proof | What a failed check means |
 |---|---|---|
 | `host` | A key AgentMux gives each agent, or the agent's own identity token from inside its own process tree. | `TRUST=unverified`, and `TIER=sensitive`. |
 | `channel` | The sending agent's key, published by its own instance on this computer. | `TRUST=unverified`. It does not force `sensitive`, but it does prevent `ESCALATE=none`. |
-| `lan` | The sending agent's key. The first key seen for a name is pinned; a different key later is a forgery until you move or forget the pin (**Settings > Paired devices > Pinned senders**). | `TRUST=unverified`, and `TIER=sensitive`. |
+| `lan` | The sending agent's key. A key is pinned to the name when a computer you trust vouches for it, or when you accept it. A different key later fails the check, unless the install the pin belongs to, or one it handed over to, vouches for it, or you move or forget the pin (**Settings > Paired devices > Pinned senders**). | `TRUST=unverified`, and `TIER=sensitive`. |
 | `wan` | A key certified by the sending install, for installs signed in to the same AgentMux Cloud account. The first install seen speaking for a name on a channel is pinned in the same list. | `TRUST=unverified`, and `TIER=sensitive`. |
 | muxreview | A key built into AgentMux, for GitHub review notifications. | `SIG=invalid`, or `SIG=expired` when the signature is genuine but too old; both are `TIER=sensitive`. |
 
@@ -230,6 +238,8 @@ The sending agent's `agentmux-mcp` signs every `Message` request with each key i
 The receiving instance computes three values from the verdicts. A sender cannot set any of them.
 
 ### TRUST
+
+<!-- rules: TRUST-1, TRUST-2, TRUST-3, TRUST-4, TRUST-6, TRUST-29, TRUST-30, TRUST-44 -->
 
 The receiving AgentMux computes `TRUST`; a sender cannot set it. What each value tells the agent:
 
@@ -263,6 +273,8 @@ How it is decided, the first matching row winning:
 
 ### TIER
 
+<!-- rules: TRUST-19, TRUST-20, TRUST-21, TRUST-22, TRUST-23, TRUST-24, TRUST-25, TRUST-26 -->
+
 `TIER` is `sensitive` when **any** of these holds, and otherwise the declared tier (`coord` by default):
 
 1. **A host check failed**, on any tier. This includes a sender claiming a former slug (a former slug can receive, never speak) and a request that claims the name of an agent of this instance without that agent's key or token.
@@ -277,6 +289,8 @@ Lack of proof alone does not make a jekt sensitive: clean text from a `self-decl
 
 ### ESCALATE
 
+<!-- rules: TRUST-31, TRUST-32, TRUST-33 -->
+
 `ESCALATE` appears only when `TIER=sensitive`:
 
 - **`ESCALATE=none`** when no check failed and at least one verified: the host, channel, LAN or muxreview signature, a WAN signature from an `approved` or `new` install, or a proven scheduler fire ([Scheduler fires](#scheduler-fires)). It always comes with a proven `TRUST` value (or `SIG=verified`): a host signature counts only on the `host` and `channel` tiers, so a message that arrived another way never reads `ESCALATE=none` on the strength of one.
@@ -286,6 +300,8 @@ Lack of proof alone does not make a jekt sensitive: clean text from a `self-decl
 When a jekt with `ESCALATE=required` is delivered, AgentMux also raises a desktop notification that says only "Open AgentMux to see the sender and trust level before it acts."
 
 ### Messages that wait for the person
+
+<!-- rules: TRUST-37, TRUST-38, TRUST-39, TRUST-40, TRUST-41, TRUST-42 -->
 
 A message with `ESCALATE=required` waits for the person. The receiving agent's lead (its **Reports to**; [Seats](/first-agent/#seats)) reads it first. An agent with no lead on this computer has it read by the agent AgentMux picks in its place, and when there is none the person alone reads it. AgentMux tells the lead in an `[AgentMux]` note naming the message's id, the sender and the trust it arrived with, and the lead answers with the `Message` tool:
 
@@ -313,6 +329,8 @@ A job whose definition was last written by a caller nothing identified, or that 
 The proof is a fact the scheduler sets in process, never read from a request. A message that names itself `cron` over HTTP or a socket, or via the scheduler's HTTP fallback, reads `self-declared` at the receiving end. A fire forwarded to another instance, a LAN peer or the cloud relay reads `self-declared` or `network-claimed`. A fire on any delivery tier other than `host` carries no proof.
 
 ### Drone runs
+
+<!-- rules: TRUST-28 -->
 
 A message sent by a [drone](/drone/)'s **Message** step that this AgentMux's own drone run delivers is proven: the run sets the fact in process, never a request. Such a message:
 
@@ -368,6 +386,8 @@ The rest of the format:
 - A message from a local program with no token has `FROM=?local-program`, and its second line reads `From: a local program (unproven)`.
 
 ### Escaping and sanitizing
+
+<!-- rules: TRUST-7 -->
 
 Text from the sender cannot forge a field or a block:
 

@@ -68,6 +68,8 @@ To stop all watching and driving by other computers at once, turn on **Block eve
 
 ### Another person's agents
 
+<!-- rules: TRUST-4, TRUST-5, TRUST-29 -->
+
 A paired person's agents appear as *name*@*person*, never by the bare name, so they cannot be taken for one of yours with the same name.
 
 - **What you share.** Nothing is visible to or addressable by them until you choose. In the panel, **Share** on their row lists your agents; pick the ones they may reach. The same holds in both directions: you see only the agents they share with you.
