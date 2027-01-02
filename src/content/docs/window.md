@@ -67,7 +67,7 @@ The question's **Don't ask again** turns that back off.
 - **Pick up again:** up to three of your agents, those waiting for you first. Click one to go to it.
 - **New agent**, **Open a folder**, **Terminal** and **Browser**.
 
-With no foreman yet there is no box, and a **Choose your AI** button sets one up. The screen also says when the foreman's AI is signed out or your plan's limit is used up.
+With no foreman yet there is no box; in the desktop app a **Choose your AI** button sets one up. The screen also says when the foreman's AI is signed out or your plan's limit is used up.
 
 **Don't show this on new tabs**, at the bottom of the screen, turns it off, as does **Start screen on new tabs** in [Settings › Appearance](/settings/#appearance) (`window:emptytabstart`). New tabs then open with three panes: Agent, CPU and Fleet.
 

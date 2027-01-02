@@ -24,7 +24,7 @@ AgentMux opens a starter layout of three panes:
 
 ![AgentMux on first launch: the Agent picker on the left, CPU and Fleet on the right](../../assets/screenshots/chrome/chrome-window.png)
 
-- **Agent** (left): the agent picker. A new install first asks there which AI you use, then opens your foreman.
+- **Agent** (left): the agent picker.
 - **Sysinfo** (top right): live system metrics. Right-click it to choose what it plots.
 - **Fleet** (bottom right): a live tree of your agent panes, with their subagents, todos and running tools.
 
