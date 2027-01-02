@@ -16,7 +16,7 @@ Click the AgentMux logo at the start of the tab bar (at the far right of the tit
 
 | Item | Shortcut | What it does |
 |------|---------|--------------|
-| **New Tab** | `Ctrl+Shift+T` / `⌘T` | Adds a new tab to the current window. |
+| **New Tab** | `Ctrl+Shift+T` / `⌘T` | Adds a new tab to the current window, with its [start screen](/window/#a-new-tab). |
 | **New Window** | `Ctrl+Shift+N` / `⇧⌘N` | Opens another AgentMux window in the open [workspace](/workspaces/), with its own tabs and the starting panes. It starts with this window's theme and opacity. |
 | **Theme** | — | Submenu listing the 24 color themes, in the order the Omarchy project lists them; the first, **Anduril Bluechip**, is the default. It changes only this window, and the choice is saved with the window. Settings ▸ Appearance sets the default for windows without their own. See [Window appearance](/window-appearance/). |
 | **Opacity** | — | Submenu of preset levels: 100, 98, 96, 94, 92 and 90%, then every 5% down to 50%. It changes only this window, on Windows, macOS and Linux. It is the same value as this window's slider in the status bar's Instance Panel, so each follows the other. See [Window appearance](/window-appearance/). |

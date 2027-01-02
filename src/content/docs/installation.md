@@ -284,7 +284,7 @@ The first window opens a starter layout of three panes:
 - **Sysinfo** (top right): live system metrics.
 - **Fleet** (bottom right): a live tree of your agent panes, with their subagents, todos and running tools.
 
-New windows start with the same layout (`crates/srv-core/src/backend/wcore/mod.rs`, `default_three_pane_tree`), and so do new tabs (`frontend/app/tab/tab-presets.ts`, `DEFAULT_TAB_PRESET`).
+New windows start with the same layout (`crates/srv-core/src/backend/wcore/mod.rs`, `default_three_pane_tree`). A new tab opens with a [start screen](/window/#a-new-tab) instead; with that screen turned off, it has these three panes (`frontend/app/tab/tab-presets.ts`, `DEFAULT_TAB_PRESET`).
 
 Your windows make up **Default Workspace**, which AgentMux saves as you work and reopens at the next launch. See [Workspaces](/workspaces/).
 

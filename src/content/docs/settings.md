@@ -75,6 +75,7 @@ This tab holds:
 - the startup splash screen
 - window transparency and blur
 - the gap between panes
+- whether a new tab opens with the [start screen](/window/#a-new-tab) (**Start screen on new tabs**)
 - a custom background colour
 - how a pane looks while it's hover-magnified
 - the colour of each widget type's panes
@@ -481,6 +482,7 @@ Browser profiles, the standing powers you give agents on sites and **Pause all a
 | `window:transparent` | boolean | `false` | Make windows see-through by default (Settings: **Window transparency**). A window's own opacity, set from the AgentMux logo menu, applies whether or not this is on. |
 | `window:blur` | boolean | `false` | Shown in Settings as **Background blur**. It makes windows see-through by default, like `window:transparent`; AgentMux doesn't currently draw a blur behind the window itself. |
 | `window:opacity` | number | `0.8` | Default opacity for windows without their own, used only while `window:transparent` or `window:blur` is on. Settings allows 0.5–1. A window's own opacity is saved with the window. See [Window appearance](/window-appearance/). |
+| `window:emptytabstart` | boolean | `true` | Show the [start screen](/window/#a-new-tab) on a new or empty tab. Off, a new tab opens with three panes. Settings ▸ Appearance ▸ **Start screen on new tabs**. |
 | `window:bgcolor` | string | `""` | Custom background color (hex). Blank uses the theme's. |
 | `window:tilegapsize` | integer | `3` | Gap between panes in pixels (Settings allows 0–20) |
 | `window:magnifiedblockopacity` | number | `1` | Background opacity of a pane while it's hover-magnified (0–1) |
