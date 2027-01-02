@@ -208,7 +208,7 @@ The sender's public key is fetched from whichever LAN peer answers `GET /agentmu
 
 Until a name has a pin, its messages stay unproven: they read `TRUST=network-claimed`.
 
-You move or forget a pin in **Pinned senders** in [Settings](/settings/). An agent can ask for it with `Agents` `ask_pin_change`: the super agent reviews the request, and if it approves you see a banner with a countdown and a **Veto** button. When the countdown ends without a veto, the pin changes, and only to exactly what the request shows.
+You move or forget a pin in **Pinned senders** in [Settings](/settings/). An agent can ask for it with `Agents` `ask_pin_change`: the super agent reviews the request, and if it approves you see a banner with a countdown and a **Veto** button. If no super agent is running, or it doesn't answer within 2 minutes, the countdown starts anyway, normally twice as long, and the banner says that no super agent reviewed it. Either way the pin changes when the countdown ends without a veto, and only to exactly what the request shows.
 
 ### WAN signing
 

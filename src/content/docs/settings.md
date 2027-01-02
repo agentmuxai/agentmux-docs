@@ -284,6 +284,8 @@ Both take two presses, only this window can change a pin without a vouch or a re
 
 #### Pins that move by themselves
 
+<!-- rules: TRUST-16 -->
+
 A key that changes for an ordinary reason (a new channel store, a recreated agent) doesn't have to wait for you. For a name pinned from your network, the new key is accepted and the pin moves by itself when the AgentMux install that hosts the agent vouches for it. It must be the install the pin belongs to, or one that install handed over to, and this computer must still trust it. A vouch from any other install doesn't move the pin, and a pin that belongs to no install yet waits for you.
 
 The vouch is a short-lived certificate from the hosting install, so an old one can't move a pin back to a retired key. A moved pin never makes a message count as verified by itself: the message's own signature must still verify under the new key. A host that doesn't send a certificate is refused until you accept.
@@ -294,7 +296,7 @@ An agent can ask AgentMux to accept a key it was refused, and AgentMux does so o
 
 #### Agents asking to move a pin
 
-An agent can also ask to move or forget one pin, with its reason. The super agent reviews the request. If it approves, you see a banner with a countdown and a **Veto** button, and the pin changes when the countdown ends without a veto. It changes only to exactly what the request shows.
+An agent can also ask to move or forget one pin, with its reason. The super agent reviews the request. If it approves, you see a banner with a countdown and a **Veto** button. If no super agent is running, or it doesn't answer within 2 minutes, the countdown starts anyway, normally twice as long, and the banner says that no super agent reviewed it. Either way the pin changes when the countdown ends without a veto. It changes only to exactly what the request shows.
 
 #### AgentMux Cloud gateway
 
