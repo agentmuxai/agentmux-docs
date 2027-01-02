@@ -200,13 +200,15 @@ Every key is stored in an AgentMux database, and any process running as your OS 
 
 <!-- rules: TRUST-16 -->
 
-The sender's public key is fetched from whichever LAN peer answers `GET /agentmux/reactive/agent?id=<sender>`. mDNS discovery is unauthenticated, so an answer alone proves nothing. A key is **pinned** to the name (`db_lan_peer_pubkey_pins`) only when an install this computer trusts vouches for it with a certificate, or when you accept it. A later, different key for the same name fails the check, unless a trusted install vouches for it in the same way; then the pin moves to it.
+The sender's public key is fetched from whichever LAN peer answers `GET /agentmux/reactive/agent?id=<sender>`. mDNS discovery is unauthenticated, so an answer alone proves nothing. A key is **pinned** to the name (`db_lan_peer_pubkey_pins`) only when an install this computer trusts vouches for it with a certificate, or when you accept it. A later, different key for the same name fails the check, with one exception: the pin moves to it when the install the pin belongs to, or one that install handed over to, vouches for it.
+
+- A certificate from any other install does not move a pin, even if this computer trusts that install.
+- A pin that belongs to no install yet does not move by itself: you accept the new key. It is tied to its install when a message next verifies under it.
+- A key the name has moved away from is not taken back by itself.
 
 Until a name has a pin, its messages stay unproven: they read `TRUST=network-claimed`.
 
-You move or forget a pin in **Pinned senders** in [Settings](/settings/). An agent can ask you to: `Agents` `ask_pin_change` puts a card in the agent's own pane with the pin's name, what is trusted now and what would be trusted instead, with **Allow** and **Don't allow**.
-
-The pin changes only for exactly what the card shows, and only when you click **Allow**; no answer in 10 minutes is a no.
+You move or forget a pin in **Pinned senders** in [Settings](/settings/). An agent can ask for it with `Agents` `ask_pin_change`: the super agent reviews the request, and if it approves you see a banner with a countdown and a **Veto** button. When the countdown ends without a veto, the pin changes, and only to exactly what the request shows.
 
 ### WAN signing
 

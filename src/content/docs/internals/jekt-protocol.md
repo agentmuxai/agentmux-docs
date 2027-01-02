@@ -223,7 +223,7 @@ The sending agent's `agentmux-mcp` signs every `Message` request with each key i
 |---|---|---|
 | `host` | A key AgentMux gives each agent, or the agent's own identity token from inside its own process tree. | `TRUST=unverified`, and `TIER=sensitive`. |
 | `channel` | The sending agent's key, published by its own instance on this computer. | `TRUST=unverified`. It does not force `sensitive`, but it does prevent `ESCALATE=none`. |
-| `lan` | The sending agent's key. A key is pinned to the name when a computer you trust vouches for it, or when you accept it. A different key later fails the check, unless a computer you trust vouches for that one too or you move or forget the pin (**Settings > Paired devices > Pinned senders**). | `TRUST=unverified`, and `TIER=sensitive`. |
+| `lan` | The sending agent's key. A key is pinned to the name when a computer you trust vouches for it, or when you accept it. A different key later fails the check, unless the install the pin belongs to, or one it handed over to, vouches for it, or you move or forget the pin (**Settings > Paired devices > Pinned senders**). | `TRUST=unverified`, and `TIER=sensitive`. |
 | `wan` | A key certified by the sending install, for installs signed in to the same AgentMux Cloud account. The first install seen speaking for a name on a channel is pinned in the same list. | `TRUST=unverified`, and `TIER=sensitive`. |
 | muxreview | A key built into AgentMux, for GitHub review notifications. | `SIG=invalid`, or `SIG=expired` when the signature is genuine but too old; both are `TIER=sensitive`. |
 

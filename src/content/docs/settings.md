@@ -278,13 +278,13 @@ See [What a paired device can see](/lan-discovery/#what-a-paired-device-can-see)
 A message from anything else for a pinned name still arrives, but it fails verification: it is marked sensitive and the receiving agent is told to stop and ask you. Beside each pin it shows what failed (a different key or install, how many times, when).
 
 - **Accept the new one** pins that key or install instead, for when the agent really was recreated or moved.
-- **Forget** drops the pin, so the next key or install shown is pinned.
+- **Forget** drops the pin. A name from your cloud account is then pinned to the next install seen speaking for it; a name from your network is pinned again when a computer you trust vouches for its key, or when you accept the key.
 
-Both take two presses, only this window can change a pin without a vouch (below), and each change is logged in `logs/pin-changes.log`.
+Both take two presses, only this window can change a pin without a vouch or a review (both below), and each change is logged in `logs/pin-changes.log`.
 
 #### Pins that move by themselves
 
-A key that changes for an ordinary reason (a new channel store, a recreated agent) doesn't have to wait for you. For a name pinned from your network, the new key is accepted and the pin moves by itself when the AgentMux install that hosts the agent vouches for it. This computer must already trust that install: one it has pinned for some agent, or a live install of your signed-in account.
+A key that changes for an ordinary reason (a new channel store, a recreated agent) doesn't have to wait for you. For a name pinned from your network, the new key is accepted and the pin moves by itself when the AgentMux install that hosts the agent vouches for it. It must be the install the pin belongs to, or one that install handed over to, and this computer must still trust it. A vouch from any other install doesn't move the pin, and a pin that belongs to no install yet waits for you.
 
 The vouch is a short-lived certificate from the hosting install, so an old one can't move a pin back to a retired key. A moved pin never makes a message count as verified by itself: the message's own signature must still verify under the new key. A host that doesn't send a certificate is refused until you accept.
 
@@ -294,9 +294,7 @@ An agent can ask AgentMux to accept a key it was refused, and AgentMux does so o
 
 #### Agents asking to move a pin
 
-An agent can also ask you to move or forget one pin. A card in that agent's own pane shows who is trusted now and who would be trusted instead, with the agent's reason, and **Allow** or **Don't allow**.
-
-The pin changes only for exactly what the card shows, and only when you click **Allow**; no answer in 10 minutes is a no. A second agent that asks for the same change gets its own card in its own pane.
+An agent can also ask to move or forget one pin, with its reason. The super agent reviews the request. If it approves, you see a banner with a countdown and a **Veto** button, and the pin changes when the countdown ends without a veto. It changes only to exactly what the request shows.
 
 #### AgentMux Cloud gateway
 

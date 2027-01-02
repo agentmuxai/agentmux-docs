@@ -97,6 +97,7 @@ test("the workflow opens no pull request and generates with the ref the pull req
     assert.match(wf, /pin-bump\.mjs push/);
     const ref = /repository: agentmuxai\/agentmux\s+ref: ([0-9a-f]{40})/;
     assert.equal(ref.exec(wf)?.[1], ref.exec(read("pr-check.yml"))?.[1]);
+    assert.doesNotMatch(wf, /node (\S+ )*(src\/agentmux|\.ci-old-rules)\/\S+\.mjs/, "code of the release or the old pin is read here, never run");
     for (const page of GENERATED_PAGES) assert.ok(existsSync(new URL(`../${page}`, import.meta.url)), page);
     // The released code is read and the pages generated before the write token exists.
     assert.ok(wf.indexOf("gen-muxapi-tools") < wf.indexOf("id: grant"));

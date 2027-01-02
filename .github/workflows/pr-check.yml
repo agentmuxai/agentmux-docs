@@ -43,7 +43,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: agentmuxai/agentmux
-          ref: 9329cca4f9f7fce36e0a0a848140e4817b296051
+          ref: 7a347cd407b7410d47cab46b393045f1a0b8a841
           path: .ci-agentmux-scripts
           sparse-checkout: scripts
 
