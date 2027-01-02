@@ -24,7 +24,7 @@ AgentMux opens a starter layout of three panes:
 
 ![AgentMux on first launch: the Agent picker on the left, CPU and Fleet on the right](../../assets/screenshots/chrome/chrome-window.png)
 
-- **Agent** (left): the agent picker.
+- **Agent** (left): the agent picker. A new install first asks there which AI you use, then opens your foreman.
 - **Sysinfo** (top right): live system metrics. Right-click it to choose what it plots.
 - **Fleet** (bottom right): a live tree of your agent panes, with their subagents, todos and running tools.
 
@@ -33,7 +33,7 @@ Around the panes:
 - **Title bar**: tabs, the widget bar (pinned **Agent**, **Fleet**, **Mind**, **Connectors**, **Files**, **Browser**, **Settings** and **Help**, with the rest under **more**), and the AgentMux logo menu (the **AgentMux logo** at the start of the tab bar).
 - **Status bar** (bottom): backend status, CPU, GPU, memory, disk and network stats, token usage, and the AgentMux version. Click the version for instance details and the list of your windows.
 
-See [The window](/window/) for each part of the window and the panels the status bar opens.
+See [The window](/window/) for each part of the window and the panels the status bar opens, and [A new tab](/window/#a-new-tab) for what a new tab offers.
 
 Your windows, with their tabs and panes, are your **Default Workspace**. AgentMux saves it as you work, so they're all back at the next launch. See [Workspaces](/workspaces/).
 

@@ -18,7 +18,7 @@ An AgentMux window has three parts: the **top bar**, the **panes** of the curren
 From left to right:
 
 - **AgentMux logo menu:** global actions and preferences. See [Main menu & command palette](/main-menu/).
-- **Window tabs:** each tab holds its own layout of panes. **New Tab** (`Ctrl+Shift+T` / `⌘T`) adds one; drag a tab below the tab bar to [tear it off](/pane-types/#tab-tear-off) into a new window.
+- **Window tabs:** each tab holds its own layout of panes. **New Tab** (`Ctrl+Shift+T` / `⌘T`) adds one, which opens with a [start screen](#a-new-tab); drag a tab below the tab bar to [tear it off](/pane-types/#tab-tear-off) into a new window.
 - **Widget bar:** one icon per pinned widget; click one to open it. Widgets that aren't pinned are under **more** at the end of the bar. Right-click a pinned icon to unpin it.
 - **Window buttons:** minimize, maximize and close.
 
@@ -57,6 +57,21 @@ A tab's close button (×) closes the tab at once. To have it ask first, because 
 The question's **Don't ask again** turns that back off.
 
 ![The Close tab dialog: "This tab and all its panes will be closed", with Don't ask again, Cancel and Close tab](../../assets/screenshots/chrome/chrome-close-tab-confirm.png)
+
+### A new tab
+
+**New Tab** (`Ctrl+Shift+T` / `⌘T`, or the menu) opens a tab with no panes and a start screen:
+
+- **A box for your foreman**, the agent that takes your requests. The box has the keyboard when the tab opens, and Enter sends what you typed as your own message. The foreman's pane opens in this tab; if it is already open somewhere, AgentMux takes you there.
+- **Suggestions** under the box, such as **What did I miss?**. A click sends that one.
+- **Pick up again:** up to three of your agents, those waiting for you first. Click one to go to it.
+- **New agent**, **Open a folder**, **Terminal** and **Browser**.
+
+With no foreman yet there is no box, and a **Choose your AI** button sets one up. The screen also says when the foreman's AI is signed out or your plan's limit is used up.
+
+**Don't show this on new tabs**, at the bottom of the screen, turns it off, as does **Start screen on new tabs** in [Settings › Appearance](/settings/#appearance) (`window:emptytabstart`). New tabs then open with three panes: Agent, CPU and Fleet.
+
+A tab whose last pane you close shows the same screen. A window's first tab, and tabs opened for a pane or by an agent, open with their panes. An agent that presses the new-tab keys gets the screen, as you would.
 
 ## Panes
 
