@@ -24,6 +24,8 @@ It never ends or changes a process, never shows command lines, and needs no admi
 - **Command palette:** **Open Tower**.
 - Any pane's **+** menu → **Tower**, to add it as a tab in that pane.
 
+Each of these opens another Tower, so two can stand side by side, each on its own view and computer. A link to Tower (`agentmux://tower`) and the process rows of the status bar's GPU panel bring back a Tower that is already open.
+
 ## The toolbar
 
 - **Machine:** **This computer**, your SSH and WSL remotes, and AgentMux computers you've paired. **Pair another AgentMux computer…** takes a pairing link (`agentmux://pair?…`); **Forget this computer** removes a paired one.

@@ -818,7 +818,7 @@ The first time you click the mic, Chromium prompts for microphone permission. If
 
 A widget is either a **singleton**, where one pane is the point, or a widget you can have many of:
 
-- **Brought back:** Atlas, Fleet, Mind, Connectors, Settings, Vault, Audit, Tower, Kanban, Help, Toolchain and Drone. Clicking one in the widget bar, in **more**, in a group's flyout or in the command palette shows the pane you already have. It:
+- **Brought back:** Atlas, Fleet, Mind, Connectors, Settings, Vault, Audit, Kanban, Help, Toolchain and Drone. Clicking one in the widget bar, in **more**, in a group's flyout or in the command palette shows the pane you already have. It:
   - restores the pane if it was minimized;
   - un-magnifies another pane that covered it;
   - brings it to the front of its pane's tabs;
@@ -827,9 +827,9 @@ A widget is either a **singleton**, where one pane is the point, or a widget you
   This looks in the tab you are on only. If the pane you have is in another tab or another window, the click opens a new one here and leaves yours where it is. It never switches tabs or windows.
 
   If there is none, it opens one.
-- **Opened each time:** Agent, Terminal, Browser, Editor, Files and System info. Every click opens a new pane.
+- **Opened each time:** Agent, Terminal, Browser, Editor, Files, System info and Tower. Every click opens a new pane.
 
-**Shift-click** an entry (or press Shift with it in the palette) to open a new pane even for a singleton. The command palette also lists a **New …** entry for each singleton (**New Tower (Task Manager)**, **New Kanban**, **New Help**, and so on). An installed [widget](/widgets/) says which it is with `singleton` on its pane (see [The package](/widget-api/#the-package)); the default is a new pane each time.
+**Shift-click** an entry (or press Shift with it in the palette) to open a new pane even for a singleton. The command palette also lists a **New …** entry for each singleton (**New Kanban**, **New Help**, and so on). An installed [widget](/widgets/) says which it is with `singleton` on its pane (see [The package](/widget-api/#the-package)); the default is a new pane each time.
 
 ### Pane tabs
 
